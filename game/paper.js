@@ -829,6 +829,25 @@ const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
 const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
 // the broad rock off the village's cove (cove.js) and the water before it, where the fish come to her toes: no boat's round goes through it
 const onCoveRock = b => Math.abs(Math.hypot(b.cx + 21.8, b.cz - 17.4) - b.r) < 4.4;
+// the water before each jetty, where the rowing boat comes in by itself (boat.js): none there either
+const onLane = b => {
+  const s = shared.boat?.state();
+  return !!s?.moors.some(([mx, mz], i) => {
+    const [sx, sz] = s.stands[i],
+      l = Math.hypot(mx - sx, mz - sz) || 1,
+      ux = (mx - sx) / l,
+      uz = (mz - sz) / l,
+      k = Math.max(0, Math.min(16, (b.cx - mx) * ux + (b.cz - mz) * uz));
+    return Math.hypot(mx + ux * k - b.cx, mz + uz * k - b.cz) < b.r + 1.7;
+  });
+};
+/** what of it the rowing boat goes round (afloat.js) */
+const seaAfloat = () => {
+  const all = seaLife.boats.map(({ f }) => ({ x: f.x, z: f.z, l: 0.3, r: 0.42 })),
+    w = seaLife.whale;
+  if (w && w.f.g.visible && w.t < 3.6) all.push({ x: w.x, z: w.z, l: 2.4, r: 0.75 });
+  return all;
+};
 function* buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -931,7 +950,7 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   // (last, so nothing else changes place)
   const whaleAt = spot(7);
   for (const b of boats)
-    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b)); i++) {
+    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b) || onLane(b)); i++) {
       const c = spot(4);
       if (c) [b.cx, b.cz] = c;
       yield;
@@ -946,9 +965,23 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   }
 }
 function stepSeaLife(dt) {
+  const ours = shared.boat?.boat;
+  if (shared.afloat && !shared.afloat.includes(seaAfloat)) shared.afloat.push(seaAfloat);
+  // (made before the rowing boat's jetties were there, one may sail right before them: that one stays away)
+  if (ours && seaLife.lanes !== seaLife.boats) {
+    seaLife.boats = seaLife.lanes = seaLife.boats.filter(b => !onLane(b) || (b.f.g.visible = false));
+  }
   for (const b of seaLife.boats) {
-    b.a += b.sp * dt;
     const f = b.f;
+    // (it waits for the rowing boat to be past, rather than sail into it)
+    if (ours) {
+      const a = b.a + b.sp * 4,
+        d = Math.hypot(f.x - ours.x, f.z - ours.z),
+        then = Math.hypot(b.cx + Math.cos(a) * b.r - ours.x, b.cz + Math.sin(a) * b.r * 0.6 - ours.z),
+        go = d < 3.4 && then < d ? 0 : 1;
+      b.go = (b.go ?? 1) + (go - (b.go ?? 1)) * Math.min(1, dt * 2);
+    }
+    b.a += b.sp * dt * (b.go ?? 1);
     f.x = b.cx + Math.cos(b.a) * b.r;
     f.z = b.cz + Math.sin(b.a) * b.r * 0.6;
     f.floatY = f.y = WATER_Y - 0.12 + Math.sin(time * 1.6 + b.ph) * 0.04;
@@ -959,6 +992,12 @@ function stepSeaLife(dt) {
     q.t += dt;
     const f = q.f;
     if (q.t < 0) {
+      f.g.visible = false;
+      continue;
+    }
+    // (not up through the rowing boat)
+    if (q.t - dt < 0 && ours && Math.hypot(q.at[0] - ours.x, q.at[1] - ours.z) < 2.8) {
+      q.t = -1;
       f.g.visible = false;
       continue;
     }
@@ -989,6 +1028,7 @@ function stepSeaLife(dt) {
   const w = seaLife.whale;
   if (w) {
     w.t += dt;
+    if (w.t >= 0 && w.t - dt < 0 && ours && Math.hypot(w.x - ours.x, w.z - ours.z) < 5.5) w.t = -1;
     const f = w.f;
     if (w.t < 0) f.g.visible = false;
     else {

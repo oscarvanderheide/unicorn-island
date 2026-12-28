@@ -1074,10 +1074,14 @@ function rig(o, view, pose, f) {
     // (her knees towards us, her shins down)
     const l = o.foot - o.hem - 22,
       a = (f / ROEI) * TAU;
-    r.legs = [
-      [-9, l],
-      [9, l]
-    ];
+    // (from behind there is only the bench to see: her legs are on its other side)
+    r.legs =
+      view === 'back'
+        ? []
+        : [
+            [-9, l],
+            [9, l]
+          ];
     r.armsFront = view === 'front';
     // (her two fists one behind the other on the oar, or in her lap)
     const row = pose === 'vaar',

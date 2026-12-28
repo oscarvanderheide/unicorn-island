@@ -268,13 +268,9 @@ export default {
           }
           if (k >= 1) riseNow();
         }
-        // (from the splash until they have been to the witch, her sister goes along in the boat; from the idea until they land the
-        // film at the cliff keeps her in it)
-        S.shared.boat?.crew(
-          // (and on the first trip, to the star: she lands alone, and misses both of them. Without this line she stays at home)
-          (!risen && rising < 0 && S.quest.stage === 'baby' && S.gear.star === 'seen' && !!S.gear.oars) ||
-            (fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.())))
-        );
+        // (her sister comes along in the boat on every trip. Not while the island comes up under it: she lands there alone, and misses
+        // both of them until the fair is over. And the film at the cliff has her in its own hands)
+        S.shared.boat?.crew(rising < 0 && (!risen || fair.past('done')) && !(S.gear.sawMama && S.shared.boat.taken?.()));
         if (!risen && rising < 0) return;
         fair.step(e);
         for (const b of bars) {

@@ -105,6 +105,7 @@ export function islets(S, [bx, bz]) {
     party = 0,
     near = -1;
   const unlocked = () => !!S.gear.island && S.gear.parrotOar === 'back';
+  S.shared.afloat.push(() => (unlocked() ? spots.map(([x, z]) => ({ x, z, r: 1.5 })) : []));
   const distance = (x, z, i) => Math.hypot(x - spots[i][0], z - spots[i][1]);
   return {
     state: () => ({ visible: sea.visible, spots, open, lit, follow, party }),
@@ -197,8 +198,8 @@ export function islets(S, [bx, bz]) {
         follow = false;
         path.length = 0;
       }
-      const px = x - Math.cos(a) * 1.08,
-        pz = z + Math.sin(a) * 1.08;
+      const px = x - Math.cos(a) * 1.45,
+        pz = z + Math.sin(a) * 1.45;
       if (sail && (!path.length || Math.hypot(path[0].x - px, path[0].z - pz) > 0.13)) {
         path.unshift({ x: px, z: pz, a, time });
       }
