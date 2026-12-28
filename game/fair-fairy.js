@@ -1047,7 +1047,7 @@ export function fairy(S, fair) {
   const stop = () => {
     if (film?.name === 'samen') {
       if (S.uni) {
-        S.uni.busy = false;
+        S.uni.busy = S.uni.strolling = false;
         S.uni.lean = 0;
       }
       const z = S.zus();
@@ -1918,6 +1918,8 @@ export function fairy(S, fair) {
       q.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
       // (seen from the side: walking, her view goes by where she is going)
       if (q.walking) [q.dirX, q.dirZ] = [Math.sign(d), 0];
+      // (the stage itself says whether the unicorn's legs go: this tells it)
+      if (q === S.uni) q.strolling = q.walking;
       return !q.walking;
     };
     /** the hug, till `k` is at its end */
@@ -1973,8 +1975,8 @@ export function fairy(S, fair) {
         u.view = 'side';
         // (it waits a little to the side till it is its turn)
         const its = k >= SISTERS + 0.25 && m < BABY - 0.5;
-        // (and afterwards one small step back, to where it stays)
-        const there = to(u, girl.x + (its ? NEAR : m > 0 ? AFTERWARDS : 1.35), its ? 1.3 : m > 0 ? 0.6 : 1.6, dt);
+        // (not before the girl is there, or it went along with her; and afterwards one small step back, to where it stays)
+        const there = (near2 || k >= 0) && to(u, girl.x + (its ? NEAR : m > 0 ? AFTERWARDS : 1.35), its ? 1.3 : m > 0 ? 0.6 : 1.6, dt);
         // (the hug waits till it is there, once: what has begun is never taken back)
         if (its && !came && m > -dt) {
           waited += dt;

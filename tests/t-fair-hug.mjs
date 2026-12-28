@@ -47,12 +47,15 @@ async function hug(t, who, order) {
       await t.sleep(2500);
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&who=${who}`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
+  // (the story point keeps who is played)
+  if ((await js('__p.who()')).girl !== who) await t.ev('__p.swap()');
   await t.ev(`__p.story('The fair: surprise, two parcels')`);
   await t.sleep(2500);
   await ready();
-  console.log('who', JSON.stringify(await js('__p.who()')));
+  const played = (await js('__p.who()')).girl;
+  if (played !== who) console.log('FAIL  played is', played, 'instead of', who);
   // (and the game stands still once the hug's clock has come to __stop, for a picture of just that moment)
   await t.ev(`(() => {
     const raf = window.requestAnimationFrame.bind(window), slow = ${+process.env.SLOW || 0};
