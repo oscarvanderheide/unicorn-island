@@ -66,7 +66,7 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 @keyframes skynudge{0%,100%{transform:scale(1);box-shadow:0 2px 0 #b9a888,0 0 0 0 rgba(255,200,90,.9)}20%{transform:scale(1.28) rotate(-14deg)}35%{transform:scale(1.28) rotate(14deg)}50%{transform:scale(1.2) rotate(-6deg)}65%{transform:scale(1.1);box-shadow:0 2px 0 #b9a888,0 0 0 22px rgba(255,200,90,0)}}
 .flycoin{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;transition:left .7s cubic-bezier(.4,0,.6,1),top .7s cubic-bezier(.3,-.4,.6,1),transform .7s}   /* (an svg does not hide by the hidden attribute alone: the moon hung under the sun) */
 /* the opening (below and paper.js): the title from the first paint with three bouncing dots under it while it loads, then the saves to pick from */
-#opening{position:fixed;inset:0;z-index:30;overflow:hidden;background:#2c3b45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,5vh,34px);transition:background-color 1.2s ease,opacity .5s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease}
+#opening{position:fixed;inset:0;z-index:30;background:#2c3b45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,5vh,34px);transition:background-color 1.2s ease,opacity .5s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease}
 #opening.ready{background-color:rgba(26,32,46,.5)}
 #opening.gone{opacity:0;pointer-events:none}
 #opening.picking{-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
@@ -76,21 +76,17 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 #opening.mirror .op-title,#opening.mirror .op-picks{opacity:0;pointer-events:none}
 .op-picks .savecol{gap:20px}
 .op-picks .savebin{width:44px;height:44px}
-.op-dots{position:absolute;top:80%;display:flex;gap:16px}
+.op-dots{display:flex;gap:16px}
 .op-dots i{width:20px;height:20px;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:opdot 1.1s ease-in-out infinite}
 .op-dots i:nth-child(1){background:#f4a6c4}
 .op-dots i:nth-child(2){background:#f2c65c;animation-delay:-.95s}
 .op-dots i:nth-child(3){background:#9ed9cf;animation-delay:-.8s}
 @keyframes opdot{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-18px)}}
 #opening.ready .op-dots{display:none}
-/* the letters fold themselves from strips of paper (title.js): --e is a hundredth of a letter's height */
-.op-title{--e:min(.088vw,.3vh);display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--e)*26) calc(var(--e)*48);perspective:900px}
-@media (max-aspect-ratio:1/1){.op-title{--e:min(.172vw,.16vh)}}
-.op-word{display:flex;gap:calc(var(--e)*10);transform-style:preserve-3d}
-.op-title i{display:block;transform-style:preserve-3d}
-.fo-l{position:relative;height:calc(var(--e)*100)}
-.fo-g{position:absolute;left:0;top:0;width:100%;height:100%}
-.op-title .fo-f{position:absolute;transform-style:flat;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.op-title{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .32em;font:900 clamp(38px,min(10vw,17vh),96px)/1.05 ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito',system-ui,sans-serif;white-space:nowrap}
+.op-word{display:inline-flex}
+.op-title span span{display:inline-block;transform:rotate(var(--r));animation:oppop .55s cubic-bezier(.3,1.6,.5,1) both;
+  text-shadow:3px 0 0 #fcf8f1,-3px 0 0 #fcf8f1,0 3px 0 #fcf8f1,0 -3px 0 #fcf8f1,2px 2px 0 #fcf8f1,-2px 2px 0 #fcf8f1,2px -2px 0 #fcf8f1,-2px -2px 0 #fcf8f1,0 6px 0 #d8ccb4,0 9px 14px rgba(0,0,0,.4)}
 @keyframes oppop{0%{transform:translateY(30px) scale(.2) rotate(0);opacity:0}100%{transform:rotate(var(--r));opacity:1}}
 .op-picks{display:flex;gap:clamp(12px,3vw,28px);align-items:center}
 .op-picks .savecard{width:clamp(92px,17vw,160px);height:clamp(104px,40vh,190px);animation:oppop .5s cubic-bezier(.3,1.6,.5,1) both}
@@ -110,17 +106,49 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
   q.delete('load'); q.delete('test'); q.set('dev', ''); history.replaceState(null, '', location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1')); })();
 </script>
 <script>if (/[?&](set|test|dev)\b/.test(location.search)) document.getElementById('opening').remove();   // (the opening only when the game itself starts: never for a test or a set opened on its own)</script>
-<script src="./title.js"></script>
 <script>
-/* the title from the very first paint, while the game itself still comes and is built: strips of paper that fold themselves into
-   its letters over the dark, the dots bouncing on under them, and paper.js brings the cards once the world is there
-   (openingTitle). Not when a restart goes straight in or straight to the cards (sessionStorage 'eh-paper-go') */
+/* the title from the very first paint, while the game itself still comes and is built (Oscar, 2026-12-02: "title first"):
+   its letters pop up one by one over the dark, the dots bounce on under it, and paper.js brings the cards once the world
+   is there (openingTitle). Not when a restart goes straight in or straight to the cards (sessionStorage 'eh-paper-go') */
 (() => {
   const op = document.getElementById('opening');
   let go = null;
   try { go = sessionStorage.getItem('eh-paper-go'); } catch (e) { }
   if (!op || go) return;
-  op.dataset.folded = foldTitle(op).seconds * 1000;
+  const h = document.createElement('div'), cols = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#e98f8f'];
+  h.className = 'op-title';
+  let k = 0;
+  for (const word of 'Unicorn Island'.split(' ')) {
+    const wd = document.createElement('span');
+    wd.className = 'op-word';
+    for (const ch of word) {
+      const l = document.createElement('span');
+      l.textContent = ch;
+      l.style.color = cols[k % cols.length];
+      const turn = (k % 2 ? 4 : -4) * (0.5 + ((k * 7) % 5) / 5) + 'deg',
+        wait = 0.15 + k * 0.07;
+      l.style.setProperty('--r', turn);
+      // (its wait is part of its movement, so every letter is handed over at the first paint and runs by itself. With a delay
+      // Safari starts each letter from the page, and the page is busy building the world: they stuck halfway the title)
+      if (l.animate) {
+        const low = { transform: 'translateY(30px) scale(.2) rotate(0deg)', opacity: 0 };
+        l.style.animation = 'none';
+        l.style.willChange = 'transform,opacity';
+        l.animate(
+          [
+            { ...low, offset: 0 },
+            { ...low, offset: wait / (wait + 0.55), easing: 'cubic-bezier(.3,1.6,.5,1)' },
+            { transform: 'translateY(0px) scale(1) rotate(' + turn + ')', opacity: 1, offset: 1 }
+          ],
+          { duration: (wait + 0.55) * 1000, fill: 'both' }
+        );
+      } else l.style.animationDelay = wait + 's';
+      wd.appendChild(l);
+      k++;
+    }
+    h.appendChild(wd);
+  }
+  op.insertBefore(h, op.firstChild);
   op.dataset.title = performance.now();
 })();
 </script>

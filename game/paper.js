@@ -9098,10 +9098,10 @@ if (TESTING && SAVED && SAVED.after) {
    its done loading ... show unicorn island in an appropriate font. then a save file selector appears (or just new game
    when there is no save). the new game should start with the character personalization menu. then when done the
    sleeping scene starts. take some more time before the dreaming of the egg starts".
-   index.html shows #opening from the first paint: the game's dark blue, strips of paper folding into the title's letters (title.js) and three
+   index.html shows #opening from the first paint: the game's dark blue, the title's letters popping up one by one and three
    bouncing paper dots under it while the game comes and the world is built (Oscar, 2026-12-02: "title first"; it was dots
-   first, the title once built). Then the dark thins to show the room behind and the picker comes, once the letters
-   are folded: the three
+   first, the title once built). Then the dark thins to show the room behind and the picker comes, at least 1.5 seconds
+   after the title began: the three
    save cards as in the save book (a tap plays one), or with no save at all one big play button. A new game opens the
    mirror (her look) first, over the dark before anything of the game shows (Oscar: "the character selection should be
    shown before the actual game starts with the girls in bed"); when it closes the dark lifts off the girls asleep in
@@ -9196,13 +9196,8 @@ function openingPicks() {
       );
       row.appendChild(colEl);
     });
-  // (the title makes room for them: it glides up, no jump)
-  const title = opening.querySelector('.op-title'),
-    was = title.getBoundingClientRect().top;
   opening.appendChild(row);
   opening.classList.add('picking');
-  const dy = was - title.getBoundingClientRect().top;
-  if (dy && title.animate) title.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' });
 }
 /** a bin button that throws away when held for 1.3 seconds (it shakes and goes red while held); hidden when there is no game */
 function holdBin(sv, n, gone) {
@@ -9229,8 +9224,32 @@ function holdBin(sv, n, gone) {
 }
 function openingTitle() {
   opening.classList.add('ready');
-  // the title is up already (index.html puts it there at the first paint): the cards once its letters are folded
-  setTimeout(openingPicks, Math.max(0, +opening.dataset.title + +opening.dataset.folded + 150 - performance.now()));
+  // the title is up already (index.html puts it there at the first paint): the cards a while after it began, as ever
+  const up = opening.querySelector('.op-title');
+  if (up) {
+    setTimeout(openingPicks, Math.max(0, +opening.dataset.title + 1500 - performance.now()));
+    return;
+  }
+  const h = document.createElement('div');
+  h.className = 'op-title';
+  const cols = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#e98f8f'];
+  let k = 0;
+  'Unicorn Island'.split(' ').forEach((word, w) => {
+    const wd = document.createElement('span');
+    wd.className = 'op-word';
+    for (const ch of word) {
+      const l = document.createElement('span');
+      l.textContent = ch;
+      l.style.color = cols[k % cols.length];
+      l.style.setProperty('--r', (k % 2 ? 4 : -4) * (0.5 + ((k * 7) % 5) / 5) + 'deg');
+      l.style.animationDelay = 0.15 + k * 0.07 + 's';
+      wd.appendChild(l);
+      k++;
+    }
+    h.appendChild(wd);
+  });
+  opening.appendChild(h);
+  setTimeout(openingPicks, 1500);
 }
 if (opening && opening.isConnected && STORY && !TESTING) {
   addEventListener('keydown', blockKeys, true);
