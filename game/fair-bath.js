@@ -2,7 +2,7 @@
 // loose balls, with a soft cushion round it.
 //   walking   she hops over the cushion and sinks in up to her chest. She goes slowly, the balls press against her, well up before
 //             her and flow back behind her
-//   a tap     in the balls is a place to go, as on the lawn: she wades there
+//   a tap     in the balls is a place to go, and every time she goes there another way: fair-bath-moves.js
 //   the steps  three soft steps where the path runs up to the pit, bent like its cushion: a tap (or walking on against the lowest), and she goes
 //             to their foot, hops up them block by block, and jumps off the highest into the balls. She goes right under, balls fly up and come
 //             down round her, and up she comes. Her sister waits on the path, and then comes up them after her. Nobody walks through them
@@ -15,6 +15,7 @@
 // `pit` at the end. Heights here are measured from the lawn.
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { SPOTS } from './fair.js';
+import { bathMoves } from './fair-bath-moves.js';
 import { run } from './sister.js';
 
 const TAU = Math.PI * 2,
@@ -165,7 +166,7 @@ export function bath(S, fair) {
     ins = new Uint8Array(N).fill(1),
     // for how long it has lain still
     still = new Float32Array(N),
-    // 0 loose, 1 on its way into the trunk, 2 inside it, 3 on the horn
+    // 0 loose, 1 on its way into the trunk, 2 inside it, 3 on the horn, 4 in somebody's hands
     kept = new Uint8Array(N),
     from = new Float32Array(N * 3),
     kt = new Float32Array(N),
@@ -289,11 +290,14 @@ export function bath(S, fair) {
       b = open[c + e] ? fill[c + e] : here;
     return a - b;
   };
+  // (`flung`: for so long what goes up may fly; `wild`: and over the cushion too)
   let clack = 0,
+    wild = 0,
     flung = 0;
   const roll = (feet, dt) => {
     let most = 0;
     flung -= dt;
+    wild -= dt;
     O.set(P);
     pour();
     for (let i = 0; i < N; i++) {
@@ -340,7 +344,7 @@ export function bath(S, fair) {
           low = FLOOR + R;
           if (k > edge) {
             // (only what somebody threw goes over the cushion)
-            if (flung > 0 && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
+            if (wild > 0 && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
             else {
               P[a] *= edge / k;
               P[a + 2] *= edge / k;
@@ -435,6 +439,7 @@ export function bath(S, fair) {
   const splash = (x, z, big = 1) => {
     busy = 4;
     if (big > 0.4) flung = 1;
+    if (big > 0.6) wild = 1;
     for (let i = 0; i < N; i++) {
       const a = i * 3,
         dx = P[a] - x,
@@ -454,6 +459,20 @@ export function bath(S, fair) {
     sfx.pop();
   };
 
+  /** the ones on top round (x, z) hop up a little: something goes by there */
+  const stir = (x, z, k) => {
+    busy = Math.max(busy, 2);
+    flung = Math.max(flung, 0.2);
+    for (let i = 0; i < N; i++) {
+      const a = i * 3;
+      if (kept[i] || !ins[i] || P[a + 1] < -0.2 || Math.hypot(P[a] - x, P[a + 2] - z) > 0.5) continue;
+      const u = (HOME[i].u * 7.3) % 1;
+      still[i] = 0;
+      V[a] += (HOME[i].u - 0.5) * 2.4 * k;
+      V[a + 1] = Math.max(V[a + 1], (3 + 4 * u) * k);
+    }
+  };
+
   /* ---------------- how deep everybody has sunk in ---------------- */
   const was = new Map();
   let near = [],
@@ -466,6 +485,43 @@ export function bath(S, fair) {
     if (w) w.s = s;
     f.sink = s;
   };
+
+  /* ---------------- how they go about in it ---------------- */
+  const moves = bathMoves(S, {
+    mid: [wx, wz],
+    far,
+    R,
+    WADE,
+    deep,
+    splash,
+    stir,
+    // (one from the top, close to (x, z))
+    grab(x, z) {
+      let best = -1,
+        d0 = 1;
+      for (let i = 0; i < N; i++) {
+        const d = Math.hypot(P[i * 3] - x, P[i * 3 + 2] - z) - P[i * 3 + 1] * 0.6;
+        if (!kept[i] && ins[i] && d < d0) [best, d0] = [i, d];
+      }
+      if (best >= 0) kept[best] = 4;
+      return best;
+    },
+    keep(i, x, y, z) {
+      busy = Math.max(busy, 1);
+      // (it comes to her hands, it is not there at once)
+      const k = 0.35;
+      for (const [e, v] of [x, y, z].entries()) P[i * 3 + e] += (v - P[i * 3 + e]) * (Math.abs(v - P[i * 3 + e]) < 0.12 ? 1 : k);
+    },
+    let(i, v) {
+      kept[i] = 0;
+      still[i] = 0;
+      ins[i] = far(P[i * 3], P[i * 3 + 2]) < 1 ? 1 : 0;
+      V.set(v, i * 3);
+      flung = Math.max(flung, v[1] > 1 ? 0.8 : 0);
+      busy = Math.max(busy, 3);
+    }
+  });
+  let ready = false;
 
   /* ---------------- a tap on the soft blocks: up them and into the balls, and her sister after her ---------------- */
   // (`h`: how high she stands when she jumps)
@@ -736,9 +792,17 @@ export function bath(S, fair) {
     step(dt) {
       const white = fair.white();
       colour(!white);
+      if (S.where() !== 'regenboog') for (const f of [girl, S.zus()]) f && moves.step(f, dt, false);
       if (S.where() !== 'regenboog' || !dt) return;
+      if (!ready && !white && Math.hypot(girl.x - wx, girl.z - wz) < 9) {
+        ready = true;
+        moves.ready([girl, S.zus()].filter(Boolean));
+      }
       const feet = [],
-        jumping = S.playing()?.name === 'ballenbak';
+        jumping = S.playing()?.name === 'ballenbak',
+        plays = !white && !S.playing() && !S.riding();
+      let pace = WADE;
+      if (plays) moves.answer(dt);
       for (const f of [girl, S.uni, S.zus()?.out && S.zus()]) {
         if (!f) continue;
         const x = f.x - wx,
@@ -747,14 +811,21 @@ export function bath(S, fair) {
           old = was.get(f),
           gone = f.away || Math.abs(f.y || 0) > 0.35 || k > 1.6;
         if (gone) {
+          if (f !== S.uni) moves.step(f, dt, false);
+          f.wade = undefined;
           if (old?.s) f.sink = 0;
           was.delete(f);
           continue;
         }
         const now = { x, z, k, s: old?.s || 0 };
         was.set(f, now);
-        const inn = k < 1;
-        if (!jumping) {
+        const inn = k < 1,
+          does = f !== S.uni && moves.busy(f),
+          m = f === S.uni ? null : moves.step(f, dt, inn && plays);
+        if (m || does) now.s = f.sink;
+        if (f === girl && m) pace = m.pace;
+        if (f !== girl) f.wade = inn ? 2.3 * (m ? m.pace : 0.8) : undefined;
+        if (!jumping && !m) {
           // (over the cushion with a hop, and down she goes; out of it with a larger one)
           if (old && old.k > 1.02 && k <= 1.02 && !(f.lift > 0.05)) {
             f.hopV = 1.9;
@@ -771,12 +842,13 @@ export function bath(S, fair) {
         if (old) {
           const u = (x - old.x) / dt,
             w = (z - old.z) / dt;
-          feet.push({ x, z, y: Math.max(0, f.lift || 0) - now.s, tall: f === S.uni ? 0.8 : 1.15, u, w, v: Math.min(6, Math.hypot(u, w)), in: inn, f });
+          if (m?.long) feet.push({ x: x - m.ux * m.long, z: z - m.uz * m.long, y: -0.4, tall: 0.7, u, w, v: 0, in: inn, f });
+          feet.push({ x, z, y: (m ? f.lift : Math.max(0, f.lift || 0)) - now.s, tall: f === S.uni ? 0.8 : 1.15, u, w, v: Math.min(6, Math.hypot(u, w)), in: inn, f });
         }
       }
       near = feet;
       const inside = feet.some(f => f.in);
-      if (!jumping && !S.playing() && feet.some(f => f.in && f.f === girl)) S.slow(WADE);
+      if (!jumping && !S.playing() && feet.some(f => f.in && f.f === girl)) S.slow(pace);
       if (inside || feet.some(f => f.v > 0.1)) busy = Math.max(busy, 1.5);
       if (!white) onHorn(dt, S.uni && !S.uni.away ? S.uni : null, feet.find(f => f.in && f.f === S.uni));
       if (!hold && Math.hypot(girl.x - wx, girl.z - wz) > 17) tidy();
@@ -808,7 +880,7 @@ export function bath(S, fair) {
     },
     /** for whoever plays along: in the pit's own measure, from its middle */
     pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: is => (hold = is) },
-    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length }), jump } },
+    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state() }), jump, only: moves.only } },
     spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.9)[0], 0.7, bz + step(0.9)[1]] }
   };
 }

@@ -1,6 +1,10 @@
 // The ball bath in the fair's garden (game/fair-bath.js), as strips of pictures by the game's own clock.
 //   ONLY=steps SPEED=1 node cdp.mjs tests/t-fair-bath.mjs    up the soft steps and into the balls, both girls, with the unicorn; and pushed
 //                                                            against the steps from every side: nobody gets into them
+//   ONLY=moves WAYS=hop,crawl,back SPEED=1 node cdp.mjs tests/t-fair-bath.mjs    a strip of each way she goes about in the balls,
+//                                                            to the left and to the right (without WAYS: all six)
+//                                                            (CLOSE=1: close up, for what she has in her hands)
+//   ONLY=taps node cdp.mjs tests/t-fair-bath.mjs             taps as they come, also in the middle of one and out of the pit again
 //   KID=fenna: she plays instead of her sister
 import { film } from './film.mjs';
 export default async function (t) {
@@ -72,5 +76,41 @@ export default async function (t) {
       say(!Object.keys(inn).length, n, 'she got to', JSON.stringify(p), 'in the steps:', JSON.stringify(inn));
     }
     await t.shot('tmp-shots/bath-round.png');
+  }
+  if (only === 'moves') {
+    await put(-33.4, 23);
+    await t.sleep(1500);
+    let left = true;
+    // (the first tap only wakes her: a throw is never the first)
+    for (const w of (process.env.WAYS || 'hop,crawl,back,roll,dive,throw').split(',')) {
+      const to = left ? -29.7 : -33.5;
+      await t.ev(`__p.toyDo('ballenbak', 'only', ${JSON.stringify(w)})`);
+      const reel = await film(t, { every: 0.12, n: 28, crop: process.env.CLOSE ? [230, 90, 220, 130] : [120, 60, 480, 190], cols: 4, scale: process.env.CLOSE ? 2 : 0.95, info: "JSON.stringify(__p.toy('ballenbak').moves).replaceAll('\"', '')" });
+      await tap(to, 0.05, 23.1);
+      await reel.save(`tmp-shots/bath-${w}-${kid}.jpg`);
+      await until(async () => !(await toy()).moves.length, 6);
+      const p = await at();
+      say(w === 'throw' || Math.hypot(p[0] - to, p[1] - 23.1) < 0.7, w, 'she is at', JSON.stringify(p), 'for', to);
+      if (w !== 'throw') left = !left;
+      await t.sleep(700);
+    }
+  }
+  if (only === 'taps') {
+    await put(-33.4, 23);
+    const seen = new Set();
+    for (const [x, z, wait] of [[-29.8, 23.2, 3500], [-33, 22.4, 700], [-31, 24.4, 700], [-33.6, 23.4, 4000], [-31.4, 21.6, 3500], [-31.6, 24.6, 3500], [-29.6, 23, 3500], [-33.4, 23, 3500], [-29.8, 24, 3500], [-33, 23.6, 3500]]) {
+      await tap(x, 0.05, z);
+      for (let i = 0; i < wait / 250; i++) {
+        for (const [, w] of (await toy()).moves) seen.add(w);
+        await t.sleep(250);
+      }
+    }
+    console.log('     ways seen:', [...seen].join(' '));
+    say(seen.size >= 5, 'nearly every way came by');
+    await tap(-31.6, 0, 26.6);
+    say(await until(async () => (await at())[1] > 26, 9), 'and out of it again', JSON.stringify(await at()));
+    const g = await js('(f => ({ lift: f.lift, lean: f.lean, sink: f.sink, pivot: f.pivot, acting: !!f.acting }))(__p.dbg.figures.find(f => f.kid === __p.who().girl))');
+    say(!g.lift && !g.lean && !g.sink && !g.pivot && !g.acting, 'she stands on her feet', JSON.stringify(g));
+    await t.shot('tmp-shots/bath-out.png');
   }
 }

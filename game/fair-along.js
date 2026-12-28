@@ -121,7 +121,8 @@ export function along(S, fair) {
             return;
           }
           if (fromUni(z.x, z.z) > 1.2) pause = 0;
-          trots = !run(z, x, y, dt, 3.2);
+          // (`wade`: how fast she gets on among the balls, fair-bath.js)
+          trots = !run(z, x, y, dt, z.wade ?? 3.2);
         };
       // at the station not before the boat: a tap on it would be for her
       const [bx, bz] = S.at([SPOTS.platform[0] + 2.4, SPOTS.platform[1] + 0.3]);
@@ -146,8 +147,15 @@ export function along(S, fair) {
         else z.walking = trots = false;
         return;
       }
+      // (among the balls she watches first, and comes when the girl is there: two at once ran through each other)
+      if (z.wade !== undefined && !trots) {
+        z.walking = false;
+        if (girl.walking || girl.acting || (gap > 0.75 && gap < 1.7)) return;
+        const best = nearest(z, u, spots, fits);
+        if (best >= 0) slot = best;
+      }
       const [tx, tz] = spots[slot];
-      if (trots || Math.hypot(z.x - tx, z.z - tz) > 0.9) go(tx, tz);
+      if (trots || Math.hypot(z.x - tx, z.z - tz) > (z.wade !== undefined ? 0.3 : 0.9)) go(tx, tz);
       else z.walking = false;
     }
   };

@@ -1,5 +1,5 @@
 // The fair's square, step by step, in pictures: the fairy at work, her asking, the giving, black, the surprise, the parcels.
-//   ONLY=ask|give|party|white|gay|play|lawn|cups|guests node cdp.mjs tests/t-fair-square.mjs
+//   ONLY=ask|give|party|white|gay|lawn|cups|guests node cdp.mjs tests/t-fair-square.mjs      (the ball bath: t-fair-bath.mjs)
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -226,51 +226,6 @@ export default async function (t) {
       JSON.stringify(home.kar.at)
     );
     await shot('9-after');
-  }
-  // the ball bath in the garden (the gumballs: t-fair-townhall.mjs ONLY=gum)
-  if (only === 'play') {
-    await story('The fair: together again');
-    await t.sleep(1500);
-    const toy = () => js(`__p.toy('ballenbak')`);
-    await t.ev(`__p.placeAt(${o[0] - 28.6}, ${o[1] + 24.6})`);
-    await t.sleep(2200);
-    // (they look up at the star first)
-    await until(async () => !(await js('__p.info()')).playing, 40);
-    await t.sleep(2000);
-    await shot('p2-bath');
-    // a tap in the balls is a place to go; the highest soft block is what makes them jump
-    const at = async () => (await js('__p.info()')).girl.slice(0, 2).map((v, i) => +(v - o[i]).toFixed(1));
-    for (const [n, x, z] of [
-      ['in', -31.6, 23.6],
-      ['west', -33.6, 22.6],
-      ['east', -30, 23.8]
-    ]) {
-      await tap(x, 0, z);
-      // (she wades slowly)
-      const t0 = Date.now(),
-        there = await until(async () => {
-          const [a, b] = await at();
-          return Math.hypot(a - x, b - z) < 0.6;
-        }, 7),
-        [a, b] = await at();
-      console.log(((Date.now() - t0) / 1000).toFixed(1), 's');
-      console.log(there && !(await toy()).jumps ? 'ok   ' : 'FAIL ', 'she wades to', n, a, b, 'for', x, z);
-    }
-    await shot('p2-wade');
-    await tap(-27.4, 0.7, 23.4);
-    await until(async () => (await js('__p.info()')).playing, 6);
-    for (let i = 0; i < 12; i++) {
-      await shot('p3-jump' + String(i).padStart(2, '0'));
-      await t.sleep(90);
-    }
-    await until(async () => !(await js('__p.info()')).playing, 10);
-    console.log(
-      (await toy()).jumps === 1 ? 'ok   ' : 'FAIL ',
-      'one tap on the highest soft block, one jump; she is at',
-      JSON.stringify(await at())
-    );
-    await shot('p4-after');
-    console.log(JSON.stringify(await toy()));
   }
   // the street: seen from everywhere she comes, white and in colour, and walked through both gates by finger
   if (only === 'white' || only === 'gay') {
