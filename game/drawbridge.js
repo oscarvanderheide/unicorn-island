@@ -4,7 +4,8 @@
 //   before the hut   a tap on the keeper, the winch or the bridge: she walks over and thinks of the egg from the dream; the
 //                    keeper scratches their head and thinks of the purple hut (S.gear.sawCave comes from set-kat.js)
 //   after it         she thinks of the cave; the keeper is glad and makes room at the winch. A tap or a held finger turns the
-//                    wheel, the planks come down as far as she turns it, and stay where they are when she lets go
+//                    wheel, the planks come down as far as she turns it, and stay where they are when she lets go. A tap on
+//                    the winch turns it; a tap anywhere else, on her too, lets go and is an ordinary tap
 //   her own toy  once it is down for the story she may turn the wheel whenever she likes, both ways (Oscar, 2026-12-23: "we
 //                should also be able to raise the bridge again ourselves"): a finger on the wheel turns it round, clockwise
 //                down, the other way up; a tap or a held finger or key goes on the way it was going, and back again from
@@ -229,13 +230,19 @@ export function drawbridge(S, o) {
       range: 7
     },
     step: (dt, p) => (free ? stepFree(dt, p) : stepCrank(dt, p)),
-    /** a finger on the wheel takes hold of it */
+    /** a finger on the winch takes hold of its wheel */
     touch: (far, cx, cy) => {
-      if (mode !== 'crank') return false;
-      const a = onWheel(cx, cy);
-      if (!a || a[1] > 0.72) return false;
+      const a = mode === 'crank' && onWinch(cx, cy);
+      if (!a) return false;
       grip = { a: a[0], sum: 0 };
       return turnIt;
+    },
+    /** a tap anywhere else, on her too: she lets go, and it is an ordinary tap */
+    past: (cx, cy) => {
+      if (mode !== 'crank' || onWinch(cx, cy)) return;
+      letGo();
+      // (on the raised bridge or the keeper that same tap would put her straight back at the winch)
+      letGoAt = performance.now();
     }
   };
   const ASK = S.at([kx + 1.0, kz + 0.2]),
@@ -311,6 +318,14 @@ export function drawbridge(S, o) {
       const p = S.fingerAt(cx, cy, hub);
       return p && [Math.atan2(p.y - hub.y, p.x - hub.x), Math.hypot(p.x - hub.x, p.y - hub.y)];
     };
+  /** the finger on the wheel or its foot (not as far as where she stands): as onWheel says it, else null */
+  const onWinch = (cx, cy) => {
+    const a = onWheel(cx, cy);
+    if (!a) return null;
+    const dx = Math.cos(a[0]) * a[1],
+      dy = Math.sin(a[0]) * a[1];
+    return a[1] < 0.62 || (Math.abs(dx) < 0.55 && dy < 0 && dy > -0.85) ? a : null;
+  };
   const turnIt = {
     move(cx, cy) {
       const q = grip && onWheel(cx, cy);
@@ -492,8 +507,9 @@ export function drawbridge(S, o) {
       S.coins.reward('brug', girl.x, 1, girl.z);
     }
   };
+  let letGoAt = -1e9;
   const ask = () => {
-    if (S.playing() || mode) return;
+    if (S.playing() || mode || performance.now() - letGoAt < 80) return;
     if (!shut() && raised) return toWinch();
     if (!shut()) {
       // (open: the keeper waves)
@@ -516,7 +532,8 @@ export function drawbridge(S, o) {
     );
   };
   man.onTap = ask;
-  const atWheel = () => (shut() ? ask() : S.playing() || mode ? null : toWinch());
+  const atWheel = () =>
+    shut() ? ask() : S.playing() || mode || performance.now() - letGoAt < 80 ? null : toWinch();
   // (the whole winch takes the tap, its foot and the gap between the legs too: a finger that missed the wheel's rim there
   // was a tap on the ground behind it, and she walked round to the back of it)
   const whole = new THREE.Mesh(new THREE.BoxGeometry(1.04, 1.24, 0.4), new THREE.MeshBasicMaterial({ visible: false }));

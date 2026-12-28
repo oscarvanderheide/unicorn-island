@@ -68,7 +68,7 @@ export default async function (t) {
     if ((await toy()).mode !== 'crank') return;
     await t.sleep(1500);
     for (let i = 0; i < 3; i++) {
-      await t.click(desk ? 545 : 375, desk ? 380 : 160);
+      await t.click(...(await t.ev(`__p.point(...__p.toy('ophaalbrug').hub)`)));
       await t.sleep(1300);
     }
     const half = (await toy()).down;
@@ -130,6 +130,23 @@ export default async function (t) {
     await shot('a2-up');
     ok(await until(async () => !(await toy()).mode), 'she is free by herself');
     ok((await toy()).raised, 'and it stays up');
+    // a tap anywhere but on the winch: she lets go, and is not put straight back at it
+    for (const [what, x, y, z] of [['the lawn', 10.6, 0, -9], ['her', 7.18, 0.9, -9.58], ['the raised bridge', 10.2, 1.6, -12.9], ['the keeper', 8.95, 0.9, -9.55]]) {
+      await t.ev('__p.placeAt(9.6, -8.6)');
+      await t.sleep(2500);
+      await tapWheel();
+      await until(async () => (await toy()).mode === 'crank');
+      await t.sleep(800);
+      await t.click(...(await at(x, y, z)));
+      await t.sleep(1500);
+      ok(!(await toy()).mode, 'a tap on ' + what + ': she lets go');
+    }
+    await tapWheel();
+    await until(async () => (await toy()).mode === 'crank');
+    await key('keyDown', 'ArrowUp');
+    await until(async () => (await toy()).down === 0);
+    await key('keyUp', 'ArrowUp');
+    await until(async () => !(await toy()).mode);
     await t.ev('__p.placeAt(10.2, -10.6)');
     await t.sleep(600);
     await key('keyDown', 'ArrowUp');

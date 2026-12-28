@@ -7413,6 +7413,8 @@ canvas.addEventListener('pointerdown', e => {
   if (dragging) return;
   audio();
   canvas.setPointerCapture(e.pointerId);
+  // (a toy may let her go for a tap that is not meant for it: that tap is then an ordinary one, the drawbridge's winch)
+  playing?.past?.(e.clientX, e.clientY);
   if (playing) {
     // while she plays the finger belongs to the toy: on her it lets go, beside her it pushes that way
     if (playing.lets) {

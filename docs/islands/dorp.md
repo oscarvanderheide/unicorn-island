@@ -30,7 +30,7 @@ Bubble = what is in the thought bubble.
    - At the drawbridge to the forest it stands up. *Bubble, she: the egg. Bubble, the keeper: the purple hut.*
 3. **The fortune teller's hut.** Tap the cat, the ball or the table. *One bubble over both sisters: the egg by night.* The
    ball shows the cave in the forest.
-4. **The drawbridge.** *Bubble, she: the cave.* The keeper lets her turn the wheel: three turns and the planks are down. On to
+4. **The drawbridge.** *Bubble, she: the cave.* The keeper lets her turn the wheel: three turns and the planks are down. A tap on the winch turns it, a tap anywhere else lets go. On to
    [the forest](bos.md).
 5. **The giant pumpkin** blocks the bridge to the meadow. A tap: she thinks. *Bubble before she knows the witch: only "..."
    and a hand under her chin. After: the potion.*
