@@ -9098,9 +9098,9 @@ if (TESTING && SAVED && SAVED.after) {
    its done loading ... show unicorn island in an appropriate font. then a save file selector appears (or just new game
    when there is no save). the new game should start with the character personalization menu. then when done the
    sleeping scene starts. take some more time before the dreaming of the egg starts".
-   index.html shows #opening from the first paint: the game's dark blue, strips of paper folding into the title's letters
-   (title.js) and the egg rocking in its nest under them while the game comes and the world is built (the title comes first).
-   Then the dark thins to show the room behind and the picker comes, once the letters
+   index.html shows #opening from the first paint: the game's dark blue, strips of paper folding into the title's letters (title.js) and three
+   bouncing paper dots under it while the game comes and the world is built (Oscar, 2026-12-02: "title first"; it was dots
+   first, the title once built). Then the dark thins to show the room behind and the picker comes, once the letters
    are folded: the three
    save cards as in the save book (a tap plays one), or with no save at all one big play button. A new game opens the
    mirror (her look) first, over the dark before anything of the game shows (Oscar: "the character selection should be
