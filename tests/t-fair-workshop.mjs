@@ -89,7 +89,7 @@ export default async function (t) {
     await shot('barn');
     // (the buckets, one by one)
     for (let i = 0; i < 8; i++) {
-      const q = await screen(9.54 + 0.765 * ((i % 4) + 0.5), i < 4 ? 2.1 : 1.1, i < 4 ? 9.02 : 9.32);
+      const q = await screen(9.5 + 0.675 * ((i % 4) + 0.5), i < 4 ? 2.1 : 1.1, i < 4 ? 9.02 : 9.32);
       await t.click(q[0], q[1]);
       await t.sleep(60);
       ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'bucket ' + i + ' pours');

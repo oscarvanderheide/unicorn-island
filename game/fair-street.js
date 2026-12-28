@@ -1094,7 +1094,8 @@ export function street(S, fair) {
       // all the way through the thin alley, from wherever in it she is
       const [x, z, r] = gate,
         out = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
-        all = [out(2.1), out(0.95), out(-0.9), ...LANE, [BARNDOOR.x, BARNDOOR.z], far],
+        // (out as far as the open square, where the picture is wide again)
+        all = [out(2.6), out(0.95), out(-0.9), ...LANE, [BARNDOOR.x, BARNDOOR.z], far],
         [ox, oz] = S.at([0, 0]),
         gx = S.girl.x - ox,
         gz = S.girl.z - oz,
@@ -1150,7 +1151,7 @@ export function street(S, fair) {
     work: [ARCH.work, [BARNDOOR.x + 0.4, BARNDOOR.z + 1.5], 'stage']
   };
   // (the workshop's door has it: fair-barn.js)
-  fair.parts.gateway = () => through(ARCH.work, GATE.work[1]);
+  fair.parts.gateway = to => through(ARCH.work, GATE.work[1], to);
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
     S.tap(hinge, () => (fair.gate('bridge') ? through(...GATE.garden) && undefined : sfx.knock()), 'tuinhek');

@@ -1166,9 +1166,12 @@ export function workshop(S, fair) {
 
   // the wall round the door, and the one along the alley: a tap on it, or behind it, is for the door too
   S.groundTap((x, z) => {
-    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < LINES.fronts.x || girl.z - oz < BARNDOOR.z || girl.z - oz > LINES.wall.z - 1) return false;
+    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < LINES.fronts.x || girl.z - oz > LINES.wall.z - 1) return false;
+    // (in the corner behind the doorway, on her way out: one more tap at the edge does not send her back in)
+    const corner = girl.z - oz < BARNDOOR.z;
+    if (corner && x - ox > LINES.fronts.x + 0.6) return false;
     if (z - oz < 4 || z - oz > LINES.wall.z - 1 || (x - ox > LINES.fronts.x + 0.3 && (x - ox > BARNDOOR.x + 1.6 || z - oz > BARNDOOR.z + 0.35))) return false;
-    fair.parts.gateway?.();
+    fair.parts.gateway?.(corner ? 'out' : undefined);
     return true;
   });
 

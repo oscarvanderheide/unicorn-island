@@ -40,7 +40,7 @@ const NEAR = -0.5,
   // what the pictures of the garden have in common
   GARDEN = { lag: 0.7, tall: 9, riseTall: 0.45, fy: 1, near: NEAR, dof: 0.5, range: 4.5, pad: 0.2 };
 /** the street's own picture */
-const GATE = [1.6, 15.4, 4.3, 19.7]; // before the workshop's gate, and in it
+const GATE = [2.2, 15.4, 4.3, 19.7]; // before the workshop's gate, and in it
 const SQUARE = {
   // low, and looking up a little: the roofs and the town hall's clock in the picture
   name: 'plein',

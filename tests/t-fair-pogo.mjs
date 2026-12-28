@@ -45,7 +45,7 @@ export default async function (t) {
   const cols = [];
   for (let i = 0; i < 8; i++) {
     const was = (await toy()).puddle;
-    await tap(9.54 + 0.765 * ((i % 4) + 0.5), i < 4 ? 2.1 : 1.1, i < 4 ? 9.02 : 9.32);
+    await tap(9.5 + 0.675 * ((i % 4) + 0.5), i < 4 ? 2.1 : 1.1, i < 4 ? 9.02 : 9.32);
     ok(await until(async () => (await toy()).puddle !== was, 4), 'bucket ' + i + ' pours: ' + (await toy()).puddle);
     cols.push((await toy()).puddle);
     if (i === 0 || i === 6) {
@@ -57,7 +57,7 @@ export default async function (t) {
   ok(new Set(cols).size === 8, 'eight colours');
   await go(10.6, 14.3);
   ok((await toy()).wet === cols[7], `her shoes: ${(await toy()).wet}`);
-  await tap(9.54 + 0.765 * 1.5, 1.1, 9.32);
+  await tap(9.5 + 0.675 * 1.5, 1.1, 9.32);
   ok(await until(async () => (await toy()).wet === cols[5], 5), 'poured while she stands in it: on her shoes at once');
   await go(14.6, 14.6);
   await go(17.6, 14.4);
@@ -69,7 +69,7 @@ export default async function (t) {
   }
   // from the saddle: a bucket, and through the puddle
   await t.sleep(900);
-  await tap(9.54 + 0.765 * 0.5, 2.1, 9.02);
+  await tap(9.5 + 0.675 * 0.5, 2.1, 9.02);
   ok(await until(async () => (await toy()).puddle === cols[0], 4), 'a bucket from the saddle');
   for (let i = 0; i < 16 && (await toy()).dye !== cols[0]; i++) {
     await tap(10.6, 0, 14.3);
