@@ -26,7 +26,7 @@ import { S as SM, E, C, piece, ink } from './cut.js';
 //                (`gag`). From then on Captain Ko calls her (captain.js). With the oar found, it lies in the boat and it goes
 //   the film     after the last ring the film of the island coming up has the boat (starchase.js), till the sunk island throws it up
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
-import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y } from './kit.js';
+import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y, SEA_ORDER } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
 import { babyPose } from './figures.js';
@@ -42,7 +42,7 @@ const m3 = (geo, col) => {
 export const HULL_SIZE = { back: -1.28, taper: 0.68, bow: 1.4, wide: 0.42 };
 /** who sits where: along the boat from its middle towards its bow, and how high above the water: the girls on the benches,
  *  the unicorn on the floor. Whoever is put in the boat elsewhere (fair-ride.js, fair-cliff.js, starchase.js) goes by this too */
-export const SEATS = { uni: -0.84, girl: -0.13, zus: 0.52, bench: 0.26, floor: 0.1 };
+export const SEATS = { uni: -0.84, girl: -0.14, zus: 0.46, bench: 0.26, floor: 0.1 };
 /** how far forward on her bench she sits, by how we see her, so that her shins hang free before it (in its middle it cuts through them; from
  *  behind they are not drawn), and how far she rocks along it as she rows */
 export const FORWARD = { side: 0.13, front: 0.21, back: 0 };
@@ -285,6 +285,20 @@ export function ferry(S, ends0) {
         whiteEdge
       )
     ); // the floor inside
+    // no water in the boat: a wave's crest comes higher than this floor. An unseen lid, over the highest crest and under the edge, drawn after
+    // everything that is in the boat and before the sea (SEA_ORDER), hides the waves inside it and nothing else
+    {
+      const lid = new THREE.Mesh(
+        new THREE.ShapeGeometry(new THREE.Shape(top.map(([x, z]) => new THREE.Vector2(x, -z)))),
+        new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })
+      );
+      lid.rotation.x = -Math.PI / 2;
+      lid.position.y = 0.23;
+      lid.renderOrder = SEA_ORDER - 1;
+      lid.raycast = () => {};
+      lid.userData.live = lid.userData.walkIn = true;
+      g.add(lid);
+    }
     // two benches, well below the edge: whoever sits there sits in the boat, not on it
     for (const px of [SEATS.girl, SEATS.zus])
       g.add(
@@ -507,8 +521,8 @@ export function ferry(S, ends0) {
     const c = Math.cos(ph) * k,
       fx = Math.cos(boat.a),
       fz = -Math.sin(boat.a);
-    girl.x += fx * c * ROCK[seen];
-    girl.z += fz * c * ROCK[seen];
+    girl.x += fx * c * (ROCK[girl.drawnView] ?? 0);
+    girl.z += fz * c * (ROCK[girl.drawnView] ?? 0);
     girl.lift += Math.max(0, Math.sin(ph)) * 0.05 * k;
     girl.lean = seen === 'side' ? -c * 0.09 * girl.face : 0;
     const o = oars[0].o;
@@ -523,7 +537,7 @@ export function ferry(S, ends0) {
     g.updateMatrixWorld(true);
     g.worldToLocal(H0);
     // (over the edge a little behind her hands; seen from the back or the front, a little before her)
-    P0.set(SEATS.girl + edge() + (girl.view === 'side' ? -0.12 : 0.1), 0.39, oarSide * HULL_SIZE.wide);
+    P0.set(SEATS.girl + edge(girl) + (girl.view === 'side' ? -0.12 : 0.1), 0.39, oarSide * HULL_SIZE.wide);
     U0.subVectors(H0, P0);
     if (U0.lengthSq() < 0.01) U0.set(1, 0.3, 0);
     U0.normalize();
@@ -601,11 +615,12 @@ export function ferry(S, ends0) {
     z.ownerSet = S.where();
     onBench(z, k, sx, sz);
   };
-  const edge = () => FORWARD[seen];
+  // (by the drawing she shows now: it follows `seen` a tick later)
+  const edge = f => FORWARD[f.drawnView] ?? FORWARD[seen];
   /** her sister on the bench in the bow (`k` under 1: on her way there from (sx, sz)) */
   const onBench = (z, k = 1, sx = 0, sz = 0) => {
     const face = turned(),
-      [bx, bz] = inIt(SEATS.zus + edge() * k, -oarSide * 0.15 * apart);
+      [bx, bz] = inIt(SEATS.zus + edge(z) * k, -oarSide * 0.12 * apart);
     z.x = k < 1 ? sx + (bx - sx) * k : bx;
     z.z = k < 1 ? sz + (bz - sz) * k : bz;
     z.lift = (WATER_Y + BENCH + sway + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
@@ -617,7 +632,7 @@ export function ferry(S, ends0) {
   const seat = (both = true) => {
     // she sits in the middle, her unicorn behind her
     const face = turned();
-    [girl.x, girl.z] = inIt(SEATS.girl + edge(), oarSide * 0.15 * apart);
+    [girl.x, girl.z] = inIt(SEATS.girl + edge(girl), oarSide * 0.15 * apart);
     girl.lift = WATER_Y + BENCH + sway + up - girl.y;
     girl.poseName = 'boot';
     girl.view = seen;

@@ -9,6 +9,8 @@ export default async function (t) {
   };
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
+  // (the game throws the corners of its glued sheets away once they are drawn: here they are needed)
+  await t.ev(`import('./kit.js').then(({ THREE }) => { THREE.BufferAttribute.prototype.onUpload = function () { return this; }; })`);
   console.log(await t.ev(`__p.story(${JSON.stringify(process.env.STORY || 'By boat to the castle: the feather, on to the witch')})`));
   await ready();
   const out = await t.ev(`(async () => {
@@ -26,8 +28,9 @@ export default async function (t) {
     const boat = D.scene.getObjectByName('roeiboot'), list = [], bb = new THREE.Box3();
     D.scene.updateMatrixWorld(true);
     const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible || p === boat) return false; return true; };
-    D.scene.traverse(o => { if (!o.isMesh || !shown(o) || !o.geometry?.attributes?.position || o.material?.visible === false) return;
+    D.scene.traverse(o => { if (!o.isMesh || !o.geometry?.attributes?.position?.array || !shown(o) || !o.geometry?.attributes?.position || o.material?.visible === false) return;
       if (!o.isInstancedMesh) { bb.setFromObject(o); if (bb.max.y < WATER_Y + 0.12 || bb.min.y > WATER_Y + 1.2) return; } list.push(o); });
+    let gone = 0; D.scene.traverse(o => { if (o.isMesh && shown(o) && o.geometry?.attributes?.position && !o.geometry.attributes.position.array) gone++; });
     const ray = new THREE.Raycaster(), hits = new Map();
     const cast = (o, d) => { ray.set(o, d); for (const m of list) { let hs = []; try { hs = ray.intersectObject(m, false); } catch {} for (const h of hs) { const { x, z } = h.point; if (dry(x, z) || !reach(x, z)) continue;
       let fig = null, name = ''; for (let p = h.object; p; p = p.parent) { fig ||= p.userData.fig?.name; name ||= p.name; }
@@ -37,10 +40,10 @@ export default async function (t) {
       for (let z = box[1]; z <= box[3]; z += 0.9) cast(new THREE.Vector3(box[0] - 5, WATER_Y + y, z), new THREE.Vector3(1, 0, 0));
       await new Promise(r => setTimeout(r, 0));
     }
-    return JSON.stringify({ water: seen.size, box, meshes: list.length, hits: [...hits].map(([k, q]) => [k, q.n, q.x.map(v => +v.toFixed(1)), q.z.map(v => +v.toFixed(1)), q.col, q.v, q.src]) });
+    return JSON.stringify({ water: seen.size, box, meshes: list.length, gone, hits: [...hits].map(([k, q]) => [k, q.n, q.x.map(v => +v.toFixed(1)), q.z.map(v => +v.toFixed(1)), q.col, q.v, q.src]) });
   })()`);
   if (/^ERR/.test(out)) return console.log(out);
   const o = JSON.parse(out);
-  console.log('water', o.water, 'box', o.box.map(v => +v.toFixed(0)).join(), 'meshes', o.meshes, 'things', o.hits.length);
+  console.log('without corners', o.gone, 'water', o.water, 'box', o.box.map(v => +v.toFixed(0)).join(), 'meshes', o.meshes, 'things', o.hits.length);
   for (const h of o.hits.sort((a, b) => a[2][0] - b[2][0])) console.log('  ', JSON.stringify(h));
 }

@@ -22,7 +22,7 @@ import {
   cloudPts,
   sunPts,
   circlePts,
-  WATER_Y,
+  WATER_Y, SEA_ORDER,
   lazyTex,
   LATER,
   HELD,
@@ -8009,6 +8009,7 @@ function seaPieces(rows, root, chunks, turned = false) {
         m.receiveShadow = true;
         m.frustumCulled = false;
         m.visible = false;
+        m.renderOrder = SEA_ORDER;
         root.add(m);
         lots.set(key, (c = { m, way, box: new THREE.Box3(), parts: [], cut: false, seen: 0 }));
         chunks.push(c);
