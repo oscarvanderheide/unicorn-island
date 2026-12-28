@@ -1,16 +1,16 @@
 // The boardwalk along the sea, on the garden's west side (docs/islands/regenboog-garden.md): planks over the water on posts, wide enough to run on, with a round
 // look-out at its north end. The jetty leaves it halfway (set-regenboog.js). Every plank runs on over the shore, so that there is no water between it and the garden.
-// On it a low rope on the sea's side, open at the jetty, one bench and two lamps. The look-out is empty: open floor. No other railing or posts.
+// On it a low rope on the sea's side, open at the jetty, one bench, and small lanterns on some of its posts. The look-out is empty: open floor. No other railing or posts.
 import { THREE, slab, card, blob, paper, whiteEdge, circlePts } from './kit.js';
 
-const SEA = -51.8,
+const SEA = -58.4,
   // where the planks end on the garden's side, at least
-  LAND = -49.0,
-  FROM = 4.4,
+  LAND = -55.2,
+  FROM = 10.8,
   TO = 25.2,
   STEP = 0.42,
   TOP = 0.05,
-  OUT = [-50.6, 4.0],
+  OUT = [-57.0, 10.6],
   // how far from the planks' edge she stays: there is the rope
   ROPE = 0.45,
   WOOD = ['#e0ab70', '#d79c5f'],
@@ -65,7 +65,7 @@ export function boardwalk(S, fair, sand) {
   S.floor(TOP, blob(...OUT, 2, 1.9, 5, 40, 0), ROPE);
 
   /* ---------------- the posts it stands on ---------------- */
-  for (const z of [5.5, 9, 12.5, 16, 22.8]) {
+  for (const z of [13, 16, 22.8]) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.5, 8), paper('#8d6a48'));
     m.position.set(SEA + 0.15, TOP - 0.78, z);
     m.castShadow = true;
@@ -117,54 +117,43 @@ export function boardwalk(S, fair, sand) {
       );
     });
   const straight = (z0, z1, n) => Array.from({ length: n + 1 }, (_, i) => [SEA + 0.12, z0 + ((z1 - z0) * i) / n]);
-  rope(straight(5.9, 18.8, 6));
-  rope(straight(21.2, 25, 2));
+  const north = straight(12.5, 18.8, 3),
+    south = straight(21.2, 25, 2);
+  rope(north);
+  rope(south);
   // (round the look-out: from the planks round its sea side to the shore)
-  rope(
-    Array.from({ length: 5 }, (_, i) => {
+  const round = Array.from({ length: 5 }, (_, i) => {
       const a = ((165 + i * 42) * Math.PI) / 180;
       return [OUT[0] + Math.cos(a) * 1.82, OUT[1] + Math.sin(a) * 1.73];
-    })
-  );
+    }),
+    LIT = [round[0], round[2], round[4], north[1], north[3], south[0], south[2]];
+  rope(round);
 
   // the bench, turned to the sea
   {
-    const q = place(things, -49.45, 12.2, -0.9);
+    const q = place(things, -55.75, 15.2, -0.9);
     for (const x of [-0.6, 0.6]) put(q, box(-0.05, 0, 0.05, 0.34), PLUM, { x, t: 0.36 });
     solid(q, new THREE.BoxGeometry(1.5, 0.07, 0.42), BLUE).position.y = 0.37;
     for (const y of [0.5, 0.69]) put(q, box(-0.75, 0, 0.75, 0.13), BLUE, { y, z: -0.2 });
   }
-  // the lamps
+  // (nobody stands in its back)
+  for (const k of [-0.5, 0, 0.5]) S.solid({ x: -55.75 + Math.cos(0.9) * k + 0.1, z: 15.2 + Math.sin(0.9) * k, r: 0.3 });
+  // small lanterns on some of the rope's posts: low, so that none ever stands before her, or before the cart that comes home behind the look-out
   const GLOW = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } });
-  for (const [x, z] of [
-    // (beside the bench, on the garden's side: clear of the tongue that comes out of the station, fair-ride.js, and never before her)
-    [-49.25, 10.9],
-    [-51.9, 2.9]
-  ]) {
-    const q = place(things, x, z);
-    put(q, box(-0.05, 0, 0.05, 2.3), PLUM, { t: 0.1 });
+  for (const [x, z] of LIT) {
+    const q = place(low, x, z);
+    put(q, box(-0.13, 0, 0.13, 0.05), PLUM, { y: 0.5, t: 0.24 });
+    put(q, box(-0.1, 0, 0.1, 0.24), '', { y: 0.55, t: 0.18, mat: GLOW });
     put(
       q,
       [
         [-0.17, 0],
         [0.17, 0],
-        [0.22, 0.42],
-        [-0.22, 0.42]
-      ],
-      '',
-      { y: 2.25, t: 0.3, mat: GLOW }
-    );
-    put(
-      q,
-      [
-        [-0.3, 0],
-        [0.3, 0],
-        [0, 0.26]
+        [0, 0.17]
       ],
       PLUM,
-      { y: 2.67, t: 0.32 }
+      { y: 0.79, t: 0.26 }
     );
-    put(q, box(-0.16, 0, 0.16, 0.08), PLUM, { y: 0.02, t: 0.3 });
   }
 
   for (const g of [things, low]) {
@@ -178,8 +167,8 @@ export function boardwalk(S, fair, sand) {
   /* ---------------- the lamps' light on the planks ---------------- */
   const light = new THREE.Group();
   for (const [x, z] of [
-    [-49.9, 11.1],
-    [-51.1, 3.9]
+    [-57.0, 10.9],
+    [-57.7, 19.6]
   ])
     for (const [r, o, c] of [
       [1, 0.3, '#ffcf6b'],

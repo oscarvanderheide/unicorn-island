@@ -25,7 +25,7 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${OX - 45.46}, ${OZ + 17.04})`);
     await t.sleep(4000);
   }
-  const at = await js(`__p.screenOf(${OX - 47.2}, 1.3, ${OZ + 13.6})`);
+  const at = await js(`__p.screenOf(${OX - 52.8}, 1.3, ${OZ + 4.4})`);
   await t.shot(`tmp-shots/ride-${name}0-station.png`);
   await t.click(at[0], at[1]);
   for (let i = 0; i < 80 && (await toy()).ph !== 'rails'; i++) await t.sleep(200);

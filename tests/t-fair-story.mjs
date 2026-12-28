@@ -360,10 +360,10 @@ export default async function (t) {
       // (upright the elephant of the hedge is drawn over the near side of the path)
       await walk([[-30, 16.4], [-35.5, UP ? 15.8 : 16.6], [-40, 17.2], [-44.2, 15.2]]);
       await shot('station');
-      await touch(-47.2, 1.4, 13.8);
+      await touch(-52.8, 1.4, 4.6);
       if (!(await until(async () => (await step()) === 'boat', 7))) {
         await free();
-        await touch(-47.2, 1.4, 13.8);
+        await touch(-52.8, 1.4, 4.6);
       }
       await reach('boat', 8);
       if (eyes) await t.sleep(6000);
@@ -376,7 +376,7 @@ export default async function (t) {
       await free();
       // (and the picture is back)
       await t.sleep(1500);
-      await touch(-47.2, 1.3, 13.7);
+      await touch(-52.8, 1.3, 4.5);
       const ride = () => js(`__p.toy('achtbaan')`);
       ok(await until(async () => (await ride()).ph === 'rails', 10), 'the ride begins');
       for (const q of [60, 130, 220, 330]) {
@@ -403,7 +403,7 @@ export default async function (t) {
         await ready();
         await t.sleep(2500);
         const p = await three('dock-again');
-        ok(p[0] < -51.5 && Math.abs(p[1] - 20) < 1, 'opened again after the splash: on the jetty');
+        ok(p[0] < -57.7 && Math.abs(p[1] - 20) < 1, 'opened again after the splash: on the jetty');
         const [bx, bz] = (await js(`__p.toy('boot')`)).boat,
           c = await js(`__p.screenOf(${bx}, 0, ${bz})`);
         await t.click(...c);
@@ -435,12 +435,12 @@ export default async function (t) {
   // sea, towards us, up) and from another place on the planks. SPOTS=on,beyond: only these
   if (process.env.BOARD) {
     const tries = {
-      on: [0, 0, 0.3, -53.8],
-      behind: [0, -1.3, -0.5, -53.8],
-      before: [0, 1.2, -0.5, -53.8],
-      beyond: [2.2, 0, -0.5, -53.8],
-      end: [0, -1.3, -0.5, -55.6],
-      planks: [-1.3, 0, 0, -53.0]
+      on: [0, 0, 0.3, -60],
+      behind: [0, -1.3, -0.5, -60],
+      before: [0, 1.2, -0.5, -60],
+      beyond: [2.2, 0, -0.5, -60],
+      end: [0, -1.3, -0.5, -61.8],
+      planks: [-1.3, 0, 0, -59.2]
     };
     for (const n of (process.env.SPOTS || Object.keys(tries).join(',')).split(',')) {
       const [out, near, y, x0] = tries[n];

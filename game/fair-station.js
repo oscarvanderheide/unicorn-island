@@ -154,13 +154,6 @@ export function station(S, fair) {
       root.add(g);
       S.glue(g);
       if (part === base) continue;
-      // (out of the picture while she is at the teacups, north of it: it would hang before her)
-      let shown = g.visible;
-      Object.defineProperty(g, 'visible', {
-        get: () =>
-          shown && !(girl.z < S.at([0, 11.6])[1] && girl.x < S.at([-37.2, 0])[0] && girl.x > S.at([-48.5, 0])[0]),
-        set: v => (shown = v)
-      });
     }
   }
 
@@ -226,7 +219,7 @@ export function station(S, fair) {
       }
   }
   // (nobody waits behind the fan, where she would not be seen)
-  S.wall(-47.7, 11.4, 1.3, 1.1);
+  S.wall(-53, 1.9, 2.1, 1.2);
   const isUp = () => (S.heightAt(girl.x, girl.z) ?? 0) > DECK - 0.1 && Math.hypot(girl.x - px, girl.z - pz) < 5,
     // up on the boards, a step aside, where the paper does not fall on her
     beside = then => () => S.walkThen(...S.at(atStation(0.95, 1.75)), then, 0.8),

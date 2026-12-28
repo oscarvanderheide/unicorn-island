@@ -45,7 +45,7 @@ export const SPOTS = {
   // (before the lowest of its steps: fair-station.js)
   station: atStation(0, 0),
   platform: atStation(-0.2, 3.9),
-  jetty: [-49.0, 20]
+  jetty: [-55.2, 20]
 };
 /** till the surprise: her sister and her unicorn, each under a white cover, left and right of the foot of the town hall's steps, like two statues
  *  still to be unveiled (fair-fairy.js) */
@@ -86,7 +86,7 @@ const STANDS = {
   ribbon: [-4.4, 21.0],
   boat: 'platform',
   // (the boat before her)
-  done: [-53.8, 20]
+  done: [-60.0, 20]
 };
 const idx = step => STEPS.indexOf(step);
 /** a save that has the island, but from before the fair: with the star it is all behind her, without it she begins in the jungle */

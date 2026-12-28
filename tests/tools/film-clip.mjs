@@ -334,7 +334,7 @@ export default async function (t) {
       await free();
       await rest(2000);
       await start();
-      await tap(-47.2, 1.3, 13.7);
+      await tap(-52.8, 1.3, 4.5);
       await until(async () => (await toy('kermis')).step === 'done', 150);
       // (they stay in the boat, at the jetty; then the picture goes along the sea to the castle and back)
       await rest(16000);
@@ -346,7 +346,7 @@ export default async function (t) {
       await rest(4000);
       await t.ev(`__p.placeAt(${155.05 - 45.46}, ${53.53 + 17.04})`);
       await rest(3000);
-      await tap(-47.2, 1.3, 13.6);
+      await tap(-52.8, 1.3, 4.4);
       await until(async () => (await toy('achtbaan')).ph === 'rails', 20);
       await rest(300);
       const { parts } = await toy('achtbaan');

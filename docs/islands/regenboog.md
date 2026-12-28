@@ -68,8 +68,8 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 6.6..22.4, z 8.6..21.7, with the alley to it, x 5..6.5, z 7..17 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
-| Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
-| Boardwalk and jetty, x -55..-49 | A pier | planks, a round look-out with nothing on it yet (no telescope: the treehouse has that), the boat | [garden](regenboog-garden.md) |
+| Garden, x -56..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
+| Boardwalk and jetty, x -61..-55 | A pier | planks, a round look-out with nothing on it yet (no telescope: the treehouse has that), the boat | [garden](regenboog-garden.md) |
 
 **Where pages differ,** the one of the place itself holds (garden, street, town hall, surprise) over the plan.
 

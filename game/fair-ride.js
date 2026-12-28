@@ -2014,7 +2014,7 @@ export function ride(S, fair) {
   // from the station to the end of the rails and on, straight up, to the star: what a film shows of it (fair-station.js)
   const RISE = new THREE.CatmullRomCurve3([
     T.P[0].p.clone(),
-    V(-49.5, 4, 1),
+    V(-49.5, 4, -4),
     T.P[T.P.length - 1].p.clone().add(V(1, -4, 0)),
     T.fly(0.7, T.frame()).p.clone(),
     V(...HANG)

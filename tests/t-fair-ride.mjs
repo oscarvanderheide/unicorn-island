@@ -39,7 +39,7 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   // (the origin of the island, from where the story book puts her at this step)
-  const [px, pz] = { tell: [-4.4, 21], parcel: [-4.4, 21], far: [-4.4, 21], cart: [-53.8, 20] }[only] || [-45.46, 17.04],
+  const [px, pz] = { tell: [-4.4, 21], parcel: [-4.4, 21], far: [-4.4, 21], cart: [-60, 20] }[only] || [-52.2, 8.2],
     g = (await js('__p.info()')).girl,
     O = [g[0] - px, g[1] - pz];
   if (only === 'parcel' || only === 'cart') {
@@ -49,7 +49,7 @@ export default async function (t) {
     await until(async () => !(await js('__p.info()')).playing, 14);
     await t.sleep(1500);
   }
-  const at = await js(`__p.screenOf(${O[0] - 47.2}, 1.3, ${O[1] + 13.6})`);
+  const at = await js(`__p.screenOf(${O[0] - 52.8}, 1.3, ${O[1] + 4.4})`);
   await t.shot(`tmp-shots/ride-${only}-0.png`);
   console.log('tap on', await t.ev(`JSON.stringify(__p.tapPoint(${at[0]}, ${at[1]}))`));
   if (only === 'far') {
@@ -62,16 +62,16 @@ export default async function (t) {
   }
   if (only === 'tap') {
     // (from the place nearest to behind the boat that she can stand on)
-    const [bx, bz] = (process.env.FROM || '-49.4,11.2').split(',').map(Number);
+    const [bx, bz] = (process.env.FROM || '-55.2,3.6').split(',').map(Number);
     await t.ev(`__p.placeAt(${O[0] + bx}, ${O[1] + bz})`);
     await t.sleep(2500);
     console.log('she is at', JSON.stringify((await js('__p.info()')).girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1))));
     await t.shot('tmp-shots/ride-tap-behind.png');
-    for (const [x, y, z] of [[-48, 1.2, 14], [-47.6, 1.3, 13.8], [-47.2, 1.1, 13.6], [-46.8, 1.2, 13.4], [-46.4, 1.2, 13.1], [-47.2, 1.9, 13.6], [-47.6, 2.6, 12.6]]) {
+    for (const [x, y, z] of [[-53.6, 1.2, 4.8], [-53.2, 1.3, 4.6], [-52.8, 1.1, 4.4], [-52.4, 1.2, 4.2], [-52.0, 1.2, 3.9], [-52.8, 1.9, 4.4], [-53.1, 2.6, 3.4]]) {
       const q = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);
       console.log(x, y, z, await t.ev(`JSON.stringify(__p.tapPoint(${q[0]}, ${q[1]}))`));
     }
-    const q = await js(`__p.screenOf(${O[0] - 46.6}, 0.9, ${O[1] + 14})`);
+    const q = await js(`__p.screenOf(${O[0] - 52.2}, 0.9, ${O[1] + 4.6})`);
     await t.click(q[0], q[1]);
     console.log((await until(async () => (await toy()).ph, 12)) ? 'ok   the ride begins from behind the boat' : 'FAIL it does not begin');
     await t.shot('tmp-shots/ride-tap-in.png');
@@ -122,7 +122,7 @@ export default async function (t) {
     await one.save('tmp-shots/tell-star.jpg');
     await t.ev(`__p.placeAt(${O[0] - 43}, ${O[1] + 15.4})`);
     await t.sleep(3500);
-    const b = await js(`__p.screenOf(${O[0] - 47.2}, 1.3, ${O[1] + 13.6})`);
+    const b = await js(`__p.screenOf(${O[0] - 52.8}, 1.3, ${O[1] + 4.4})`);
     await t.click(b[0], b[1]);
     console.log((await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 12)) ? 'ok   the boat is out' : 'FAIL not opened');
     const two = await strip(30, 0.5, 6);
