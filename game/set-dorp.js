@@ -1730,6 +1730,50 @@ export default {
         0.7
       );
     }
+    // the neighbours' back gardens: the same clipped beech from house to house, along the lane to the forest's bridge and
+    // round behind by the beach. From the square nobody can be seen behind the houses, and there is nothing there for her.
+    // Open stay the stair, the lane, and the lawn round the drawbridge's winch
+    {
+      const back = (k, side, dz = 0.35) => HOUSES[k].loc((side * HOUSES[k].w) / 2, -HOUSES[k].d / 2 + dz),
+        round = [
+          back('oma', 1, 0.1),
+          [9.2, -2.6],
+          [8.9, -4.4],
+          [8.1, -6.4],
+          [6.7, -7.9],
+          [5.1, -8.9],
+          [3.5, -9.9],
+          [3.0, -11.3],
+          [2.45, -12.5],
+          [1.6, -13.45],
+          [0.6, -13.9],
+          [-0.2, -13.8]
+        ];
+      [
+        [[-2.35, -7.45], back('raam', -1)],
+        [back('raam', 1), back('muzikant', -1)],
+        [back('muzikant', 1), back('post', -1)],
+        [back('post', 1), back('oma', -1)],
+        round
+      ].forEach((line, i) => hedge(S, line, H_GRASS, [], 50 + i, 0.8));
+      // (and nobody comes down behind it from the air: the ground in there is closed, strip by strip)
+      const inside = [
+        ...round,
+        [0.3, -10.8],
+        [-2.2, -7.6],
+        ...['raam', 'muzikant', 'post', 'oma'].flatMap(k => [back(k, -1), back(k, 1)])
+      ];
+      for (let z = -13.5; z < -1.2; z += 0.6) {
+        const xs = [];
+        for (let x = -2.4; x < 9.6; x += 0.2) if (inPoly(inside, x, z)) xs.push(x);
+        // (a strip may be cut in two by a house's back)
+        for (let i = 0, a = 0; i < xs.length; i++)
+          if (i === xs.length - 1 || xs[i + 1] - xs[i] > 0.3) {
+            S.wall((xs[a] + xs[i]) / 2, z, (xs[i] - xs[a]) / 2, 0.3);
+            a = i + 1;
+          }
+      }
+    }
     // The park's hedge: one line from the foot of her hill down to the brook's bank, the rose arch square in it where
     // the lane goes through (Oscar, 2026-12-21: the hedges were "weirdly oriented with respect to it. and they dont
     // close of the area": two short pieces stood at an angle to the arch and ended on the open lawn)
@@ -1813,11 +1857,19 @@ export default {
 
     /* ---------------- the village's own life (villagers.js): windows that answer, the window lady, the cat, the postman ---------------- */
     let post = null;
+    // a tap on a house brings her there first, to the door or under the window, and then the house answers. She stands to
+    // the side of what she came for, so she never hides it
+    const comeTo = (k, lx, then) => {
+      const hh = HOUSES[k],
+        [x, z] = S.at(hh.loc(lx, hh.d / 2 + 0.8));
+      if (Math.hypot(S.girl.x - x, S.girl.z - z) < 1.2) then();
+      else S.walkThen(x, z, then, 0.9);
+    };
     for (const [k, hh] of Object.entries(HOUSES))
       S.tap(hh.g, () => {
         if (post && post.tapHouse(k)) return;
         if (theLady.toHouse(k)) return;
-        hh.openDoor(1.5, 0.45);
+        comeTo(k, hh.doorX + (hh.doorX > 0 ? -0.6 : 0.6), () => hh.openDoor(1.5, 0.45));
       });
     // a tap on the shed: with the gardener's letter in her hand she brings it; else its door swings open on his tools
     S.tap(theShed, () => {
@@ -1829,11 +1881,16 @@ export default {
       onPeek: () => lady.tap(),
       peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw, arms: PEOPLE3.raamarmen, sill: RAAM_SILL } },
       onHouse: k => !!(post && post.tapHouse(k)) || theLady.toHouse(k),
+      come: (k, w, then) => {
+        const hh = HOUSES[k],
+          lx = (w.at[0] - hh.x) * Math.cos(hh.yaw) - (w.at[2] - hh.z) * Math.sin(hh.yaw);
+        comeTo(k, lx + (lx > 0 ? -0.55 : 0.55), then);
+      },
       onWindow: k => {
         if (k !== 'muzikant') return false;
         // music from the accordion man's window: a few notes float out
         const w = HOUSES.muzikant.wins[1] || HOUSES.muzikant.wins[0];
-        S.sfx.note ? S.sfx.note() : S.sfx.chime();
+        [523, 659, 784].forEach((f, i) => setTimeout(() => S.sfx.note(f), i * 170));
         S.confetti(w.at[0], w.at[1], w.at[2] + 0.3, ['#4b3d3d', '#7a5a3e', '#bba6ea'], 7, S.starGeo, 1.6, true);
         return true;
       }
@@ -2303,6 +2360,7 @@ export default {
       jetty(S, 'dorp', at, N.u, DECK, Math.hypot(JETTY_END[0] - at[0], JETTY_END[1] - at[1]));
     }
     return {
+      comes: true, // (a tap on anything here brings her to it: comeUp in paper.js)
       start: [sx, sz],
       uni: [sx - 1.1, sz + 0.1],
       shadow: { follow: 20 },

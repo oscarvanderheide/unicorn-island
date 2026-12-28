@@ -76,6 +76,9 @@ export function windows(S, houses, o = {}) {
       if (!pane) continue;
       const tapped = () => {
         if (o.onHouse && o.onHouse(key)) return;
+        o.come ? o.come(key, w, () => answer()) : answer();
+      };
+      const answer = () => {
         const p = peekers[key];
         if (p && p.w.i === w.i) {
           if (o.onPeek && o.onPeek(key)) return;
