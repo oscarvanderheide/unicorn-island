@@ -89,8 +89,11 @@ export const POSES = [
   'vaar',
   'leeg',
   'koud',
-  'sup'
+  'sup',
+  'schom'
 ];
+/** how far a rope of the forest's swing is from her middle, in her drawing (200 to a step) */
+export const SWING_ROPE = 50;
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -1137,6 +1140,17 @@ function rig(o, view, pose, f) {
       y = row ? sh + A * (0.56 - 0.12 * Math.sin(a)) : sh + A * 0.86;
     r.handL = [cx - 8, y];
     r.handR = [cx + 8, y + (row ? 3 : 0)];
+  }
+  // on the swing under the bough (toys.js), towards us: each fist round its own rope, SWING_ROPE from her middle
+  if (pose === 'schom') {
+    r.legs = [
+      [-9, L * 0.45],
+      [9, L * 0.45]
+    ];
+    r.big = view === 'front';
+    r.handL = [cx - SWING_ROPE, sh - 10];
+    r.handR = [cx + SWING_ROPE, sh - 10];
+    r.armsFront = view === 'front';
   }
   if (pose === 'sit') {
     r.legs = [

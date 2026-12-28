@@ -91,7 +91,7 @@ const ROOM0 = {
 // The rooms that moved out when the beech's clearing became large (docs/islands/bos-clearing-plan.md): how far, on top of
 // the above. Everything laid out in a room goes along with it. And the clearing's own size now, half its width and depth
 const SHIFT = { beech: [-3.34, -4.19], witch: [-5.3, -0.75], boars: [-5.83, -3.98], nest: [-2.1, -4.4] },
-  SIZE = { beech: [6.2, 4.6] };
+  SIZE = { beech: [6.2, 4.6], bluebells: [2.46, 1.76] };
 const M = p => {
   const [x, z] = spread(p);
   let near = 1.35,
@@ -356,7 +356,7 @@ export default {
     };
     const CAMS = {
       glade: camOf(12, 0.68),
-      beech: camOf(8.6, 0.37, -0.08, 4),
+      beech: camOf(12, 0.46, -0.08, 4),
       cave: camOf(10, 0.35, 1.3),
       picnic: camOf(7.1, 0.36, -0.2, 4),
       fawn: camOf(8.5, 0.5, -0.2),
@@ -364,7 +364,7 @@ export default {
       oak: camOf(9.5, 0.1, -0.25, 3),
       witch: camOf(10.5, 0.45, -0.4),
       nook: camOf(8, 0.45, 0, 3),
-      bluebells: camOf(7, 0.85),
+      bluebells: camOf(7.6, 0.85),
       boars: camOf(7.5, 0.5, 0.2, 3),
       nest: camOf(7, 0.6, 0.2, 3)
     };
@@ -666,22 +666,22 @@ export default {
     // front row of the pines on its north side
     const WATCHER = W([5.4, -43.35]);
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
-    // (at the back rim: nobody walks behind its crown)
-    const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // six berry plants, a colour each, in two tight rows of three in the shade at the rim, the middle left open for running:
+    // Trunk at the back, the swing to its left and the hollow log to its right.
+    const BEECH = [CR[0] - 0.64, CR[1] - 2.88];
+    // six berry plants, a colour each, in two staggered groups of three in the shade at the rim, the middle left open for running:
     // the three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way
     // west. In the order red, orange, yellow, green, teal, blue, purple;
     // third and fourth: which way its berries roll, straight out of its row (not against the beech's roots, nor in between
     // the other plants, where she cannot step)
     const PLANTS = [
-      [-4.32, -3.55, -4.32, 0],
+      [-4.79, -2.52, -4.79, 0],
       [-4.75, -1.25, -4.75, 2],
-      [-3.72, -3.55, -3.72, 0],
+      [-4.23, -3.12, -4.23, 0],
       // (no green one: hard to see on the grass)
       null,
-      [-5.95, -1.25, -5.95, 2],
-      [-3.12, -3.55, -3.12, 0],
-      [-5.35, -1.25, -5.35, 2]
+      [-5.87, -0.69, -5.87, 2],
+      [-3.63, -3.64, -3.63, 0],
+      [-5.31, -1.09, -5.31, 2]
     ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + q[2], CR[1] + q[3]]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -692,9 +692,9 @@ export default {
     // the wood's own pines at the clearing's edge, for hide and seek: the one nearest each spot, made a tree of its own
     // below. Clear of the ways and of the beech's crown, tall enough to
     // hide her sister, with open grass beside each
-    // the beech's leaves: one wide heap in the middle of the open field, before the beech (leafpile.js)
+    // the beech's leaves: one drift swept forward from the golden end of the bough (leafpile.js)
     const LEAFY = [
-      [-0.8, 1.9]
+      [0.35, 0.49]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (the world's measure)
     const CUT = [
@@ -739,24 +739,16 @@ export default {
     const orchardTree = S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
 
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
-    // where the tests and the toys stand her: kept clear of trunks
-    // the gnomes' home (gnometower.js): the old pine in the far corner of the bluebells' glade, where no way goes on, turned
-    // to look out over it; the stump closes the circle on the left, before the end of
-    // the pine's root and turned to the others, short of the way to the hedgehog's nook, which stays free. And how
-    // far the pine's roots reach, kept clear
-    const GNOMEPINE = [BELLS[0] + 1.05, BELLS[1] - 1.65, -0.38],
-      GNOMELOG = [BELLS[0] - 1.86, BELLS[1] - 1.54];
-    const GNOMES = [
-      [-1.86, -1.54],
-      [-0.7, -2.3],
-      [0.15, -2.0],
-      [1.05, -1.65],
-      [1.95, -1.3],
-      [2.8, -0.95],
-      // (the bluebells behind its near root, and the way round to them)
-      [3.2, -0.6],
-      [2.9, 0.3]
-    ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]);
+    // A pocket in the pine fringe. Blue leaves the track to the nook open, pink comes
+    // forward on the right. [x,z,turn] in gnome order, also used for the little girls' exits.
+    const HOMES = [
+      [1.35, -1.91, -0.22],
+      [-0.51, -2.36, 0.06],
+      [-2.26, -1.22, 0.36],
+      [2.54, -0.58, -0.45]
+    ].map(([dx, dz, turn]) => [BELLS[0] + dx, BELLS[1] + dz, turn]);
+    const GNOMES = [...HOMES, [BELLS[0] + 3.22, BELLS[1] - 0.12]];
+    // Where the tests and the toys stand her: kept clear of trunks
     const KEEP = [
       [nx + 2.6, nz + 0.4],
       [nx + 1.2, nz + 0.4],
@@ -940,7 +932,7 @@ export default {
         // the cave's camera and the rock's north end, no higher than the camera's line to the rock's middle)
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
         // (nor where the gnomes' trees stand)
-        if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 1.05)) continue;
+        if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 0.89)) continue;
         // (nor where a bank or a rock would cut into its branches: tests/t-paper-feet.mjs, `side`)
         if (CUT.some(([hx4, hz4]) => Math.hypot(x - hx4, z - hz4) < 0.05)) continue;
         const hh = Math.min(h, rockCap(x, z));
@@ -969,6 +961,20 @@ export default {
           nDeep++;
         }
       }
+    // Fill gaps at the near corners only where the forest grid left room. Keep both
+    // approaches open and use the same camera clearance as the rest of the wood.
+    for (const [dx, dz, v] of [[-2.95, 2.45, 1], [2.85, 2.65, 7]]) {
+      const x = BELLS[0] + dx, z = BELLS[1] + dz;
+      const scale = Math.min(2.35, tallest(x, z) * 0.94);
+      if (scale < 1.4 || !onLand(x, z) || near(x, z) < 0.65) continue;
+      if (TREEPTS.some(([a, b]) => Math.hypot(a - x, b - z) < 0.84)) continue;
+      if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 1)) continue;
+      deepWood.add('pine', x, riseAt(x, z), z, { v, scale, flip: false });
+      TREEPTS.push([x, z]);
+      TALL.push([x, z, scale]);
+      DEEP.push([x, z]);
+      nDeep++;
+    }
     deepWood.build();
     // Only the tapped trees open their eyes: two dark ovals, the same as the sleepy pines' when they wake, and no mouth
     // (Oscar, 2026-12-20: smiling trees "looks creepy/cringe. maybe just the eyes like the trees that get woken up").
@@ -1063,7 +1069,7 @@ export default {
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [
-        [BELLS[0] + 3.2, BELLS[1] - 0.75, 0.45, 0.4, 14],
+        [BELLS[0] + 3.22, BELLS[1] - 0.12, 0.39, 0.34, 14],
         [gx - 1.8, gz - 2.1, 1.2, 0.7, 12]
       ]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
@@ -1072,7 +1078,7 @@ export default {
       TR = rng(404);
     for (const [cx, cz] of fernBeds)
       for (const [x, z] of inOval(FR, cx, cz, 0.62, 0.46, 3, 0.32, fernOk)) {
-        // (none between the gnomes' roots: bits of it stuck out under the stump)
+        // (keep the doorsteps clear)
         if (GNOMES.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.4)) continue;
         const at = spotAt(x, z);
         if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.7 + TR() * 0.25 });
@@ -1089,6 +1095,15 @@ export default {
         if (Math.abs(at[0] - ox - 0.62) < 0.6 && at[2] < oz - 1.7) continue;
         shrooms.add('toadstool', at[0], at[1], at[2], { scale });
       }
+    // Little families of caps follow the damp sides of the roots and hollow stump.
+    for (const [dx, dz, scale] of [
+      [-1.4, -2.58, 2.5], [-1.72, -2.47, 1.6], [-1.2, -2.42, 1.3],
+      [0.26, -2.5, 2], [0.56, -2.4, 1.4],
+      [-4.2, 2.8, 2.1], [-3.84, 2.86, 1.4]
+    ]) {
+      const x = CR[0] + dx, z = CR[1] + dz;
+      shrooms.add('toadstool', x, riseAt(x, z), z, { v: 0, scale });
+    }
     // and a few by themselves beside the ways, each little group at the foot of a pine on the side away from the camera, just
     // off where she walks: [x, z, scale], placed by hand
     const BYWAYS = [
@@ -1104,6 +1119,11 @@ export default {
       [[-20.86, -28.88, 1.0], [-20.62, -28.98, 0.75]]
     ].map(q => q.map(([x, z, scale]) => [...W([x, z]), scale]));
     for (const [x, z, scale] of BYWAYS.flat()) shrooms.add('toadstool', x, riseAt(x, z), z, { scale });
+    // A little pair under the blue pine, on the outside of its tap area.
+    for (const [dx, dz, scale] of [[-0.62, 0.48, 2.2], [-0.92, 0.36, 1.5]]) {
+      const x = HOMES[2][0] + dx, z = HOMES[2][1] + dz;
+      shrooms.add('toadstool', x, riseAt(x, z), z, { v: 0, scale });
+    }
     // the undergrowth the fawn leaps over, on the back rim of its glade, either side of the way to the picnic: ferns, a hazel
     // bush, an old trunk (forest-jokes.js deerLeaps; from right to left)
     const LEAPS = [
@@ -1141,6 +1161,13 @@ export default {
       405,
       fallenLeaf
     );
+    // The wind sweeps leaves past the swing and into the heap.
+    const drift = Array.from({ length: 19 }, (_, i) => {
+      const t = i / 18, x = BEECH[0] - 3.05 + 3.42 * t + 0.15 * Math.sin(i * 5),
+        z = BEECH[1] + 1.32 + 1.32 * t + 0.31 * Math.sin(t * 5) + 0.13 * Math.cos(i * 4);
+      return [x, riseAt(x, z), z];
+    });
+    plantAt(S, drift, 934, fallenLeaf);
     const flowers = bells.flatMap(([cx, cz, width, depth, count]) =>
       inOval(FR, cx, cz, width, depth, count, 0.26, okAt).map(([x, z, rr]) => [
         ...spotAt(x, z),
@@ -1197,7 +1224,7 @@ export default {
       // the beech and of where her sister and the unicorn wait)
       bosvos: fox(S, {
         ferns: [
-          [0.5, -3.0, 1.3, -2.4],
+          [0.96, -3.26, 1.5, -2.46],
           [1.9, -3.6, 1.1, -2.9],
           [2.8, -3.1, 1.9, -2.5]
         ].map(([x, z, fx, fz]) => [CR[0] + x, CR[1] + z, CR[0] + fx, CR[1] + fz]),
@@ -1207,8 +1234,8 @@ export default {
           [0.6, -2.0]
         ].map(([x, z]) => [CR[0] + x, CR[1] + z]),
         behind: [
-          [-2.4, -4.3],
-          [-1.2, -4.3]
+          [-1.1, -3.94],
+          [-0.28, -3.92]
         ].map(([x, z]) => [CR[0] + x, CR[1] + z])
       }),
       eekhoorn3: squirrel(S, tx - 1.45, tz + 0.65, 1.2, 'eekhoorn3', [tx, tz - 0.15, 0.5])
@@ -1269,7 +1296,7 @@ export default {
       live.eekhoorn3
     ]);
     const flies = {
-      vlinder1: butterfly(S, BELLS[0] + 3, BELLS[1] - 0.7, 'v1'),
+      vlinder1: butterfly(S, BELLS[0] + 3.16, BELLS[1] - 0.1, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
@@ -1317,7 +1344,7 @@ export default {
         // (the hedgehog's heap in its nook, higher and wider: it dives under it, woodland.js)
         [...HEAP, 40, 1.35],
         // the old beech's own, on its clearing: a wide one to run through
-        ...LEAFY.map(p => [...p, 420, 3.8])
+        ...LEAFY.map(p => [...p, 315, 3.05])
       ],
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
@@ -1327,7 +1354,7 @@ export default {
       pines: hidePines,
       leaves,
 // (two places in the wide heap: its left and its right half)
-      heaps: [-1.15, 1.15].map(dx => [2, [LEAFY[0][0] + dx, LEAFY[0][1]]]),
+      heaps: [-0.83, 0.83].map(dx => [2, [LEAFY[0][0] + dx, LEAFY[0][1]]]),
       log: hoots.covers[OWL_HIDES.findIndex(q => q[2] === 'log')],
       // (the stump of a tree that stood at the clearing's south-west rim, and a big fern in the wood's edge between the
       // heap and the lane: either side of the open grass, both clear of the ways)
@@ -1349,13 +1376,13 @@ export default {
     );
     const tidy = tidyGnomes(S, { leaves, heap: 0, at: TIDYHEAP, wide: 1.5, ground: riseAt });
     const gnomes = gnomeTower(S, {
-      pine: GNOMEPINE,
-      log: GNOMELOG,
+      homes: HOMES,
+      colours: PINES,
       // (where the tower stands: beside her as she comes in, else further back or west)
       spots: [
-        [1.1, 0.0],
-        [0.0, -0.9],
-        [-1.4, 0.1]
+        [0.78, 0.24],
+        [0.0, -0.56],
+        [-0.98, 0.3]
       ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]),
       ground: riseAt,
       flutter: (x, z) => flies.vlinder1.visit(...S.at([x, z]), 0.25)
@@ -1472,7 +1499,7 @@ export default {
     // Not over what hides or lives in the wood's edge, nor where the red toadstool comes up
     const KEEP_SHORT = [
       [bx + 1.35, bz + 0.45, 0.9],
-      ...GNOMES.map(([x, z]) => [x, z, 1.2]),
+      ...GNOMES.map(([x, z]) => [x, z, 0.65]),
       ...OWL_HIDES.filter(q => q[2] !== 'pine').map(([x, z]) => [x, z, 1.1]),
       ...BLUES.map(([x, z]) => [x, z, 0.3]),
       ...shrooms.cards.map(c => [c.x, c.z, c.kind === 'fern' ? 0.5 : 0.35]),
@@ -1601,21 +1628,21 @@ export default {
           rise: 0.68,
           riseTall: 0.72
         }),
-        // Stay near her shoulder as she picks a way past the sign.
+        // See the high crown, the drift and the sign together as she comes off the lane.
         {
           name: 'kruispunt',
           zone: [CR[0] - 6.2, CR[1] - 4.6, CR[0] + 6.2, CR[1] + 4.6],
           ax: CR[0] + 0.1,
-          az: CR[1] + 0.48,
-          fx: 0.58,
-          fz: 0.65,
-          span: 8.6,
-          tall: 5.4,
-          rise: 0.37,
+          az: CR[1] - 0.1,
+          fx: 0.38,
+          fz: 0.4,
+          span: 12,
+          tall: 6.7,
+          rise: 0.46,
           riseTall: 0.44,
           yaw: -0.08,
           min: 4,
-          ly: 0.65
+          ly: 1.05
         },
         // the cave's hollow, from the east, side on (Oscar, 2026-12-18, after the pictures: "Yes, cave from east"): the
         // rock's flank, the owl in profile on her ledge, the mouth at its left end. The forest's one bold turn, so the
@@ -1717,12 +1744,12 @@ export default {
         },
         {
           name: 'klokjes',
-          zone: [BELLS[0] - 2, BELLS[1] - 1.5, BELLS[0] + 2, BELLS[1] + 1.5],
+          zone: [BELLS[0] - 2.45, BELLS[1] - 2, BELLS[0] + 2.7, BELLS[1] + 1.5],
           ax: BELLS[0],
-          az: BELLS[1],
-          fx: 0.65,
-          fz: 0.65,
-          span: 7,
+          az: BELLS[1] - 0.38,
+          fx: 0.32,
+          fz: 0.32,
+          span: 7.6,
           tall: 6,
           rise: 0.85
         },

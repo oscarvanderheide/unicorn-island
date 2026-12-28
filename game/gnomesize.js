@@ -546,19 +546,19 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     } else if (off > 2.6 || (S.playing() && S.playing() !== dropping && S.playing() !== running)) return drop0();
     // (while she shrinks it still is the ordinary picture: it comes along with her sister)
     near01 += ((mode === 'small' || /shrink2|drop3|shrink3|away/.test(film?.ph) ? 1 : 0) - near01) * Math.min(1, dt * 2);
-    // Closer, and lower, so that the pine is big; not so close that they look their own size again
+    // Closer, and lower, keeping both outer doors in view; not so close that they look their own size again
     if (near01 > 0.01) {
       const q = near01;
       S.lens({
         ax: ox + mid[0] + 0.1 * q,
-        az: oz + mid[1] - 0.35 * q,
-        fx: lerp(0.65, 0.4, q),
-        fz: lerp(0.65, 0.35, q),
-        span: lerp(7, 5.9, q),
+        az: oz + mid[1] - 0.38 - 0.14 * q,
+        fx: lerp(0.32, 0.17, q),
+        fz: lerp(0.32, 0.22, q),
+        span: lerp(7.6, 6.6, q),
         tall: lerp(6, 4.6, q),
         rise: lerp(0.85, 0.74, q),
         riseTall: lerp(0.85, 0.78, q),
-        yaw: -0.12 * q,
+        yaw: -0.04 * q,
         min: lerp(8, 4, q)
       });
     }

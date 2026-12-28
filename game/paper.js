@@ -2455,7 +2455,7 @@ const soleOf = f => {
 };
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d|duik\d)$/.test(f.poseName || '')
+  return f.kid && /^(sit|schom|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d|duik\d)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }

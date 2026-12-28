@@ -6,7 +6,7 @@
 // face) and calls S.stopPlay() when she is off. toy.look is where the camera looks meanwhile, so the picture holds still.
 import { THREE, paper, clamp } from './kit.js';
 import { S as cS } from './cut.js';
-import { KLIM } from './kids.js';
+import { KLIM, SWING_ROPE } from './kids.js';
 import { come, home, run } from './sister.js';
 
 const COL = {
@@ -43,30 +43,67 @@ export function swing(S, x, y, z, o = {}) {
     K = (9.8 / L) * 0.8,
     DAMP = 0.14,
     PUSH = 1.45,
-    MAX = 1.25,
+    MAX = o.branch ? 0.8 : 1.25,
     THROW = 1.45;
   const [wx, wz] = S.at([x, z]);
   const frame = new THREE.Group();
   frame.position.set(x, y, z);
   S.root.add(frame);
-  for (const fz of [-0.5, 0.5]) for (const s of [-1, 1]) beam(frame, s * 1.25, 0, 0, PY + 0.05, fz, 0.09, COL.post); // an A in front and one behind
-  box(frame, 0.11, 0.11, 1.25, 0, PY + 0.06, 0, COL.bar); // the bar across the top
   const pivot = new THREE.Group();
   pivot.position.set(0, PY, 0);
   pivot.userData.live = true;
   frame.add(pivot);
-  for (const rz of [-0.17, 0.17]) {
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, L, 5), paper(COL.rope));
-    r.position.set(0, -L / 2, rz);
-    r.castShadow = true;
-    pivot.add(r);
+  // A bough has two knots side by side, as far apart as her two fists (kids.js SWING_ROPE). Board, ropes and girl tilt together,
+  // so no rope ever comes across her; the knots stay on the bough
+  const ropes = [],
+    HALF = SWING_ROPE / 200,
+    // (she sits just before the ropes; so much higher, that from the camera her fists still lie on them)
+    FRONT = o.branch ? 0.2 : 0,
+    UP = FRONT * 0.46;
+  if (o.branch) {
+    for (const dx of [-HALF, HALF]) {
+      const rope = new THREE.Group();
+      rope.position.set(dx, PY, 0);
+      rope.userData.live = true;
+      rope.userData.dx = dx;
+      frame.add(rope);
+      ropes.push(rope);
+      box(rope, 0.034, L, 0.034, 0, -L / 2, 0, '#e5c486');
+      for (const h of [0, -L + 0.07]) box(rope, 0.075, 0.09, 0.07, 0, h, 0, '#c89655');
+    }
+    box(pivot, 0.7, 0.075, 0.38, 0, 0, 0, '#b67743');
+    box(pivot, 0.7, 0.025, 0.38, 0, 0.045, 0, '#e7b770');
+    pivot.position.y = PY - L;
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.56, 0.48),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    pad.position.y = 0.18;
+    pivot.add(pad);
+    // (and the place where it hangs, ropes and all: a finger finds it there also while the empty seat still swings)
+    const place = new THREE.Mesh(new THREE.BoxGeometry(0.8, PY - 0.4, 0.3), pad.material);
+    place.position.y = 0.3 + (PY - 0.4) / 2;
+    frame.add(place);
+    frame.userData.walkIn = true;
+  } else {
+    for (const fz of [-0.5, 0.5]) for (const s of [-1, 1]) beam(frame, s * 1.25, 0, 0, PY + 0.05, fz, 0.09, COL.post); // an A in front and one behind
+    box(frame, 0.11, 0.11, 1.25, 0, PY + 0.06, 0, COL.bar); // the bar across the top
+    for (const rz of [-0.17, 0.17]) {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, L, 5), paper(COL.rope));
+      r.position.set(0, -L / 2, rz);
+      r.castShadow = true;
+      pivot.add(r);
+    }
+    box(pivot, 0.5, 0.05, 0.42, 0, -L, 0, COL.seat);
+    for (const fz of [-0.5, 0.5]) for (const s of [-1, 1]) S.solid({ x: x + s * 1.25, z: z + fz, r: 0.07 });
   }
-  box(pivot, 0.5, 0.05, 0.42, 0, -L, 0, COL.seat);
-  for (const fz of [-0.5, 0.5]) for (const s of [-1, 1]) S.solid({ x: x + s * 1.25, z: z + fz, r: 0.07 });
+  const SIT = o.branch ? 'schom' : 'sit',
+    VIEW = o.branch ? 'front' : 'side';
   let th = 0,
     om = 0,
     mode = null,
     t = 0,
+    entry = null,
     fly = null,
     puff = 0,
     splashes = 0;
@@ -78,14 +115,22 @@ export function swing(S, x, y, z, o = {}) {
       if (mode === 'board') {
         // a hop up onto the seat
         const k = Math.min(1, t / 0.3);
-        girl.x = wx;
-        girl.z = wz + (1 - k) * 0.75;
-        girl.lift = (seatY() - y) * k + Math.sin(k * Math.PI) * 0.35;
-        girl.poseName = k > 0.6 ? 'sit' : null;
+        if (entry) {
+          const u = k * k * (3 - 2 * k);
+          th = entry.th * (1 - u);
+          girl.x = entry.x + (wx - entry.x) * u;
+          girl.z = entry.z + (wz + FRONT - entry.z) * u;
+        } else {
+          girl.x = wx;
+          girl.z = wz + (1 - k) * 0.75;
+        }
+        girl.lift = (seatY() - y + UP) * k + Math.sin(k * Math.PI) * 0.35;
+        girl.poseName = k > 0.6 ? SIT : null;
         girl.face = 1;
-        girl.view = 'side';
+        girl.view = VIEW;
         if (k >= 1) {
           mode = 'swing';
+          if (o.branch) om = 1.15;
           sfx.hop();
         }
         return;
@@ -100,12 +145,12 @@ export function swing(S, x, y, z, o = {}) {
           om *= -0.2;
         }
         girl.x = wx + L * Math.sin(th);
-        girl.z = wz;
-        girl.lift = seatY() - y;
+        girl.z = wz + FRONT;
+        girl.lift = seatY() - y + UP;
         girl.lean = th;
-        girl.poseName = 'sit';
+        girl.poseName = SIT;
         girl.face = 1;
-        girl.view = 'side'; // she tilts with the ropes, as the seat does
+        girl.view = VIEW; // she tilts with the ropes, as the seat does
         if (Math.abs(om) > 1.3 && Math.abs(th) < 0.12 && t - puff > 0.35) {
           puff = t;
           sfx.swish(Math.abs(om));
@@ -126,7 +171,7 @@ export function swing(S, x, y, z, o = {}) {
       if (mode === 'fly') {
         const k = Math.min(1, t / fly.T);
         girl.x = fly.x0 + (fly.lx - fly.x0) * k;
-        girl.z = wz + (fly.lz - wz) * k;
+        girl.z = wz + FRONT * (1 - k) + (fly.lz - wz) * k;
         girl.lift = Math.max(0, fly.y0 + fly.vy * t - 4.9 * t * t);
         girl.lean = fly.dir * -0.25 * (1 - k);
         girl.poseName = 'up';
@@ -174,7 +219,14 @@ export function swing(S, x, y, z, o = {}) {
     let lx = girl.x + vx * T,
       lz = wz,
       back = null;
-    if (Math.abs(lx - wx) < 1.5) {
+    if (o.branch) {
+      // Jump forward onto the lawn, clear of the trunk and the berry plants.
+      const reach = clamp(lx - wx, -1.35, 1.5);
+      lz = wz + 1.15;
+      lx = wx + reach;
+      for (let i = 1; i <= 8 && !S.free(lx, lz, y); i++) lx = wx + reach * (1 - i / 8);
+      if (!S.free(lx, lz, y)) [lx, lz] = [wx, wz + 0.75];
+    } else if (Math.abs(lx - wx) < 1.5) {
       lx = wx;
       lz = wz + 0.8;
     } // too gentle to clear the frame: a hop down in front of it
@@ -199,12 +251,16 @@ export function swing(S, x, y, z, o = {}) {
     if (fly.big) sfx.whoosh();
   }
   const board = () => {
-    if (S.playing()) return;
+    if (S.playing() || o.branch?.busy()) return;
     S.walkThen(
       wx,
       wz + 0.75,
       () => {
-        if (S.playing()) return;
+        if (S.playing() || o.branch?.busy()) return;
+        if (o.branch) {
+          entry = { th, x: girl.x, z: girl.z };
+          om = 0;
+        }
         mode = 'board';
         t = 0;
         o.shape?.warm();
@@ -213,7 +269,7 @@ export function swing(S, x, y, z, o = {}) {
       1.1
     );
   };
-  S.tap(frame, board);
+  S.tap(frame, board, o.branch ? 'bosschommel' : undefined);
   return {
     passenger() {
       if (mode) return null;
@@ -243,7 +299,18 @@ export function swing(S, x, y, z, o = {}) {
         om += (-K * Math.sin(th) - 0.9 * om) * dt;
         th += om * dt;
       }
-      pivot.rotation.z = th;
+      if (o.branch) {
+        pivot.position.set(L * Math.sin(th), PY - L * Math.cos(th), 0);
+        pivot.rotation.z = th;
+        for (const rope of ropes) {
+          // (from its knot to its end of the board)
+          const dx = rope.userData.dx,
+            x1 = pivot.position.x + dx * Math.cos(th) - dx,
+            y1 = pivot.position.y + dx * Math.sin(th) - PY;
+          rope.rotation.z = Math.atan2(x1, -y1);
+          rope.scale.y = Math.hypot(x1, y1) / L;
+        }
+      } else pivot.rotation.z = th;
     },
     state: () => ({ mode, th, om, splashes })
   };
