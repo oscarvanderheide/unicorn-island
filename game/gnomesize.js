@@ -2,7 +2,8 @@
 // shrinks; her sister comes running, looks down at her, and gets a drop too. Then a tap at a door sends them in there and
 // out of another one, and the gnome who lives there runs along behind them, until all four do. The next door is too much:
 // they all shoot out of it at once and land in a heap. A few steps out of the yard they grow back.
-// The unicorn (or the egg) waits at the edge, as big as it is. Set coordinates, unless it says world.
+// As long as there is an egg it gets the last drop, and hops along as small as they are. The unicorn stays big and looks on from
+// the edge. Set coordinates, unless it says world.
 import { THREE } from './kit.js';
 import { partCard } from './cardfield.js';
 import { ink, S as curve } from './cut.js';
@@ -49,6 +50,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     near = (x, z) => [mid[0] + x, mid[1] + z],
     SPOT = near(0.25, -0.2), // where she stands for the drop
     HERS = near(-0.35, -0.15), // and her sister
+    ITS = near(-0.95, -0.05), // and the egg
     WAITS = near(-1.75, 0.45), // the unicorn: it stands there and looks after them
     // round the open middle of the yard they run on, once out of a door
     RING = Array.from({ length: 16 }, (_, n) => near(0.1 + 0.95 * Math.cos((n * Math.PI) / 8), -0.6 + 0.42 * Math.sin((n * Math.PI) / 8))),
@@ -70,19 +72,22 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
   let mode = 'big', // big, film, small, grow
     k = 1, // how big she is, and her sister
     k2 = 1,
+    k3 = 1, // and the egg
     t = 0,
     near01 = 0, // how far the picture has come closer
     asked = false,
     icon = [170, 40],
     film = null,
     been = 0, // how often she has shrunk since the game was opened
-    line = [], // who runs behind her: { gnome } or { sister }, each with how far along the trail it is
+    line = [], // who runs behind her: { gnome }, { sister } or { egg }, each with how far along the trail it is
     trail = [], // her way: { x, z, s, hid } (`hid`: the stretch that ends here lies inside the tree)
     along = 0, // where she is on it
     going = null, // running through: { a, b, next, heap }
     runs = 0,
     heaps = 0;
-  const sister = () => (mine(S, me) ? S.zus() : null);
+  const sister = () => (mine(S, me) ? S.zus() : null),
+    egg = S.eggCard(),
+    hasEgg = () => S.quest.stage === 'ei' && egg.g.visible;
 
   /* ---------------- the trail ---------------- */
   const push = (x, z, hid = false) => {
@@ -106,16 +111,19 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       }
     return { x: lerp(a.x, b.x, u), z: lerp(a.z, b.z, u), dx: b.x - a.x, dz: b.z - a.z, hid: b.hid && u > 0 && u < 1, door };
   }
-  /** a new trail, from her sister's feet to hers */
+  /** a new trail, from the egg to her sister's feet and on to hers */
   function fresh() {
     trail = [];
-    const z = sister();
-    if (z) push(z.x - ox, z.z - oz);
+    line = line.filter(q => !q.gnome);
+    for (const f of [line.some(q => q.egg) && egg, sister()])
+      if (f) {
+        push(f.x - ox, f.z - oz);
+        const q = line.find(p => (f === egg ? p.egg : p.sister));
+        if (q) q.s = trail.at(-1).s;
+      }
     push(...her());
     if (trail.length < 2) trail.push({ ...trail[0], s: trail[0].s + 0.001 });
     along = trail.at(-1).s;
-    line = line.filter(q => q.sister);
-    for (const q of line) q.s = 0;
   }
   const look = (f, dx, dz) => {
     if (Math.hypot(dx, dz) < 1e-4) return;
@@ -210,11 +218,13 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
   // from below: how far beside the middle, how high, which way over; and where each gets up
   const PILE = [
     { x: -0.12, y: 0, lean: 1, up: [-0.75, -0.25] },
-    { x: 0.16, y: 0.05, lean: -1, up: [1.05, -0.45] },
+    { x: 0.16, y: 0.05, lean: -1, up: [0.95, -0.6] },
     { x: -0.2, y: 0.24, lean: -1, up: [-0.95, -0.7] },
-    { x: 0.12, y: 0.27, lean: 1, up: [1.2, -0.1] },
+    { x: 0.12, y: 0.27, lean: 1, up: [1.4, -0.35] },
     { x: 0.17, y: 0.44, up: [0.62, -0.05] },
-    { x: -0.12, y: 0.47, up: [0.0, 0.05] }
+    { x: -0.12, y: 0.47, up: [0.0, 0.05] },
+    // (the egg, on their heads)
+    { x: 0.03, y: 0.8, up: [1.15, 0.1] }
   ];
   function burst() {
     phase('heap');
@@ -223,12 +233,15 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     going.who = [
       ...g.map((q, n) => ({ ...PILE[n], gnome: q.gnome })),
       ...(z ? [{ ...PILE[4], f: z }] : []),
-      { ...PILE[5], f: girl }
+      { ...PILE[5], f: girl },
+      ...(line.some(q => q.egg) ? [{ ...PILE[6], f: egg }] : [])
     ];
     going.who.forEach((q, n) => {
       q.start = n * 0.13;
       q.down = false;
     });
+    // (it sits on their heads: meant)
+    egg.with = z || girl;
     going.open = true;
     heaps++;
     sfx.whoosh();
@@ -274,10 +287,10 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
         q.f.y = S.heightAt(q.f.x, q.f.z) ?? 0;
         q.f.lift = y;
         q.f.lean = wob;
-        q.f.view = v > 0.5 ? 'front' : 'side';
+        if (q.f !== egg) q.f.view = v > 0.5 ? 'front' : 'side';
         q.f.face = q.f === girl ? -1 : 1;
         q.f.walking = false;
-        q.f.poseName = v > 0.3 || u < 0.15 ? null : 'sit';
+        if (q.f !== egg) q.f.poseName = v > 0.3 || u < 0.15 ? null : 'sit';
         q.f.g.scale.setScalar(t < q.start ? 0.01 : SMALL * size);
       }
     }
@@ -289,10 +302,11 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
         crew.send(q.gnome);
       } else {
         q.f.lift = q.f.lean = 0;
+        if (q.f === egg) egg.with = null;
         q.f.poseName = null;
       }
     }
-    line = line.filter(q => q.sister);
+    line = line.filter(q => !q.gnome);
     fresh();
     finish();
   }
@@ -374,6 +388,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
         z.view = 'side';
         z.face = 1;
       }
+      if (hasEgg()) hopTo(...S.at(ITS), dt);
       const top = ground(...SPOT) + girl.H + 0.4;
       if (f.ph === 'bottle') {
         const u = ease(f.t / 0.9);
@@ -404,12 +419,33 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       } else if (f.ph === 'shrink2') {
         k2 = lerp(1, SMALL, jerks(f.t / SECS));
         squeaks(f, dt);
+        // (and the egg? it hops: it wants some too)
+        if (hasEgg()) {
+          const u = ease((f.t - 0.3) / 0.8),
+            [hx, hz] = HERS,
+            [ex, ez] = ITS;
+          aim(lerp(hx, ex, u), lerp(ground(hx, hz) + z.H + 0.4, ground(ex, ez) + egg.H + 0.4, u), lerp(hz, ez, u) + 0.05, false);
+          if (!(egg.hop > 0)) egg.hopV = 1.9;
+        }
         if (f.t > SECS + 0.1) {
+          sfx.giggle();
+          next(hasEgg() ? 'drop3' : 'away');
+        }
+      } else if (f.ph === 'drop3') {
+        if (pour(egg, 1, f.t)) {
+          splash(egg);
+          next('shrink3');
+        }
+      } else if (f.ph === 'shrink3') {
+        k3 = lerp(1, SMALL, jerks(f.t / SECS));
+        squeaks(f, dt);
+        if (f.t > SECS + 0.1) {
+          egg.hopV = 2.4;
           sfx.giggle();
           next('away');
         }
       }
-      if (f.ph === 'away' || f.ph === 'shrink2') {
+      if (f.ph === 'away' || f.ph === 'shrink3' || (f.ph === 'shrink2' && !hasEgg())) {
         bottle.position.y += dt * 0.9;
         const u = f.ph === 'away' ? 0 : 1 - ease(f.t / 0.6);
         bottle.scale.setScalar(Math.max(0.01, u));
@@ -417,6 +453,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       }
       girl.g.scale.setScalar(k);
       if (mine(S, me)) z.g.scale.setScalar(k2);
+      egg.g.scale.setScalar(k3);
       if (f.ph !== 'away') return;
       film = null;
       drop.visible = bottle.visible = false;
@@ -425,10 +462,24 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       button(false);
       crew.small({ knock: enter, open });
       line = mine(S, me) && k2 < 1 ? [{ sister: true, s: 0 }] : [];
+      if (k3 < 1) line.push({ egg: true, s: 0 });
       S.stopPlay();
       fresh();
     }
   };
+  /** the egg hops to (x, z), the world's measure */
+  function hopTo(x, z, dt) {
+    const dx = x - egg.x,
+      dz = z - egg.z,
+      d = Math.hypot(dx, dz);
+    if (d < 0.02) return;
+    const s = Math.min(d, 2.4 * dt);
+    egg.x += (dx / d) * s;
+    egg.z += (dz / d) * s;
+    egg.y = S.heightAt(egg.x, egg.z) ?? egg.y;
+    if (!(egg.hop > 0)) egg.hopV = 1.8;
+    if (Math.abs(dx) > 0.1) egg.face = Math.sign(dx);
+  }
   /** a squeak at each of the three jerks */
   const squeaks = (f, dt) => {
     for (const n of [1, 2]) if (f.t >= (n * SECS) / 3 && f.t - dt < (n * SECS) / 3) sfx.squeak();
@@ -449,14 +500,17 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     t = 0;
     crew.small(null);
     for (const q of line) if (q.gnome) crew.send(q.gnome);
-    line = line.filter(q => q.sister);
+    line = line.filter(q => !q.gnome);
     sfx.chime();
     S.confetti(girl.x, (girl.y || 0) + 0.5, girl.z, PINK, 10, S.starGeo, 1.8);
   }
   function over() {
     mode = 'big';
-    k = k2 = 1;
+    k = k2 = k3 = 1;
     girl.g.scale.setScalar(1);
+    egg.g.scale.setScalar(1);
+    egg.lift = egg.lean = 0;
+    egg.with = null;
     const z = S.zus();
     if (z) z.g.scale.setScalar(1);
     line = [];
@@ -467,7 +521,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
   function leave() {
     uni.waits = false;
     if (!S.riding()) uni.busy = false;
-    S.eggCard().waits = false;
+    egg.waits = false;
   }
   /** somewhere else all of a sudden (a jump in the story book): as if nothing had been */
   function drop0() {
@@ -491,7 +545,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       button(z2 && !S.playing());
     } else if (off > 2.6 || (S.playing() && S.playing() !== dropping && S.playing() !== running)) return drop0();
     // (while she shrinks it still is the ordinary picture: it comes along with her sister)
-    near01 += ((mode === 'small' || film?.ph === 'shrink2' ? 1 : 0) - near01) * Math.min(1, dt * 2);
+    near01 += ((mode === 'small' || /shrink2|drop3|shrink3|away/.test(film?.ph) ? 1 : 0) - near01) * Math.min(1, dt * 2);
     // Closer, and lower, so that the pine is big; not so close that they look their own size again
     if (near01 > 0.01) {
       const q = near01;
@@ -511,7 +565,6 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     if (mode === 'big') return;
 
     // the unicorn stands at the edge and looks on
-    const egg = S.eggCard();
     egg.waits = true;
     if (!uni.away) {
       uni.busy = uni.waits = true;
@@ -539,6 +592,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       k = lerp(SMALL, 1, jerks(t / SECS));
       squeaks({ t }, dt);
       k2 = Math.max(k2, k);
+      k3 = Math.max(k3, k);
       girl.g.scale.setScalar(k);
     } else S.slow(0.66);
 
@@ -573,6 +627,13 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
           w.walking = moves;
           if (moves) look(w, p.dx, p.dz);
           w.g.scale.setScalar(p.hid ? 0.01 : k2 * p.door);
+        } else if (q.egg) {
+          egg.x = ox + p.x;
+          egg.z = oz + p.z;
+          egg.y = S.heightAt(egg.x, egg.z) ?? egg.y;
+          if (moves && !(egg.hop > 0)) egg.hopV = 1.9;
+          if (moves && Math.abs(p.dx) > 0.02) egg.face = Math.sign(p.dx);
+          egg.g.scale.setScalar(p.hid ? 0.01 : k3 * p.door);
         } else {
           q.step = (q.step || 0) + (moves ? dt * 11 : 0);
           q.gnome.cheer = !!going;
@@ -594,12 +655,13 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       mode,
       k,
       k2,
+      k3,
       asked,
       runs,
       heaps,
       going: going && { a: going.a, b: going.b, ph: going.ph, t: going.t },
       film: film && film.ph,
-      line: line.map(q => (q.sister ? 'sister' : q.i)),
+      line: line.map(q => (q.sister ? 'sister' : q.egg ? 'egg' : q.i)),
       doors: Array.from({ length: crew.count }, (_, i) => S.at(stoop(i, 0.25))),
       spot: S.at(SPOT),
       mid: S.at(mid)
