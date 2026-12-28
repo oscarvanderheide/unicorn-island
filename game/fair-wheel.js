@@ -1,15 +1,19 @@
 // The big wheel in the garden's pond (docs/islands/regenboog-garden.md, "The big wheel"). Eight seats, no two alike (fair-wheel-seats.js).
-//   a tap      they walk out on its planks and stand in line, and three of the square come running and join it (fair-wheel-guests.js)
-//   getting in the wheel stops. The first in the line hops into the seat that hangs there, it brings the next empty one, the next hops in, till
-//              everybody has a seat. Tapped on a seat, it brings her that one. Nothing else can be played with before that
+//   a tap      at once it slows down and stands still within about three seconds, never faster than it went, with a seat at the bottom
+//              (the one she tapped if that is just coming down). They walk out on its planks and stand in line, and three of the square
+//              come running and join it (fair-wheel-guests.js)
+//   getting in the first in the line hops into the seat that hangs there, it brings the next empty one, the next hops in, till
+//              everybody has a seat. Nothing else can be played with before that
 //   riding     off it goes. A tap on any seat and it does what it does; anywhere else is a shove: faster, the seats swing out, and low
 //              down they slap the water so that the flamingos flap. Over the top for the first time each seat shows by itself what it can
-//   getting out  left alone for a while, or a tap on the planks: it stops for each of them in turn, first the girls, then the guests
+//   getting out  left alone for a while, or a tap on the planks: it stands still within about three seconds, and then each gets out
+//              as their seat comes down, a girl or a guest
 import { THREE, card, circlePts, paper, slab, whiteEdge, edgeMat } from './kit.js';
 import { SPOTS } from './fair.js';
 import { run } from './sister.js';
 import { SEATS, seats, seatPlay } from './fair-wheel-seats.js';
 import { wheelGuests } from './fair-wheel-guests.js';
+import { coast } from './fair-play.js';
 
 const TAU = Math.PI * 2,
   R = 2.9,
@@ -110,6 +114,7 @@ export function bigWheel(S, fair, splash) {
     phase = null,
     aim = -1, // the seat it brings down, to stop there
     still = 0, // how long it has stood there
+    halt = null, // coming to rest after a tap: { go: its coast, until: how long it waits for her there }
     asked = -1; // the seat she tapped, to get into
   const none = () => SEATS.map(() => 0),
     lift = none(), // a seat that hops: how high, how fast
@@ -157,12 +162,32 @@ export function bigWheel(S, fair, splash) {
     return list.sort((a, b) => far(a) - far(b))[0] ?? -1;
   };
   const bring = i => {
-    if (i === aim) return;
+    if (i === aim || halt?.go) return;
     aim = i;
     still = 0;
   };
   /** it hangs down there and has stood still for a moment */
   const brought = () => aim >= 0 && w === 0 && still > 0.22;
+  /** a tap: stop within about three seconds, no faster than it goes, with a seat down at the bottom: one of the first of
+   *  these lists that has one getting there in that time. Turning too slowly for any (the elephant aboard), it just stops,
+   *  and brings a seat from there */
+  const stop = (wait, ...lists) => {
+    const v = Math.max(w, 0.05),
+      far = i => cup(i).togo,
+      i = lists
+        .map(l => l.find(i => far(i) >= v * 0.3 && far(i) <= v * 2.9))
+        .find(i => i !== undefined);
+    aim = i ?? -1;
+    still = 0;
+    push = 0;
+    halt = { go: coast(v, i === undefined ? v * 1.2 : far(i)), until: wait };
+  };
+  const all = SEATS.map((_, i) => i),
+    /** (from a tap on the wheel: an empty seat, the one she tapped if it is just coming down) */
+    halting = (want, wait) => {
+      const free = all.filter(i => !crowd.has(i));
+      stop(wait, free.includes(want) ? [want] : [], free);
+    };
   /** which seat is under the finger, by how near its middle is: -1 for none */
   const under = (px, py) => {
     const c = S.at([wx, wz]),
@@ -210,7 +235,9 @@ export function bigWheel(S, fair, splash) {
       rest = 0,
       high = 0;
     phase = 'line';
-    aim = -1;
+    // (stopped already by the tap; else now)
+    if (!halt) halting(asked);
+    halt.until = Infinity;
     crowd.call();
     const waiting = () => riders.filter(r => r.c < 0 && !r.done);
     const leave = () => {
@@ -221,7 +248,13 @@ export function bigWheel(S, fair, splash) {
       }
       crowd.dismiss();
       phase = 'out';
+      // (at once, with somebody who sits down at the bottom: one of the girls if that can be)
+      const ours = riders.filter(seated).map(r => r.c),
+        taken = [...ours, ...crowd.seated().map(g => g.c)];
+      halt = null;
       aim = -1;
+      // (if none of them can be down in time, it stops all the same, and goes on to them from there)
+      if (taken.length) stop(Infinity, ours, taken, all);
     };
     const toy = {
       name: 'kermisrad',
@@ -275,6 +308,8 @@ export function bigWheel(S, fair, splash) {
           if (rest > 0.5) {
             crowd.dismiss(true);
             phase = 'board';
+            // (stopped, or nearly: from here it brings seat after seat)
+            if (!halt?.go) halt = null;
             rest = 0.2;
           }
         } else if (phase === 'board') {
@@ -285,6 +320,7 @@ export function bigWheel(S, fair, splash) {
               // (all in: a moment, and off it goes)
               if (rest > 0.8) {
                 phase = 'ride';
+                halt = null;
                 aim = -1;
                 calm = 0;
                 sfx.chime();
@@ -305,17 +341,21 @@ export function bigWheel(S, fair, splash) {
             }
           }
         } else if (phase === 'out' && !hopping) {
-          const left = riders.filter(seated);
+          // whoever is down gets out, a girl or a guest, and then the one who gets down next
+          const left = riders.filter(seated),
+            guests = crowd.seated();
           if (left.length) {
-            if (!left.some(r => r.c === aim)) bring(first(left.map(r => r.c)));
-            const r = left.find(r => r.c === aim);
+            const taken = [...left.map(r => r.c), ...guests.map(g => g.c)];
+            if (!taken.includes(aim)) bring(first(taken));
+            const r = left.find(r => r.c === aim),
+              g = guests.find(g => g.c === aim);
             if (brought() && r) {
               r.off = 0.01;
               r.out = [r.f.x, r.f.z, (r.f.y || 0) + (r.f.lift || 0)];
               r.to = S.at([wx + (down % 2 ? 0.35 : -0.2), END + 2.5 - down * 0.95]);
               down++;
               sfx.hop();
-            }
+            } else if (brought() && g) crowd.off(g);
           }
         }
         for (const r of riders) {
@@ -393,6 +433,7 @@ export function bigWheel(S, fair, splash) {
         toy.shot.ly = early ? 1 + Math.max(0, h - 2) * 0.45 : 1.4 + Math.max(0, h - 2.6) * 0.78;
         if (!riders.every(r => r.done)) return;
         phase = null;
+        halt = null;
         aim = -1;
         S.stopPlay();
         if (u) u.busy = false;
@@ -406,6 +447,8 @@ export function bigWheel(S, fair, splash) {
   const tapped = i => {
     if (fair.white()) return shove();
     const [x, z] = S.at([wx, END + 0.5]);
+    // (it begins to stop at the tap, and waits there for her)
+    if (!S.playing() && !halt) halting(i, 9);
     S.walkThen(x, z, () => ride(i), 0.9);
   };
   for (const [a, b] of pairs.slice(0, 2)) {
@@ -426,10 +469,16 @@ export function bigWheel(S, fair, splash) {
         phase = null;
         aim = -1;
         riders = [];
+        halt = null;
         crowd.dismiss();
       }
+      // (she went somewhere else after all)
+      if (halt && !phase && (fair.white() || (halt.until -= dt) < 0)) {
+        halt = null;
+        aim = -1;
+      }
       // the girls are out: the guests too, one by one
-      if (!phase) {
+      if (!phase && !halt) {
         const left = crowd.seated();
         if (!left.length) aim = -1;
         else if (!crowd.busy()) {
@@ -450,7 +499,13 @@ export function bigWheel(S, fair, splash) {
       const h = crowd.heavy(),
         load = h < 0 ? 1 : 1 - 0.5 * Math.cos(turn + (h * TAU) / 8);
       const before = turn;
-      if (aim >= 0 || phase === 'board' || phase === 'out') {
+      if (halt?.go) {
+        const k = halt.go(dt);
+        w = k.v;
+        turn += k.by;
+        if (k.done) halt.go = null;
+        still = 0;
+      } else if (halt || aim >= 0 || phase === 'board' || phase === 'out') {
         // to the seat it brings, and there it stops
         const far = aim < 0 ? 0 : cup(aim).togo,
           at = aim < 0 || far < 0.004 || far > TAU - 0.06;

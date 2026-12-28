@@ -104,22 +104,27 @@ All balls are one drawing; a ball that lies still costs nothing until something 
 
 Every ride goes differently, so there is a reason to get in again (`fair-wheel.js`).
 
-- **First they stand in line.** A tap on the wheel or on a seat, and she stands before it on the planks, her sister and the unicorn after her. Three of the square come running and join the end of the line, side by side along the
+- **It stops at the tap.** A tap on the wheel or on a seat: at once it slows down and stands still within about three seconds, never faster than it went, with a seat at the bottom. A long wait, or a wheel that first
+  speeds up, loses her.
+- **They stand in line.** She stands before it on the planks, her sister and the unicorn after her. Three of the square come running and join the end of the line, side by side along the
   bank: the elephant, the hippo and the giraffe (`fair-wheel-guests.js`). They are the same three (`borrow` in `fair-square.js`), never a second one.
-- **Then it stops, and they get in one by one.** The first hops into the seat that hangs there, it brings the next empty one and stops again, till everybody sits. She gets the seat she tapped. Then it chimes and off it goes.
+- **They get in one by one.** The first hops into the seat that hangs there, it brings the next empty one and stops again, till everybody sits. She gets the seat she tapped only if that one is just coming down
+  when the wheel stops: turning on to it is the long wait again. Then it chimes and off it goes.
+- **Out** (a tap on the planks, or left alone): it stops within the same three seconds, and each gets out as their seat comes down, a girl or a guest.
 - **Only then there is something to play with.** Before that a tap makes somebody in the line hop.
 - **Eight seats, no two alike** (`fair-wheel-seats.js`): a bath full of foam, a teapot that bows and pours, a nest with a chick that flies a round, a cloud that rains, a basket whose balloons pull it up while two slip off, a shell that
   shuts over whoever is in it, a rocket that makes the whole wheel race, a drum that makes every seat hop. A tap on a seat, also on somebody else's, and it does its own thing. Over the top for the first time each shows it by itself.
 - **The guests have a joke each.** The elephant makes his seat sink and the wheel heavy: slowly up, fast down. The hippo rocks hers. The giraffe stands, and knocks on the seat above her.
-- **A tap anywhere else** is a shove. Left alone for a while, or a tap on the planks, and it stops for each of them in turn, first the girls, then the guests. The picture stays low while she is low, or the planks are out of sight on a phone.
+- **A tap anywhere else** is a shove. The picture stays low while she is low, or the planks are out of sight on a phone.
 - No paint balloons over the pond: things that drop out of the wheel by themselves were too confusing with all the rest.
 
 ## The teacups
 
 Cups and pot are about a quarter to a third smaller than they were, so that they fit the girls and the unicorn, and stand further from the pot on a slightly larger saucer.
 
-A tap, and they stand in line before the saucer. It never goes faster for a tap: it slows down and stops, cups and all. Then she walks to the cup she tapped and gets in, her sister into the next, the unicorn into the third,
-and only then it chimes and starts. Out goes the same way: it slows down, stops, and they get out. It stops where no cup is hidden behind the pot.
+A tap, and at once the saucer slows down and stands still within about three seconds, cups and all, never faster than it went. She, her sister and the unicorn walk to their cups (hers is the one she tapped) and hop in
+all together, and only then it chimes and starts: getting in one by one was a long wait for nothing. Their cups go round the rim in the same order as they stand, so that nobody walks through anybody. Out goes: it slows
+down, stops, and they get out one after another. It stops with no cup right behind the pot, or as near to that as three seconds allow.
 
 Three cups are for the two sisters and the unicorn. In the fourth, the blue one, lives a **capybara** that takes the tea for a hot bath, an orange on its head. It is always there, so there is somebody
 in the cups before anybody rides. A tap on it is its own joke and no ride; in a ride a tap on its cup does both. What it does: `docs/characters.md`. Drawings: `FOLK=bather node cdp.mjs tests/t-fair-cast.mjs`.

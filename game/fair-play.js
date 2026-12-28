@@ -6,6 +6,24 @@ import { gumballs } from './gumball.js';
 import { bath } from './fair-bath.js';
 import { elephant } from './fair-elephant.js';
 
+/** how a ride comes to rest after a tap: from the pace `v` it has, over `d` more, never faster. It goes on as it was and then eases
+ *  off, so that it stands still after `time` seconds (sooner for a short way). Call the result every frame: { by, v, done } */
+export function coast(v, d, time = 3.2) {
+  const brake = d <= (v * time) / 2 ? (2 * d) / v : Math.max(0.6, 2 * (time - d / v)),
+    hold = Math.max(0, d / v - brake / 2);
+  let t = 0,
+    gone = 0;
+  return dt => {
+    t += dt;
+    const u = Math.min(brake, Math.max(0, t - hold)),
+      s = t < hold ? v * t : v * hold + (v / 2) * (u + (brake / Math.PI) * Math.sin((Math.PI * u) / brake)),
+      by = s - gone,
+      done = t >= hold + brake;
+    gone = s;
+    return { by: done ? by + d - s : by, v: done ? 0 : t < hold ? v : (v / 2) * (1 + Math.cos((Math.PI * u) / brake)), done };
+  };
+}
+
 export function fairPlay(S, fair, machine) {
   const { sfx } = S,
     pit = bath(S, fair),
