@@ -38,6 +38,20 @@ export function bathMoves(S, pit) {
       return about.get(f);
     };
   let force = null;
+  const full = () => S.hands.busy(null) || !!S.food.held(),
+    BESIDE = 0.85;
+  /** a tap on her sister, or on where her sister is going: beside her, on the side she comes from. null: it is clear */
+  const beside = (f, gx, gz) => {
+    const z = S.zus();
+    if (f !== girl || !z?.out) return null;
+    const [x, y] = (z.walking && z.way?.goal) || [z.x, z.z],
+      d = Math.hypot(gx - x, gz - y);
+    if (d >= BESIDE - 0.05 || pit.far(x - wx, y - wz) > 1) return null;
+    const l = Math.hypot(f.x - x, f.z - y);
+    if (l < 0.3) return null;
+    const at = [x + ((f.x - x) / l) * BESIDE, y + ((f.z - y) / l) * BESIDE];
+    return pit.far(at[0] - wx, at[1] - wz) < 0.95 ? at : null;
+  };
 
   /** her card in this very frame, all of it */
   const place = (f, { pose = null, frame = 0, view = 'side', back = false, lift = 0, sink = 0, lean = 0, pivot = 0 }) => {
@@ -66,7 +80,9 @@ export function bathMoves(S, pit) {
       fits = w =>
         (m.side || (w !== 'back' && w !== 'roll')) &&
         (w === 'hop' || d > 1.1) &&
-        (w !== 'throw' || (f === girl && (q.last || force) && !S.hands.busy()));
+        // (with something in her hands or on her arm only what keeps her upright)
+        (w === 'hop' || f !== girl || !full()) &&
+        (w !== 'throw' || (f === girl && (q.last || force) && !full()));
     if (force && fits(force)) return force;
     if (d < 0.6) return null;
     for (let n = 0; n < 2; n++) {
@@ -323,6 +339,14 @@ export function bathMoves(S, pit) {
       }
       if (!goal && !m) q.goal = null;
       if (!m && fresh && inside && pit.far(f.x - wx, f.z - wz) < 0.92 && f.sink > pit.deep(f) * 0.7) {
+        const at = beside(f, goal[0], goal[1]);
+        if (at) {
+          // (a new goal, and with that a way to it in the next frame)
+          S.goal(null);
+          S.walkThen(...at, () => {});
+          q.goal = null;
+          return null;
+        }
         q.goal = goal;
         m = start(f, undefined, ...goal);
         if (m) {
@@ -338,7 +362,10 @@ export function bathMoves(S, pit) {
       m.t += dt;
       if (m.side) f.face = m.dir;
       const stop = !goal || m.fresh;
-      if (!HOW[m.kind](f, m, dt, d, stop)) return m;
+      const over = HOW[m.kind](f, m, dt, d, stop);
+      // (on her way out: first on her feet, then over the cushion)
+      if (goal && !inside && pit.far(f.x - wx, f.z - wz) > 0.9) m.pace = 0.04;
+      if (!over) return m;
       drop(f);
       // (a good way to go still: something else for the rest of it)
       if (goal && !goal[2] && inside && d > 1.2) q.goal = null;

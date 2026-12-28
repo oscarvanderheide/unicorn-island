@@ -30,6 +30,7 @@ export function along(S, fair) {
     pause = 0,
     was = null,
     stand = null,
+    dip = null,
     opened = 0;
   /** the nearest of these spots that is free, without running through anybody on the way; -1 when there is none */
   const nearest = (z, u, spots, fits) => {
@@ -153,8 +154,11 @@ export function along(S, fair) {
         if (girl.walking || girl.acting || (gap > 0.75 && gap < 1.7)) return;
         const best = nearest(z, u, spots, fits);
         if (best >= 0) slot = best;
+        dip = spots[slot];
       }
-      const [tx, tz] = spots[slot];
+      if (z.wade === undefined) dip = null;
+      // (and she goes where she saw room, also when the girl goes off again meanwhile: the girl ends clear of there, fair-bath-moves.js)
+      const [tx, tz] = dip || spots[slot];
       if (trots || Math.hypot(z.x - tx, z.z - tz) > (z.wade !== undefined ? 0.3 : 0.9)) go(tx, tz);
       else z.walking = false;
     }

@@ -3,8 +3,9 @@
 //                                                            against the steps from every side: nobody gets into them
 //   ONLY=moves WAYS=hop,crawl,back SPEED=1 node cdp.mjs tests/t-fair-bath.mjs    a strip of each way she goes about in the balls,
 //                                                            to the left and to the right (without WAYS: all six)
-//                                                            (CLOSE=1: close up, for what she has in her hands)
+//                                                            (CLOSE=230: close up from there on, for what she has in her hands)
 //   ONLY=taps node cdp.mjs tests/t-fair-bath.mjs             taps as they come, also in the middle of one and out of the pit again
+//   ONLY=beside SPEED=1 node cdp.mjs tests/t-fair-bath.mjs    a tap on her sister, also in the middle of a move; and with a flower in her hands
 //   KID=fenna: she plays instead of her sister
 import { film } from './film.mjs';
 export default async function (t) {
@@ -85,7 +86,7 @@ export default async function (t) {
     for (const w of (process.env.WAYS || 'hop,crawl,back,roll,dive,throw').split(',')) {
       const to = left ? -29.7 : -33.5;
       await t.ev(`__p.toyDo('ballenbak', 'only', ${JSON.stringify(w)})`);
-      const reel = await film(t, { every: 0.12, n: 28, crop: process.env.CLOSE ? [230, 90, 220, 130] : [120, 60, 480, 190], cols: 4, scale: process.env.CLOSE ? 2 : 0.95, info: "JSON.stringify(__p.toy('ballenbak').moves).replaceAll('\"', '')" });
+      const reel = await film(t, { every: 0.12, n: 28, crop: process.env.CLOSE ? [+process.env.CLOSE || 230, 90, 220, 130] : [120, 60, 480, 190], cols: 4, scale: process.env.CLOSE ? 2 : 0.95, info: "JSON.stringify(__p.toy('ballenbak').moves).replaceAll('\"', '')" });
       await tap(to, 0.05, 23.1);
       await reel.save(`tmp-shots/bath-${w}-${kid}.jpg`);
       await until(async () => !(await toy()).moves.length, 6);
@@ -94,6 +95,39 @@ export default async function (t) {
       if (w !== 'throw') left = !left;
       await t.sleep(700);
     }
+  }
+  if (only === 'beside') {
+    const both = () => js(`(() => { const [a, b] = ['anna', 'fenna'].map(k => __p.dbg.figures.find(f => f.kid === k)); return { d: +Math.hypot(a.x - b.x, a.z - b.z).toFixed(2), zus: (f => [f.x - ${o[0]}, f.z - ${o[1]}])(__p.who().girl === 'anna' ? b : a) }; })()`),
+      rest = () => until(async () => !(await toy()).moves.length, 7);
+    await put(-33.4, 23);
+    await t.sleep(1500);
+    for (const [w, late] of [['roll', 0], ['back', 0], ['crawl', 700], ['dive', 700]]) {
+      await t.ev(`__p.toyDo('ballenbak', 'only', '${w}')`);
+      const from = (await at())[0];
+      if (late) {
+        await tap(from < -31.6 ? -29.8 : -33.4, 0.05, 23.6);
+        await t.sleep(late);
+      }
+      const [x, z] = (await both()).zus;
+      await tap(x, 0.05, z);
+      await t.sleep(600);
+      let least = 9;
+      for (let i = 0; i < 24; i++) {
+        const [q, m] = [await both(), (await toy()).moves];
+        if (!m.length) least = Math.min(least, q.d);
+        await t.sleep(200);
+      }
+      await rest();
+      say(least > 0.6, w, late ? 'then on her sister' : 'on her sister', 'they end', (await both()).d, 'apart, least at rest', least);
+    }
+    await t.ev(`__p.holdFlower('rose')`);
+    await t.ev(`__p.toyDo('ballenbak', 'only', 'back')`);
+    const x = (await at())[0];
+    await tap(x < -31.6 ? -29.8 : -33.4, 0.05, 23.6);
+    await t.sleep(700);
+    const m = (await toy()).moves;
+    say(m.length && m[0][1] === 'hop', 'with a flower in her hands she hops', JSON.stringify(m));
+    await t.shot('tmp-shots/bath-flower.png');
   }
   if (only === 'taps') {
     await put(-33.4, 23);
