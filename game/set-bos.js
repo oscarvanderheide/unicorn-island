@@ -668,20 +668,20 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // Trunk at the back, the swing to its left and the hollow log to its right.
     const BEECH = [CR[0] - 0.64, CR[1] - 2.88];
-    // six berry plants, a colour each, in two staggered groups of three in the shade at the rim, the middle left open for running:
+    // six berry plants, a colour each, in two close groups of three (half a step within a group, three times that between them) in the shade at the rim, the middle left open for running:
     // the three colours that mix (red, yellow, blue) left of the beech's swing, clear of its whole arc, the other three at the wood's edge north of the way
     // west. In the order red, orange, yellow, green, teal, blue, purple;
     // third and fourth: which way its berries roll, straight out of its row (not against the beech's roots, nor in between
     // the other plants, where she cannot step)
     const PLANTS = [
-      [-5.42, -1.98, -5.42, 0],
-      [-4.5, -0.6, -4.5, 2],
-      [-5.02, -2.5, -5.02, 0],
+      [-5.42, -2.4, -5.42, 0],
+      [-4.8, -0.45, -4.8, 2],
+      [-5.08, -2.8, -5.08, 0],
       // (no green one: hard to see on the grass)
       null,
-      [-5.87, -0.69, -5.87, 2],
-      [-4.6, -3, -4.6, 0],
-      [-5.31, -1.09, -5.31, 2]
+      [-5.6, -0.5, -5.6, 2],
+      [-4.66, -2.4, -4.66, 0],
+      [-5.22, -0.9, -5.22, 2]
     ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + q[2], CR[1] + q[3]]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)

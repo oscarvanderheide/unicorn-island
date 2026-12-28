@@ -580,7 +580,7 @@ function beech(S, x, z, onTap) {
 }
 
 /* ---------------- the berry plants ---------------- */
-// Six small plants, one colour each, in groups of two or three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
+// Six small plants, one colour each, in two close groups of three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
 // every colour did not look like anything real; he liked the single stalks). A stalk out of a few broad leaves with a
 // spike of berries at its top, make-believe, and nobody eats them. A tap: a berry drops and rolls off; step on it and her
 // footsteps take its colour. What fell grows back.
@@ -660,7 +660,7 @@ const ripe = color => ({
   }
 });
 /** plant `v` at x, z (the set's measure; what it gives back, the world's); its berries roll towards `mid`, the open grass */
-function plant(S, x, z, v, mid, onSquish) {
+function plant(S, x, z, v, mid, others, onSquish) {
   const [wx, wz] = S.at([x, z]),
     ground = S.heightAt(wx, wz) ?? 0,
     color = JUICE[v],
@@ -682,8 +682,11 @@ function plant(S, x, z, v, mid, onSquish) {
   // a fan of landing spots on the open side, with room between neighbouring berries
   const landings = SPIKE.map((_, k) => {
     const a = open + ((k * 4) % 9) * 0.27 - 1.08,
-      d = [0.62, 0.98, 1.3][k % 3];
-    return [Math.sin(a) * d, Math.cos(a) * d];
+      spot = d => [Math.sin(a) * d, Math.cos(a) * d];
+    // (in a close group: on past a neighbour, never at its foot, where she cannot step)
+    let d = [0.62, 0.98, 1.3][k % 3];
+    while (others.some(([ox, oz]) => Math.hypot(x + spot(d)[0] - ox, z + spot(d)[1] - oz) < 0.45)) d += 0.1;
+    return spot(d);
   });
   const card = partCard(ripe(color), 0.138);
   card.geometry.translate(0, -0.069, 0);
@@ -859,7 +862,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
   });
   // (a colour without a spot has no plant: green comes only from yellow and blue)
   const plants = spots.map((q, v) =>
-    q && plant(S, q[0], q[1], v, [q[2], q[3]], k => {
+    q && plant(S, q[0], q[1], v, [q[2], q[3]], spots.filter(o => o && o !== q), k => {
       // (still wet from another berry: the two colours mix)
       juiceOf = juice > 0 ? (MIX[[juiceOf, k].sort().join()] ?? k) : k;
       juiceColor = new THREE.Color(JUICE[juiceOf]);
