@@ -211,14 +211,12 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
       put(grown, box(-0.16, 0, 0.16, TOP - 0.1), CREAM, 0.18, 0, s * 2.75, 0.2);
       put(grown, box(-0.24, 0, 0.24, 0.18), CREAM, 0.22, FOOT, s * 2.75, 0.26);
       put(grown, box(-0.24, 0, 0.24, 0.18), CREAM, 0.22, TOP - 0.28, s * 2.75, 0.26);
-      // (lamps up the pillars: a theatre)
-      for (let i = 0; i < 6; i++) put(grown, circlePts(0.1, 4, 14), GLASS, 0.31, FOOT + 0.5 + i * 0.46, s * 2.75, 0.04);
       const m = put(grown, box(-DEEPER / 2, 0, DEEPER / 2, TOP), NIGHT, -DEEPER / 2, 0, s * (SIDE - 0.02), 0.03);
       m.rotation.y = Math.PI / 2;
     }
     put(grown, box(-3, 0, 3, TOP), NIGHT, -DEEPER, 0, 0, 0.05);
     put(grown, box(-3, 0, 3, 0.06), NIGHT, -DEEPER / 2, TOP - 0.06, 0, DEEPER);
-    for (let i = 0; i < 15; i++) put(grown, circlePts(0.075, 4, 12), GLASS, 0.69, FOOT - 0.02 + BALCONY + GROWS - 0.1, -2.94 + i * 0.42, 0.03);
+    for (let i = 0; i < 15; i++) put(grown, circlePts(0.085, 4, 12), '', 0.69, FOOT - 0.02 + BALCONY + GROWS - 0.1, -2.94 + i * 0.42, 0.03, GLASS);
     const above = sub(grown, 0, GROWS, 0);
     upstairs(sub(above, 0, FOOT - 0.02, 0));
     clockTower(above);
@@ -245,14 +243,16 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
       put(inner, circlePts(0.07, 3, 10), GOLD, 0.1, 0.62, s * (0.14 - FOLD), 0.04);
       folds.push({ s, outer, inner, tops });
     }
+    // (no shadow of the house over its own stage)
+    grown.traverse(o => (o.castShadow = false));
   }
 
   /* ---------------- what moves: one of each, in colour or blank ---------------- */
   const moves = new THREE.Group(),
     // (what goes up with the house as it grows)
-    high = new THREE.Group(),
+    aloft = new THREE.Group(),
     dyed = [];
-  moves.add(high);
+  moves.add(aloft);
   moves.userData.live = moves.userData.walkIn = true;
   /** `pale`: its colour while the fair is white */
   const part = (g, pts, col, z, y = 0, x = 0, t = 0.04, pale = BLANK, mat = null) => {
@@ -262,7 +262,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
     dyed.push([m, [mat || paper(col), whiteEdge], [paper(pale), pale === BLANK ? whiteEdge : paper(pale)]]);
     return m;
   };
-  const tilted = sub(high, 0, FOOT + 2.4, -0.25, TILT),
+  const tilted = sub(aloft, 0, FOOT + 2.4, -0.25, TILT),
     face = sub(tilted, ...FACE);
   const eyes = [-1, 1].map(s => {
     const g = sub(face, s * 0.28, 0.27, 0.1);
@@ -291,7 +291,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
   part(face, arc(0, -0.34, 0.2, Math.PI * 1.1, Math.PI * 1.9, 10).concat(arc(0, -0.29, 0.2, Math.PI * 1.9, Math.PI * 1.1, 10)), PLUM, 0.09, 0, 0, 0.02, DARK);
   // the little doors: a leaf each, its hinge on the outer side
   const leaves = [-1, 1].map(s => {
-    const g = sub(high, s * (DOOR + 0.4), FOOT - 0.02 + BALCONY - (s > 0 ? 0.06 : 0), 0.09),
+    const g = sub(aloft, s * (DOOR + 0.4), FOOT - 0.02 + BALCONY - (s > 0 ? 0.06 : 0), 0.09),
       pts = arch(0.38, 0.68).map(([x, y]) => [x - s * 0.4, y]);
     part(g, pts, BLUE, 0, 0, 0, 0.03);
     part(g, circlePts(0.05, 3, 9), GOLD, 0.03, 0.42, -s * 0.66, 0.02);
@@ -323,7 +323,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
 
   /* ---------------- the paper figures ---------------- */
   const row = MARCH.map(([name, high, ...frames]) => {
-    const g = sub(high, 0, FOOT - 0.02 + BALCONY, LINE),
+    const g = sub(aloft, 0, FOOT - 0.02 + BALCONY, LINE),
       spec = FOLK[name],
       two = frames.map(n => {
         const m = partCard({ ...spec, draw: q => spec.draw(q, n) }, high);
@@ -344,7 +344,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
       return m;
     };
   const plateAt = find(face, 2.1, 2.1, 0, 0, 0.3),
-    balcony = find(high, 5.9, 1.5, 0, FOOT + BALCONY + 0.55, 0.7);
+    balcony = find(aloft, 5.9, 1.5, 0, FOOT + BALCONY + 0.55, 0.7);
 
   /* ---------------- how it goes ---------------- */
   const [wx, wz] = S.at([HX, HZ]),
@@ -431,7 +431,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
         out = soft(clamp((k - 0.5) / 0.5, 0, 1));
       wide.visible = k > 0;
       door.visible = !k;
-      high.position.y = GROWS * up;
+      aloft.position.y = GROWS * up;
       grown.position.y = GROWS * (up - 1);
       for (const { s, outer, inner, tops } of folds) {
         outer.rotation.y = s * 1.75 * out;

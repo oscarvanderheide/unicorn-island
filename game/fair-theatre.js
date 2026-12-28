@@ -165,7 +165,9 @@ export function theatre(S, fair) {
   let sits = false,
     seated = false,
     mySeat = null;
-  fair.parts.theatre = { sits: () => sits };
+  /** is the picture the stage's own? (The square's lies round it, and a shot holds on to her: so that one asks. A step to and fro on the line changes nothing) */
+  let front2 = false;
+  fair.parts.theatre = { sits: () => sits, front: () => front2 };
   const sister = dt => {
     const z = S.zus(),
       gx = girl.x - ox,
@@ -265,7 +267,7 @@ export function theatre(S, fair) {
       return k * 0.42;
     };
 
-  /* the parrot on top of the bow; he knows how it goes, and laughs before the joke */
+  /* the parrot at the corner of the stage; he knows how it goes, and laughs before the joke */
   const JOKES = [2.6, 4.6, 3.0, 1.2, 6.2, 5.2, 2.5];
   let bird = null;
   const prompter = dt => {
@@ -280,14 +282,14 @@ export function theatre(S, fair) {
     }
     if (!bird) return;
     const { f } = bird,
-      [bx, bz] = S.at([X + 1.15, HZ + 0.62]),
+      [bx, bz] = S.at([X + 1.5, HZ + 0.35]),
       k = Math.min(1, (bird.t += dt) / 1.3),
       e = k * k * (3 - 2 * k),
       laughs = does === 'plays' && t > JOKES[n] - 0.5 && t < JOKES[n] + 0.7;
     f.g.visible = open();
     f.x = bx - 5.5 * (1 - e);
     f.z = bz;
-    f.floatY = f.y = 4.42 + 1.4 * (1 - e) + (laughs ? 0.05 * Math.abs(Math.sin(clock * 16)) : 0);
+    f.floatY = f.y = 0.62 + 1.4 * (1 - e) + (laughs ? 0.05 * Math.abs(Math.sin(clock * 16)) : 0);
     f.face = k < 1 ? 1 : -1;
     f.lean = laughs ? Math.sin(clock * 16) * 0.08 : 0;
     const d = k < 1 ? Math.floor(clock / 0.14) % 2 : laughs ? 4 + (Math.floor(clock / 0.13) % 2) : clock % 4 < 0.5 ? 3 : 0;
@@ -387,6 +389,7 @@ export function theatre(S, fair) {
         w[3] = up >= 1 ? hz : -9;
       }
       const here2 = before() && up >= 1;
+      front2 = here2 && girl.z - oz < (front2 ? ZONE[3] : ZONE[3] - 0.5);
       if (!here2 && does !== 'shut') {
         // (she walks off: shut it is, and it waits with this scene)
         go('shut');
@@ -433,20 +436,38 @@ export function theatre(S, fair) {
     spots: { toneel: [X, 2, HZ] },
     shots: [
       {
+        // from just this side of the strings of lights over the street: closer by than any other picture here, through a wider lens
         name: 'toneel',
         zone: ZONE,
-        when: () => open() && grown >= 1,
+        when: () => front2 && innerWidth > innerHeight,
+        pad: 0,
+        ax: X,
+        az: 10.7,
+        fx: 0.2,
+        fz: 0.1,
+        lag: 0.8,
+        dist: 9.5,
+        fov: 28.5,
+        span: 13,
+        rise: 0.08,
+        ly: 1.84,
+        fy: 1,
+        dof: 0.4,
+        range: 5
+      },
+      {
+        name: 'toneel-op',
+        zone: ZONE,
+        when: () => front2 && innerWidth <= innerHeight,
         pad: 0,
         ax: X,
         az: 10.6,
         fx: 0.25,
         fz: 0.4,
         lag: 0.8,
-        span: 13.5,
-        tall: 9,
-        rise: 0.17,
+        tall: 7.6,
         riseTall: 0.26,
-        ly: 2.7,
+        ly: 2.3,
         fy: 1,
         dof: 0.4,
         range: 5

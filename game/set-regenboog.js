@@ -343,6 +343,8 @@ export default {
           // low, and looking up a little: the roofs and the town hall's clock in the picture
           name: 'plein',
           zone: [-9.75, 3, 3.75, 27.5],
+          // (before the open stage the picture is that one's: fair-theatre.js)
+          when: () => !fair.parts.theatre?.front(),
           pad: 0.1,
           ax: -3,
           az: 16.5,
