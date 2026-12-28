@@ -29,9 +29,9 @@ export default async function (t) {
     D.scene.traverse(o => { if (!o.isMesh || !shown(o) || !o.geometry?.attributes?.position || o.material?.visible === false) return;
       if (!o.isInstancedMesh) { bb.setFromObject(o); if (bb.max.y < WATER_Y + 0.12 || bb.min.y > WATER_Y + 1.2) return; } list.push(o); });
     const ray = new THREE.Raycaster(), hits = new Map();
-    const cast = (o, d) => { ray.set(o, d); for (const h of ray.intersectObjects(list, false)) { const { x, z } = h.point; if (dry(x, z) || !reach(x, z)) continue;
+    const cast = (o, d) => { ray.set(o, d); for (const m of list) { let hs = []; try { hs = ray.intersectObject(m, false); } catch {} for (const h of hs) { const { x, z } = h.point; if (dry(x, z) || !reach(x, z)) continue;
       let fig = null, name = ''; for (let p = h.object; p; p = p.parent) { fig ||= p.userData.fig?.name; name ||= p.name; }
-      const src = h.object.userData.from || h.object.parent?.userData?.from || '', k = [fig || name || h.object.type, Math.round(x / 3) * 3, Math.round(z / 3) * 3].join(' '); const q = hits.get(k) || { n: 0, x: [1e9, -1e9], z: [1e9, -1e9], src, col: h.object.material?.color?.getHexString?.(), v: h.object.geometry.attributes.position.count }; q.n++; q.x = [Math.min(q.x[0], x), Math.max(q.x[1], x)]; q.z = [Math.min(q.z[0], z), Math.max(q.z[1], z)]; hits.set(k, q); } };
+      const src = h.object.userData.from || h.object.parent?.userData?.from || '', k = [fig || name || h.object.type, Math.round(x / 3) * 3, Math.round(z / 3) * 3].join(' '); const q = hits.get(k) || { n: 0, x: [1e9, -1e9], z: [1e9, -1e9], src, col: h.object.material?.color?.getHexString?.(), v: h.object.geometry.attributes.position.count }; q.n++; q.x = [Math.min(q.x[0], x), Math.max(q.x[1], x)]; q.z = [Math.min(q.z[0], z), Math.max(q.z[1], z)]; hits.set(k, q); } } };
     for (const y of [0.18, 0.45]) {
       for (let x = box[0]; x <= box[2]; x += 0.45) cast(new THREE.Vector3(x, WATER_Y + y, box[1] - 5), new THREE.Vector3(0, 0, 1));
       for (let z = box[1]; z <= box[3]; z += 0.9) cast(new THREE.Vector3(box[0] - 5, WATER_Y + y, z), new THREE.Vector3(1, 0, 0));
@@ -39,6 +39,7 @@ export default async function (t) {
     }
     return JSON.stringify({ water: seen.size, box, meshes: list.length, hits: [...hits].map(([k, q]) => [k, q.n, q.x.map(v => +v.toFixed(1)), q.z.map(v => +v.toFixed(1)), q.col, q.v, q.src]) });
   })()`);
+  if (/^ERR/.test(out)) return console.log(out);
   const o = JSON.parse(out);
   console.log('water', o.water, 'box', o.box.map(v => +v.toFixed(0)).join(), 'meshes', o.meshes, 'things', o.hits.length);
   for (const h of o.hits.sort((a, b) => a[2][0] - b[2][0])) console.log('  ', JSON.stringify(h));

@@ -1157,7 +1157,7 @@ export function ferry(S, ends0) {
   const comeIn = i => {
     const [ox, oz] = outOf(i),
       d = dock(i);
-    let far = 5;
+    let far = 6;
     while (far < 15 && inPicture(d.x + ox * far, WATER_Y + 0.4, d.z + oz * far)) far += 0.5;
     far += 0.8;
     from = { x: d.x + ox * far, z: d.z + oz * far };
@@ -1354,7 +1354,8 @@ export function ferry(S, ends0) {
         // she waits on another jetty: the boat rows off out to sea, and comes in to fetch her there
         const j = !(oarsOk() && knows()) ? -1 : ends.findIndex((e, i) => i !== at && comes(e) && onPlanks(e));
         wait = j >= 0 && !S.playing() ? wait + dt : 0;
-        if (j >= 0 && wait > 0.25) {
+        // (as soon as the picture is there where she stands: it has to be seen coming)
+        if (j >= 0 && wait > 0.25 && (wait > 3 || inPicture(girl.x, girl.y + 0.5, girl.z))) {
           empty = true;
           t = 0;
           ring(true);
@@ -1370,9 +1371,11 @@ export function ferry(S, ends0) {
         }
       } else if (empty) {
         t += dt;
-        const T = Math.hypot(to.x - from.x, to.z - from.z) / 4.5,
+        // (unhurried: she has time to see it come)
+        const T = Math.max(2, Math.hypot(to.x - from.x, to.z - from.z) / 3.4),
           k = Math.min(1, t / T),
-          e = k * k * (3 - 2 * k),
+          // (coming in it is under way already, and slows down to the jetty)
+          e = fetchTo < 0 ? 1 - (1 - k) ** 1.7 : k * k * (3 - 2 * k),
           x = from.x + (to.x - from.x) * e,
           z = from.z + (to.z - from.z) * e;
         let a = Math.atan2(-(to.z - from.z), to.x - from.x);

@@ -23,9 +23,18 @@ Earlier layouts are in [history](../history/).
 
 **Jetties and the boat** (`boat.js`, `jetty.js`): the village, the forest, the meadow, the beach and the fair have a jetty for the boat, and so has the palm island; the
 castle and the other bonus islands have none (the submarine's jetty is only for the submarine). If she stands on any of these jetties, anywhere on
-the planks, the boat rows in from the sea to fetch her. It comes to the beach as soon as it has its oar, to the other islands only
+the planks, the boat rows in from the sea to fetch her. She has to know it is coming from the first moment: the brass bell on its bow rings, and there it is
+at the edge of the picture, coming in unhurried. Her sister and her unicorn step in with her, at every jetty (only while the fair rises and is
+played are they not there). It comes to the beach as soon as it has its oar, to the other islands only
 once she has been on the fair, so it never turns up before the story has given it. A jetty's planks need a floor that comes
 before any floor that says "no ground here" (a stream, the sea beside the farm), or she cannot walk out to the boat.
+
+**What floats in the sea** (`afloat.js`): the boat never goes through anything, and nothing stops it dead: she is led round it, and glides along its
+side. Whatever is put in the water where the boat can come (a boat, a whale, a sandbank, a buoy) adds itself to `S.shared.afloat`. What moves by
+itself waits while she is close. Nothing goes round before a jetty: there the boat comes in by itself.
+
+**Sitting in the boat** (`SEATS` in `boat.js`): one behind the other. A bench cuts through a card that stands in its middle: from behind their legs are
+not drawn, from the front they sit on its front edge with their shins before it.
 
 ## What an island's page looks like
 
