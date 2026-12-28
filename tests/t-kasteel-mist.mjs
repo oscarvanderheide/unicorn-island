@@ -3,6 +3,7 @@
 //   PART=tuin   the arch open: the gardens, the maze and its stairs, on foot, and the air above them
 //   PART=boot   from the rowing boat, south and west of the island
 //   PART=wei    from another island: AT=x,z in the castle's own measure, EVE=1 in the evening
+//   PART=mama   mama above the tower, at the end of the first ride (fair-jetty.js)
 //   PART=dal node cdp.mjs tests/t-kasteel-mist.mjs
 export default async function (t) {
   const part = process.env.PART || 'dal';
@@ -17,7 +18,8 @@ export default async function (t) {
     dal: 'The castle island',
     tuin: 'The castle island: the arch is open',
     boot: 'By boat to the castle: on the way',
-    wei: 'The castle island'
+    wei: 'The castle island',
+    mama: 'The fair: the star is hers, the sea is open'
   }[part];
   await t.ev(`__p.story(${JSON.stringify(story)})`);
   await t.sleep(2500);
@@ -59,6 +61,12 @@ export default async function (t) {
     await at('trap', 2, -6.6);
     await at('trap2', 2, -11);
     await at('hof', 2, -13.6);
+  } else if (part === 'mama') {
+    await t.ev(`__p.toyDo('steiger', 'play')`);
+    for (const s of [16.4, 19, 22.5]) {
+      for (let i = 0; i < 200 && !((await t.ev(`__p.toy('steiger').t`)) > s); i++) await t.sleep(200);
+      await shot('ster' + Math.floor(s));
+    }
   } else if (part === 'boot') {
     console.log(JSON.stringify(await t.ev(`__p.toy('boot')`)).slice(0, 400));
     const [x, z] = (process.env.AT || '-4,24').split(',').map(Number);
