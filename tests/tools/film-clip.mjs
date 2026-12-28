@@ -5,7 +5,7 @@
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: mural (the drawing in the egg's cave), land (the last ring to the shore), erupt and sea (its two halves), meet, leaves, bell, ask, give, hug, ride, splash (its end), jetty (the fairy there), cart, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
+// ONLY: mural (the drawing in the egg's cave), land (the last ring to the shore), erupt and sea (its two halves), meet, leaves, bell, ask, give, hug, ride, lift (its beginning), splash (its end), jetty (the fairy there), cart, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -339,6 +339,23 @@ export default async function (t) {
       // (they stay in the boat, at the jetty; then the picture goes along the sea to the castle and back)
       await rest(16000);
       await save('ride');
+    },
+    // (the beginning of the ride: in they hop, up the lift, and down)
+    async lift() {
+      await story('The fair: the boat on its rails');
+      await free();
+      await start();
+      await tap(-52.8, 1.3, 4.5);
+      await until(async () => (await toy('achtbaan')).ph === 'rails', 20);
+      const { parts } = await toy('achtbaan'),
+        a = Date.now();
+      for (const [name, at] of [['lift', parts.lift], ['top', parts.top], ['drop', parts.drop], ['round', parts.round]]) {
+        await until(async () => (await toy('achtbaan')).s >= at, 30);
+        console.log('    ', name, ((Date.now() - a) / 1000).toFixed(1), 's');
+        // (a finger on the way up)
+        if (name === 'lift') await t.click(375, 160);
+      }
+      await save('lift');
     },
     // (the end of the first ride: the splash, till they are out of the boat; and then the fairy at the jetty, by itself)
     async splash() {
