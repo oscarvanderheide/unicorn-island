@@ -2,7 +2,7 @@
 // It lives in a file of its own and only looks at the stage from outside (window.__p.stats().set: which set she stands on),
 // so paper.js needs no change. One track per island; a room or a cave keeps its island's track, softer. Moving to another
 // island crossfades over a few seconds. A track that loops seamlessly starts again with a short overlap; a piece with an
-// ending gets a breath of silence first. Only the current island's file is fetched, on arrival, and kept once decoded.
+// ending gets a breath of silence first. An island's file is fetched on arrival; unpacked, only the last two islands' stay.
 const TRACKS = {
   dorp: 'dorp',
   eiland: 'dorp',
@@ -31,7 +31,9 @@ const VOL = 0.3,
   INDOORS = 0.5,
   FADE = 3,
   OVERLAP = 0.4,
-  BREATH = 7;
+  BREATH = 7,
+  // unpacked, a track takes this many samples a second: the files hold next to nothing that needs more, and it is a third less memory
+  RATE = 32000;
 let ac = null,
   master = null,
   now = null,
@@ -57,12 +59,21 @@ function audio() {
   if (ac && ac.state === 'suspended' && !document.hidden) ac.resume();
   return ac;
 }
+/** a file's sound, unpacked */
+function unpack(bytes) {
+  let at = ac;
+  try {
+    // (sound is unpacked at the rate of whoever unpacks it)
+    at = new OfflineAudioContext(2, 1, RATE);
+  } catch {}
+  return new Promise((ok, no) => at.decodeAudioData(bytes, ok, no));
+}
 function load(name) {
   if (buffers[name]) return;
   if (loading[name]) return loading[name];
   loading[name] = fetch(`./music/${name}.m4a`)
     .then(r => r.arrayBuffer())
-    .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+    .then(unpack)
     .then(buf => {
       buffers[name] = buf;
     })
@@ -193,10 +204,12 @@ function step() {
   }
   if (!now || now.name !== want) {
     // to another island: the old track fades out as the new one fades in
+    const left = now?.name;
     if (now) fadeOut(now.p, t);
     now = { name: want, p: playOnce(want, t + 0.05, FADE) };
-    // (unpacked, a track is up to 75 MB: those of the islands she left go, or an iPhone runs out of memory on a long trip)
-    for (const n of new Set(Object.values(TRACKS))) if (n !== want) delete buffers[n];
+    // (a track is up to 50 MB: on a long trip those of islands farther back go, or an iPhone runs out of memory. The one she just left
+    // stays: unpacked again at every step to and fro between two islands, they piled up to hundreds of MB before the browser cleared them)
+    for (const n of new Set(Object.values(TRACKS))) if (n !== want && n !== left) delete buffers[n];
     return;
   }
   // the same island: the next play starts a little before (a loop) or a while after (a piece) this one ends
