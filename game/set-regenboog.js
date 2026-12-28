@@ -378,7 +378,7 @@ export default {
           range: 4.5
         })),
         // (out of the workshop's alley the picture is back over the houses in no time)
-        { ...SQUARE, name: 'plein-poort', zone: [2.2, 15.5, 3.75, 19.2], pad: 0, glide: 4 },
+        { ...SQUARE, name: 'plein-poort', zone: [2.2, 15.5, 3.9, 19.2], pad: 0, glide: 4 },
         SQUARE,
         // the boardwalk: its look-out, its length, and the jetty with the boat at its end
         {

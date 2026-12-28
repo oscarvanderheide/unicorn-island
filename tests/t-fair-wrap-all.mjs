@@ -53,8 +53,8 @@ export default async function (t) {
     ok((await shop()).prints === 0 && !(await shop()).sheet, 'after the story no paper: she takes another roll');
     await t.ev(`(__p.toyDo('werkplaats', 'choose', 2), true)`);
     ok(await until(async () => (await shop()).sheet === 1, 9), 'a sheet');
-    // (through the yellow puddle, and over the sheet)
-    await touch(O[0] + 9.9, 0, O[1] + 12.6);
+    // (through the puddle, and over the sheet)
+    await touch(O[0] + 10.6, 0, O[1] + 14.3);
     ok(await until(async () => (await shop()).wet, 9), 'wet shoes');
     for (const [x, z] of [[14.3, 15], [17.6, 15.8], [14.7, 14], [17.6, 14.2]]) {
       await touch(O[0] + x, 0, O[1] + z);

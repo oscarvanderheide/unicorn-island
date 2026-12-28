@@ -1,6 +1,5 @@
-// The floor of the fair's workshop. The puddles of paint: the pogo stick goes through one by itself; she walks through two and the colours mix; and hops through with
-// her on it. The shapes: a tap, and it stamps that one. The glitter: a finger puts down a heap, she walks through it, and it sticks to the sheet.
-//   node cdp.mjs tests/t-fair-pogo.mjs
+// The floor of the fair's workshop. The buckets: each pours its own colour into the one puddle, by a finger from the sheet and from the saddle; what she and the pogo
+// stick go through is the colour of the prints. A shape by a tap, and glitter
 export default async function (t) {
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
     O = [155.05, 53.53],
@@ -34,20 +33,33 @@ export default async function (t) {
   await t.sleep(2000);
   await ready();
   await t.ev(`(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`);
-  await t.ev(`__p.placeAt(${O[0] + 8.4}, ${O[1] + 17})`);
+  await t.ev(`__p.placeAt(${O[0] + 9.2}, ${O[1] + 17})`);
   await t.ev(`(__p.toyDo('werkplaats', 'choose', 2), true)`);
   await t.sleep(700);
   await shot('0');
-  ok(await until(async () => (await toy()).hearts >= 2, 14), 'the pogo stick by itself: through the blue one, onto the heart, and hearts on the paper');
+  ok(await until(async () => (await toy()).hearts >= 2, 14), 'the pogo stick by itself: a bucket pours, through the puddle, onto the heart, and hearts on the paper');
   await shot('1');
-  await go(10.5, 19);
-  const blue = (await toy()).wet?.[0];
-  await go(13, 15.6);
-  await go(10, 12.6);
-  await shot('2');
-  await go(14, 14.6);
-  const green = (await toy()).wet?.[0];
-  ok(blue === '#64ace0' && green && green !== blue, `blue, and then through the yellow one: ${blue} ${green}`);
+  // every bucket by a finger, from the middle of the sheet: the puddle has its colour, and nothing is mixed
+  await go(14.6, 16.4);
+  await t.sleep(1500);
+  const cols = [];
+  for (let i = 0; i < 8; i++) {
+    const was = (await toy()).puddle;
+    await tap(9.54 + 0.765 * ((i % 4) + 0.5), i < 4 ? 2.1 : 1.1, i < 4 ? 9.02 : 9.32);
+    ok(await until(async () => (await toy()).puddle !== was, 4), 'bucket ' + i + ' pours: ' + (await toy()).puddle);
+    cols.push((await toy()).puddle);
+    if (i === 0 || i === 6) {
+      await t.sleep(80);
+      await shot('2-pour-' + i);
+    }
+    await t.sleep(500);
+  }
+  ok(new Set(cols).size === 8, 'eight colours');
+  await go(10.6, 14.3);
+  ok((await toy()).wet === cols[7], `her shoes: ${(await toy()).wet}`);
+  await tap(9.54 + 0.765 * 1.5, 1.1, 9.32);
+  ok(await until(async () => (await toy()).wet === cols[5], 5), 'poured while she stands in it: on her shoes at once');
+  await go(14.6, 14.6);
   await go(17.6, 14.4);
   await shot('3');
   for (let i = 0; i < 6 && !(await toy()).riding; i++) {
@@ -55,17 +67,22 @@ export default async function (t) {
     await tap(p[0], 0.9, p[1]);
     await until(async () => (await toy()).riding, 2);
   }
-  const had = (await toy()).hearts;
-  for (let i = 0; i < 14 && (await toy()).pogo[0] < 20; i++) {
-    await tap(20.7, 0, 15.2);
+  // from the saddle: a bucket, and through the puddle
+  await t.sleep(900);
+  await tap(9.54 + 0.765 * 0.5, 2.1, 9.02);
+  ok(await until(async () => (await toy()).puddle === cols[0], 4), 'a bucket from the saddle');
+  for (let i = 0; i < 16 && (await toy()).dye !== cols[0]; i++) {
+    await tap(10.6, 0, 14.3);
     await t.sleep(500);
   }
+  ok((await toy()).dye === cols[0], 'the pogo stick has that colour');
   await shot('4');
-  for (let i = 0; i < 10 && (await toy()).hearts < had + 3; i++) {
+  const had = (await toy()).hearts;
+  for (let i = 0; i < 12 && (await toy()).hearts < had + 3; i++) {
     await tap(i % 2 ? 15.3 : 17.7, 0, i % 2 ? 16 : 14.4);
     await t.sleep(700);
   }
-  ok((await toy()).hearts > had, 'through the red one with her on it: hearts');
+  ok((await toy()).hearts > had, 'and hearts in it');
   await shot('5');
   // off it, and it goes for the fish
   for (let i = 0; i < 4 && (await toy()).riding; i++) {

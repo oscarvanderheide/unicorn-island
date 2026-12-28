@@ -1,16 +1,16 @@
 // The barn the fair's workshop stands in (docs/islands/regenboog-street.md, "The workshop as a paper barn"): the floor of long boards, three dark walls,
 // what hangs and stands along them, the one big lamp. The south side is open; the one door is on the left (BARNDOOR in fair.js). The giant roll in the middle
 // of the back wall belongs to the snapper (fair-snapper.js). What she makes here: fair-workshop.js.
-//   pots of paint  on three shelves, in the order of the rainbow. The lowest row answers: each pot has its own note, and hops
-//   the parcels    on the fairy's bench under them: here she tried to wrap things up herself, long before anybody came to help. Three of them, each in a
+//   the buckets    eight colours, on the bench and the shelf over it. A tap on one: it comes down, pours itself out into the puddle on the floor (fair-puddles.js), and flies back
+//   the parcels    on the fairy's shelf above them: here she tried to wrap things up herself, long before anybody came to help. Three of them, each in a
 //                  scrap that is far too small. A tap: the paper pops off and what was in it makes its own sound; a tap on that plays it again. After a
 //                  while the scrap jumps back on, as badly as before
 //   coloured rolls in their rack on the right. A tap: a length of its paper rolls out like a tongue, and her sheet is of that paper
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
 import { partCard } from './cardfield.js';
-import { ARCH, LINES, SPOTS, PAPERS, BARNDOOR } from './fair.js';
-import { PUDDLES } from './fair-puddles.js';
+import { LINES, SPOTS, PAPERS, BARNDOOR } from './fair.js';
+import { PUDDLE, COLOURS } from './fair-puddles.js';
 
 const WALLS = ['#3f6f74', '#457a7e'],
   BEAM = '#8a5a3c',
@@ -19,9 +19,12 @@ const WALLS = ['#3f6f74', '#457a7e'],
   CREAM = '#fbf3e2',
   BOW = '#9a6cc0',
   GOLD = '#f0c04e',
-  RAINBOW = ['#e0566b', '#ee8a4e', '#f0c04e', '#8cc572', '#5cb8ac', '#6aa9dd', '#8d78d0'],
   SPLASH = ['#e8798f', '#86bfe2', '#f0c04e', '#7fcabb', '#b79be3', '#ee9a5c'],
   HIGH = 5.6,
+  CAN = 0.76, // a bucket's height
+  OUT = 0.5, // it takes so long to come down off its shelf (and to fly back), pours from POUR on, and is empty at BACK
+  POUR = 0.55,
+  BACK = 1.15,
   WIDE = 4.1, // the bench
   BENCH = 0.72;
 // (not a hair higher: the puddles and her prints lie on it)
@@ -170,7 +173,8 @@ const PARCELS = [
     bow: [58, 50, -0.15]
   }
 ];
-/** a pot of paint on the shelf, a drip down its side */
+/** a bucket of paint, full to the brim, a drip down its side and its handle hanging */
+const soft = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
 const pot = col => ({
   w: 80,
   h: 84,
@@ -185,7 +189,9 @@ const pot = col => ({
         [18, 78]
       ])
     );
-    piece(g, col, U(E(40, 20, 28, 10), C(52, 22, 52, 46, 6)), 0.5);
+    piece(g, col, U(E(40, 20, 28, 10), C(52, 22, 52, 50, 7), C(30, 22, 30, 36, 6)), 0.5);
+    ink(g, '#8b979e', C(15, 26, 40, 60, 1.6));
+    ink(g, '#8b979e', C(40, 60, 65, 26, 1.6));
   }
 });
 /** her purple ribbon on its reel, the end hanging down */
@@ -200,7 +206,7 @@ const reel = {
   }
 };
 
-export function barn(S, fair, choose) {
+export function barn(S, fair, choose, poured) {
   const { sfx, root } = S,
     { x0, x1, z: ZB, east, front } = LINES.barn,
     [X, Z] = SPOTS.bench,
@@ -226,7 +232,7 @@ export function barn(S, fair, choose) {
       const x = x0 + 0.6 + R() * (x1 - x0 - 1),
         z = ZB + 1.6 + R() * (front - ZB - 2.3),
         q = 0.12 + R() * 0.28;
-      if (PUDDLES.some(p => Math.hypot(x - p.x, z - p.z) < 2.1) || (Math.abs(x - MID) < 3.5 && Math.abs(z - 15) < 3.9 - q)) continue;
+      if (Math.hypot(x - PUDDLE.x, z - PUDDLE.z) < 2.1 || (Math.abs(x - MID) < 3.5 && Math.abs(z - 15) < 3.9 - q)) continue;
       if (lies.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.1)) continue;
       lies.push([x, z]);
       const col = paper(SPLASH[lies.length % 6]);
@@ -267,21 +273,24 @@ export function barn(S, fair, choose) {
   put(walls, box(-0.15, 0, 0.15, HIGH + 0.1), BEAM, x1 + 0.05, 0, east, 0.3);
   put(walls, box(x0, 0, x1, 0.34), BEAM, 0, HIGH - 0.3, ZB + 0.3, 0.3);
 
-  /* ---- left, before them: the same boards on, turned a little towards us, and in them the one door. The same two leaves as in the street, a footprint on each;
-     they slide apart as she comes near, on whichever side ---- */
+  /* ---- left, before them: the same boards on, turned a little towards us, and in them the one door. Wide, high and always
+     open: she is to be seen through it all the way to the alley ---- */
   const D = BARNDOOR,
     HALF = D.wide / 2,
     LOWER = 4.6,
-    doorway = new THREE.Group();
-  /** the thin alley (LANE in fair.js): the workshop's long side on the right, the backs of the houses on the left, low where the picture looks in from, and at the far end a little
-   *  porch with the same two leaves as in the street. In it she turns the corner, and comes out of the workshop's own door */
+    WAIST = 0.95,
+    OPEN = 14.2;
+  /** the thin alley (LANE in fair.js): the workshop's long side on the right, low at its far half, the backs of the houses on the left, low where the picture looks in from, and at the far end a little
+   *  door. Behind it, under the open sky, she turns the corner to the workshop's own doorway */
   function alley(along, e, f) {
     const g = new THREE.Group(),
       W = 4.95,
       R = 6.5,
       Z = 7.1;
     along(f[0], f[1], R, f[1] + 0.25);
-    along(R, f[1] + 0.25, R, front);
+    // (no higher than her waist, as far as the picture has to look over it: she is never behind anything)
+    along(R, f[1] + 0.25, R, OPEN, WAIST);
+    along(R, OPEN, R, front);
     along(e[0], e[1], 9.5, ZB);
     const plain = (xa, za, xb, zb, h, col, y = 0) => {
       const q = new THREE.Group(),
@@ -293,7 +302,7 @@ export function barn(S, fair, choose) {
       walls.add(q);
       return q;
     };
-    // between the houses: walls of their own colours, from the gate to the porch, each with a lit window or two on the alley
+    // between the houses: walls of their own colours, from the gate to the little door, each with a lit window or two on the alley
     for (const [xa, za, xb, zb, h, col, ...ws] of [
       [4.0, 15.9, 4.75, 14.1, 4.4, '#e6b978', [1.0, 2.5]],
       [4.95, 13.9, 4.75, 11.0, 5.0, '#d99a86', [0.8, 1.7], [2.1, 3.1]],
@@ -308,29 +317,22 @@ export function barn(S, fair, choose) {
         ])
           put(q, box(x - a, y + 0.36 - b, x + a, y + 0.36 + b), c, 0, 0, z, 0.03);
     }
-    // no gap beside the porch
-    plain(R, 9.75, R, Z, 4.0, '#3f6f74');
+    // (no gap beside the corner)
+    along(R, f[1] + 0.25, R, Z, WAIST);
     // (low: over it the picture looks in)
     plain(4.75, 18.15, R, 18.5, 0.5, '#d99a86');
-    // the porch: its front with the hole, a gable, a lamp
+    // the little door: its front with the hole, a gable, a lamp
     g.position.set((W + R) / 2, 0, Z);
     const h = (R - W) / 2,
-      p = 0.5,
+      p = 0.6,
+      up = 2.05,
       top = 2.75;
-    for (const s of [-1, 1]) put(g, box(Math.min(s * p, s * h), 0, Math.max(s * p, s * h), top), '#4a8f84', 0, 0, 0, 0.12);
-    put(g, box(-p, 1.85, p, top), '#4a8f84', 0, 0, 0, 0.12);
+    // (at its right only the post: she turns the corner there)
+    put(g, box(-h, 0, -p, top), '#4a8f84', 0, 0, 0, 0.12);
+    put(g, box(-p, up, p, top), '#4a8f84', 0, 0, 0, 0.12);
     put(g, [[-h - 0.16, 0], [h + 0.16, 0], [0, 1.0]], '#dd7d3e', 0, top, 0.02, 0.2);
-    for (const s of [-1, 1]) put(g, box(-0.06, 0, 0.06, 1.9), CREAM, s * (p + 0.03), 0, 0.1, 0.05);
-    put(g, box(-p - 0.09, 1.85, p + 0.09, 1.97), CREAM, 0, 0, 0.1, 0.05);
-    // (its leaves stand open, folded back against the wall)
-    for (const s of [-1, 1]) {
-      const l = new THREE.Group();
-      l.position.set(s * 0.53, 0, 0.14);
-      l.rotation.y = s * 1.25;
-      put(l, box(s < 0 ? -0.5 : 0, 0.05, s < 0 ? 0 : 0.5, 1.85), '#6cc0b2', 0, 0, 0, 0.05);
-      l.userData.walkIn = true;
-      g.add(l);
-    }
+    for (const s of [-1, 1]) put(g, box(-0.06, 0, 0.06, up + 0.05), CREAM, s * (p + 0.03), 0, 0.1, 0.05);
+    put(g, box(-p - 0.09, up, p + 0.09, up + 0.12), CREAM, 0, 0, 0.1, 0.05);
     // the print over the door says whose it is
     put(g, circlePts(0.3, 13, 26), CREAM, 0, top + 0.36, 0.24, 0.03);
     for (const s of [-1, 1]) {
@@ -338,25 +340,22 @@ export function barn(S, fair, choose) {
       put(g, circlePts(1, 7, 24).map(([a, b]) => [a * 0.055, b * 0.055]), s < 0 ? '#ef5f86' : '#5aa6d6', s * 0.11, top + 0.22, 0.28, 0.02);
     }
     walls.add(g);
-    // the porch's other walls and its roof: dark in there
-    plain(W, 5.7, 9.65, 5.7, 2.75, '#3f6f74');
-    plain(W, 5.7, W, Z, 2.75, '#3f6f74');
-    plain(9.65, 5.7, 9.65, ZB, 2.75, '#3f6f74');
-    walls.add(slab([[W - 0.15, 5.5], [9.8, 5.5], [9.8, ZB - 0.1], [6.7, ZB + 0.3], [R, Z + 0.1], [W - 0.15, Z + 0.1]], 2.95, 0.12, paper('#c96f38'), whiteEdge));
+    // behind it round the corner: boards as in the workshop, and no roof over it
+    along(W, 5.7, 9.5, 5.7);
+    along(W, 5.7, W, Z);
+    along(9.5, 5.7, 9.5, ZB);
     walls.add(slab([[W, 5.7], [9.65, 5.7], [9.65, ZB], [6.6, 9.4], [6.6, Z], [W, Z]], 0.05, 0.03, paper('#a8663a'), paper('#5b3f38')));
-    // strings of lamps from the houses to the workshop, and coloured prints on the stones, from the door towards the gate
+    // a string of lamps along the houses, and coloured prints on the stones, from the door towards the gate
     const l = new THREE.Group();
     l.userData.walkIn = true;
-    for (const z of [14.2, 11.8, 9.4])
-      for (let i = 0; i <= 5; i++) {
-        const y = 3.0 - Math.sin((i / 5) * Math.PI) * 0.28,
-          x = 4.85 + i * 0.32;
-        put(l, circlePts(0.1, i, 14), ['#fbe27a', '#f6b9ce', '#aadfc9'][i % 3], x, y, z, 0.03);
-        if (i < 5) {
-          const y1 = 3.0 - Math.sin(((i + 1) / 5) * Math.PI) * 0.28;
-          put(l, [[0, 0], [0.32, y1 - y], [0.32, y1 - y + 0.03], [0, 0.03]], BEAM, x, y + 0.08, z - 0.03, 0.02);
-        }
-      }
+    // (along the houses, not across: a lamp before the picture would hide her)
+    const HANG = [13.8, 11.5, 9.3, 7.35],
+      sag = k => 3.0 - Math.sin(k * Math.PI) * 0.3,
+      strand = put(l, HANG.slice(1).flatMap((z, n) => [0, 1, 2, 3, 4, 5].map(i => [HANG[n] + ((z - HANG[n]) * i) / 5, sag(i / 5)])).reduceRight((a, q) => [q, ...a, [q[0], q[1] + 0.035]], []), BEAM, 5.06, 0.1, 0, 0.02);
+    strand.rotation.y = -Math.PI / 2;
+    HANG.slice(1).forEach((z, n) => {
+      for (let i = n ? 1 : 0; i <= 5; i++) put(l, circlePts(0.11, i, 14), ['#fbe27a', '#f6b9ce', '#aadfc9'][(n * 5 + i) % 3], 5.1, sag(i / 5), HANG[n] + ((z - HANG[n]) * i) / 5, 0.03);
+    });
     for (let i = 0; i < 13; i++) {
       const z = 7.7 + i * 0.6,
         x = 5.72 + Math.sin(i * 0.6) * 0.14 + (i % 2 ? 0.15 : -0.15),
@@ -371,57 +370,39 @@ export function barn(S, fair, choose) {
     const g = new THREE.Group();
     g.position.set(D.x, 0, D.z);
     g.rotation.y = D.turn;
-    const E = [-1.45, -1.05, -HALF, 0, HALF, 1.1, 1.5];
-    E.slice(1).forEach((b, i) => frontWall(g, E[i], b, i === 2 || i === 3 ? D.high : 0, LOWER, i));
-    // (the frame round the hole, and the rail)
+    // an arch by itself: low on its left, open over it, and on its beam a pair of prints, as on the gate in the street
+    frontWall(g, -1.45, -HALF, 0, WAIST, 0);
+    put(g, box(-1.5, 0, -HALF, 0.1), CREAM, 0, WAIST - 0.02, -0.04, 0.2);
+    frontWall(g, HALF, 1.5, 0, LOWER, 1);
     for (const s of [-1, 1]) put(g, box(-0.08, 0, 0.08, D.high + 0.08), CREAM, s * (HALF + 0.04), 0, 0.07, 0.08);
     put(g, box(-HALF - 0.12, 0, HALF + 0.12, 0.16), CREAM, 0, D.high, 0.07, 0.08);
-    put(g, box(-1.42, 0, 1.5, 0.1), BEAM, 0, D.high + 0.32, 0.16, 0.07);
-    put(g, box(-1.5, 0, 1.55, 0.26), BEAM, 0, LOWER - 0.2, 0.08, 0.2);
-    for (const x of [-1.45, 1.5]) put(g, box(-0.13, 0, 0.13, LOWER + 0.1), BEAM, x, 0, 0, 0.26);
+    put(g, circlePts(0.5, 13, 30), CREAM, 0, D.high + 0.6, 0.08, 0.05);
+    for (const s of [-1, 1])
+      for (const [a, b, v] of [
+        [0.11, 0.18, 0.09],
+        [0.085, 0.085, -0.2]
+      ])
+        put(g, circlePts(1, 7, 24).map(([x, y]) => [x * a, y * b]), s < 0 ? '#ef5f86' : '#5aa6d6', s * 0.18, D.high + 0.6 + v, 0.13, 0.03);
+    put(g, box(HALF, 0, 1.55, 0.26), BEAM, 0, LOWER - 0.2, 0.08, 0.2);
+    put(g, box(-0.13, 0, 0.13, LOWER + 0.1), BEAM, 1.5, 0, 0, 0.26);
     walls.add(g);
     // the corner to the wall behind, and on to the front from its other end
     const c = Math.cos(D.turn),
       n = Math.sin(D.turn),
       [ex, ez] = [D.x + 1.5 * c, D.z - 1.5 * n],
       [fx, fz] = [D.x - 1.45 * c, D.z + 1.45 * n];
-    const along = (xa, za, xb, zb) => {
+    const along = (xa, za, xb, zb, h = LOWER) => {
       const q = new THREE.Group(),
         long = Math.hypot(xb - xa, zb - za),
         k = Math.max(1, Math.round(long / 0.7));
       q.position.set(xa, 0, za);
       q.rotation.y = -Math.atan2(zb - za, xb - xa);
-      for (let i = 0; i < k; i++) frontWall(q, (i * long) / k, ((i + 1) * long) / k, 0, LOWER, i);
+      for (let i = 0; i < k; i++) frontWall(q, (i * long) / k, ((i + 1) * long) / k, 0, h, i);
+      if (h < 2) put(q, box(-0.05, 0, long + 0.05, 0.1), CREAM, 0, h - 0.02, -0.04, 0.2);
       walls.add(q);
     };
     alley(along, [ex, ez], [fx, fz]);
   }
-  const sole = (g, s, col) => {
-    const oval = (a, b, u, v) => circlePts(1, 7, 24).map(([p, q]) => [0.5 * (u + a * p * (1 + 0.16 * q)), 0.5 * (v + b * q)]);
-    for (const pts of [oval(0.19, 0.3, 0, 0.2), oval(0.14, 0.14, 0.03 * s, -0.33)]) {
-      const m = put(g, pts, col, 0, 1.0, 0.1, 0.02);
-      m.rotation.z = -0.12 * s;
-    }
-  };
-  doorway.position.set(D.x, 0, D.z);
-  doorway.rotation.y = D.turn;
-  doorway.userData.live = doorway.userData.tapWhenVisible = doorway.userData.walkIn = true;
-  const leaves = [-1, 1].map(s => {
-    const slide = new THREE.Group(),
-      g = new THREE.Group(),
-      w = HALF + 0.03;
-    for (let i = 0; i < 2; i++) put(g, box(-w / 2 + (i * w) / 2, 0.05, -w / 2 + ((i + 1) * w) / 2 - 0.015, D.high + 0.1), i % 2 ? '#5fb3a6' : '#6cc0b2', 0, 0, 0, 0.05);
-    for (const y of [0.2, D.high - 0.2]) put(g, box(-w / 2 + 0.02, 0, w / 2 - 0.02, 0.12), CREAM, 0, y, 0.05, 0.03);
-    put(g, circlePts(0.27, 13, 26).map(([a, b]) => [a, b * 1.2]), CREAM, 0, 1.0, 0.06, 0.03);
-    for (const x of [-0.17, 0.17]) put(g, box(-0.03, D.high, 0.03, D.high + 0.4), BEAM, x, 0, 0.05, 0.03);
-    sole(g, s, s < 0 ? '#ef5f86' : '#5aa6d6');
-    slide.add(g);
-    slide.position.z = 0.2;
-    doorway.add(slide);
-    return { slide, s };
-  });
-  root.add(doorway);
-  S.tap(doorway, () => fair.parts.gateway?.(), 'schuurdeur-binnen');
   // the stick: a push at it, a little beside it, leads her to its middle and through (an island has one S.guide: fair-street.js asks this)
   fair.parts.steerDoor = (ix, iz) => {
     if (!fair.gate('stage')) return null;
@@ -438,48 +419,79 @@ export function barn(S, fair, choose) {
       k = l / Math.hypot(on, to);
     return [(n[0] * on + n[1] * to) * k, (n[1] * on - n[0] * to) * k];
   };
-  let ajar = 0;
-  const stepDoor = dt => {
-    const near = S.where() === 'regenboog' && fair.gate('stage') && (fair.parts.rolling?.() || Math.hypot(S.girl.x - ox - D.x, S.girl.z - oz - D.z) < 3.4);
-    ajar += ((near ? 1 : 0) - ajar) * Math.min(1, dt * 6);
-    for (const { slide, s } of leaves) slide.position.x = s * (HALF / 2 + (HALF + 0.05) * ajar);
-  };
-
-  /* ---- left: her paint shelves, and the bench under them ---- */
+  /* ---- left: the paint. Eight buckets, four on the bench and four on the shelf over it: large enough for a finger, and in the picture from anywhere on the sheet. A tap on one: it comes down off the shelf, tips over above
+     the puddle, and flies back full ---- */
   const L0 = 9.54,
-    L1 = 12.55,
-    SHELF = [1.78, 2.84, 3.9],
-    STEP = (L1 - L0) / 7;
-  for (const y of SHELF) walls.add(slab(box(L0, ZB + 0.08, L1, ZB + 0.66), y, 0.1, paper(BEAM), whiteEdge));
-  let lastPot = -1;
-  const pots = [];
-  SHELF.forEach((y, k) =>
-    RAINBOW.forEach((col, i) => {
-      const g = new THREE.Group();
-      g.add(partCard(pot(col), 0.58, 2));
-      g.position.set(L0 + STEP * (i + 0.5), y, ZB + 0.42);
-      if (k) return walls.add(g);
-      const q = { g, y, hop: 0 };
-      g.userData.live = g.userData.tapWhenVisible = true;
-      root.add(g);
-      S.tap(
-        g,
-        () => {
-          q.hop = 1;
-          lastPot = i;
-          sfx.note([523, 587, 659, 698, 784, 880, 988][i]);
-          S.confetti(ox + g.position.x, y + 0.6, oz + ZB + 0.6, [col], 6, undefined, 1.6);
-        },
-        'verfpot' + i
-      );
-      pots.push(q);
-    })
-  );
+    L1 = 12.6,
+    SHELF = [1.72, BENCH],
+    TOP = 2.76, // and over them the fairy's own shelf
+    STEP = (L1 - L0) / 4;
+  for (const y of [SHELF[0], TOP]) walls.add(slab(box(L0, ZB + 0.08, L1, ZB + 0.66), y, 0.1, paper(BEAM), whiteEdge));
+  let lastPot = -1,
+    idle = 0;
+  const pots = COLOURS.map((col, i) => {
+    const g = new THREE.Group(),
+      // (it tips round its middle)
+      can = partCard(pot(col), CAN, 2),
+      fall = put(root, box(-0.075, -1, 0.075, 0), col, 0, 0, 0, 0.03),
+      home = [L0 + STEP * ((i % 4) + 0.5), SHELF[i >> 2] + CAN / 2, i < 4 ? ZB + 0.42 : Z + 0.12];
+    can.position.y = -CAN / 2;
+    g.add(can);
+    g.position.set(...home);
+    g.userData.live = g.userData.tapWhenVisible = g.userData.walkIn = true;
+    fall.userData.live = fall.userData.walkIn = true;
+    fall.visible = false;
+    fall.raycast = () => {};
+    root.add(g);
+    const q = { g, col, fall, home, hop: 0, t: -1 };
+    q.go = () => {
+      if (q.t >= 0) return;
+      q.t = 0;
+      lastPot = i;
+      sfx.note([523, 587, 659, 698, 784, 880, 988, 1047][i]);
+    };
+    S.tap(g, q.go, 'verfemmer' + i);
+    return q;
+  });
+  const stepPots = (dt, b) => {
+    // (every few seconds one of them hops where it stands: there is something to be had from them)
+    if (S.where() === 'regenboog' && Math.floor((idle += dt) / 4.5) !== Math.floor((idle - dt) / 4.5)) pots[(Math.floor(idle / 4.5) * 3) % 8].hop = 1;
+    for (const q of pots) {
+      const [x, y, z] = q.home;
+      q.hop = Math.max(0, q.hop - dt * 2.6);
+      if (q.t < 0) {
+        q.g.position.y = y + Math.sin(q.hop * Math.PI) * 0.16;
+        q.g.rotation.z = Math.sin(q.hop * 14) * 0.1 * q.hop;
+        continue;
+      }
+      const was = q.t,
+        t = (q.t += dt),
+        k = soft(t / OUT) * (1 - soft((t - BACK) / OUT)),
+        tip = soft((t - OUT + 0.1) / 0.25) * (1 - soft((t - BACK + 0.1) / 0.3)),
+        px = PUDDLE.x + 0.5,
+        py = 1.75;
+      q.g.position.set(x + (px - x) * k, y + (py - y) * k + Math.sin(k * Math.PI) * 0.35, z + (PUDDLE.z - z) * k);
+      q.g.rotation.z = tip * 2.0;
+      // the paint: down from its rim, and the end of it after that
+      const a = Math.max(0, Math.min(1, (t - POUR) / 0.16)),
+        e = Math.max(0, Math.min(1, (t - BACK) / 0.16)),
+        rim = py - 0.12;
+      q.fall.visible = !b && a > 0 && e < 1;
+      q.fall.position.set(px - CAN * 0.52, rim * (1 - e) + 0.03, PUDDLE.z + 0.03);
+      q.fall.scale.y = Math.max(0.01, rim * (a - e));
+      if (was < POUR + 0.14 && t >= POUR + 0.14) poured(q.col);
+      if (t < BACK + OUT) continue;
+      q.t = -1;
+      q.hop = 0.6;
+      q.g.position.set(x, y, z);
+      sfx.thud(0.25);
+    }
+  };
   const W = WIDE / 2;
   walls.add(slab(box(X - W, ZB + 0.1, X + W, Z + 0.5), BENCH, 0.09, paper(WOOD), whiteEdge));
   for (const x of [-1.85, -0.62, 0.62, 1.85]) put(walls, box(-0.07, 0, 0.07, BENCH - 0.08), '#b27a4d', X + x, 0, Z + 0.4);
   {
-    // her sign on it, a purple bow as on every parcel she dreams of; and the ribbon for it
+    // the fairy's sign on it, a purple bow as on every parcel she dreams of; and the ribbon for it, up with her parcels
     const sign = new THREE.Group();
     sign.position.set(X, BENCH - 0.12, Z + 0.52);
     for (const s of [-1, 1])
@@ -487,7 +499,7 @@ export function barn(S, fair, choose) {
     put(sign, circlePts(0.12, 5, 14), '#b48ad4', 0, 0, 0.04, 0.06);
     walls.add(sign);
     const m = partCard(reel, 0.46, 2);
-    m.position.set(X + 1.66, BENCH, Z);
+    m.position.set(X + 1.5, TOP, ZB + 0.42);
     walls.add(m);
   }
 
@@ -593,7 +605,7 @@ export function barn(S, fair, choose) {
   pool.renderOrder = 3;
   lamp.add(pool);
   root.add(lamp);
-  gay.push(doorway, lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
+  gay.push(lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
 
   // nobody goes round behind the walls, or stands in them: she stops a good step inside, where all of her is seen
   S.wall((9.6 + 27) / 2, ZB - 3, (27 - 9.6) / 2, 3);
@@ -610,14 +622,14 @@ export function barn(S, fair, choose) {
       open = partCard(bare(p.what), p.size, 2.4);
     open.visible = false;
     g.userData.live = g.userData.tapWhenVisible = g.userData.walkIn = true;
-    g.position.set(X + p.x, BENCH, Z + 0.1);
+    g.position.set(X + p.x, TOP, ZB + 0.42);
     g.add(shut, open);
     root.add(g);
     const q = { p, g, shut, open, wob: 0, hop: 0, left: 0 };
     S.tap(
       g,
       () => {
-        const [x, y, z] = [ox + X + p.x, BENCH + 0.4, oz + Z + 0.25];
+        const [x, y, z] = [ox + X + p.x, TOP + 0.4, oz + ZB + 0.6];
         if (!q.left) {
           sfx.pop();
           S.confetti(x, y, z, ['#fdfaf3', '#fdfaf3', BOW], 14, undefined, 2.6);
@@ -633,25 +645,34 @@ export function barn(S, fair, choose) {
     return q;
   });
   // (it changes as the picture itself goes through the wall between alley and workshop: then nobody sees it happen)
-  const blank = () => fair.white() && S.where() === 'regenboog' && (S.camera.position.x - ox < x0 - 0.05 || S.girl.x - ox < ARCH.work[0] + 0.3);
+  // (she steps through the little door at the end of the alley, and the colours are there: over the low wall one sees it happen)
+  const inside = () => {
+    const x = S.girl.x - ox;
+    return x > x0 + 0.1 || (x > 5 && S.girl.z - oz < 7.1);
+  };
+  const blank = () => fair.white() && S.where() === 'regenboog' && !inside();
+  let pale = false;
   return {
+    /** the buckets: what a finger may tap from the saddle as well, and bucket n as if she had tapped it */
+    cans: pots.map(q => q.g),
+    pour: n => pots[n].go(),
     /** seen from the white street: blank */
     blank,
     /** wanted: she is here and has no paper yet */
     step(dt, time, wanted) {
       const b = blank();
-      stepDoor(dt);
+      if (pale && !b && fair.white() && inside()) {
+        sfx.chime();
+        S.confetti(ox + 7.6, 1.2, oz + 8.4, COLOURS, 22, undefined, 2.6);
+      }
+      pale = b;
       for (const [g, w] of shown) {
         g.visible = !b;
         w.visible = b;
       }
       for (const g of gay) g.visible = !b;
       pool.material.opacity = 0.1 + 0.22 * S.eve();
-      for (const q of pots) {
-        q.hop = Math.max(0, q.hop - dt * 2.6);
-        q.g.position.y = q.y + Math.sin(q.hop * Math.PI) * 0.24;
-        q.g.rotation.z = Math.sin(q.hop * 14) * 0.13 * q.hop;
-      }
+      stepPots(dt, b);
       const now = fair.chosen() ? fair.paper() : null;
       eager = wanted ? eager + dt : 0;
       if (wanted && Math.floor(eager / WAVE) !== Math.floor((eager - dt) / WAVE)) sfx.rustle(0.3);
@@ -685,7 +706,7 @@ export function barn(S, fair, choose) {
         // (now and then one of them stirs: there is something in it)
         const stir = q.left ? 0 : Math.max(0, Math.sin(time * 0.9 + i * 2.1) - 0.93) * 1.6;
         q.g.rotation.z = Math.sin(time * 17) * (q.wob * 0.16 + stir);
-        q.g.position.y = BENCH + Math.sin(q.hop * Math.PI) * 0.22;
+        q.g.position.y = TOP + Math.sin(q.hop * Math.PI) * 0.22;
       }
     },
     state: () => ({ open: list.filter(q => q.left > 0).length, tongues: rolls.filter(q => q.t < 2.6).length, last, pot: lastPot })

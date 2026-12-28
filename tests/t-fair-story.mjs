@@ -242,8 +242,8 @@ export default async function (t) {
       ok(await until(async () => (await work()).sheet === 1, 8), 'and it comes out as her sheet');
       await t.sleep(900);
       await shot('sheet');
-      // through the yellow puddle, over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
-      await touch(9.9, 0, 12.6);
+      // through the puddle, over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
+      await touch(10.6, 0, 14.3);
       ok(await until(async () => (await work()).wet, 9), 'wet shoes');
       for (const [x, z] of [[14.3, 15], [17.6, 15.8], [14.7, 14], [17.6, 14.2]]) {
         await touch(x, 0, z);

@@ -78,19 +78,21 @@ export default async function (t) {
     ok(await until(async () => (await me())[0] > 7.9 && (await me())[1] > 10, 25), 'through the alley into the workshop');
     await t.sleep(2600);
     await shot('barn-west');
-    await walk([[13, 18.4]]);
-    await t.sleep(1500);
-    await shot('barn');
+    // (the fairy's parcels, on the shelf over the buckets)
     for (const x of [9.6, 10.7, 11.8]) {
-      await touch(x, 1, 9.3);
+      await touch(x, 2.98, 9.02);
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
-    // (the lowest row of pots, one by one)
-    for (let i = 0; i < 7; i++) {
-      const q = await screen(9.54 + (3.01 / 7) * (i + 0.5), 2.05, 9.02);
+    await walk([[13, 18.4]]);
+    await t.sleep(1500);
+    await shot('barn');
+    // (the buckets, one by one)
+    for (let i = 0; i < 8; i++) {
+      const q = await screen(9.54 + 0.765 * ((i % 4) + 0.5), i < 4 ? 2.1 : 1.1, i < 4 ? 9.02 : 9.32);
       await t.click(q[0], q[1]);
-      ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
+      await t.sleep(60);
+      ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'bucket ' + i + ' pours');
     }
     // (each of the coloured rolls, from the far end of the sheet: none under a button or behind the snapper, and the sheet is of that paper)
     await walk([[18.5, 16.5]]);
@@ -113,20 +115,15 @@ export default async function (t) {
   }
   if (from === 'asked') {
     // (through the arch as a tap on the gate does it: the street has tests of its own)
-    const go = (x, z) => t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
-    await go(5.4, 17);
-    await until(async () => (await me())[0] > 5, 12);
+    await touch(3.4, 0.9, 17.2);
+    ok(await until(async () => (await me())[0] > 7.9 && (await me())[1] > 10, 25), 'through the alley into the workshop');
     await t.sleep(900);
-    await shot('0-door');
-    await go(8.4, 17);
-    await until(async () => (await me())[0] > 8, 4, 60);
-    await t.sleep(500);
     await shot('0-in');
     ok(!(await toy()).sheet, 'no paper lies ready');
     await t.ev(`(__p.toyDo('werkplaats', 'choose', 4), true)`);
     ok(await until(async () => (await toy()).sheet === 1, 8), 'a sheet');
-    await touch(9.9, 0, 12.6);
-    ok(await until(async () => (await toy()).wet, 8), 'through the yellow puddle: her shoes are wet');
+    await touch(10.6, 0, 14.3);
+    ok(await until(async () => (await toy()).wet, 8), 'through the puddle: her shoes are wet');
     await t.sleep(700);
     await shot('1-in');
     await walk([[14.5, 16]]);

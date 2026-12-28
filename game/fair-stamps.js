@@ -1,5 +1,5 @@
 // The five shapes on the workshop's floor (docs/islands/regenboog-street.md, "The workshop as a paper barn"): stamps to choose from by going there, as the
-// puddles are the paint. The pogo stick lands on one, and that is the shape under its foot from then on; the puddle gives the colour.
+// puddle is the paint. The pogo stick lands on one, and that is the shape under its foot from then on; the puddle gives the colour.
 //   a shape   a low wooden block with the shape on it in thick card. Landed on: it gives a little, and springs up again
 //   a tap     the pogo stick goes there by itself and home again, with that shape under it (fair-workshop.js)
 import { THREE, slab, circlePts, paper, whiteEdge } from './kit.js';

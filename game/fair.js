@@ -67,10 +67,10 @@ export const LINES = {
 };
 /** the two gates in the street, to the bridge and to the workshop: their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
-/** the workshop's one door, on the inside: in its back left corner, a little aslant, so that one looks at it. Its middle, its turn, and the hole in it. Far
- *  too small for the big roll. Behind it a porch, and that has the little door at the end of the alley */
-export const BARNDOOR = { x: 8.05, z: 8.95, turn: 0.35, wide: 1.3, high: 1.95 };
-/** the thin alley to the workshop: down its middle, from behind the gate in the street to the little door at its end, and through the porch to BARNDOOR */
+/** the workshop's one way in, on the inside: a wide open doorway in its back left corner, a little aslant, so that one looks through it at the little door at the
+ *  end of the alley, and never loses sight of her in between. Its middle, its turn, and the hole in it: only half as wide as the big roll is long */
+export const BARNDOOR = { x: 8.05, z: 8.95, turn: 0.35, wide: 2, high: 2.3 };
+/** the thin alley to the workshop: down its middle, from behind the gate in the street to the little door at its end, and round the corner to BARNDOOR */
 export const LANE = [[4.75, 15.5], [5.65, 14.2], [5.7, 10], [5.75, 6.9], [6.3, 6.35], [7.75, 7.5]];
 /** which step opens what for good. (The great doors open a little sooner, as she stands before them: fair.unlock) */
 export const GATES = { stage: 'asked', doors: 'square', bridge: 'ribbon' };
