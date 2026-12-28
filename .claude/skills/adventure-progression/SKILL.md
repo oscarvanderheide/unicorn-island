@@ -20,6 +20,8 @@ Trace the perimeter. A wall must meet something impassable at both ends. Check w
 - Trace each essential object through pickup, competing uses, leaving, reloading and spending it. Explain how she recovers it. No duplicated gifts, vanished keys or replay of a whole puzzle to replace a lost item.
 - Leave before a change, during the transition and after it. Resume with scenery, position, characters, rewards and exits in agreement. Check older saves and a fresh dream. Protect the girls' real saves. Use isolated test saves only.
 
+- A way on is as easy to tap as it looks: a four-year-old's finger lands beside it and stays down long, on a phone. She never walks up to a door and then stands there with nothing happening. For a door: `byTap` (docs/plan/build.md).
+
 ## Prove the route
 
 This is the Path level of the skill `testing`: one run of the one test that covers the boundary you changed; think the rest through in the code. For the changed boundary, show a failed shortcut, a legitimate opening and a return after reload. Both branch orders and skipped optional activities: in the code, or when thorough testing was asked for.  Use real taps in both directions at 750 × 313. Follow the candy exits test for reachability. A jump to a story point is useful setup but cannot prove the path there. Check airborne and ground views separately. Record any untested transition and its risk. Independent-playtesting only when thorough testing was asked for.

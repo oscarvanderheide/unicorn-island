@@ -26,7 +26,7 @@ Bubble = what is in the thought bubble.
 
 1. **The dream.** Both sisters sleep. Above them, in a paper cloud, an egg hatches a baby unicorn. Morning. *What the girls
    want from now on: that egg.*
-2. **Where is the egg?** Out of the door the camera comes down from the whole village to her. She is free to play.
+2. **Where is the egg?** A tap on or around the doormat of the bedroom takes her out. Out of the door the camera comes down from the whole village to her. She is free to play.
    - At the drawbridge to the forest it stands up. *Bubble, she: the egg. Bubble, the keeper: the purple hut.*
 3. **The fortune teller's hut.** Tap the cat, the ball or the table. *One bubble over both sisters: the egg by night.* The
    ball shows the cave in the forest.

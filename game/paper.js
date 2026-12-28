@@ -1246,7 +1246,7 @@ function buildSet(def) {
     // a door: walking into `zone` in the direction `dir` is a cut to the door of the same name on another set, where she then
     // stands at its `stand`. S.through(name) takes her through at once (a tap on the house)
     door: (name, zone, stand, dir, any = false, arrive = null, y = null, ok = null) => {
-      s.doors.push({
+      const d = {
         name,
         zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz],
         stand: W(stand),
@@ -1255,8 +1255,10 @@ function buildSet(def) {
         arrive,
         y,
         ok
-      });
-    }, // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
+      };
+      s.doors.push(d);
+      return d;
+    }, // (`byTap` on what it gives back: half as wide as the way through looks. A tap on it or a finger's width beside it takes her through, doorAt) // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: (name, end = 0) => {
       const d = s.doors.filter(q => q.name === name)[end];
       if (d) goThrough(d);
@@ -6414,6 +6416,72 @@ function dip(then, secs, now = false, hold = 0.28) {
 }
 fadeEl.style.cssText =
   'position:fixed;inset:0;background:#2c2226;opacity:0;pointer-events:none;z-index:4;transition:' + FADE0 + ';';
+/* A small child's finger on a doormat of 50 by 20 points: on it, beside it, just under it, and held down a little long. All of
+   that is 'out of the door', and she goes through when she gets there, whichever way she comes. Walking herself (the stick, the
+   keys) she still goes through only straight on, so nobody leaves by walking past. Only for a door that says how wide it is to
+   a finger (`byTap`) */
+const DOOR_BACK = 14,
+  DOOR_SIDE = 34,
+  DOOR_ON = 60;
+let doorSince = -9;
+/** the door a finger at (cx, cy) means, or null. `tight`: only on the way through itself, no finger's width round it */
+function doorAt(cx, cy, tight = false) {
+  if (through || playing || flight.on || time - doorSince < 0.8) return null;
+  const p = groundPoint(cx, cy);
+  if (!p) return null;
+  const r = canvas.getBoundingClientRect(),
+    v = new THREE.Vector3(),
+    px = (x, z) => {
+      v.set(x, girl.y, z).project(camera);
+      return [((v.x + 1) / 2) * r.width, ((1 - v.y) / 2) * r.height];
+    };
+  for (const d of sets.flatMap(q => q.doors)) {
+    if (!d.byTap || (d.ok && !d.ok())) continue;
+    if (d.y !== null && Math.abs(girl.y - d.y) > 0.8) continue;
+    const [e, deep] = doorEdge(d);
+    if (Math.hypot(e[0] - girl.x, e[1] - girl.z) > 14) continue;
+    const [dx, dz] = d.dir,
+      on = (p.x - e[0]) * dx + (p.z - e[1]) * dz,
+      side = Math.abs((p.x - e[0]) * dz - (p.z - e[1]) * dx),
+      a = px(e[0], e[1]),
+      b = px(e[0] + dx * 0.5, e[1] + dz * 0.5),
+      c = px(e[0] + dz * 0.5, e[1] - dx * 0.5),
+      // (how many steps one point on the screen is there, onward and sideways)
+      kOn = tight ? 0 : 0.5 / Math.max(4, Math.hypot(b[0] - a[0], b[1] - a[1])),
+      kSide = tight ? 0 : 0.5 / Math.max(4, Math.hypot(c[0] - a[0], c[1] - a[1]));
+    if (on > -0.15 - DOOR_BACK * kOn && on < deep + DOOR_ON * kOn && side < d.byTap + DOOR_SIDE * kSide) return d;
+  }
+  return null;
+}
+/** the middle of the edge where she steps into a door's zone, and how deep the zone is */
+function doorEdge(d) {
+  const [x0, z0, x1, z1] = d.zone,
+    [dx, dz] = d.dir,
+    hx = (x1 - x0) / 2,
+    hz = (z1 - z0) / 2,
+    half = Math.abs(dx) * hx + Math.abs(dz) * hz,
+    mid = [(x0 + x1) / 2, (z0 + z1) / 2],
+    // (a zone as wide as the room: its way through is where she comes in)
+    along = (d.stand[0] - mid[0]) * dz - (d.stand[1] - mid[1]) * dx,
+    wide = Math.abs(dz) * hx + Math.abs(dx) * hz > d.byTap * 1.5 ? along : 0;
+  return [[mid[0] - dx * half + dz * wide, mid[1] - dz * half - dx * wide], half * 2];
+}
+/** she walks to that door and through it */
+function walkOut(d) {
+  const [e] = doorEdge(d),
+    [dx, dz] = d.dir;
+  let to = e;
+  for (const k of [0.15, 0.05, -0.05, -0.15, -0.3]) {
+    const x = e[0] + dx * k,
+      z = e[1] + dz * k,
+      h = heightAt(x, z, girl);
+    if (h === null || !free(x, z, h)) continue;
+    to = [x, z];
+    break;
+  }
+  hold = null;
+  walkThen(to[0], to[1], () => (!d.ok || d.ok()) && goThrough(d), 0.45);
+}
 function goThrough(d) {
   if (ride.on) dismount(true);
   const twin = sets.flatMap(q => q.doors).find(q => q.name === d.name && q !== d);
@@ -6479,7 +6547,10 @@ function stepDoors(dt) {
         dip(null, 1.1, true);
       }
     }
-    if (through.t >= 0.32) through = null;
+    if (through.t >= 0.32) {
+      through = null;
+      doorSince = time;
+    }
     return;
   }
   const here =
@@ -7396,6 +7467,12 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
   }
+  // (on the doormat itself also when she or who is with her stands on it: a tap there is not for them)
+  const mat = doorAt(e.clientX, e.clientY, true);
+  if (mat) {
+    const o = pickAt(e.clientX, e.clientY)?.object.userData;
+    if (!o?.tap || [girl, uni, zus].includes(o.fig)) return walkOut(mat);
+  }
   const hit = pickAt(e.clientX, e.clientY); // something to drag with the finger (the castle's keys, to their gate)
   // (a thing that answers 'on' only rustled: the tap was for the ground behind it as well)
   const walkOn = () => {
@@ -7429,6 +7506,10 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   {
+    const d = doorAt(e.clientX, e.clientY);
+    if (d) return walkOut(d);
+  }
+  {
     const p = hit ? hit.point : groundPoint(e.clientX, e.clientY),
       [hx, hy] = herOnScreen(),
       fromHer = Math.hypot(e.clientX - hx, e.clientY - hy);
@@ -7441,14 +7522,15 @@ canvas.addEventListener('pointerdown', e => {
     if (near.fn() === 'on') walkOn();
     return;
   }
-  {
+  const walk = () => {
     const p = hit ? hit.point : groundPoint(e.clientX, e.clientY);
     // (a set with levels, the candy town: a tap on another level goes there by its stairs, as a tap on a thing there does;
     // straight on she walked into the cliff below it)
     if (p && !sets.some(q => q.levelWay && q.levelWay(p.x, p.z, () => (target = goTo(p.x, p.z)))))
       target = goTo(p.x, p.z);
-  }
-  hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+  };
+  walk();
+  hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), walk, from: [e.clientX, e.clientY] };
 });
 let dragging = null;
 const drags = []; // the pieces of things that can be dragged (S.drag); each piece's userData.drag answers start / move / end
@@ -7500,8 +7582,17 @@ const endHold = e => {
       hold.up = time;
       return;
     }
-    if (!hold.ask && performance.now() - hold.t > 220) target = null;
+    const h = hold,
+      long = performance.now() - h.t;
     hold = null;
+    if (h.ask || long <= 220) return;
+    target = null;
+    if (e.type === 'pointercancel' || flight.on || through) return;
+    // (she was steered to a door with the finger: on through it)
+    const d = doorAt(e.clientX, e.clientY);
+    if (d) walkOut(d);
+    // (a small child's tap is a slow one: a finger that stayed where it was is still a place to go, all the way)
+    else if (h.walk && long < 800 && Math.hypot(h.x - h.from[0], h.y - h.from[1]) < 14) h.walk();
   }
 };
 canvas.addEventListener('pointerup', endHold);
@@ -11126,6 +11217,12 @@ window.__p = {
     },
     girl: () => girl,
     sets: () => sets,
+    /** (for tests/t-doors.mjs) a door of set `name`: where she steps into it, which way, and how wide it is to a finger */
+    doorOf: (name, door) => {
+      const d = sets.find(q => q.name === name)?.doors.find(q => q.name === door);
+      return d && { edge: doorEdge(d)[0], dir: d.dir, stand: d.stand, byTap: d.byTap, h: heightAt(...d.stand) ?? 0 };
+    },
+    easyDoors: () => sets.flatMap(q => q.doors.filter(d => d.byTap).map(d => [q.name, d.name])),
     floorAt: (x, z, who) => floorAt(x, z, who),
     /** (for tests/t-paper-solid.mjs) work out at once what is drawn everywhere, `tell`ing whose each cell is; on or off */
     footing(tell, only) {
