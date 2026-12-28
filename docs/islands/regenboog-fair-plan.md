@@ -197,13 +197,13 @@ It has to be the most fun of the whole island: a real roller coaster. High, very
 How long: some 34 seconds on the rails, 8 in the air, 11 in the water.
 
 - **Where:** in the sea north of the garden, on few, slender legs and far out to the east, so that the garden has its open sea and no ride stands behind a ride. Only the first bend comes over land, from the station (-46, 14)
-  along the boardwalk's end. When she rows to the castle it is out of the picture: she comes by close behind it. `fair-track.js` lays it piece by piece, as a toy train's rails (`PIECES`: how long, how far it turns, how steep), and says how fast the boat goes: pulled up the lift, falling
+  along the boardwalk's end. When she rows round the corner to the castle the whole coaster slides down into the sea, like the scenery of a toy theatre, just as the cliff comes up: she passes where it stands. It comes up again behind her. `fair-track.js` lays it piece by piece, as a toy train's rails (`PIECES`: how long, how far it turns, how steep), and says how fast the boat goes: pulled up the lift, falling
   as real things fall, shot off along the last straight. Look at its shape and its speeds without the game: `tests/tools/ride-feel.mjs`.
 - **The parts:** the lift, as high as a tower, clack by clack; a breath at the top; straight down, into the sea; two slow, quiet seconds under water; out of it again and
   straight into the looping; round on its side; hills that lift them out of
   their seats, over one of them they turn right round; four hairpins; the last straight, faster and faster, through a hoop with paper in it; up the ramp, and off its end.
 - **The camera is the ride's own** (`SHOTS` in `fair-ride.js`, asked for by `paper.js` as `playing.eye`). Close behind them where it goes down and round, so that we go too; close before them at
-  the top and over the hills, for their faces; from the side only for the looping, or it does not look like one; from above as they fly up, with the island shrinking under them. From behind to before them it cuts, a few times; else it glides.
+  the top and over the hills, for their faces, under water too; from the side only for the looping, or it does not look like one; from above as they fly up, with the island shrinking under them. From behind to before them it cuts, a few times; else it glides. Nothing stands between it and them: clouds make way, and a plant or a lamp beside the rails is moved. The light comes along over its shoulder.
 - **Who sits how:** as in the rowing boat (`SEATS` in `boat.js`), the girls a little aside of each other so that no head hides another. Their cards stand up as the boat does, upside down too, and turn only
   about that towards the camera. Hair on end, mouths wide open (`gil0`, `gil1`, `waai0`, `waai1` in `kids.js`); the unicorn's eyes wide.
 - **Under water** is a room of its own round the rails, seen only from inside (`deep` in `fair-ride.js`): dark below, light falling in, glowing jellyfish, a school of fish, the whale. We see their
