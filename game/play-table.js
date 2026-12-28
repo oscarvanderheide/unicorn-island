@@ -110,8 +110,9 @@ export function playTable(S, animals) {
   // silhouette once, then match the rider's feet to the curve underneath.
   const outlines = new WeakMap();
   function outline(f) {
-    const cv = f.mat.map.image;
-    if (outlines.has(cv)) return outlines.get(cv);
+    const map = f.mat.map;
+    if (outlines.has(map)) return outlines.get(map);
+    const cv = map.image;
     const { width: w, height: h } = cv;
     const { data } = cv.getContext('2d').getImageData(0, 0, w, h);
     const upper = new Float32Array(w).fill(-1),
@@ -124,7 +125,7 @@ export function playTable(S, animals) {
       }
     }
     const result = { upper, lower };
-    outlines.set(cv, result);
+    outlines.set(map, result);
     return result;
   }
   function contact(host, rider, p) {

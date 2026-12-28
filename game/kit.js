@@ -23,23 +23,51 @@ export const lerp = (a, b, t) => a + (b - a) * t;
  *  code reads `t.image`, or when the stage gets round to it, a few per frame (LATER). Drawing every picture of all the
  *  islands before the title was most of the wait at the start (2026-12-02). `make()` gives the canvas */
 export const LATER = [];
+/** the pictures drawn that nobody has seen yet, in pixels: the stage stops drawing ahead when there are many (`drawAhead`) */
+export const HELD = { px: 0 };
 export function lazyTex(make) {
   const t = new THREE.CanvasTexture();
   let cv = null,
-    gone = false;
+    gone = false,
+    drawn = false,
+    px = 0;
+  const held = n => {
+    HELD.px += n - px;
+    px = n;
+  };
   Object.defineProperty(t.source, 'data', {
-    get: () => cv || (cv = make()),
+    get: () => {
+      drawn = true;
+      if (!cv) {
+        cv = make();
+        held(cv.width * cv.height);
+      }
+      return cv;
+    },
     set: v => {
       cv = v;
+      drawn = true;
     },
     configurable: true
   });
+  // (the graphics chip has its own copy now. An iPhone's Safari closes a page that keeps both; whoever still asks for the
+  // canvas, a tap that needs its outline, gets it drawn again)
+  t.onUpdate = () => {
+    cv = null;
+    held(0);
+  };
+  /** draw it if it never was: what is made ahead asks this, never `t.image`, or a picture already shown is drawn again */
+  t.ahead = () => {
+    if (!drawn) t.image;
+  };
   t.addEventListener('dispose', () => {
     gone = true;
+    cv = null;
+    held(0);
   });
   // (one thrown away is not drawn ahead; drawn when it is asked for all the same)
-  const job = () => gone || cv || t.image;
-  job.made = () => gone || !!cv;
+  const job = () => gone || t.ahead();
+  job.made = () => gone || drawn;
   LATER.push(job);
   return t;
 }

@@ -24,7 +24,8 @@ import {
   circlePts,
   WATER_Y,
   lazyTex,
-  LATER
+  LATER,
+  HELD
 } from './kit.js';
 import {
   FIGS,
@@ -163,6 +164,7 @@ const SETS = {
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
 const ASK = new URLSearchParams(location.search);
+const MAPS = ASK.has('set') || ASK.has('test') || ASK.has('dev');
 // the continuity watchdog: in a test page (?test, or ?watch) it writes down camera jumps, cuts in plain view and things
 // running into each other (watch.js); ?watch=0 turns it off
 const watch = makeWatch((ASK.has('test') || ASK.has('watch')) && ASK.get('watch') !== '0');
@@ -578,11 +580,10 @@ function treeCard(key, D, W, H) {
     map.anisotropy = 4;
     k = {
       foot,
-      get cv() {
-        return map.image;
-      },
       // (the cut-out's alpha is read back when a tap first needs it)
-      alpha: null,
+      get alpha() {
+        return (k.read ||= map.image.getContext('2d').getImageData(0, 0, map.image.width, map.image.height));
+      },
       mat: new THREE.MeshStandardMaterial({
         map,
         alphaTest: 0.5,
@@ -610,10 +611,10 @@ function treeCard(key, D, W, H) {
     const tmp = [];
     cast.call(this, rc, tmp);
     for (const h of tmp) {
-      const px = Math.round(h.uv.x * (k.cv.width - 1)),
-        py = Math.round((1 - h.uv.y) * (k.cv.height - 1));
-      k.alpha = k.alpha || k.cv.getContext('2d').getImageData(0, 0, k.cv.width, k.cv.height).data;
-      if (k.alpha[(py * k.cv.width + px) * 4 + 3] > 128) out.push(h);
+      const { width, height, data } = k.alpha,
+        px = Math.round(h.uv.x * (width - 1)),
+        py = Math.round((1 - h.uv.y) * (height - 1));
+      if (data[(py * width + px) * 4 + 3] > 128) out.push(h);
     }
   };
   return m;
@@ -669,9 +670,7 @@ const seaRoot = new THREE.Group();
 seaRoot.name = 'sea';
 scene.add(seaRoot);
 let seaRows = [],
-  seaTurned = [], // (the same sea cut the other way, for when the camera looks east or west: see seaFacing)
-  seaBaked = null,
-  seaChunks = []; // (the glued sea lies in pieces: one the camera cannot see is not drawn)
+  seaChunks = []; // (the sea lies in pieces, each cut when the camera first looks at it: cutPiece)
 const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
 /* Cutting it takes a second. So it is work that can stop after any row: at once when a set is built, and a few milliseconds a frame when the
@@ -697,7 +696,6 @@ function* cutSea() {
     rows = [],
     turned = [],
     chunks = [];
-  let glued = null;
   const swap = () => {
     seaRoot.traverse(o => {
       if (o.geometry) o.geometry.dispose();
@@ -705,8 +703,6 @@ function* cutSea() {
     seaRoot.clear();
     seaRoot.add(root);
     seaRows = rows;
-    seaTurned = turned;
-    seaBaked = glued;
     seaChunks = chunks;
   };
   const asks = sets.map(s => s.seaAsk).filter(Boolean);
@@ -752,26 +748,13 @@ function* cutSea() {
     for (const [a, b] of parts) {
       const w = b - a;
       if (w < 0.5) continue;
-      const pts = [[0, 0]];
-      for (let i = 0; i <= Math.ceil(w * fine); i++) {
-        const x = (i / Math.ceil(w * fine)) * w;
-        pts.push([x, 0.5 + Math.sin((a + x) * 2.1 + own) * 0.085 + Math.sin((a + x) * 0.7 + own * 1.7) * 0.05]);
-      }
-      pts.push([w, 0]);
-      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
-      m.position.set(a, -1.08, z);
-      m.castShadow = false;
-      m.userData.live = true;
-      root.add(m);
-      rows.push({ m, z, base: a, k, w, own });
-      yield;
+      rows.push({ z, base: a, k, w, own, n: Math.ceil(w * fine), col: paper(blues[k % blues.length]) });
     }
+    yield;
   }
-  if (BAKE) {
-    glued = yield* bakeSea(rows, root, chunks);
-    yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, root, turned);
-    yield* bakeSea(turned, root, chunks, true);
-  }
+  seaPieces(rows, root, chunks);
+  yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, turned);
+  seaPieces(turned, root, chunks, true);
   while (seaHeld) yield 'held';
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
@@ -789,7 +772,7 @@ function seaCrest(x, z) {
 }
 /** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
  *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
-function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, root, turned) {
+function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, turned) {
   let k = 0;
   for (let x = x0; x <= x1; x += 0.75, k++) {
     // (a rhythm of its own here too)
@@ -817,23 +800,9 @@ function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, root, turned) {
     for (const [a, b] of parts) {
       const w = b - a;
       if (w < 0.5) continue;
-      const n = Math.ceil(w * fine),
-        pts = [[0, 0]];
-      for (let i = 0; i <= n; i++) {
-        const u = (i / n) * w,
-          z = b - u;
-        pts.push([u, 0.5 + Math.sin(z * 2.1 + own) * 0.08 + Math.sin(z * 0.7 + own * 1.7) * 0.05]);
-      }
-      pts.push([w, 0]);
-      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
-      m.position.set(x, -1.08, b);
-      m.rotation.y = Math.PI / 2;
-      m.castShadow = false;
-      m.userData.live = true;
-      root.add(m);
-      turned.push({ m, z: b, base: x, k });
-      yield;
+      turned.push({ z: b, base: x, k, w, own, n: Math.ceil(w * fine), col: paper(blues[k % blues.length]) });
     }
+    yield;
   }
 }
 /** which of the two seas stands up: the one whose rows face the camera */
@@ -1858,8 +1827,13 @@ function buildSet(def) {
     });
   }
   ontoGround(s);
-  bake(root);
+  bake(root, true);
   s.farTrees = glueTrees(s);
+  // (a card remembers the outline it was cut from, a point object for every corner: nobody asks for it but the map of the tests)
+  if (!MAPS)
+    root.traverse(o => {
+      if (o.geometry?.type === 'ExtrudeGeometry') o.geometry.parameters = undefined;
+    });
   into = null;
   s.ms = performance.now() - t0;
   return s;
@@ -2064,6 +2038,10 @@ function openGates() {
   for (const s of sets) for (const q of Object.values(s.toys || {})) if (q.openGate) q.openGate();
 }
 function loadWorld(name) {
+  for (const _ of building(name));
+}
+/** the same, set by set: the opening lets the page breathe between two of them */
+function* building(name) {
   cancelLift();
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
@@ -2075,13 +2053,16 @@ function loadWorld(name) {
     girl.lift = 0;
   }
   const group = WORLDS.find(w => w.includes(name)) || [name];
-  sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => {
+  const built = [];
+  for (const n of [name, ...group.filter(n => n !== name && SETS[n])]) {
     const n0 = LATER.length,
       q = buildSet(SETS[n]);
     // (which island each waiting picture belongs to: hers are drawn first, `drawAhead`)
     for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
-    return q;
-  });
+    built.push(q);
+    yield;
+  }
+  sets = built;
   const table = sets.find(q => q.table)?.table;
   for (const q of sets) if (q.pets) table?.include(q.name, q.pets);
   standOn(sets[0]);
@@ -2156,8 +2137,8 @@ const figures = [];
 /* The drawings made ahead, in order of need. Oscar's Firefox takes 5 ms over one (Chrome 0.3), and all the islands' three
    thousand kept it stuttering for the first minute and a half (2026-12-21). So first the ones of the island she is on and of
    whoever goes along with her: while a frame has time to spare, and else one walk every fourth frame. The other islands' wait
-   until she comes there, and are made before that only in frames that are nearly empty. One that is needed sooner is drawn
-   when it is first shown, as ever. */
+   until she comes there: made ahead, all of them together filled an iPhone's memory in the first half minute, and its Safari
+   closed the game. One that is needed sooner is drawn when it is first shown, as ever. */
 const pile = new Map(); // the waiting drawings of each island (null: hers, the unicorn's, the stage's own)
 let drawCost = 1,
   drawWait = 0;
@@ -2184,11 +2165,13 @@ const waiting = near => {
 /** `now`: when this frame began. Called when all else in the frame is done, so what is left of it is known */
 function drawAhead(now) {
   sortAhead();
-  const next = (near, kinds = ['walks', 'rest']) => {
+  // (enough lies ready, 32 MB of it: the rest waits until some of it has been shown)
+  if (HELD.px > 8e6) return;
+  const next = (kinds = ['walks', 'rest']) => {
     for (const kind of kinds)
-      for (const h of near ? [null, set] : pile.keys()) {
+      for (const h of [null, set]) {
         const q = pile.get(h);
-        if (!q || !(near || sets.includes(h))) continue;
+        if (!q) continue;
         while (q[kind].length && q[kind][0].made?.()) q[kind].shift();
         if (q[kind].length) return q[kind].shift();
       }
@@ -2199,11 +2182,7 @@ function drawAhead(now) {
     const t0 = performance.now(),
       spent = t0 - now,
       room = spent + drawCost < 12,
-      job = room
-        ? next(true) || (spent + drawCost < 8 ? next(false) : null)
-        : !n && drawWait >= 4
-          ? next(true, ['walks'])
-          : null;
+      job = room ? next() : !n && drawWait >= 4 ? next(['walks']) : null;
     if (!job) return;
     job();
     drawWait = 0;
@@ -2375,7 +2354,7 @@ function makeFigure(name, spec0) {
     }
   };
   /** one drawing of a pose made ahead */
-  fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').image;
+  fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').ahead();
   /** the drawing itself, for a second card that goes with hers (her arm over the paddle board's edge) */
   fig.drawing = (i, ps, v = 'side') => tex(v, i, ps, 'open');
   /** her pose drawn this very frame, all of it, not at the next stop-motion tick: for a movement that has to run smoothly */
@@ -2394,13 +2373,13 @@ function makeFigure(name, spec0) {
       if (views[v])
         for (let i = 0; i < frames; i++) {
           if (now) tex(v, i, i ? 'walk' : 'stand', 'open');
-          else ahead(() => left || tex(v, i).image);
+          else ahead(() => left || tex(v, i).ahead());
           // (and without her folded wing, for when her paper wings beat: ready before the first flight)
-          if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).image);
+          if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).ahead());
         }
     // (poses of its own, side on, that a tap brings: `more` = [[frame, pose], ...])
     if (!now)
-      for (const [i, ps, v = 'side'] of fig.more || []) ahead(() => left || !views[v] || tex(v, i, ps, 'open').image);
+      for (const [i, ps, v = 'side'] of fig.more || []) ahead(() => left || !views[v] || tex(v, i, ps, 'open').ahead());
   };
   /** put other things on her: every drawing of her is thrown away and made again */
   fig.redress = wear => {
@@ -7136,7 +7115,7 @@ function pickAt(cx, cy) {
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects(
-    [...baseTaps, ...sets.flatMap(s => s.taps), ...sets.flatMap(s => s.ground), ...seaRows.map(r => r.m)],
+    [...baseTaps, ...sets.flatMap(s => s.taps), ...sets.flatMap(s => s.ground)],
     false
   );
   // a figure is a rectangle of card with a cutout on it: only the cutout (and a finger's width round it) takes the tap
@@ -7327,11 +7306,14 @@ function nearTap(cx, cy, reach = 24) {
 }
 const alphaCache = new WeakMap();
 function solidAt(fig, uv) {
-  const cv = fig.mat.map.image;
-  let d = alphaCache.get(cv);
-  if (!d) {
-    d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
-    alphaCache.set(cv, d);
+  const map = fig.mat.map;
+  let cv = alphaCache.get(map);
+  if (!cv || cv.version !== map.version) {
+    const c = map.image,
+      { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height),
+      see = new Uint8Array(c.width * c.height);
+    for (let i = 0; i < see.length; i++) see[i] = data[i * 4 + 3];
+    alphaCache.set(map, (cv = { width: c.width, height: c.height, see, version: map.version }));
   }
   const px = Math.round(uv.x * (cv.width - 1)),
     py = Math.round((1 - uv.y) * (cv.height - 1)),
@@ -7341,7 +7323,7 @@ function solidAt(fig, uv) {
     for (let dx = -r; dx <= r; dx += r) {
       const x = clamp(px + dx, 0, cv.width - 1),
         y = clamp(py + dy, 0, cv.height - 1);
-      if (d.data[(y * cv.width + x) * 4 + 3] > 128) return true;
+      if (cv.see[y * cv.width + x] > 128) return true;
     }
   return false;
 }
@@ -7692,7 +7674,8 @@ function sliver(P, i) {
   const long = Math.max(SB.lengthSq(), SC.lengthSq());
   return SB.cross(SC).lengthSq() <= long * long * 1e-10;
 }
-function bake(root) {
+/** `still`: the whole of a set, that nothing asks for its corners' colours again: the page's copy of those goes once the chip has them */
+function bake(root, still = false) {
   if (!BAKE) return null;
   const t0 = performance.now(),
     lots = new Map(),
@@ -7707,15 +7690,12 @@ function bake(root) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       if (mats.every(m => m.isMeshStandardMaterial)) {
         const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry,
-          P = geo.attributes.position,
-          N = geo.attributes.normal,
-          U = geo.attributes.uv;
+          P = geo.attributes.position;
         const groups =
           Array.isArray(o.material) && geo.groups.length
             ? geo.groups
             : [{ start: 0, count: P.count, materialIndex: 0 }];
         rel.multiplyMatrices(inv, o.matrixWorld);
-        nm.getNormalMatrix(rel);
         for (const gr of groups) {
           const m0 = mats[gr.materialIndex] || mats[0],
             sheet = sheetOf(m0),
@@ -7725,25 +7705,12 @@ function bake(root) {
           if (!lot)
             lots.set(
               key,
-              (lot = { m, cast: o.castShadow, recv: o.receiveShadow, p: [], n: [], u: [], c: sheet ? [] : null })
+              (lot = { m, cast: o.castShadow, recv: o.receiveShadow, n: 0, parts: [], c: !!sheet })
             );
-          for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
-            // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
-            // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen:
-            // Oscar, 2026-12-21)
-            if ((i - gr.start) % 3 === 0 && sliver(P, i)) {
-              i += 2;
-              continue;
-            }
-            v.fromBufferAttribute(P, i).applyMatrix4(rel);
-            lot.p.push(v.x, v.y, v.z);
-            v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
-            lot.n.push(v.x, v.y, v.z);
-            lot.u.push(U.getX(i), U.getY(i));
-            if (lot.c) lot.c.push(m0.color.r, m0.color.g, m0.color.b);
-          }
+          const till = Math.min(P.count, gr.start + gr.count);
+          lot.n += till - gr.start;
+          lot.parts.push([geo, rel.clone(), gr.start, till, m0.color]);
         }
-        if (geo !== o.geometry) geo.dispose();
         o.visible = false;
         o.userData.baked = true;
         baked.pieces++;
@@ -7756,14 +7723,43 @@ function bake(root) {
   out.userData.live = true;
   out.name = 'baked';
   for (const lot of lots.values()) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(lot.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(lot.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(lot.u, 2));
-    if (lot.c) g.setAttribute('color', new THREE.Float32BufferAttribute(lot.c, 3));
+    // (straight into sheets of the right size: gathered in lists first, a set took ten times its own memory for a moment)
+    const p = new Float32Array(lot.n * 3),
+      n = new Float32Array(lot.n * 3),
+      u = new Float32Array(lot.n * 2),
+      c = lot.c && new Float32Array(lot.n * 3);
+    let k = 0;
+    for (const [geo, at, from, till, col] of lot.parts) {
+      const { position: P, normal: N, uv: U } = geo.attributes;
+      nm.getNormalMatrix(at);
+      for (let i = from; i < till; i++) {
+        // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
+        // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen)
+        if ((i - from) % 3 === 0 && sliver(P, i)) {
+          i += 2;
+          continue;
+        }
+        v.fromBufferAttribute(P, i).applyMatrix4(at).toArray(p, k * 3);
+        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(n, k * 3);
+        u[k * 2] = U.getX(i);
+        u[k * 2 + 1] = U.getY(i);
+        if (c) col.toArray(c, k * 3);
+        k++;
+      }
+    }
+    const g = new THREE.BufferGeometry(),
+      put = (name, a, size) => {
+        const q = new THREE.BufferAttribute(k < lot.n ? a.slice(0, k * size) : a, size);
+        g.setAttribute(name, still && name !== 'position' ? letGo(q) : q);
+      };
+    put('position', p, 3);
+    put('normal', n, 3);
+    put('uv', u, 2);
+    if (c) put('color', c, 3);
     const m = new THREE.Mesh(g, lot.m);
     m.castShadow = lot.cast;
     m.receiveShadow = lot.recv;
+    if (still) rayByPlaces(m);
     out.add(m);
     baked.meshes++;
   }
@@ -7771,84 +7767,203 @@ function bake(root) {
   baked.ms = performance.now() - t0;
   return out;
 }
-/** the sea rows rock, each its own way, so they cannot be glued like the rest. Instead all rows become one mesh in which
- *  every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick) */
+/** once the graphics chip has a glued sheet, the page's own copy goes (an iPhone's Safari closes a page that holds both) */
+const letGo = a =>
+  a.onUpload(function () {
+    this.array = null;
+  });
+/** a ray that asks what it hits asks only for the places of its corners */
+const ghost = new THREE.Mesh();
+function rayByPlaces(m) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', m.geometry.attributes.position);
+  m.raycast = (rc, out) => {
+    const from = out.length;
+    ghost.geometry = g;
+    ghost.material = m.material;
+    ghost.matrixWorld = m.matrixWorld;
+    ghost.raycast(rc, out);
+    for (let i = from; i < out.length; i++) out[i].object = m;
+  };
+}
+// (what is gone when the chip loses its memory, a long while in the background: then the game opens afresh, straight in)
+canvas.addEventListener('webglcontextrestored', () => {
+  writeSave();
+  goAgain();
+  location.reload();
+});
+/** the sea rows rock, each its own way, so they cannot be glued like the rest. Instead the rows of a piece of the sea are one mesh in
+ *  which every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick).
+ *  The sea of the whole world is some four million corners: here it is only written down which steps of which rows lie in which piece, and
+ *  `cutPiece` makes the piece when the camera looks at it */
 const seaTick = { value: 0 },
-  seaMats = new Map();
-function* bakeSea(rows, root, chunks, turned = false) {
+  seaMats = new Map(),
+  SEA_D = 0.05, // (how thick a row's card is)
+  SEA_Y = -1.08; // (where it stands: its foot is under the bed)
+/** how high row `r` is, `u` along it */
+const crestOf = (r, turned, u) => {
+  const q = turned ? r.z - u : r.base + u;
+  return 0.5 + Math.sin(q * 2.1 + r.own) * (turned ? 0.08 : 0.085) + Math.sin(q * 0.7 + r.own * 1.7) * 0.05;
+};
+function seaPieces(rows, root, chunks, turned = false) {
   const lots = new Map(),
-    v = new THREE.Vector3();
+    way = turned ? 1 : 0;
   for (const r of rows) {
-    r.m.updateMatrixWorld(true);
-    yield;
-    const o = r.m,
-      P = o.geometry.attributes.position,
-      N = o.geometry.attributes.normal,
-      U = o.geometry.attributes.uv;
-    for (const gr of o.geometry.groups) {
-      const m0 = o.material[gr.materialIndex],
-        m = sheetOf(m0);
-      let lot = null;
-      for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
-        v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
-        if ((i - gr.start) % 3 === 0) {
-          const key =
-            m.uuid +
-            '|' +
-            Math.floor(v.x / (turned ? 22 : 44)) +
-            '|' +
-            Math.floor((turned ? v.z : r.z) / (turned ? 44 : 22));
-          lot = lots.get(key);
-          if (!lot) lots.set(key, (lot = { m, p: [], n: [], u: [], k: [], c: [] }));
-        } // every triangle goes to the piece of sea its first corner lies in
-        lot.p.push(v.x - (o.position.x - r.base), v.y, v.z); // glued at rest; the rocking is added again on the chip
-        if (turned) lot.n.push(N.getZ(i), N.getY(i), -N.getX(i));
-        else lot.n.push(N.getX(i), N.getY(i), N.getZ(i));
-        lot.u.push(U.getX(i), U.getY(i));
-        lot.k.push(r.k);
-        lot.c.push(m0.color.r, m0.color.g, m0.color.b);
+    const q = i => (turned ? r.z - (i / r.n) * r.w : r.base + (i / r.n) * r.w);
+    for (let i = 0; i < r.n; ) {
+      const at = Math.floor(q(i) / 44),
+        from = i;
+      while (i < r.n && Math.floor(q(i) / 44) === at) i++;
+      const across = turned ? r.base : r.z,
+        key = at + '|' + Math.floor(across / 22);
+      let c = lots.get(key);
+      if (!c) {
+        const m = new THREE.Mesh(new THREE.BufferGeometry(), seaMat(sheetOf(r.col), way));
+        m.receiveShadow = true;
+        m.frustumCulled = false;
+        m.visible = false;
+        root.add(m);
+        lots.set(key, (c = { m, way, box: new THREE.Box3(), parts: [], cut: false, seen: 0 }));
+        chunks.push(c);
+      }
+      c.parts.push([r, from, i]);
+      for (const [a, b] of [
+        [q(from), -0.6],
+        [q(i), 0.6]
+      ])
+        c.box.expandByPoint(
+          turned
+            ? new THREE.Vector3(across + b, SEA_Y + (b > 0 ? 1.24 : -0.6), a)
+            : new THREE.Vector3(a, SEA_Y + (b > 0 ? 1.24 : -0.6), across + b)
+        );
+    }
+  }
+  for (const c of lots.values()) c.box.expandByVector(new THREE.Vector3(turned ? 0 : 0.6, 0, turned ? 0.6 : 0));
+  root.userData.live = true;
+}
+function seaMat(sheet, way) {
+  let mat = seaMats.get(sheet.uuid + way); // made once and kept: every set has a sea
+  if (!mat) {
+    seaMats.set(sheet.uuid + way, (mat = sheet.clone()));
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uTick = seaTick;
+      sh.uniforms.uLow = seaLow[way];
+      sh.vertexShader =
+        'attribute float aK; uniform float uTick; uniform float uLow;\n' +
+        sh.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n transformed.' +
+            (way ? 'z' : 'x') +
+            ' += sin(uTick * .05 + aK * 1.7) * .12; transformed.y -= uLow * .66;'
+        );
+    };
+    mat.customProgramCacheKey = () => 'sea' + way;
+  }
+  return mat;
+}
+/** the cards of one piece of the sea: of every row its face, its back and its cut edge on top (and at both ends of the row) */
+function cutPiece(c) {
+  c.cut = true;
+  let v = 0,
+    t = 0;
+  for (const [r, a, b] of c.parts) {
+    const n = b - a,
+      ends = (a === 0) + (b === r.n);
+    v += 4 * (n + 1) + 4 * n + 4 * ends;
+    t += 18 * n + 6 * ends;
+  }
+  const P = new Float32Array(v * 3),
+    N = new Float32Array(v * 3),
+    U = new Float32Array(v * 2),
+    C = new Float32Array(v * 3),
+    K = new Float32Array(v),
+    I = v > 65535 ? new Uint32Array(t) : new Uint16Array(t),
+    D = SEA_D / 2,
+    turned = !!c.way;
+  let j = 0,
+    e = 0;
+  // (u along the row, y up, d through the card: a row that runs north to south lies a quarter turn round)
+  const put = (r, col, u, y, d, nu, ny, nd, tu, tv) => {
+    P[j * 3] = turned ? r.base + d : r.base + u;
+    P[j * 3 + 1] = SEA_Y + y;
+    P[j * 3 + 2] = turned ? r.z - u : r.z + d;
+    N[j * 3] = turned ? nd : nu;
+    N[j * 3 + 1] = ny;
+    N[j * 3 + 2] = turned ? -nu : nd;
+    U[j * 2] = tu;
+    U[j * 2 + 1] = tv;
+    C[j * 3] = col.r;
+    C[j * 3 + 1] = col.g;
+    C[j * 3 + 2] = col.b;
+    K[j] = r.k;
+    return j++;
+  };
+  const quad = (a, b, q, d) => {
+    I[e++] = a;
+    I[e++] = b;
+    I[e++] = q;
+    I[e++] = a;
+    I[e++] = q;
+    I[e++] = d;
+  };
+  for (const [r, a, b] of c.parts) {
+    const at = i => (i / r.n) * r.w,
+      col = r.col.color,
+      edge = whiteEdge.color;
+    for (const s of [1, -1]) {
+      const j0 = j;
+      for (let i = a; i <= b; i++) {
+        const u = at(i),
+          y = crestOf(r, turned, u);
+        put(r, col, u, 0, s * D, 0, 0, s, u, 0);
+        put(r, col, u, y, s * D, 0, 0, s, u, y);
+      }
+      for (let i = 0; i < b - a; i++) {
+        const q = j0 + i * 2;
+        if (s > 0) quad(q, q + 2, q + 3, q + 1);
+        else quad(q + 2, q, q + 1, q + 3);
       }
     }
-    o.visible = false;
-  }
-  const out = new THREE.Group();
-  out.userData.live = true;
-  out.name = 'sea';
-  for (const lot of lots.values()) {
-    yield;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(lot.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(lot.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(lot.u, 2));
-    g.setAttribute('aK', new THREE.Float32BufferAttribute(lot.k, 1));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(lot.c, 3));
-    const way = turned ? 1 : 0;
-    let mat = seaMats.get(lot.m.uuid + way); // made once and kept: every set has a sea
-    if (!mat) {
-      seaMats.set(lot.m.uuid + way, (mat = lot.m.clone()));
-      mat.onBeforeCompile = sh => {
-        sh.uniforms.uTick = seaTick;
-        sh.uniforms.uLow = seaLow[way];
-        sh.vertexShader =
-          'attribute float aK; uniform float uTick; uniform float uLow;\n' +
-          sh.vertexShader.replace(
-            '#include <begin_vertex>',
-            '#include <begin_vertex>\n transformed.' +
-              (turned ? 'z' : 'x') +
-              ' += sin(uTick * .05 + aK * 1.7) * .12; transformed.y -= uLow * .66;'
-          );
-      };
-      mat.customProgramCacheKey = () => 'sea' + way;
+    for (let i = a; i < b; i++) {
+      const u0 = at(i),
+        u1 = at(i + 1),
+        y0 = crestOf(r, turned, u0),
+        y1 = crestOf(r, turned, u1),
+        l = Math.hypot(u1 - u0, y1 - y0),
+        nu = (y0 - y1) / l,
+        ny = (u1 - u0) / l,
+        // (the measure of kit.js uvGen: along the outline, whichever way it runs)
+        flat = Math.abs(y1 - y0) < Math.abs(u1 - u0),
+        q = put(r, edge, u0, y0, D, nu, ny, 0, (flat ? u0 : y0) * 0.7, 1);
+      put(r, edge, u1, y1, D, nu, ny, 0, (flat ? u1 : y1) * 0.7, 1);
+      put(r, edge, u1, y1, -D, nu, ny, 0, (flat ? u1 : y1) * 0.7, 0);
+      put(r, edge, u0, y0, -D, nu, ny, 0, (flat ? u0 : y0) * 0.7, 0);
+      quad(q, q + 1, q + 2, q + 3);
     }
-    const m = new THREE.Mesh(g, mat);
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    out.add(m);
-    g.computeBoundingBox();
-    chunks.push({ m, way, box: g.boundingBox.clone().expandByScalar(0.6) });
+    for (const [i, s] of [
+      [a === 0 ? 0 : -1, -1],
+      [b === r.n ? r.n : -1, 1]
+    ]) {
+      if (i < 0) continue;
+      const u = at(i),
+        y = crestOf(r, turned, u),
+        q = put(r, edge, u, 0, D, s, 0, 0, 0, 1);
+      put(r, edge, u, y, D, s, 0, 0, y * 0.7, 1);
+      put(r, edge, u, y, -D, s, 0, 0, y * 0.7, 0);
+      put(r, edge, u, 0, -D, s, 0, 0, 0, 0);
+      if (s < 0) quad(q, q + 1, q + 2, q + 3);
+      else quad(q + 3, q + 2, q + 1, q);
+    }
   }
-  root.add(out);
-  return out;
+  const g = c.m.geometry;
+  // (three asks how far it is, and cannot reckon it from what is gone)
+  g.boundingSphere = c.box.getBoundingSphere(new THREE.Sphere());
+  g.setAttribute('position', letGo(new THREE.BufferAttribute(P, 3)));
+  g.setAttribute('normal', letGo(new THREE.BufferAttribute(N, 3)));
+  g.setAttribute('uv', letGo(new THREE.BufferAttribute(U, 2)));
+  g.setAttribute('color', letGo(new THREE.BufferAttribute(C, 3)));
+  g.setAttribute('aK', letGo(new THREE.BufferAttribute(K, 1)));
+  g.setIndex(letGo(new THREE.BufferAttribute(I, 1)));
 }
 bake(theatre);
 for (const g of hungs) bake(g);
@@ -8771,7 +8886,13 @@ if (document.querySelector('#opening .op-title'))
     requestAnimationFrame(() => setTimeout(r, 0));
     setTimeout(r, 100);
   });
-loadWorld(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland');
+{
+  const work = building(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland'),
+    title = document.querySelector('#opening .op-title');
+  // (behind the title a breath after every set: the page answers, and what a set needed only while it was built is given back
+  // before the next one. In one go it all piled up, more than an iPhone lets a page have)
+  while (!work.next().done) if (title) await new Promise(r => setTimeout(r, 0));
+}
 // Direct links for playtesting the voyage in a fresh, unsaved island preview.
 if (!STORY && ASK.has('bay')) {
   const part = ASK.get('bay');
@@ -9838,8 +9959,7 @@ function frame(now) {
   // the sea rows rock gently, each its own way
   if (stepped) {
     if (seaWork) seaStep(5);
-    if (seaBaked) seaTick.value = tick;
-    else for (const r of seaRows) r.m.position.x = r.base + Math.sin(tick * 0.05 + r.k * 1.7) * 0.12;
+    seaTick.value = tick;
   }
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
@@ -10328,7 +10448,19 @@ function drawStage() {
         s.wasSunk = !!s.sunk;
       }
     }
-    for (const c of seaChunks) c.m.visible = seaLow[c.way].value < 0.99 && view.intersectsBox(c.box);
+    for (const c of seaChunks) {
+      c.m.visible = seaLow[c.way].value < 0.99 && view.intersectsBox(c.box);
+      if (c.m.visible) {
+        c.seen = drawn;
+        if (!c.cut) cutPiece(c);
+      }
+      // (a piece she has long sailed away from is let go, and cut again when she is back)
+      else if (c.cut && drawn - c.seen > 1800) {
+        c.m.geometry.dispose();
+        c.m.geometry = new THREE.BufferGeometry();
+        c.cut = false;
+      }
+    }
   }
   if (POST) {
     renderer.setRenderTarget(rt);
