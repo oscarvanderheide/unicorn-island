@@ -71,8 +71,8 @@ export function swing(S, x, y, z, o = {}) {
       box(rope, 0.034, L, 0.034, 0, -L / 2, 0, '#e5c486');
       for (const h of [0, -L + 0.07]) box(rope, 0.075, 0.09, 0.07, 0, h, 0, '#c89655');
     }
-    box(pivot, 0.7, 0.075, 0.38, 0, 0, 0, '#b67743');
-    box(pivot, 0.7, 0.025, 0.38, 0, 0.045, 0, '#e7b770');
+    box(pivot, 0.7, 0.06, 0.24, 0, 0, 0, '#b67743');
+    box(pivot, 0.7, 0.025, 0.24, 0, 0.045, 0, '#e7b770');
     pivot.position.y = PY - L;
     const pad = new THREE.Mesh(
       new THREE.BoxGeometry(0.9, 0.56, 0.48),
@@ -251,7 +251,8 @@ export function swing(S, x, y, z, o = {}) {
     if (fly.big) sfx.whoosh();
   }
   const board = () => {
-    if (S.playing() || o.branch?.busy()) return;
+    // (while she seeks her sister she only walks there)
+    if (S.playing()) return;
     S.walkThen(
       wx,
       wz + 0.75,
