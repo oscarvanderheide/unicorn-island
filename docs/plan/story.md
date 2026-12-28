@@ -734,7 +734,7 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
   through the opening, never through the rock beside it.
 - **The film: two fingers on the drawing.** One thing to look at at a time, in one still shot of the whole drawing (upright: from the forest to the mountain):
   1. Both walk up to it. Her sister hops onto the two flat boulders under the mountain, reaches, jumps too low, jumps again and touches the
-     egg. It turns red, the real egg hops, both are glad: there it must go.
+     egg. It turns red, both are glad: there it must go.
   2. The girl turns round, walks to the bridge to the meadow and puts her finger on it. It turns red; her smile goes, and she thinks of the
      pumpkin on the bridge, her finger still on it. Then her sister up there sees it too.
   3. Her sister comes down to her, and both think "...". They know no answer, and nothing hints at a witch.
