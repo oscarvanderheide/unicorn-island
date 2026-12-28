@@ -488,6 +488,13 @@ const HEAD_UP = 0.8;
 export const KLIM = { rung: 31, slant: 0.2235, foot: 10 };
 /** the seesaw's handle from its seat (toys.js), in her card's measure, and half of how far the plank tips */
 export const WIP = { at: [50, 46], tip: 0.165 };
+/** hanging on a liana (fair-disguise.js), on her card: where it passes under her feet (ahead of her middle), and how far she leans back from it (rad) */
+export const LIAAN = { at: 26, lean: 0.31 };
+/** the points of a sister on it, in drawing units: `foot` where it goes under her feet, `reach` her stretched hand */
+export const liaanPoints = who => ({
+  foot: [102 + LIAAN.at, KID[who].foot + 2],
+  reach: rig(KID[who], 'side', 'liaanr', 0).handN
+});
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
@@ -954,6 +961,26 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.85, sh - A * 0.55];
       r.handF = [cx - 12 - A * 0.7, sh - A * 0.35];
     }
+    // at a bell's rope (fair-doors.js): both hands round it out before her, one over the other, so it hangs clear of her face
+    if (pose === 'trek') {
+      r.handN = [cx + 60, sh - A * 0.42];
+      r.handF = [cx + 60, sh - A * 0.1];
+      r.shF = [cx - 2, sh];
+    }
+    // on a liana: her feet on its knot, both hands round it before her, one over the other; she hangs back from it, so it never crosses her
+    // face. 'liaanr': the near hand lets go and reaches out ahead,
+    // past the liana: up, when she hangs back in a high swing
+    if (pose === 'liaan' || pose === 'liaanr') {
+      const on = y => [cx + LIAAN.at + (o.foot + 2 - y) * Math.tan(LIAAN.lean), y];
+      r.over = true;
+      r.hipN = [cx + 6, thigh + 2];
+      r.hipF = [cx - 2, thigh];
+      r.footN = [cx + LIAAN.at - 5, o.foot - 5];
+      r.footF = [cx + LIAAN.at + 3, o.foot - 7];
+      r.handF = on(sh + A * (pose === 'liaan' ? 0.1 : -0.3));
+      r.handN = pose === 'liaan' ? on(sh - A * 0.35) : [cx + 30 + A * 1.3, sh + A * 0.12];
+      r.shF = [cx - 2, sh];
+    }
     if (pose === 'duw') {
       r.footN = [cx + 12, o.foot - 2];
       r.footF = [cx - 24, o.foot - 3];
@@ -1096,7 +1123,12 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
-    if (ears) for (const [q, a] of [['L', -1], ['R', 1]]) r['hand' + q] = [cx + a * 21, o.hem - 40];
+    if (ears)
+      for (const [q, a] of [
+        ['L', -1],
+        ['R', 1]
+      ])
+        r['hand' + q] = [cx + a * 21, o.hem - 40];
     if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
   if (pose === 'pluk') {
@@ -3091,15 +3123,16 @@ function kidFB(g, o, R, wear, eyes, back) {
         C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
       );
       if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [cx + sx - 4, o.foot - 2 - l], R.big);
-      else piece(
-        g,
-        back ? o.shoe2 : o.shoe,
-        back
-          ? E(cx + sx, o.foot + 1 - l, 10, 7)
-          : R.big
-            ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
-            : E(cx + sx, o.foot + 4 - l, 10.5, 8)
-      );
+      else
+        piece(
+          g,
+          back ? o.shoe2 : o.shoe,
+          back
+            ? E(cx + sx, o.foot + 1 - l, 10, 7)
+            : R.big
+              ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
+              : E(cx + sx, o.foot + 4 - l, 10.5, 8)
+        );
       if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
     }
   // arms at her sides, swinging forwards and back (seen as a little longer and shorter)

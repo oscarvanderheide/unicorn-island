@@ -168,16 +168,21 @@ export default async function (t) {
     await click(-18.2, 1.8, 36.55);
     await until(async () => (await v()).pushes === 0, 8);
     ok(await until(async () => (await v()).pushes === null, 30), 'without a push she hops off');
-    ok(!(await v()).worn.includes('s'), 'and the tassel stays on');
+    ok(!(await v()).worn.includes('s'), 'and the tassel stays up there');
     // (the picture has to have come to rest)
     await t.sleep(2600);
     await click(-18.2, 1.8, 36.55);
     await until(async () => (await v()).pushes === 0, 8);
-    for (let i = 0; i < 3; i++) {
-      await t.sleep(1100);
+    let taps = 0;
+    while (taps < 9 && (await v()).grabs < 0) {
+      await t.sleep(900);
+      if ((await v()).grabs >= 0) break;
       await click(up ? -17 : -15.5, 1.5, 36.55);
+      taps++;
     }
-    ok(await until(async () => (await v()).worn.includes('s'), 15), 'three pushes, and she has a tail');
+    ok(taps > 2 && taps < 7, `${taps} pushes, and she can reach it`);
+    await shot('5-grab');
+    ok(await until(async () => (await v()).worn.includes('s'), 15), 'and she has a tail');
     await shot('5-tail');
     await free();
     await t.sleep(500);

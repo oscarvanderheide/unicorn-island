@@ -53,7 +53,7 @@ export const COVERS = [
 /** the wall, the canal and the row of fronts between square and workshop: their middle line, half their depth, and the way through */
 export const LINES = {
   wall: { z: 27, half: 0.55, x0: -45.6, x1: 24.9, high: 3 },
-  doors: { x: -3, wide: 7, high: 5.7 },
+  doors: { x: -3, wide: 7, high: 6.7 },
   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
   bridge: { z: 17, wide: 1.9 },
   fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },

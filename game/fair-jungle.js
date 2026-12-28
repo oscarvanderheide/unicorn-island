@@ -1179,7 +1179,7 @@ export function jungle(S, fair) {
       if (at(next ? 10.6 : 12.2)) {
         film = -1;
         S.stopPlay();
-        next?.watch();
+        if (next) next.watch();
       }
     }
   };
