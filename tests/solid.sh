@@ -16,7 +16,7 @@ for sets in $parts; do
   SETS=$sets PORT=$((${PORT:-9480} + i)) node cdp.mjs tests/t-paper-solid.mjs >"$out/$i" 2>&1 &
   pids="$pids $!"
 done
-# (MAX=<seconds>: no longer than that, for task.sh ship; roodnoot may be full of other tests)
+# (MAX=<seconds>: no longer than that; roodnoot may be full of other tests)
 if [ -n "$MAX" ]; then
   (sleep "$MAX"; kill $pids 2>/dev/null) >/dev/null 2>&1 &
   dog=$!

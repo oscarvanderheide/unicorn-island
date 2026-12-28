@@ -287,7 +287,7 @@ export function barn(S, fair, choose, poured) {
       W = 4.95,
       R = 6.5,
       Z = 7.1;
-    along(f[0], f[1], R, f[1] + 0.25);
+    along(f[0], f[1], R, f[1] + 0.25, WAIST);
     // (no higher than her waist, as far as the picture has to look over it: she is never behind anything)
     along(R, f[1] + 0.25, R, OPEN, WAIST);
     along(R, OPEN, R, front);
@@ -421,11 +421,12 @@ export function barn(S, fair, choose, poured) {
   };
   /* ---- left: the paint. Eight buckets, four on the bench and four on the shelf over it: large enough for a finger, and in the picture from anywhere on the sheet. A tap on one: it comes down off the shelf, tips over above
      the puddle, and flies back full ---- */
-  const L0 = 9.54,
+  const L0 = 9.5,
     L1 = 12.6,
     SHELF = [1.72, BENCH],
     TOP = 2.76, // and over them the fairy's own shelf
-    STEP = (L1 - L0) / 4;
+    // (not as far as the shelf is long: the snapper's red cushion stands before its end)
+    STEP = 0.675;
   for (const y of [SHELF[0], TOP]) walls.add(slab(box(L0, ZB + 0.08, L1, ZB + 0.66), y, 0.1, paper(BEAM), whiteEdge));
   let lastPot = -1,
     idle = 0;

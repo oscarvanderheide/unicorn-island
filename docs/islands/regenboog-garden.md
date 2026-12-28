@@ -33,9 +33,9 @@ otherwise about the garden, this page holds.
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
 | Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. On its east side the path runs into the soft steps to jump from: middle about -27.1, 23.4, the highest (0.82) by the cushion |
 | Maypole | -18.6, 24.6 | south of the way |
-| Station, and before its steps | -47.2, 13.6 and -45.5, 17 | `atStation(a, b)` in `fair-track.js`: along the rails, and towards us |
-| Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
-| Boardwalk | x -51.8..-48.9, z 4.2..25.2 | look-out round (-50.6, 4.0), radius 2 |
+| Station, and before its steps | -52.8, 4.4 and -52.2, 8.2 | `atStation(a, b)` in `fair-track.js`: along the rails, and towards us |
+| Jetty | -55.2, 20, planks x -61.5..-56.1 | she stands at (-60, 20) after the ride |
+| Boardwalk | x -58.4..-55.2, z 10.8..25.2 | look-out round (-57, 10.6), radius 2; between it and the station open lawn and the water the cart comes home over |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
 
 **The ways** (`WAYS` and `ENDS` in `fair-ways.js`), all joined up as one surface: one wide way from the bridge to the boardwalk, and a narrower one to every ride, wider before the ride. The one to the swing ride goes there in a
@@ -68,7 +68,7 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
 | Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
-**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth; the station's fan while she is at the teacups (`fair-station.js`);
+**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth;
 the ball bath's hedge while she is behind it.
 
 White before the surprise, like everything else (`fair.twin`).
@@ -134,8 +134,8 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
-`Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; an empty round look-out at the north end,
-one bench with a lamp beside it, and a lamp by the look-out. Seen from the side of the sea by the bench, past the station's fan. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
+`Edge2` in the draft, 18 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out at the north end,
+one bench at the back of the look-out, straight along its rope and facing us (askew and half in the grass it was no bench at a glance), and small lanterns on some of the rope's posts. No tall lamps: they stood before her, and before the cart that comes home behind the look-out. The pictures here are from before the west side was widened. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 
@@ -149,7 +149,7 @@ No telescope on it: that belongs to the treehouse. What comes in its place is so
 
 ## The sea round it
 
-- The voyage's rings, whale and turtle lie west and south of the boardwalk (`voyage.js`). Its places are measured from the beach, so they have to be looked at when the island grows.
+- The voyage's rings, whale and turtle lie west and south of the boardwalk (`voyage.js`). Its places are measured from the beach, so they have to be looked at when the island grows: about six steps of open water are left before the third ring.
 - **To the castle:** the boat's first look ahead shows the castle with the last hill out of the picture. She rows north past the end of the coaster's ramp (its mast stands at x -59, z -10); there the picture turns to the east, or she would row
   into the meadow (`fair-cliff.js`: `NORTH`, `CASTLE`, `view`).
 

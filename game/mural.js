@@ -6,7 +6,7 @@
 // the real ones (lands.js, from above, north up) drawn roughly, all in one measure: a place (x, z) of the world is at
 // ((x + 35) * 8.1 + 20, (z + 57) * 8.1 + 15). The cave, her house, the bridges and the way stand where they really are.
 // Only the mountain is seen from the side. Lines are many uneven dabs, then worn away in grains; there is no paper under
-// them: they are cut into the cave's own wall (carve). The dashes of the way are pieces of their own, so a glow can run along.
+// them: they are cut into the cave's own wall (carve). The dashes of the way are pieces of their own, so red can run along them.
 import { THREE } from './kit.js';
 
 // the painting, in its own measure
@@ -293,14 +293,65 @@ function baby(g, x, y, k, col) {
   g.restore();
 }
 
-/** what turns red under their eyes: the way, and the egg in its nest */
-function wayAndEgg(p, col) {
-  for (const { a, b, m } of dashes) p.line([a, m, b], 15, col);
-  p.g.fillStyle = col;
-  p.g.beginPath();
-  p.g.ellipse(1112, 100, 13, 18, 0, 0, 7);
-  p.g.fill();
+// what turns red under a finger (set-hol.js), after the red way has run and gone: the egg in its nest on the mountain, and the bridge to the
+// meadow, where the pumpkin is. Each its middle and half its size, in the drawing's measure
+const SPOTS = {
+  egg: { at: [1112, 94], half: [38, 46] },
+  // (`red`: where its red stands on the red sheet, clear of the way's red dashes that cross it)
+  bridge: { at: [489, 507], half: [78, 44], red: [900, 648] }
+};
+/** the egg, big enough to be an egg on a phone, a few speckles left open in it */
+function egg(p, col) {
+  const [x, y] = SPOTS.egg.at,
+    g = p.g;
+  g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(x, y - 29);
+  g.bezierCurveTo(x + 15, y - 29, x + 22, y - 6, x + 22, y + 6);
+  g.bezierCurveTo(x + 22, y + 34, x - 22, y + 34, x - 22, y + 6);
+  g.bezierCurveTo(x - 22, y - 6, x - 15, y - 29, x, y - 29);
+  g.fill();
+  g.globalCompositeOperation = 'destination-out';
+  for (const [u, v, r] of [
+    [-7, -8, 4.5],
+    [8, 2, 5],
+    [-6, 13, 4.5]
+  ]) {
+    g.beginPath();
+    g.arc(x + u, y + v, r, 0, 7);
+    g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
 }
+/** a bridge from a to b: two rails and the planks between them */
+function bridge(p, col, [ax, ay], [bx, by], half, n) {
+  const l = Math.hypot(bx - ax, by - ay),
+    nx = (-(by - ay) / l) * half,
+    ny = ((bx - ax) / l) * half;
+  for (const s of [-1, 1])
+    p.line(
+      [
+        [ax + nx * s, ay + ny * s],
+        [bx + nx * s, by + ny * s]
+      ],
+      9,
+      col
+    );
+  for (let i = 0; i <= n; i++) {
+    const k = (i + 0.5) / (n + 1),
+      x = ax + (bx - ax) * k,
+      y = ay + (by - ay) * k;
+    p.line(
+      [
+        [x - nx * 1.25, y - ny * 1.25],
+        [x + nx * 1.25, y + ny * 1.25]
+      ],
+      6,
+      col
+    );
+  }
+}
+const EAST = [[432, 506], [546, 508], 21, 4]; // prettier-ignore
 
 /** the islands and what stands on them, in earth brown */
 function paint() {
@@ -311,33 +362,8 @@ function paint() {
   line(START, 12, { closed: true });
   line(MEADOW, 12);
   // the two bridges
-  const bridge = ([ax, ay], [bx, by], half, n) => {
-    const l = Math.hypot(bx - ax, by - ay),
-      nx = (-(by - ay) / l) * half,
-      ny = ((bx - ax) / l) * half;
-    for (const s of [-1, 1])
-      line(
-        [
-          [ax + nx * s, ay + ny * s],
-          [bx + nx * s, by + ny * s]
-        ],
-        9
-      );
-    for (let i = 0; i <= n; i++) {
-      const k = (i + 0.5) / (n + 1),
-        x = ax + (bx - ax) * k,
-        y = ay + (by - ay) * k;
-      line(
-        [
-          [x - nx * 1.25, y - ny * 1.25],
-          [x + nx * 1.25, y + ny * 1.25]
-        ],
-        6
-      );
-    }
-  };
-  bridge([386, 300], [386, 396], 21, 4);
-  bridge([432, 506], [546, 508], 21, 4);
+  bridge(p, COAL, [386, 300], [386, 396], 21, 4);
+  bridge(p, COAL, ...EAST);
   // firs
   for (const [x, y, h] of [
     [92, 200, 78],
@@ -490,17 +516,18 @@ function paint() {
   );
   line(
     [
-      [1084, 106],
-      [1096, 124],
-      [1128, 124],
-      [1140, 106]
+      [1076, 106],
+      [1092, 128],
+      [1132, 128],
+      [1148, 106]
     ],
     8
   );
   p.wear(0.14, 26);
-  // the baby, always brown; the way and the egg too, until somebody looks (paintRed)
+  // the baby and the way, always brown; the egg too, until a finger is on it (paintRed)
   baby(p.g, 1206, 244, 1.27, COAL);
-  wayAndEgg(p, COAL);
+  for (const { a, b, m } of dashes) p.line([a, m, b], 15, COAL);
+  egg(p, COAL);
   return p.c;
 }
 
@@ -577,36 +604,21 @@ const LONG = far[far.length - 1],
   });
 function paintRed() {
   const p = pigment(5);
-  wayAndEgg(p, RED);
+  for (const { a, b, m } of dashes) p.line([a, m, b], 15, RED);
+  egg(p, RED);
+  const [a, b, ...rest] = EAST,
+    { at: mid, red: to } = SPOTS.bridge,
+    moved = ([x, y]) => [x + to[0] - mid[0], y + to[1] - mid[1]];
+  bridge(p, RED, moved(a), moved(b), ...rest);
   return p.c;
 }
-// the red pieces: each dash, then the egg, by when they light up; four corners each, in the painting's measure
-const PIECES = [
-  ...dashes.map(({ k, m, d }) => ({
-    k: k * 0.97,
-    c: [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1]
-    ].map(([s, t]) => [m[0] + d[0] * s * 25 - d[1] * t * 18, m[1] + d[1] * s * 25 + d[0] * t * 18])
-  })),
-  ...[[1.06, 1088, 72, 1136, 128]].map(([k, x, y, u, v]) => ({
-    k,
-    c: [
-      [x, y],
-      [u, y],
-      [u, v],
-      [x, v]
-    ]
-  }))
-];
 
 /** the drawing, `wide` steps wide, its bottom left and right at the group's own (-wide/2, 0) and (wide/2, 0); it has
  *  nothing behind it, so put it just before a flat wall. draw(): paint it (once, when somebody comes into the cave: it is
- *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; onWay(k): the same for a
- *  place on the way. light(show, k): `show` 0 to 1 how clearly the drawing is seen (FAINT when nobody looks: the egg is what
- *  matters in that room), k how far the red has come along the way (0 none, 1 the nest, 1.06 the egg) */
+ *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; spots: the same for the middle
+ *  of the egg and of the meadow's bridge. light(show, { egg, bridge, way, wayRed }): `show` 0 to 1 how clearly the drawing is seen (FAINT
+ *  when nobody looks: the egg is what matters in that room), then how red each of the two is, 0 to 1 (it swells a moment as
+ *  it turns); `way` how far the red has come along the way (0 the cave, 1 the nest), `wayRed` how much of that red is left */
 export function mural(wide = 3.875) {
   const k = wide / W,
     tall = H * k,
@@ -625,55 +637,85 @@ export function mural(wide = 3.875) {
     lines = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), skin(coal));
   lines.position.y = tall / 2;
   lines.renderOrder = 1;
+  const place = q => {
+      const [x, y] = fit(q);
+      return at(x / W, y / H);
+    },
+    marks = Object.entries(SPOTS).map(([name, { at: mid, half, red: on = mid }]) => {
+      const geo = new THREE.PlaneGeometry(half[0] * 2 * FIT * k, half[1] * 2 * FIT * k),
+        uv = geo.attributes.uv;
+      for (let i = 0; i < 4; i++) {
+        const [x, y] = fit([on[0] + (uv.getX(i) * 2 - 1) * half[0], on[1] - (uv.getY(i) * 2 - 1) * half[1]]);
+        uv.setXY(i, x / W, 1 - y / H);
+      }
+      const m = new THREE.Mesh(geo, skin(red));
+      m.position.set(...place(mid), 0.004);
+      m.renderOrder = 2;
+      g.add(m);
+      return { name, m };
+    });
+  // the way's red: a little card over every dash, each as red as it is just now
   const pos = [],
-    uv = [],
+    uvs = [],
     tint = [],
     index = [];
-  PIECES.forEach(({ c }, i) => {
-    for (const [x, y] of c.map(fit)) {
-      pos.push(...at(x / W, y / H), 0.004);
-      uv.push(x / W, 1 - y / H);
+  dashes.forEach(({ m, d }, i) => {
+    for (const [s, t] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ]) {
+      const [x, y] = fit([m[0] + d[0] * s * 25 - d[1] * t * 18, m[1] + d[1] * s * 25 + d[0] * t * 18]);
+      pos.push(...at(x / W, y / H), 0.003);
+      uvs.push(x / W, 1 - y / H);
       tint.push(1, 1, 1, 0);
     }
-    const j = i * 4;
-    index.push(j, j + 2, j + 1, j, j + 3, j + 2);
+    index.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2);
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 4));
   geo.setIndex(index);
   geo.computeVertexNormals();
   const dots = new THREE.Mesh(geo, skin(red, { vertexColors: true }));
   dots.renderOrder = 2;
-  for (const m of [lines, dots]) {
+  g.add(lines, dots);
+  for (const m of [lines, dots, ...marks.map(q => q.m)]) {
     m.receiveShadow = true;
     m.castShadow = false;
     m.userData.live = true;
-    g.add(m);
   }
   g.userData.live = true;
   let drawn = false;
-  const light = (show, head) => {
+  const light = (show, lit) => {
     lines.material.opacity = FAINT + (CLEAR - FAINT) * show;
-    const c = geo.attributes.color;
-    PIECES.forEach((q, i) => {
-      const on = Math.max(0, Math.min(1, (head - q.k) / 0.035)) * show * REDDEST,
-        // (the newest piece shines a moment)
-        w = Math.exp(-(((q.k + 0.05 - head) / 0.06) ** 2));
-      for (let j = 0; j < 4; j++) c.setXYZW(i * 4 + j, 0.8 + 0.35 * w, 0.8 + 0.5 * w, 0.8 + 0.35 * w, on);
-    });
-    c.needsUpdate = true;
+    const { way: head = 0, wayRed = 0 } = lit,
+      c = geo.attributes.color;
+    dots.visible = head * wayRed * show > 0.01;
+    if (dots.visible) {
+      dashes.forEach((q, i) => {
+        const on = Math.max(0, Math.min(1, (head - q.k * 0.97) / 0.03)) * wayRed * show * REDDEST,
+          // (the newest dash shines a moment)
+          w = Math.exp(-(((q.k * 0.97 + 0.05 - head) / 0.06) ** 2));
+        for (let j = 0; j < 4; j++) c.setXYZW(i * 4 + j, 0.8 + 0.35 * w, 0.8 + 0.5 * w, 0.8 + 0.35 * w, on);
+      });
+      c.needsUpdate = true;
+    }
+    for (const { name, m } of marks) {
+      const on = lit[name] || 0;
+      m.visible = on * show > 0.01;
+      m.material.opacity = on * show * REDDEST;
+      m.scale.setScalar(1 + 0.3 * Math.sin(Math.PI * Math.min(1, on)));
+    }
   };
-  light(0, 0);
+  light(0, {});
   return {
     g,
     tall,
     at,
-    onWay: q => {
-      const [x, y] = fit(onWay(q));
-      return at(x / W, y / H);
-    },
+    spots: Object.fromEntries(Object.entries(SPOTS).map(([n, q]) => [n, place(q.at)])),
     light,
     draw() {
       if (drawn) return;

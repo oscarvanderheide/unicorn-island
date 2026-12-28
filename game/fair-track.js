@@ -20,7 +20,7 @@ const G = 12,
      go: how long, turn: degrees to the right (less than 0: left), tilt: degrees up, roll: degrees over to the right, loop: once head over heels, and how
      far aside it comes down again; lean: how much of the leaning into a bend it does by itself (1) */
 // (the station lies so that its steps look at us and its back at the sea; the first bend is as long as it takes to come out where the shore lets it)
-export const START = { at: [-47.239, 0.7, 13.567], yaw: -30, tilt: 0 };
+export const START = { at: [-52.83, 0.7, 4.42], yaw: -12, tilt: 0 };
 export const atStation = (a, b) => {
   const c = Math.cos(START.yaw * R),
     n = Math.sin(START.yaw * R);
@@ -33,9 +33,7 @@ const TOUCH = 7.6, // (how far behind the station's middle it comes down on it)
   PIECES = [
     ['station', { go: 0.8 }],
     // along the shore, and out over the sea
-    ['out', { go: 6.4, turn: -88 }],
-    ['', { go: 4.2, tilt: 5 }],
-    ['', { go: 5, turn: 28, tilt: 17 }],
+    ['out', { go: 7, turn: -78, tilt: 22 }],
     ['', { go: 7.5 }],
     ['bend', { go: 9.5, turn: 90, tilt: 2 }],
     // up and up
@@ -85,7 +83,7 @@ const TOUCH = 7.6, // (how far behind the station's middle it comes down on it)
     ['end', { go: 0 }]
   ];
 
-export function track(THREE, moor = [-56.54, 20]) {
+export function track(THREE, moor = [-62.74, 20]) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
     P = [],
     PART = {};
@@ -179,7 +177,7 @@ export function track(THREE, moor = [-56.54, 20]) {
     UP_V = 36,
     PULL = 12.6,
     TOP = UP_V / PULL,
-    LAND = [-56.2, 7.4],
+    LAND = [-62.4, 8.4],
     // when it is in the water, counted as the ball does
     DOWN = TOP + Math.sqrt((2 * (last.p.y + (UP_V * UP_V) / (2 * PULL) - WATER)) / PULL),
     A = [last.p.x, last.p.z],

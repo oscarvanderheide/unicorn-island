@@ -1,11 +1,11 @@
 // A film of the fair as the children see it: at normal speed, from the beat before to the beat after, as a clip and a sheet of stills
 // (one a second). Judge the pacing of a film with this, never in a test at three times the speed.
 //   ONLY=meet SPEED=1 node cdp.mjs tests/tools/film-clip.mjs      -> tests/tmp/film-meet.webm; then, on the Mac:
-//   (UP=1: on a phone held upright, film-meet-up; WHO=fenna: she plays instead of her sister)
+//   (UP=1: on a phone held upright, film-meet-up; WHO=fenna: she plays instead of her sister, film-meet-fenna)
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: land (the last ring to the shore), erupt and sea (its two halves), meet, leaves, bell, ask, give, hug, ride, cart, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
+// ONLY: mural (the drawing in the egg's cave), land (the last ring to the shore), erupt and sea (its two halves), meet, leaves, bell, ask, give, hug, ride, cart, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -90,7 +90,7 @@ export default async function (t) {
         __rec.onstop = () => { const f = new FileReader(); f.onload = () => done(f.result.split(',')[1]); f.readAsDataURL(new Blob(__bits)); };
         __rec.stop();
       })`);
-      fs.writeFileSync(`tests/tmp/film-${name}${process.env.UP ? '-up' : ''}.webm`, Buffer.from(b64, 'base64'));
+      fs.writeFileSync(`tests/tmp/film-${name}${process.env.WHO ? '-' + process.env.WHO : ''}${process.env.UP ? '-up' : ''}.webm`, Buffer.from(b64, 'base64'));
       fs.writeFileSync(`tests/tmp/film-${name}.json`, JSON.stringify(await js('__snd')));
       console.log(`ok   film-${name}.webm`, Math.round((b64.length * 0.75) / 1024), 'KB');
     },
@@ -119,6 +119,16 @@ export default async function (t) {
     await rest(2500);
   };
   const FILMS = {
+    // (the drawing in the egg's cave: from her sister calling her to when she walks out)
+    async mural() {
+      await story('The drawing on the cave wall: the way to the mountain');
+      await until(async () => (await toy('hol')).mural === 'call', 30);
+      await start();
+      await rest(1500);
+      const [x, y] = await js(`__p.screen('muurtekening')`);
+      await t.click(x, y);
+      await whole('mural', async () => (await toy('hol')).mural === 'film', 3);
+    },
     async berg() {
       const at = (x, z) => `${x + 44.15}, ${z + 1.53}`;
       await story('The mountain: the first look at it, and the storm');
@@ -324,7 +334,7 @@ export default async function (t) {
       await free();
       await rest(2000);
       await start();
-      await tap(-47.2, 1.3, 13.7);
+      await tap(-52.8, 1.3, 4.5);
       await until(async () => (await toy('kermis')).step === 'done', 150);
       // (they stay in the boat, at the jetty; then the picture goes along the sea to the castle and back)
       await rest(16000);
@@ -336,7 +346,7 @@ export default async function (t) {
       await rest(4000);
       await t.ev(`__p.placeAt(${155.05 - 45.46}, ${53.53 + 17.04})`);
       await rest(3000);
-      await tap(-47.2, 1.3, 13.6);
+      await tap(-52.8, 1.3, 4.4);
       await until(async () => (await toy('achtbaan')).ph === 'rails', 20);
       await rest(300);
       const { parts } = await toy('achtbaan');

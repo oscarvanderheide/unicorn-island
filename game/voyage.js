@@ -256,7 +256,7 @@ export function voyage(S, ferry, over = null) {
   let stroke = 0;
   turtle.act = () => turtle.setFrame(stroke);
   // (south of the fair's jetty: she can be seen from the boardwalk)
-  const tc = { x: A.x + 12, z: A.z + 47.5 };
+  const tc = { x: A.x + 12, z: A.z + 51 };
   let ta = 0;
   // A tap: she dives, and only bubbles show where she goes; up she comes beside the boat with a breath of air, and swims along
   // with it a while, longer with every tap. Then down again, and back to her round. (No boat out: up again further on.)

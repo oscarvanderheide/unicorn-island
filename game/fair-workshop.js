@@ -1166,9 +1166,12 @@ export function workshop(S, fair) {
 
   // the wall round the door, and the one along the alley: a tap on it, or behind it, is for the door too
   S.groundTap((x, z) => {
-    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < LINES.fronts.x || girl.z - oz < BARNDOOR.z || girl.z - oz > LINES.wall.z - 1) return false;
+    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < LINES.fronts.x || girl.z - oz > LINES.wall.z - 1) return false;
+    // (in the corner behind the doorway, on her way out: one more tap at the edge does not send her back in)
+    const corner = girl.z - oz < BARNDOOR.z;
+    if (corner && x - ox > LINES.fronts.x + 0.6) return false;
     if (z - oz < 4 || z - oz > LINES.wall.z - 1 || (x - ox > LINES.fronts.x + 0.3 && (x - ox > BARNDOOR.x + 1.6 || z - oz > BARNDOOR.z + 0.35))) return false;
-    fair.parts.gateway?.();
+    fair.parts.gateway?.(corner ? 'out' : undefined);
     return true;
   });
 
@@ -1243,6 +1246,7 @@ export function workshop(S, fair) {
     flop = 0,
     leaned = false,
     was0x = null,
+    inLane = false,
     near = 0;
   const sync = () => {
     if (ride || film) S.stopPlay();
@@ -1306,6 +1310,10 @@ export function workshop(S, fair) {
       const x = girl.x - ox,
         z = girl.z - oz,
         inShop = here && x > LINES.fronts.x && z < LINES.wall.z;
+      // (through the gate the picture cuts, as through every door: a glide would go through a house, and she would be out of sight)
+      const lane = here && z > 4 && z < 18.6 && x > ARCH.work[0] + 0.85 && (inLane || x >= ARCH.work[0] + 0.9);
+      if (lane !== inLane && Math.abs(x - ARCH.work[0] - 0.9) < 0.6 && !S.flying()) S.cut("through the workshop's gate");
+      inLane = lane;
       if (then && !S.playing()) {
         const f = then;
         then = null;
@@ -1499,7 +1507,7 @@ export function workshop(S, fair) {
       },
       // the thin alley, from close behind her: wide and low, so that the houses stand tall on either side. As she comes through the gate the picture stands in it
       // already; then it goes along with her
-      { name: 'steeg-poort', zone: [ARCH.work[0] + 0.4, 14.7, 6.7, 18.6], ...ALLEY, ax: 5.75, az: 14.6, fx: 0.4, fz: 0.8, lag: 0, dist: 4.6, rise: 0.4, riseTall: 0.45, ly: 1.2 },
+      { name: 'steeg-poort', zone: [ARCH.work[0] + 0.85, 14.7, 6.7, 18.6], ...ALLEY, ax: 5.75, az: 14.6, fx: 0.4, fz: 0.8, lag: 0, dist: 4.6, rise: 0.4, riseTall: 0.45, ly: 1.2 },
       { name: 'steeg-werk', zone: [ARCH.work[0] + 0.4, 4, 6.3, 14.7], ...ALLEY, ax: 5.35, az: 12, fx: 0.45, fz: 1, lag: 1, dist: 5.4, rise: 0.36, riseTall: 0.42, ly: 1.25 },
       // the whole workshop in one calm picture, from the door to the rack
       {

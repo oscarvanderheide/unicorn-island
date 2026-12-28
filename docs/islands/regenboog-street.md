@@ -40,7 +40,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
   them free, and she stays before the left one, at (-3.95, 12.15), with her empty tube.
 - **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy waits for the roll at (-1.9, 18.4), in sight from the workshop's gate; after the hug she
   stands at (0.35, 18.5), in sight between the zebra and the man on stilts, on the way to neither gate, whistling.
-- **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
+- **Lanterns** (-7.3, 19.9), (2.35, 20.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
 - **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose
   (`rope` in `fair-street.js`): the sloth hangs on it, it sags where he hangs, and its lamps go on and off.
 - **The ball bath leaves the square:** see below.
@@ -124,7 +124,8 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
   gaps between the houses are closed by walls high enough that one never sees the square over them: look at that on a wide phone and in a tall window whenever something changes here.
   Behind the little door, under the open sky, she turns the corner to the workshop's own doorway: both look at us, so left and right stay what they were.
 - **She is never out of sight on the way, not for a second.** That is why the workshop's wall along the far half of the alley is only waist-high, the little door has no wall right of it, and the doorway is
-  an arch by itself: the picture looks over and through them the whole way, and glides over the low wall. Nothing high may come between z 7 and 14 there, and nothing hangs across.
+  an arch by itself: the picture looks over and through them the whole way, and glides over the low wall. **At the gate** the picture first comes round behind her over the open square and looks in through
+  the arch (`plein-poort`), and once she is through it cuts to the alley, as at every door. Nothing high may come between z 7 and 14 there, and nothing hangs across.
 - **Taps there:** one in the gate takes her all the way in, one on the workshop's door (or on the wall along the alley) all the way out. In the alley itself the door at its end leads in, the ground towards us
   leads out, and what lies between is ground to walk on.
 - **Walls**, dark green boards with brown posts, no roof (`LINES.barn`): back 5.6 high at z 8.6, from x 9.4 to 22.4; in its left corner the doorway, turned a little towards us; west side waist-high along the

@@ -1,7 +1,7 @@
 // The drawing on the wall of the egg's cave (set-hol.js, mural.js): after the egg her sister comes in, finds the drawing and
-// beckons; together they look, think of the pumpkin on the bridge and do not know what to do; the fortune teller then shows
+// beckons; the way runs red and fades; she touches the egg on it, the girl the bridge, who then thinks of the pumpkin; they do not know what to do; the fortune teller then shows
 // the witch; the pumpkin itself makes her wonder too. Stills: tmp-shots/mural-*
-//   node cdp.mjs tests/t-paper-mural.mjs     ONLY=film|egg|walk|ball|pumpkin
+//   node cdp.mjs tests/t-paper-mural.mjs     ONLY=film|egg|walk|ball|pumpkin   WHO=fenna: she plays
 export default async function (t) {
   const only = process.env.ONLY || '',
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
@@ -14,7 +14,7 @@ export default async function (t) {
   };
   const point = async name => {
     await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-    await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.WHO ? "&who=" + process.env.WHO : ""}`);
     await until('!!window.__p', 20);
     ok(await t.ev(`__p.storyPoint(${JSON.stringify(name)})`), `story point "${name}"`);
     await t.sleep(2500);
@@ -41,19 +41,18 @@ export default async function (t) {
     const [x, y] = await t.ev(`__p.screen('muurtekening')`);
     await t.click(x, y);
     ok(await until(`__p.toy('hol').mural === 'film'`, 8), 'a tap on the drawing: she walks up, and they look');
-    for (const [s, n] of [
-      [1.6, '3both'],
-      [3.4, '4cave'],
-      [5.8, '4start'],
-      [6.9, '4meadow'],
-      [9.4, '4valley'],
-      [13.2, '5mountain'],
-      [15.2, '6joy'],
-      [18.8, '7pumpkin'],
-      [23.4, '8wonder']
-    ]) {
-      await until(`__p.toy('hol').muralT > ${s}`, 12);
-      await t.shot(`tmp-shots/mural-${n}.png`);
+    // (beat by beat: a still when each is well under way)
+    for (const b of ['way', 'along', 'reach', 'joy', 'cross', 'bridge', 'pumpkin', 'down', 'dots']) {
+      ok(await until(`__p.toy('hol').beat === '${b}'`, 20), `the beat '${b}'`);
+      await t.sleep({ way: 5000, reach: 2300, bridge: 1500, pumpkin: 3000, dots: 2000 }[b] || 500);
+      if (b === 'way') {
+        const r = (await hol()).red;
+        ok(r.way > 0 && r.wayRed === 1 && !r.egg && !r.bridge, 'the way turns red first, the egg not yet');
+      }
+      if (b === 'along') ok(!(await hol()).red.wayRed, 'the red way is gone before they walk');
+      if (b === 'reach') ok((await hol()).red.egg > 0 && !(await hol()).red.bridge, 'the egg turns red, and only the egg');
+      if (b === 'bridge') ok((await hol()).red.bridge > 0, 'the bridge turns red under her finger');
+      await t.shot(`tmp-shots/mural-4${b}.png`);
     }
     ok(await until(`!__p.info().playing`, 10), 'the film ends');
     await t.sleep(900);
@@ -69,7 +68,7 @@ export default async function (t) {
     ok(!(await hol()).mural, 'and it does not start again by itself');
     await t.click(...(await t.ev(`__p.screen('muurtekening')`)));
     ok(await until(`__p.toy('hol').mural === 'own'`, 8), 'a tap on it later: a look of her own');
-    ok(await until(`__p.toy('hol').wonders`, 17), 'and she wonders again');
+    ok(await until(`__p.toy('hol').wonders`, 45), 'and she wonders again');
     await t.sleep(600);
     await t.shot('tmp-shots/mural-10own.png');
     ok(await until(`!__p.info().playing`, 8), 'which ends too');

@@ -15,8 +15,9 @@ export const WAYS = [
         [-24, 16.9],
         [-30, 16.3],
         [-36, 16.6],
-        [-43, 17.6],
-        [-49.2, 20]
+        [-43, 17.3],
+        [-49.6, 18.6],
+        [-55.4, 20]
       ],
       2
     ],
@@ -52,8 +53,11 @@ export const WAYS = [
     ],
     [
       [
-        [-44.6, 18.1],
-        [-45.3, 17.1]
+        // (in one lazy bend over the open lawn, up to the steps)
+        [-47.4, 18.0],
+        [-50.4, 15.4],
+        [-51.9, 12.2],
+        [-52.0, 9.4]
       ],
       1.6
     ],
@@ -76,7 +80,7 @@ export const WAYS = [
     [-31, 8.2, 1.4],
     [-41.6, 9.7, 1.7],
     // (as wide as the steps of the station that go up from it)
-    [-45.5, 17.0, 1.35]
+    [-52.0, 8.6, 1.5]
   ];
 
 export function ways(S, fair) {

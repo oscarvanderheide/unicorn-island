@@ -270,7 +270,7 @@ export function lawn(S, fair, SAND) {
   // the whole garden in one sheet, from the canal to the boardwalk
   {
     const turf = paper('#93c38b', { map: grassMap, bump: grassBump }),
-      m = slab(clipTo([[-49.6, -2], [-14.4, -2], [-14.4, 26.45], [-49.6, 26.45]], SAND), 0.009, 0.008, turf, turf, [pitOutline(0.05)]);
+      m = slab(clipTo([[-56, -2], [-14.4, -2], [-14.4, 26.45], [-56, 26.45]], SAND), 0.009, 0.008, turf, turf, [pitOutline(0.05)]);
     m.castShadow = false;
     m.userData.walkIn = true;
     root.add(m);
@@ -416,10 +416,11 @@ export function lawn(S, fair, SAND) {
       [...SPOTS.carousel, 5.6],
       [...SPOTS.maypole, 3.1],
       [-27.1, 23.4, 1.1],
-      [-46, 13.4, 3.2],
-      [-44.6, 10.4, 2.4]
+      // (the station, and the rails as far as they run low)
+      [-52.6, 5.4, 3.8],
+      [-48.6, 2.4, 2]
     ],
-    LAND = clipTo([[-48.9, -1.6], [-14.9, -1.6], [-14.9, 26.0], [-48.9, 26.0]], SAND),
+    LAND = clipTo([[-55.3, -1.6], [-14.9, -1.6], [-14.9, 26.0], [-55.3, 26.0]], SAND),
     ramp = (d, w) => Math.max(0, Math.min(1, d / w)),
     high = (x, z) => {
       if (!inPoly(LAND, x, z) || fair.onWay(x, z, 0.38) || inPoly(POND, x, z)) return 0;
@@ -431,7 +432,7 @@ export function lawn(S, fair, SAND) {
       h *= fair.onWay(x, z, 0.95) ? 0.72 : 1;
       return h ? 0.45 + h * 0.55 : 0;
     },
-    tall = tallGrass(S, { box: [-48.9, -1.6, -14.9, 26.1], high, walkers: () => [[tapir.q.position.x, tapir.q.position.z, 0.5]] });
+    tall = tallGrass(S, { box: [-55.3, -1.6, -14.9, 26.1], high, walkers: () => [[tapir.q.position.x, tapir.q.position.z, 0.5]] });
   let t = 0;
   // petals on the wind, from the blossom trees over the way
   const petals = Array.from({ length: 16 }, (_, i) => {

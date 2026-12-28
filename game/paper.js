@@ -358,6 +358,13 @@ const TWILIGHT = {
     key: new THREE.Color('#dfe3b4'),
     hemi: new THREE.Color('#6aa39c'),
     dim: 0.38
+  },
+  // (round the gnomes' campfire: dusk, so that the fire is what gives light)
+  fire: {
+    sky: new THREE.Color('#4a4a80'),
+    key: new THREE.Color('#8f86cc'),
+    hemi: new THREE.Color('#6a68b4'),
+    dim: 0.68
   }
 };
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
@@ -1401,7 +1408,7 @@ function buildSet(def) {
       gala = k;
     },
     /** a light of its own for one place (0 .. 1) while it is day elsewhere, asked for every frame: 'violet', early evening on
-     *  the fortune teller's islet; 'wood', green and dim under the witch's pines */
+     *  the fortune teller's islet; 'wood', green and dim under the witch's pines; 'fire', dusk round the gnomes' campfire */
     twilight: (k, tone = 'violet') => {
       twilight = k;
       twilightTone = TWILIGHT[tone];
@@ -7655,7 +7662,12 @@ canvas.addEventListener('pointerdown', e => {
       sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true))
     )
       return;
+    const was = target;
     if (hit.object.userData.tap(hit) === 'on') walkOn();
+    else {
+      const f = hit.object.userData.fig;
+      if (!hit.object.userData.inHand) comeUp(was, f, f ? f.x : hit.point.x, f ? f.z : hit.point.z);
+    }
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
   for (const q of sets) {
@@ -7679,7 +7691,11 @@ canvas.addEventListener('pointerdown', e => {
   if (near) {
     const mesh = near.obj.children[0]?.children[0];
     if (mesh?.userData.fig && lift({ object: mesh })) return;
+    const was = target,
+      f = mesh?.userData.fig,
+      at = f || spotAt(near);
     if (near.fn() === 'on') walkOn();
+    else if (at) comeUp(was, f, at.x, at.z);
     return;
   }
   const walk = () => {
@@ -7692,6 +7708,14 @@ canvas.addEventListener('pointerdown', e => {
   walk();
   hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), walk, from: [e.clientX, e.clientY] };
 });
+/** On a set that says `comes` (the village) a tap always brings her there: a thing that only answers where it stands (a
+ *  pigeon, a lantern, a ladybird) has her walk up beside it as well. For a small child a tap is "go there", and one that
+ *  moves nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first */
+function comeUp(was, fig, x, z) {
+  if (!set?.comes || target !== was || playing || through || dragging || flight.on) return;
+  if ([girl, uni, zus].includes(fig) || Math.hypot(girl.x - x, girl.z - z) < 1.4) return;
+  target = goTo(...besideSpot(x, z, 0.8));
+}
 let dragging = null;
 const drags = []; // the pieces of things that can be dragged (S.drag); each piece's userData.drag answers start / move / end
 /** a draggable thing under the finger that is willing to be dragged now (its start says so), or null */

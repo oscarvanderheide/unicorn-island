@@ -4,7 +4,7 @@
 //   floats  it is over 0.05 above it                                      side   a rock, a bank or a wall cuts into its side
 // A FEET line is something that tests/feet-known.json does not have (meant so, or looked at: a duck on the water, a pot on a table).
 //   SETS=bos,wei: only these. KNOWN=write: what there is now is meant. The whole list goes to tests/tmp/feet-<first set>.json
-// `sh tests/feet.sh` runs it before an upload (task.sh ship).
+// `sh tests/feet.sh` runs it, in a thorough test only.
 const WHY = {
   cut: q => q.cut > 0.03,
   sunk: q => q.deep > 0.03,

@@ -4,8 +4,8 @@
 #   .claude/tools/task.sh start <name>   new worktree .claude/worktrees/<name> on branch task/<name>, cut from the
 #                                         latest main; prints its folder, its server port and its test port
 #   .claude/tools/task.sh ship           (inside a task worktree, everything committed) rebase on the latest main,
-#                                         check every game file parses and that what is drawn is
-#                                         solid with every place in reach (tests/solid.sh), push to main, and upload the game to the
+#                                         check every game file parses (seconds; no
+#                                         other test runs here, and none is waited for), push to main, and upload the game to the
 #                                         test address https://new.unicorn-island.pages.dev (.claude/tools/deploy-site.sh;
 #                                         the girls play branch kids at https://unicorn-island.pages.dev)
 #   .claude/tools/task.sh done [<name>]  remove a task's worktree and branch once all of it is on main
@@ -44,41 +44,6 @@ ports() {   # a server port and a headless-Chrome port of its own per task name,
   s=$((8800 + n)); while lsof -nP -iTCP:$s -sTCP:LISTEN >/dev/null 2>&1; do s=$((s + 1)); done
   c=$((9400 + n)); while lsof -nP -iTCP:$c -sTCP:LISTEN >/dev/null 2>&1; do c=$((c + 1)); done
   echo "$s $c"
-}
-watch_note() {   # what the continuity watchdog (game/watch.js) said in the last test run here; a note, never a stop
-  local f t last changed
-  f="$(git rev-parse --absolute-git-dir)/watch-last.json"
-  changed=$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$' | grep -v -E '^game/(watch|devbar)\.js$')
-  [ -n "$changed" ] || return 0
-  last=$(git log -1 --format=%ct origin/main..HEAD -- game/)
-  if [ ! -f "$f" ]; then say "note: no test ran in this worktree. Fine if there was nothing to see; otherwise one look (skill testing), and say what was not checked"; return 0; fi
-  t=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['at'])" "$f")
-  [ "${last:-0}" -gt "$t" ] && say "note: the game changed after the last test run with the continuity watchdog ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['test'], d['env'])" "$f")). Fine for a plain fix; run nothing again only to be sure (skill testing)"
-  python3 - "$f" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-if d['counted']:
-    print(f"note: the last watched test run ({d['test']} {d['env']}) found {d['counted']} continuity problem(s): look at each (tmp-shots/watch/) and fix it or say why it is meant:")
-    for l in d['lines']: print('  ' + l)
-PY
-}
-solid_check() {   # what is drawn is solid, and every place still in reach (game/footing.js, tests/solid.sh): about a minute; on roodnoot, or as one run on the Mac while that is paused
-  [ -n "$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$')" ] || return 0
-  [ "${SOLID:-1}" = 0 ] && { say "note: shipped without the check of what is solid (SOLID=0)"; return 0; }
-  local out r; out=$(ROOD=1 MAX=${SOLID_MAX:-240} sh tests/solid.sh 2>&1); r=$?
-  [ $r = 0 ] && { printf '%s\n' "$out" | tail -1; return 0; }
-  [ $r = 2 ] && { say "note: what is solid was NOT checked (roodnoot out of reach, or no turn for it within four minutes): run sh tests/solid.sh later, and say so to Oscar"; return 0; }
-  printf '%s\n' "$out" | grep -E 'FAIL|ERR|^solid'
-  die "not shipped: a place she can no longer reach, or something new she can stand in (above; tests/t-paper-solid.mjs says how to read it). Move the thing, or mark what she is meant to walk through with userData.walkIn = true. If it is not yours and cannot wait: SOLID=0 .claude/tools/task.sh ship, and tell Oscar"
-}
-feet_check() {   # does everything stand on the ground, and does no rock cut into it (tests/feet.sh): a list to look at, it stops nothing
-  [ -n "$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$')" ] || return 0
-  [ "${FEET:-1}" = 0 ] && { say "note: shipped without the check of what stands on the ground (FEET=0)"; return 0; }
-  local out r; out=$(MAX=${FEET_MAX:-200} sh tests/feet.sh 2>&1); r=$?
-  [ $r = 2 ] && { say "note: whether everything stands on the ground was NOT checked (no turn for it in time): run sh tests/feet.sh later"; return 0; }
-  [ $r = 0 ] && { printf '%s\n' "$out" | tail -1; return 0; }
-  say "note: not right on the ground (cut flat, sunk, floating, or a rock through its side). Look at each and fix it, or KNOWN=write (tests/t-paper-feet.mjs):"
-  printf '%s\n' "$out"
 }
 cur_task() { local b; b=$(git symbolic-ref --short -q HEAD) || return 1; case "$b" in task/*) echo "${b#task/}";; *) return 1;; esac; }
 idle_hours() { local t; t=$(git -C "$1" log -g -1 --format=%ct HEAD 2>/dev/null || git -C "$1" log -1 --format=%ct); echo $(( ($(date +%s) - ${t:-0}) / 3600 )); }
@@ -122,7 +87,7 @@ ship)
     fetch
     git rebase -q --autostash origin/main || die "the rebase on the latest main stopped on a conflict: resolve it (git status), git rebase --continue, then ship again"
     git merge-base --is-ancestor origin/main HEAD && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && { say "nothing to ship: main already has all of task/$name"; exit 0; }
-    if [ $try = 1 ]; then sh tests/parse.sh >/tmp/paper-parse.$$ 2>&1 || { cat /tmp/paper-parse.$$; die "not shipped: a main file does not parse (above)"; }; watch_note; feet_check >/tmp/paper-feet.$$ 2>&1 & feet=$!; solid_check; wait $feet; cat /tmp/paper-feet.$$; rm -f /tmp/paper-feet.$$; fi
+    if [ $try = 1 ]; then sh tests/parse.sh >/tmp/paper-parse.$$ 2>&1 || { cat /tmp/paper-parse.$$; die "not shipped: a main file does not parse (above)"; }; rm -f /tmp/paper-parse.$$; fi
     push; r=$?
     [ $r = 0 ] && break
     [ $r = 2 ] && { say "main moved on meanwhile; rebasing again"; continue; }

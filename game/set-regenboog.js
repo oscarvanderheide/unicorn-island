@@ -14,7 +14,7 @@ import { shore } from './props.js';
 import { pitOutline } from './fair-bath.js';
 import { hallSteps } from './fair-townhall.js';
 import { regenboogLand, BACK } from './lands.js';
-import { theFair, STEPS, SPOTS, LINES } from './fair.js';
+import { theFair, ARCH, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
@@ -40,6 +40,7 @@ const NEAR = -0.5,
   // what the pictures of the garden have in common
   GARDEN = { lag: 0.7, tall: 9, riseTall: 0.45, fy: 1, near: NEAR, dof: 0.5, range: 4.5, pad: 0.2 };
 /** the street's own picture */
+const GATE = [2.2, 15.4, 4.3, 19.7]; // before the workshop's gate, and in it
 const SQUARE = {
   // low, and looking up a little: the roofs and the town hall's clock in the picture
   name: 'plein',
@@ -377,16 +378,44 @@ export default {
           dof: 0.4,
           range: 4.5
         })),
-        // (out of the workshop's alley the picture is back over the houses in no time)
-        { ...SQUARE, name: 'plein-poort', zone: [2.2, 15.5, 3.9, 19.2], pad: 0, glide: 4 },
-        SQUARE,
+        // before the workshop's gate the picture comes round behind her and looks in through the arch: from over the square the house beside it hides her
+        {
+          name: 'plein-poort',
+          zone: GATE,
+          pad: 0,
+          ax: 3.3,
+          az: 17.4,
+          fx: 0.4,
+          fz: 0.4,
+          lag: 1,
+          fov: 40,
+          span: 6,
+          tall: 5,
+          dist: 6,
+          rise: 0.34,
+          riseTall: 0.42,
+          yaw: ARCH.work[2],
+          ly: 1.15,
+          fy: 1,
+          glide: 3.4,
+          dof: 0.35,
+          range: 5
+        },
+        // (a shot holds on to her as long as she is in its zone: this one lets go of her before the gate)
+        {
+          ...SQUARE,
+          when: () => {
+            const [x, z] = S.at([0, 0]);
+            return !(S.girl.x - x > GATE[0] && S.girl.z - z > GATE[1] && S.girl.z - z < GATE[3]);
+          }
+        },
         // the boardwalk: its look-out, its length, and the jetty with the boat at its end
         {
           ...GARDEN,
           name: 'uitkijk',
-          zone: [-52.6, 1.6, -48.9, 7.2],
-          ax: -51.6,
-          az: 4.6,
+          zone: [-59.4, 8.2, -55.2, 12.6],
+          ax: -58.2,
+          az: 11.2,
           span: 10,
           rise: 0.27,
           ly: 1.2,
@@ -398,23 +427,23 @@ export default {
         {
           ...GARDEN,
           name: 'bankje',
-          zone: [-52.2, 7.2, -48.2, 13.2],
-          ax: -50.6,
-          az: 10.4,
+          zone: [-58.8, 12.6, -54.6, 17],
+          ax: -57.2,
+          az: 14.4,
           span: 11,
           rise: 0.29,
           ly: 1.3,
           fx: 0.3,
           fz: 0.8,
           side: 0.8,
-          yaw: -0.5
+          yaw: 0
         },
         {
           ...GARDEN,
           name: 'boulevard',
-          zone: [-52.2, 7.2, -48.9, 25.4],
-          ax: -51.2,
-          az: 14,
+          zone: [-58.8, 10, -55.2, 25.4],
+          ax: -57.6,
+          az: 15,
           span: 12,
           rise: 0.27,
           ly: 1.4,
@@ -425,8 +454,8 @@ export default {
         {
           ...GARDEN,
           name: 'steiger',
-          zone: [-56.4, 18.9, -52.2, 21.1],
-          ax: -55.4,
+          zone: [-62.6, 18.9, -58.6, 21.1],
+          ax: -61.6,
           az: 19.6,
           span: 10,
           rise: 0.34,
@@ -439,7 +468,7 @@ export default {
         {
           ...GARDEN,
           name: 'kopjes',
-          zone: [-48, -2, -37.2, 10.8],
+          zone: [-47, -2, -37.2, 10.8],
           ax: -40.2,
           az: 6.6,
           span: 11,
@@ -505,12 +534,12 @@ export default {
         {
           ...GARDEN,
           name: 'station',
-          zone: [-48.9, 10.8, -40.6, 22],
-          ax: -45.4,
-          az: 15.6,
+          zone: [-55.4, -2, -47, 13],
+          ax: -51.8,
+          az: 8.6,
           span: 11.5,
-          rise: 0.3,
-          ly: 1.35,
+          rise: 0.4,
+          ly: 1.15,
           fx: 0.55,
           fz: 0.6,
           side: SIDE
@@ -533,7 +562,7 @@ export default {
         {
           ...GARDEN,
           name: 'tuin',
-          zone: [-50, -2, -9.75, 27.5],
+          zone: [-56, -2, -9.75, 27.5],
           ax: -26,
           az: 16.4,
           span: 12,

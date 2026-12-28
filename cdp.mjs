@@ -4,6 +4,10 @@ import { spawn, execFileSync } from 'node:child_process';
 import { rmSync, readFileSync, mkdirSync } from 'node:fs';
 // On Oscar's Mac the test runs on roodnoot (his GPU server), and here only when that cannot be: .claude/tools/roodnoot.mjs.
 // ROOD=0 runs it here. Here at most two games run at a time, over all worktrees; the others wait for their turn.
+// A run ends after two minutes, whatever LIMIT says. Only a thorough test the owner asked for runs longer: LONG=1 (15 minutes,
+// or LIMIT=<seconds>). The wait for a turn does not count. Set here, before the run may go to roodnoot, which gets the same.
+const LONG = process.env.LONG === '1', LIMIT = LONG ? +process.env.LIMIT || 900 : Math.min(+process.env.LIMIT || 120, 120);
+process.env.LIMIT = String(LIMIT);
 if (process.platform === 'darwin') {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(1));
   const { onRoodnoot, macTurn, freePort } = await import('./.claude/tools/roodnoot.mjs');
@@ -23,11 +27,11 @@ if (process.platform === 'darwin') {
 const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port and profile so they can run side by side
 mkdirSync('tmp-shots', { recursive: true });   // (a fresh copy on roodnoot has none, and a test's first picture failed)
 // A run never outlives its welcome (2026-12-02: two hung runs had drawn the game for 50 minutes and 2½ hours, load 90 on
-// Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
+// Oscar's Mac). A whole run ends after LIMIT seconds (above), and a page that leaves one call unanswered for
 // a minute is stuck: either way the run says so and ends, and Chrome with it.
-const LIMIT = +process.env.LIMIT || 900, CALL_LIMIT = 60;
+const CALL_LIMIT = 60;
 const stuck = why => { console.log(`STUCK ${why}: ending the run`); try { globalThis.__printWatch && globalThis.__printWatch(); } catch {} console.log('--- page logs ---\n' + (globalThis.__cdpLogs || []).slice(-15).join('\n')); process.exit(2); };
-setTimeout(() => stuck(`the run took longer than LIMIT=${LIMIT} s (set LIMIT=<seconds> for a longer one)`), LIMIT * 1000).unref();
+setTimeout(() => stuck(`the run took longer than ${LIMIT} s. Look at less in one run (ONLY=, fewer places)${LONG ? '' : '; LONG=1 is only for a thorough test the owner asked for'}`), LIMIT * 1000).unref();
 // Sweep up headless Chromes whose driver was killed outright (kill -9 skips the exit handler below): they hang on
 // launchd (parent 1) and keep drawing the game. Only ours: headless, with an eh-cdp-profile.
 try {
