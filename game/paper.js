@@ -358,6 +358,13 @@ const TWILIGHT = {
     key: new THREE.Color('#dfe3b4'),
     hemi: new THREE.Color('#6aa39c'),
     dim: 0.38
+  },
+  // (round the gnomes' campfire: dusk, so that the fire is what gives light)
+  fire: {
+    sky: new THREE.Color('#4a4a80'),
+    key: new THREE.Color('#8f86cc'),
+    hemi: new THREE.Color('#6a68b4'),
+    dim: 0.68
   }
 };
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
@@ -1401,7 +1408,7 @@ function buildSet(def) {
       gala = k;
     },
     /** a light of its own for one place (0 .. 1) while it is day elsewhere, asked for every frame: 'violet', early evening on
-     *  the fortune teller's islet; 'wood', green and dim under the witch's pines */
+     *  the fortune teller's islet; 'wood', green and dim under the witch's pines; 'fire', dusk round the gnomes' campfire */
     twilight: (k, tone = 'violet') => {
       twilight = k;
       twilightTone = TWILIGHT[tone];

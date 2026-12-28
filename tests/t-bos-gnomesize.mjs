@@ -1,15 +1,16 @@
-// As small as the gnomes (gnomesize.js): the potion's button in their yard, both girls shrink, in at one door and out at
-// another with a gnome more each time, the heap, and big again outside. Real taps. PART=shrink|doors|heap|grow (all: in a row)
-// pictures: tmp-shots/tiny-*.png     EGG=1: before the unicorn has hatched
+// As small as the gnomes (gnomesize.js) and what they do then (gnomeplay.js). Real taps.
+// PART=shrink|fire|grow (all, in a row). EGG=1: before the unicorn has hatched. AT=dx,dz: where she stands, from the yard's middle
+// pictures: tmp-shots/tiny-*.png (EGG: tinyegg-*.png)
+import { film } from './film.mjs';
 export default async function (t) {
   const T = "__p.toy('kabouterklein')",
     st = () => t.ev(T),
-    parts = (process.env.PART || 'shrink,doors,heap,grow').split(','),
+    parts = (process.env.PART || 'shrink,fire,grow').split(','),
     ok = (yes, what) => console.log(yes ? 'ok  ' : 'FAIL', what),
     until = async (what, s) => {
-      for (let i = 0; i < s * 10; i++) {
+      for (let i = 0; i < s * 20; i++) {
         if (await t.ev(what)) return true;
-        await t.sleep(100);
+        await t.sleep(50);
       }
       return false;
     },
@@ -25,80 +26,58 @@ export default async function (t) {
     await t.sleep(900);
     await until('!__p.info().playing', 20);
   }
-  await t.ev("__p.gear({ potion: true, metWitch: true })");
+  await t.ev('__p.gear({ potion: true, metWitch: true })');
   if (!process.env.EGG) await t.ev('__p.hatched()');
-  const { mid, doors } = await st();
-  await t.ev(`__p.placeAt(${mid[0] - 0.6}, ${mid[1] + 0.2})`);
+  const { mid, doors } = await st(),
+    [dx, dz] = (process.env.AT || '-1.9,0.7').split(',').map(Number);
+  await t.ev(`__p.placeAt(${mid[0] + dx}, ${mid[1] + dz})`);
   ok(await until(`${T}.asked && !!document.querySelector('.drank.roep')`, 5), 'the button blinks in the yard');
   await t.sleep(1500);
-  await t.ev("document.querySelector('.drank').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))");
-  ok(await until(`${T}.mode === 'film'`, 6), 'the drop');
+  // (one tap, and a rough one: at the edge of the bottle)
+  const r = await t.ev("(b => [b.left + b.width * 0.5, b.top + b.height * 0.5, b.width, b.height])(document.querySelector('.drank').getBoundingClientRect())");
+  console.log('the button', JSON.stringify(r));
+  if (parts.includes('shrink')) await t.ev('__p.speed?.(1)');
+  await t.click(r[0] + r[2] * 0.4, r[1] + r[3] * 0.4);
+  ok(await until(`${T}.mode === 'film'`, 1), 'one tap and it begins');
   if (parts.includes('shrink')) {
-    await until(`${T}.film === 'drop'`, 4);
-    await t.sleep(450);
-    await shot('1-drop');
-    await until(`${T}.film === 'shrink' && ${T}.k < 0.75`, 4);
-    await shot('2-shrink');
-    await until(`${T}.film === 'drop2'`, 9);
-    await shot('3-sister');
-    if (process.env.EGG) {
-      ok(await until(`${T}.film === 'shrink3' && ${T}.k3 < 0.8`, 9), 'a drop for the egg');
-      await shot('3b-egg');
-    }
+    const reel = await film(t, { every: 0.3, n: 16, crop: [150, 20, 450, 290], cols: 4, info: `${T}.k.toFixed(2) + ' ' + ${T}.kp.toFixed(2) + ' ' + ${T}.kz.toFixed(2)` });
+    await reel.save('tmp-shots/tiny-film.jpg');
   }
-  ok(await until(`${T}.mode === 'small' && !__p.info().playing`, 15), 'both small');
-  await t.sleep(1500);
-  await shot('4-small');
-  const tap = async i => {
-    const [x, y] = await t.ev(`__p.point(${doors[i][0]}, 0.12, ${doors[i][1]})`);
-    await t.click(x, y);
+  ok(await until(`${T}.mode === 'small' && ${T}.line.length === 2`, 20), 'all small: ' + JSON.stringify((await st()).line));
+  await t.sleep(600);
+  await shot('1-small');
+  const tap = async (x, y, z) => {
+    const [a, b] = await t.ev(`__p.point(${x}, ${y}, ${z})`);
+    await t.click(a, b);
   };
-  const go = async (i, name) => {
-    const n = (await st()).runs;
-    await tap(i);
-    ok(await until(`${T}.runs === ${n + 1}`, 8), `in at door ${i}`);
-    if (name) {
-      await t.sleep(450);
-      await shot(name + 'a');
-      await until(`!${T}.going || __p.toy('kabouterklein').going.t > 1.7`, 4);
-      await shot(name + 'b');
-    }
-    ok(await until(`!${T}.going`, 9), 'and out: ' + JSON.stringify((await st()).line));
-  };
-  if (parts.includes('doors') || parts.includes('heap')) {
-    let i = 0;
-    for (const n of [5, 6, 7, 8]) {
-      await go(i, parts.includes('doors') && (n === 5 || n === 8) ? `${n}-run` : null);
-      i = [2, 0, 3, 1][i];
-    }
-    if (parts.includes('doors')) await shot('9-line');
-    if (parts.includes('heap')) {
-      await tap(i);
-      ok(await until(`${T}.going?.ph === 'shake'`, 9), 'all in there');
-      await shot('h0');
-      await until(`${T}.going?.ph === 'heap' && ${T}.going.t > 0.55`, 4);
-      await shot('h1');
-      await until(`${T}.going?.t > 1.7`, 4);
-      await shot('h2');
-      await until(`${T}.going?.t > 3.4`, 4);
-      await shot('h3');
-      ok(await until(`!${T}.going && !${T}.line.some(q => q >= 0)`, 5), 'up again, the gnomes go home');
-      await t.sleep(400);
-      await shot('h4');
+  const door = i => tap(doors[i][0], 0.12, doors[i][1]);
+  if (parts.includes('fire')) {
+    await door(2);
+    ok(await until(`${T}.play.ph === 'twigs'`, 6), 'the blue door: twigs');
+    await t.sleep(700);
+    await shot('f1');
+    ok(await until(`${T}.play.ph === 'light'`, 12), 'four on the pile');
+    await t.sleep(300);
+    await shot('f2');
+    ok(await until(`${T}.play.ph === 'lit'`, 9), 'it burns');
+    await t.sleep(150);
+    await shot('f3');
+    await until(`${T}.play.ph === 'burn'`, 9);
+    await t.sleep(1600);
+    await shot('f4-sit');
+    for (const n of (process.env.SHAPES || '0,1').split(',').map(Number)) {
+      await tap(...(await st()).play.hearth);
+      ok(await until(`${T}.play.draws && ${T}.play.fed === ${n + 1} && ${T}.play.drawT > 1.4`, 12), 'the sparks draw ' + (await st()).play.draws);
+      await shot('f5-' + n);
     }
   }
   if (parts.includes('grow')) {
     await t.ev(`__p.walkTo(${mid[0] - 2.2}, ${mid[1] + 3})`);
-    ok(await until(`${T}.mode === 'grow' && ${T}.k > 0.65`, 12), 'out of the yard: growing');
+    ok(await until(`${T}.mode === 'grow' && ${T}.k > 0.7`, 12), 'out of the yard: growing');
     await shot('g1');
     ok(await until(`${T}.mode === 'big'`, 5), 'big again');
-    await t.sleep(600);
+    await t.sleep(900);
     await shot('g2');
-    if (process.env.EGG) {
-      const near = '(([a, , b], [x, z]) => Math.hypot(a - x, b - z))(__p.info().egg, __p.info().girl)';
-      ok((await st()).k3 === 1 && (await until(`${near} < 1.6`, 6)), 'the egg is big too, and comes along again');
-      await shot('g3');
-    }
   }
   console.log(JSON.stringify(await st()), 'errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 4)));
 }

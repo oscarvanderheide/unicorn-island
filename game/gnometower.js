@@ -12,7 +12,7 @@ const SKIN = '#F3C6A0',
   WOOD = '#C79A66',
   GLOW = '#F6D98A';
 // `size`: how tall with his hat on, in steps, the biggest first; his door has the colour of his hat
-const GNOMES = [
+export const GNOMES = [
   { size: 0.62, hat: '#D8574F', coat: '#5E86A8', beard: '#F4ECDC' },
   { size: 0.54, hat: '#E6B748', coat: '#8D6AA8', beard: '#C9854A' },
   { size: 0.45, hat: '#7FA8D2', coat: '#CF6F5A', beard: '#7A5A3E', braids: true },
@@ -35,7 +35,8 @@ const fist = (g, x, y, tilt) => {
     ]);
   g.restore();
 };
-/** `hold`: he holds a tool (tidygnomes.js). It is one drawing with him: `tool(g)` draws it before him and his hands (`hands`:
+/** `hold.sit`: he sits on the grass, so many units lower, his soles towards us (his hat with him: the crew's `low`).
+ *  `hold`: he holds a tool (tidygnomes.js). It is one drawing with him: `tool(g)` draws it before him and his hands (`hands`:
  *  left and right) close over it, so it cannot come loose. `front`: his arms go before his beard, for work with both hands */
 export const body = (o, up, hold = null) => ({
   w: hold ? hold.w : up ? 144 : 120,
@@ -49,7 +50,9 @@ export const body = (o, up, hold = null) => ({
     };
     g.save();
     g.translate(hold ? hold.w / 2 : up ? 72 : 60, hold ? hold.h - 8 : 114);
-    for (const k of [-1, 1]) piece(g, DARK, E(k * 15, -6, 15, 9));
+    const low = hold?.sit || 0;
+    if (low) g.translate(0, low);
+    else for (const k of [-1, 1]) piece(g, DARK, E(k * 15, -6, 15, 9));
     for (const n of [0, 1]) {
       if (hold?.front) continue;
       arm(n);
@@ -92,8 +95,10 @@ export const body = (o, up, hold = null) => ({
     piece(g, '#EBA583', E(0, -70, 8, 6.5), 0.5);
     if (hold) {
       if (hold.front) for (const n of [0, 1]) arm(n);
-      hold.tool(g);
-      for (const n of hold.front ? [0, 1] : [1]) fist(g, ...hands[n], hold.tilt || 0);
+      hold.tool?.(g);
+      if (hold.tool) for (const n of hold.front ? [0, 1] : [1]) fist(g, ...hands[n], hold.tilt || 0);
+      else if (hold.front) for (const n of [0, 1]) piece(g, SKIN, E(...hands[n], 9, 9));
+      if (low) for (const k of [-1, 1]) piece(g, DARK, E(k * 21, -9 - low, 12, 13));
     }
     g.restore();
   }
@@ -354,7 +359,9 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
       rattle: 0,
       step: 0,
       squash: 1,
-      lean: 0
+      lean: 0,
+      poses: new Map(), // (drawings for the games in their yard, by name: the crew's `pose`)
+      pose: null
     };
   });
   const blooms = [0, 1, 3].map(i => {
@@ -470,7 +477,7 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
   function wear(f, squashed, lift = 0) {
     const h = folk[f.wears];
     h.cap.position
-      .set(0, (HEAD * f.k - Math.max(0, h.k - f.k) * 14) * f.g.scale.y + lift, HATS)
+      .set(0, ((HEAD - (f.pose?.low || 0)) * f.k - Math.max(0, h.k - f.k) * 14) * f.g.scale.y + lift, HATS)
       .applyEuler(f.g.rotation)
       .add(f.g.position);
     h.cap.rotation.copy(f.g.rotation);
@@ -584,8 +591,10 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
         f.g.rotation.z = f.lean;
         f.squash = squash;
         f.g.scale.y = f.g.scale.x * squash;
-        f.up.visible = helps || greets || (f.does === 'line' && f.cheer);
-        f.down.visible = !f.up.visible;
+        const pose = f.does === 'line' ? f.pose : null;
+        f.up.visible = !pose && (helps || greets || (f.does === 'line' && f.cheer));
+        f.down.visible = !pose && !f.up.visible;
+        for (const q of f.poses.values()) q.card.visible = q === pose;
         if (f.does !== 'fall')
           wear(f, carries, greets ? 0.17 * Math.abs(Math.sin(clamp((t - 0.35) / 1.5) * Math.PI * 2)) : 0);
       }
@@ -698,8 +707,20 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
         f.wears = i;
         f.tilt = 0;
         f.cheer = false;
+        f.pose = null;
         f.does = 'line';
         return f;
+      },
+      /** another drawing of him, made when it is first wanted: `hold` as for body(); null: as he stands */
+      pose(f, name, hold) {
+        if (!name) return void (f.pose = null);
+        let q = f.poses.get(name);
+        if (!q) {
+          q = { name, card: partCard(body(GNOMES[f.i], false, hold), hold.h * f.k), low: hold.sit || 0 };
+          f.g.add(q.card);
+          f.poses.set(name, q);
+        }
+        f.pose = q;
       },
       put(f, x, y, z, k) {
         f.g.position.set(x, y, z);
@@ -709,6 +730,7 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
       /** he walks home from where he is */
       send(f) {
         if (f.does !== 'line') return;
+        f.pose = null;
         f.g.visible = true;
         const { x, z } = f.g.position;
         go(f, 'back', [x, z], [f.x, f.z + 0.12]);
