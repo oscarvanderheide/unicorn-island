@@ -51,7 +51,7 @@ Most of the lawn is grass to walk through, up to the girls' knees (`tallgrass.js
 - **It is one drawing on the screen**, however many tufts. Too slow somewhere: `apart` larger, so fewer tufts.
 - Flat land. A hill under the swing ride was tried, high and low, and looked like a hill for its own sake.
 
-**White wooden fences**, low, each from something to something: round the alpaca's little meadow by the bridge, along the outside of the bend to the swings, before the bellflowers near the teacups. They stand behind the path or beside it, never
+**White wooden fences**, low and solid (nobody walks through them), each from something to something: round the alpaca's little meadow by the bridge, along the outside of the bend to the swings, before the bellflowers near the teacups. They stand behind the path or beside it, never
 between us and her, and never round a ride.
 
 ## Planting
