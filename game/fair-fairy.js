@@ -1864,8 +1864,9 @@ export function fairy(S, fair) {
     TROT = 1.1, // (they let go, and the unicorn comes)
     BABY = 4.8,
     AFTER = SISTERS + TROT + BABY,
-    BESIDE = 0.57, // how close two sisters stand in it, and how close the unicorn does
+    BESIDE = 0.44, // how close two sisters stand in it, and how close the unicorn does
     NEAR = 0.68,
+    AFTERWARDS = 0.86,
     ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 17.6, boat: 19, startle: 22.4, innocent: 23.6, after: 25.8, peek: 27.2, hic: 28.6, laugh: 30, end: 32.2 };
   // the baby's drawing in the hug, or null: its own
   let shows = null,
@@ -1915,6 +1916,8 @@ export function fairy(S, fair) {
       const d = x - q.x;
       q.walking = Math.abs(d) > 0.02;
       q.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+      // (seen from the side: walking, her view goes by where she is going)
+      if (q.walking) [q.dirX, q.dirZ] = [Math.sign(d), 0];
       return !q.walking;
     };
     /** the hug, till `k` is at its end */
@@ -1970,7 +1973,8 @@ export function fairy(S, fair) {
         u.view = 'side';
         // (it waits a little to the side till it is its turn)
         const its = k >= SISTERS + 0.25 && m < BABY - 0.5;
-        const there = to(u, girl.x + (its ? NEAR : 1.35), its ? 1.3 : 1.6, dt);
+        // (and afterwards one small step back, to where it stays)
+        const there = to(u, girl.x + (its ? NEAR : m > 0 ? AFTERWARDS : 1.35), its ? 1.3 : m > 0 ? 0.6 : 1.6, dt);
         // (the hug waits till it is there, once: what has begun is never taken back)
         if (its && !came && m > -dt) {
           waited += dt;
@@ -2022,9 +2026,9 @@ export function fairy(S, fair) {
       hug(u, dt);
       if (u && !close) {
         // (beside her, and glad)
-        const there = to(u, girl.x + 0.86, 1.6, dt);
+        to(u, girl.x + AFTERWARDS, 1.6, dt);
         u.view = 'side';
-        u.face = t < ASK.turn && there ? -1 : 1;
+        u.face = t < ASK.turn ? -1 : 1;
         u.lean = 0;
       }
       once(ASK.glad, () => {

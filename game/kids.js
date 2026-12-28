@@ -473,8 +473,9 @@ const SANDY = {
   kietel0: [0.42, [66, 44], [58, 30]],
   kietel1: [0.42, [60, 28], [66, 46]]
 };
-/** two sisters in each other's arms, standing (fair-fairy.js): how far she leans to her, and how far round her arm goes. 'omA': arms open */
-export const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
+/** two sisters in each other's arms, standing (fair-fairy.js): how far the smaller one leans to her, how far her arm goes, in her own arm's length (no
+ *  longer than it is: they stand closer instead), and how far the taller one leans: a little back, or her face is behind her sister's hair. 'omA': arms open */
+export const ARMS = { omA: [0.05, 0, 0.05], om1: [0.03, 1, -0.05], om2: [0.06, 1.04, -0.035] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
@@ -822,7 +823,8 @@ function rig(o, view, pose, f) {
       r.at = { near: to(r.handN), far: to(r.handN) };
     }
     if (ARMS[pose]) {
-      const [bend, reach] = ARMS[pose],
+      const [low, reach, tall] = ARMS[pose],
+        bend = A > 40 ? tall : low,
         px = cx - 2,
         py = o.hem - 14,
         c = Math.cos(bend),
