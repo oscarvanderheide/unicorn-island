@@ -1,6 +1,6 @@
 // What grows round the rides in the garden (docs/islands/regenboog-garden.md, "Planting"): every ride has a kind of its own, with air between.
 //   the swing ride   blossom trees on both sides, pink and cream, petals in the grass; behind it only the sea
-//   the teacups      a striped tent, open to us, and a clipped tree in a tub on either side of the way in
+//   the teacups      a striped tent, open to us, and a clipped tree in a tub on the right of the way in
 //   the big wheel    lilies, reeds at the back, one weeping willow
 //   the wide way     one lamp; white fences and what is left unmown are in fair-lawn.js
 // A tap on a tree shakes some petals or leaves out of it, and she walks on to the ground behind it.
@@ -292,7 +292,8 @@ export function planting(S, fair) {
         }
     }
     REEDS.forEach(([x, z], i) => reeds(at(airy, x, z, 0.85), i));
-    return { shakes: [-2.8, 2.8].map((dx, i) => [clipped(at(g, SPOTS.carousel[0] + dx, 9.7, 0.95), i + 1), GREEN]) };
+    // (one, on the right of the way in: on its left the rails go by)
+    return { shakes: [2.8].map((dx, i) => [clipped(at(g, SPOTS.carousel[0] + dx, 9.7, 0.95), i + 1), GREEN]) };
   });
 
   /* ---------------- along the way ---------------- */

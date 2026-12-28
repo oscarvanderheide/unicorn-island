@@ -63,7 +63,7 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Place | What |
 | --- | --- |
 | Swing ride | Four blossom trees, two on either side, pink and cream, with air and sky between them; flowers at their feet, some petals on the grass. Nothing behind it but low rails and sea. No crown within 4.3 of its middle: there the chairs fly |
-| Teacups | Only the striped tent, open to the south, and a clipped tree in a striped tub on either side of the way in |
+| Teacups | Only the striped tent, open to the south, and a clipped tree in a striped tub on the right of the way in (on its left the rails go by) |
 | Big wheel | Open water with lilies, reeds at the back, one weeping willow west of it |
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
 | Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |

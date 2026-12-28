@@ -326,8 +326,8 @@ export default async function (t) {
       await start();
       await tap(-46, 0.9, 14.3);
       await until(async () => (await toy('kermis')).step === 'done', 150);
-      await free();
-      await rest(1500);
+      // (they stay in the boat, at the jetty; then the picture goes along the sea to the castle and back)
+      await rest(16000);
       await save('ride');
     },
     // (the foot of the cliff and the pile that falls; then the whale, mama and the feather)

@@ -1217,8 +1217,9 @@ export function ride(S, fair) {
       rails: [
         // (in from the station's own picture, which looks north; then behind them along to the side of the sea)
         { at: 0, az: 0.75, h: 2, d: 5.4, fov: 40, on: 0.3, ly: 0.9, r: 4 },
-        { at: 7, az: -1.75, h: 1.4, d: 5.2, fov: 38, on: 0.1, ly: 0.9, r: 4 },
-        { at: PART.bend - 4, az: -0.5, h: 1.5, d: 4.8, fov: 44, on: 2.4, ly: 1.1, r: 3 },
+        // (between them and the lamp on the boardwalk's end)
+        { at: 7, az: -1.6, h: 1.4, d: 3.7, azTall: -0.95, dTall: 3.6, fov: 50, on: 0.1, ly: 0.9, r: 4 },
+        { at: PART.bend - 4, az: -0.5, h: 1.5, d: 4.8, fov: 44, on: 2.4, onTall: 0.4, ly: 1.1, r: 3 },
         { at: PART.lift + 14, az: -1.25, h: 6.6, d: 8.6, fov: 42, on: 0, ly: 0.2, r: 3 },
         { at: PART.top - 5, cut: 'their faces at the top', along: 4, h: 0.65, aside: 1.5, fov: 46, on: 0, ly: 1 },
         { at: PART.drop + 0.4, cut: 'down', az: 0, h: 2.4, d: 4.4, fov: 62, on: 2.4, ly: 0.8, roll: 0.6, r: 4.5 },
@@ -1307,7 +1308,7 @@ export function ride(S, fair) {
       } else {
         const g = snap || other ? 1 : 1 - Math.exp(-dt * (ph === 'fly' && q > T.TOP ? 3.6 : 2.2));
         // (they come to the middle of the picture before it goes round them)
-        for (const n in lens) lens[n] = mix(lens[n], c[n], n === 'on' && !(snap || other) ? 1 - (1 - g) ** 2.5 : g);
+        for (const n in lens) lens[n] = mix(lens[n], tall ? (c[n + 'Tall'] ?? c[n]) : c[n], n === 'on' && !(snap || other) ? 1 - (1 - g) ** 2.5 : g);
         ahead.lerp(F.t, k).normalize();
         above.lerp(up(F, c.roll), snap ? 1 : 1 - (1 - k) ** 1.6).normalize();
         // (which way is aside: level, whatever the boat does)

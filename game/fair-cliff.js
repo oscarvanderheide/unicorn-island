@@ -1569,7 +1569,8 @@ export function castleCliff(S, ferry) {
      castle stands in it with mama in the stars above it, and back to the boat. And whenever they lie still the unicorn looks that way,
      the star at her neck glows, and she thinks of mama ---------------- */
   const NORTH = [93, 46], // (past the fair's corner, clear of the coaster's end in the water: here they row first)
-    CASTLE = [106, 34], // (what the picture goes to: from here the castle stands free, the coaster's hill beside it)
+    // (what the picture goes to: the camera is past the coaster's last rails then, so the castle stands free and its hills beside it)
+    CASTLE = [103.5, 25],
     BACK = 10.4;
   const glow = (many = 8) => {
     const u = S.uni;
