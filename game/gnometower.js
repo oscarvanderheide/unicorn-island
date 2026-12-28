@@ -747,7 +747,7 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     );
     // (a box out over the grass, or a finger just before the door finds the ground first)
     pad.position.set(i === 3 ? 0.17 : 0, 0.4, i === 3 ? 0.2 : 0.27);
-    pad.userData.live = pad.userData.walkIn = true;
+    pad.userData.live = pad.userData.walkIn = pad.userData.gnomeDoor = true;
     place.add(pad);
     S.solid({ x, z, r: i === 2 ? 0.34 : 0.42 });
 
@@ -834,7 +834,10 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
   const strain = up => up.reduce((s, f, n) => (n ? Math.max(s, up[n - 1].i - f.i) : s), 0);
   const fromDoor = f => Math.hypot(f.g.position.x - f.x, f.g.position.z - f.z - 0.12);
 
+  // (she is as small as they are: gnomesize.js says what a tap at a door does then, and which doors stand open)
+  let small = null;
   function knock(i) {
+    if (small) return small.knock(i);
     const f = folk[i];
     idle = 0;
     sfx.knock();
@@ -943,9 +946,9 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
       sway = Math.sin(clock * (3.2 + hard)) * (0.012 + 0.014 * up.length + 0.03 * hard + 0.09 * poke),
       foot = ground(base[0], base[1]);
     yaw = yawAt(...base);
-    for (const f of folk) {
+    for (const [i, f] of folk.entries()) {
       const p = f.g.position;
-      f.lean = 0;
+      f.lean = f.does === 'line' ? f.tilt : 0;
       let squash = 1;
       if (f.does === 'out') {
         f.g.visible = true;
@@ -1006,18 +1009,18 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
           greets = mode === 'hello' && f === tower.at(-1);
         // (as the whole tower is turned; on his way he comes round to that)
         const own = yawAt(p.x, p.z),
-          as = f.does === 'out' ? f.t : f.does === 'back' ? 1 - clamp(f.t * 3) : 1;
+          as = f.does === 'line' ? 0 : f.does === 'out' ? f.t : f.does === 'back' ? 1 - clamp(f.t * 3) : 1;
         f.g.rotation.y = own + (yaw - own) * as;
         f.g.rotation.z = f.lean;
         f.squash = squash;
         f.g.scale.y = f.g.scale.x * squash;
-        f.up.visible = helps || greets;
+        f.up.visible = helps || greets || (f.does === 'line' && f.cheer);
         f.down.visible = !f.up.visible;
         if (f.does !== 'fall')
           wear(f, carries, greets ? 0.17 * Math.abs(Math.sin(clamp((t - 0.35) / 1.5) * Math.PI * 2)) : 0);
       }
       // the door: open while he goes through it
-      const through = (f.does === 'out' || f.does === 'back') && fromDoor(f) < 0.75;
+      const through = ((f.does === 'out' || f.does === 'back') && fromDoor(f) < 0.75) || !!small?.open(i);
       f.open += (Number(through) - f.open) * Math.min(1, dt * 12);
       f.rattle = Math.max(0, f.rattle - dt);
       f.hinge.scale.x = 1 - 0.8 * f.open - 0.12 * Math.abs(Math.sin(f.rattle * 40)) * Math.min(1, f.rattle * 4);
@@ -1108,6 +1111,44 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
   }
   return {
     step,
+    /** for gnomesize.js, while she is their size */
+    crew: {
+      count: folk.length,
+      /** the middle of door i on the grass, and the way out of it */
+      door: i => ({ x: homes[i][0], z: homes[i][1], out: [Math.sin(facing[i]), Math.cos(facing[i])] }),
+      small: o => {
+        small = o;
+      },
+      /** down with a tower that stands: they go in by themselves */
+      clear() {
+        if (mode === 'build' && tower.length) fall();
+      },
+      rattle(i) {
+        folk[i].rattle = 0.5;
+      },
+      /** gnome i out of the house, to be put where she likes (`put`); null: he is not at home */
+      take(i) {
+        const f = folk[i];
+        if (f.does !== 'home') return null;
+        f.wears = i;
+        f.tilt = 0;
+        f.cheer = false;
+        f.does = 'line';
+        return f;
+      },
+      put(f, x, y, z, k) {
+        f.g.position.set(x, y, z);
+        f.g.scale.setScalar(k);
+        f.g.visible = k > 0.05;
+      },
+      /** he walks home from where he is */
+      send(f) {
+        if (f.does !== 'line') return;
+        f.g.visible = true;
+        const { x, z } = f.g.position;
+        go(f, 'back', [x, z], [f.x, f.z + 0.12]);
+      }
+    },
     state: () => ({
       mode,
       tower: tower.map(f => f.i),

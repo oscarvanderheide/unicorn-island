@@ -38,6 +38,7 @@ import { forestLife } from './forest-life.js';
 import { woodland } from './woodland.js';
 import { gnomeTower } from './gnometower.js';
 import { tidyGnomes } from './tidygnomes.js';
+import { gnomeSize } from './gnomesize.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
@@ -1359,6 +1360,8 @@ export default {
       ground: riseAt,
       flutter: (x, z) => flies.vlinder1.visit(...S.at([x, z]), 0.25)
     });
+    // with the potion she gets as small as they are, and runs in at one door and out at another (gnomesize.js)
+    const tiny = gnomeSize(S, { crew: gnomes.crew, mid: BELLS, from: M([-14.2, 7.3]), ground: riseAt });
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     // The bells lead from the sleeping pines to the beech.
     const BLUES = (() => {
@@ -1505,6 +1508,7 @@ export default {
       step: e => {
         smiles(e.dt);
         wood.step(e);
+        tiny.step(e);
         gnomes.step(e);
         tidy.step(e);
         leaves.step(e);
@@ -1545,6 +1549,7 @@ export default {
         vuurvliegjes: glow,
         woodland: wood,
         kabouters: gnomes,
+        kabouterklein: tiny,
         opruimkabouters: tidy,
         bladeren: leaves,
         playTable: table,

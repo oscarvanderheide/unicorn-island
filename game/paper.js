@@ -2602,7 +2602,8 @@ function stepEgg(dt) {
     return;
   }
   if (lp) eggF.leap = null;
-  if (!on) return;
+  // (`waits`: it stays where it is, while she is as small as the gnomes: gnomesize.js)
+  if (!on || eggF.waits) return;
   const dx = girl.x - eggF.x,
     dz = girl.z - eggF.z,
     d = Math.hypot(dx, dz);
