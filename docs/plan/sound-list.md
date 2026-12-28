@@ -589,7 +589,7 @@ The island that erupts from the sea is new from beginning to end. **It is not on
 3. a white paper street that holds its breath: awkward and a bit odd, not frightening;
 4. the reveal: dark, eyes, and lights that come on one by one up to a climax;
 5. a lively street in the evening, with a parade that has its own tune;
-6. play: the barn full of paint and paper, the garden with its rides, a theatre in the jungle;
+6. play: the barn full of paint and paper, the garden with its rides, a theatre in the town hall;
 7. the ride: fireworks, the star, the sea, and mama seen over a cliff.
 
 **The contrast is the whole trick.** From the landing to the reveal there is no music at all, and hardly any sound. What comes after is only as magical as it was quiet before.
@@ -730,7 +730,7 @@ The whole garden is **provisional**: where the rides stand may still change. The
 | `balls-wade` | wades through them (provisional) | 0.6 | 4 | S | the ball bath |
 | `maypole` | six ribbons are braided round a pole, small feet in grass, loops (provisional) | 2 | 1 | S | the maypole |
 
-### The theatre in the jungle
+### The theatre in the town hall
 
 Being built. The animals of the street play the girls' own adventure, very seriously and very badly. Everything sounds like cardboard and string.
 

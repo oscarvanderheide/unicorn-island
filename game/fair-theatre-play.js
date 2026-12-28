@@ -2,7 +2,7 @@
 // care and very badly. Who plays whom is always the same: the hippo is the unicorn (a carrot tied on for a horn), the kangaroo the younger
 // sister and the zebra the older one (paper wigs), the giraffe is mama, the elephant is sea, wind and whatever has to be pulled.
 // How everything stands is worked out from the scene and its time, every frame (`pose(n, t)`), so a scene can be shown at any moment.
-// The stage it is played on, its curtain and when a tap brings what: fair-theatre.js. All of it on one sheet, without the game:
+// The stage it is played on, its curtain and when a tap brings what: set-schouwburg.js. All of it on one sheet, without the game:
 // node cdp.mjs tests/t-fair-theatre-sheet.mjs
 import { THREE, card, paper, whiteEdge, circlePts, lazyTex, paperBump, PAPER, rng } from './kit.js';
 import { cutout, piece, ink, line, E, S as SM, C, P, U } from './cut.js';
@@ -789,7 +789,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         // down it falls, over the edge, and from step to step
         const p = Math.min(1, k / 2.1);
         horn.position.set(0.2 + 0.5 * p, k < 0.45 ? 1.15 * (1 - (k / 0.45) ** 2) + 0.05 : p < 0.55 ? 0.05 : 0.05 - 0.68 * ramp(p, 0.55, 1) + 0.06 * Math.abs(Math.sin(p * 21)), 0.5 + 1.75 * ramp(p, 0.12, 1));
-        // (it ends lying on its side: fair-theatre.js has it from there)
+        // (it ends lying on its side: set-schouwburg.js has it from there)
         horn.rotation.z = 1.4 + (Math.PI * 4.5 - 1.4) * p;
       }
       // the lion wakes up, and claps when all is over

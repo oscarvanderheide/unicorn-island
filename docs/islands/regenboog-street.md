@@ -71,7 +71,7 @@ soft. They bend round whoever stands in the way. If she walks along (beside one 
 them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the step `ribbon`, not in a film.
 
 **Lent out:** `fair.parts.square.lend(true)` takes the six guests and the panda with the cart off the street (not drawn, nothing to tap, whatever they did is over, no parade or
-popcorn round begins), `lend(false)` puts them back at their own places. For the little theatre in the jungle. Not saved; white paper or another step of the story ends it by
+popcorn round begins), `lend(false)` puts them back at their own places. Nothing asks for it now. Not saved; white paper or another step of the story ends it by
 itself. Sloth, mole and lamps go on.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and

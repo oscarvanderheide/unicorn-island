@@ -6,9 +6,9 @@
 //   a tap      on clock or balcony, in colour: the moustache spins, a bell, the two little doors fly open, and paper figures of the street's own
 //              guests march from one to the other behind the rail. Each time something else goes a little wrong (GOES)
 //   the door   a knock: the letter flap opens, two eyes, and shut again
+//   the theatre once the party is over the door opens for good: a red curtain and lamps round it, a red carpet down the steps. In there is the theatre
+//              (set-schouwburg.js), and nobody looks through the flap any more
 //   the steps  a note each
-//   the theatre after the surprise the house grows and its front folds aside, two leaves each way: behind it is the stage (fair-theatre.js), under
-//              balcony and clock. From then on there is no door to knock at, but a curtain (`fair.parts.hall.open(k)`)
 // Nothing is saved, and it never strikes by itself. `hallSteps(S)`: the floors of the steps, asked for before the ground's.
 import { THREE, card, circlePts, paper, whiteEdge } from './kit.js';
 import { partCard } from './cardfield.js';
@@ -39,11 +39,7 @@ const TAU = Math.PI * 2,
   // the balcony's floor over the foot, and the line behind the rail they march along, from door to door
   BALCONY = 2.7,
   LINE = 0.36,
-  DOOR = 2.1,
-  // how much it grows for the stage, and where its front has its two folds: at the outer pillars, and between door and window
-  GROWS = 1,
-  SIDE = 2.59,
-  FOLD = 1.295;
+  DOOR = 2.1;
 const [HX, HZ] = SPOTS.hall;
 const box = (x0, y0, x1, y1) => [
     [x0, y0],
@@ -132,10 +128,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
       put(b, box(-0.025, 0, 0.025, h), CREAM, 0.135, 0.75, x, 0.03);
       put(b, box(-w, 0.42, w, 0.47), CREAM, 0.135, 0.75, x, 0.03);
     }
-    upstairs(b);
-  }
-  /** balcony, little houses and all that stands on the ground floor's top */
-  function upstairs(b) {
+    // the balcony
     const up = sub(b, 0, BALCONY - 0.2, 0);
     put(up, box(-3.15, 0, 3.15, 0.2), CREAM, 0.3, 0, 0, 0.72);
     for (let i = 0; i < 19; i++) put(up, box(-0.04, 0, 0.04, 0.4), CREAM, 0.62, 0.2, -2.97 + i * 0.33, 0.05);
@@ -153,9 +146,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
   }
   // the tower, a bit crooked, and the clock's plate
   const TILT = 0.03,
-    FACE = [0, 2.12, 0.1];
-  function clockTower(airy) {
-    const tower = sub(airy, 0, FOOT + 2.4, -0.25, TILT);
+    tower = sub(airy, 0, FOOT + 2.4, -0.25, TILT);
   body(tower, 2.3, 3.3, 1.5, WALL);
   put(tower, box(-1.15, 0, 1.15, 3.3), WALL, 0.02, 0, 0, 0.05);
   const HAT = [[-1.5, 0], [1.5, 0], [0.16, 1.6], [-0.16, 1.6]];
@@ -164,15 +155,14 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
   for (let i = 0; i < 9; i++) put(tower, circlePts(0.18, i + 3, 12), CREAM, 0.2, 3.3, -1.4 + i * 0.35, 0.05);
   put(tower, box(-0.03, 0, 0.03, 0.55), PLUM, -0.1, 4.85, 0, 0.04);
   put(tower, circlePts(0.16, 5, 16), GOLD, -0.08, 5.45, 0, 0.06);
-  const plate = sub(tower, ...FACE);
+  const FACE = [0, 2.12, 0.1],
+    plate = sub(tower, ...FACE);
   put(plate, circlePts(1.02, 41, 44), GOLD, 0, 0, 0, 0.08);
   put(plate, circlePts(0.88, 42, 44), '#fff6e2', 0.06, 0, 0, 0.05);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
     put(plate, circlePts(i % 3 ? 0.04 : 0.07, i + 2, 9), i % 3 ? PLUM : ROSE, 0.1, Math.sin(a) * 0.76, Math.cos(a) * 0.76, 0.03);
   }
-  }
-  clockTower(airy);
   // tubs of flowers beside the steps
   const T = 1 / K;
   for (const [x, c] of [[-2.4, ROSE], [2.4, GOLD]]) {
@@ -181,78 +171,9 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
     tub(g, 0, 0, c);
   }
 
-  /* ---------------- the same house as a theatre: in colour only. `grown` goes up out of the ground, the front's four leaves fold ---------------- */
-  const wide = new THREE.Group(),
-    grown = new THREE.Group(),
-    folds = [];
-  wide.userData.live = wide.userData.walkIn = grown.userData.live = true;
-  wide.visible = false;
-  {
-    const still = sub(wide, 0, 0, 0);
-    still.userData.live = true;
-    for (let i = 0; i < STEPS; i++) {
-      const w = (BROAD - i * LESS) / 2,
-        d = (STEPS - i) * DEEP + LAND + 0.1,
-        c = i % 2 ? CREAM : '#f7dcc4';
-      put(still, box(-w, 0, w, UP), c, d / 2 - 0.1, i * UP, 0, d, null, paper(c));
-    }
-    for (const [x, c] of [[-2.75, ROSE], [2.75, GOLD]]) {
-      const g = [0, 1].map(() => sub(still, x / K, 0, 2.05 / K));
-      for (const q of g) q.scale.setScalar(1.1 / K);
-      tub(g, 0, 0, c);
-    }
-    wide.add(grown);
-    const TOP = FOOT + 2.5 + GROWS,
-      DEEPER = 2.5,
-      NIGHT = '#4a3550';
-    for (const s of [-1, 1]) {
-      const x = s * (SIDE + 0.205);
-      put(grown, box(-0.205, 0, 0.205, TOP), WALL, -DEEPER / 2, 0, x, DEEPER, null, paper(WALL));
-      put(grown, box(-0.16, 0, 0.16, TOP - 0.1), CREAM, 0.18, 0, s * 2.75, 0.2);
-      put(grown, box(-0.24, 0, 0.24, 0.18), CREAM, 0.22, FOOT, s * 2.75, 0.26);
-      put(grown, box(-0.24, 0, 0.24, 0.18), CREAM, 0.22, TOP - 0.28, s * 2.75, 0.26);
-      const m = put(grown, box(-DEEPER / 2, 0, DEEPER / 2, TOP), NIGHT, -DEEPER / 2, 0, s * (SIDE - 0.02), 0.03);
-      m.rotation.y = Math.PI / 2;
-    }
-    put(grown, box(-3, 0, 3, TOP), NIGHT, -DEEPER, 0, 0, 0.05);
-    put(grown, box(-3, 0, 3, 0.06), NIGHT, -DEEPER / 2, TOP - 0.06, 0, DEEPER);
-    for (let i = 0; i < 15; i++) put(grown, circlePts(0.085, 4, 12), '', 0.69, FOOT - 0.02 + BALCONY + GROWS - 0.1, -2.94 + i * 0.42, 0.03, GLASS);
-    const above = sub(grown, 0, GROWS, 0);
-    upstairs(sub(above, 0, FOOT - 0.02, 0));
-    clockTower(above);
-    // the front: from the pillar inwards a leaf with the window, and on it a leaf with half the door
-    for (const s of [-1, 1]) {
-      const outer = sub(wide, s * SIDE, FOOT - 0.02, 0.05),
-        inner = sub(outer, s * (FOLD - SIDE), 0, 0);
-      outer.userData.live = inner.userData.live = true;
-      const leaf = (g, w) => {
-        put(g, box(Math.min(0, -s * w), 0, Math.max(0, -s * w), 2.5), WALL, 0, 0, 0, 0.05);
-        // (its upper end slides up behind it as the house grows)
-        const m = put(g, box(Math.min(0, -s * w), 0, Math.max(0, -s * w), GROWS), WALL, -0.04, 2.5, 0, 0.04);
-        m.userData.live = true;
-        return m;
-      };
-      const tops = [leaf(outer, SIDE - FOLD), leaf(inner, FOLD)],
-        x = s * (2 - SIDE),
-        tip = (m, up) => [[-0.35 - m, -m], [0.35 + m, -m], [0.35 + m, 0.756 + m * 0.5], [0, 1.05 + up], [-0.35 - m, 0.756 + m * 0.5]];
-      put(outer, tip(0.08, 0.2), CREAM, 0.05, 0.75, x, 0.05);
-      put(outer, tip(0, 0.06), '', 0.08, 0.75, x, 0.04, GLASS);
-      put(inner, box(-0.16, 0, 0.16, 2.4), CREAM, 0.1, 0, s * (1.1 - FOLD), 0.14);
-      const half = s < 0 ? [[-0.68, 0], [-0.03, 0], [-0.03, 1.92], ...arc(0, 1.25, 0.68, Math.PI * 0.52, Math.PI)] : [[0.03, 0], [0.68, 0], ...arc(0, 1.25, 0.68, 0, Math.PI * 0.48), [0.03, 1.92]];
-      put(inner, half, BLUE, 0.06, 0, -s * FOLD, 0.05);
-      put(inner, circlePts(0.07, 3, 10), GOLD, 0.1, 0.62, s * (0.14 - FOLD), 0.04);
-      folds.push({ s, outer, inner, tops });
-    }
-    // (no shadow of the house over its own stage)
-    grown.traverse(o => (o.castShadow = false));
-  }
-
   /* ---------------- what moves: one of each, in colour or blank ---------------- */
   const moves = new THREE.Group(),
-    // (what goes up with the house as it grows)
-    aloft = new THREE.Group(),
     dyed = [];
-  moves.add(aloft);
   moves.userData.live = moves.userData.walkIn = true;
   /** `pale`: its colour while the fair is white */
   const part = (g, pts, col, z, y = 0, x = 0, t = 0.04, pale = BLANK, mat = null) => {
@@ -262,7 +183,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
     dyed.push([m, [mat || paper(col), whiteEdge], [paper(pale), pale === BLANK ? whiteEdge : paper(pale)]]);
     return m;
   };
-  const tilted = sub(aloft, 0, FOOT + 2.4, -0.25, TILT),
+  const tilted = sub(moves, 0, FOOT + 2.4, -0.25, TILT),
     face = sub(tilted, ...FACE);
   const eyes = [-1, 1].map(s => {
     const g = sub(face, s * 0.28, 0.27, 0.1);
@@ -291,7 +212,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
   part(face, arc(0, -0.34, 0.2, Math.PI * 1.1, Math.PI * 1.9, 10).concat(arc(0, -0.29, 0.2, Math.PI * 1.9, Math.PI * 1.1, 10)), PLUM, 0.09, 0, 0, 0.02, DARK);
   // the little doors: a leaf each, its hinge on the outer side
   const leaves = [-1, 1].map(s => {
-    const g = sub(aloft, s * (DOOR + 0.4), FOOT - 0.02 + BALCONY - (s > 0 ? 0.06 : 0), 0.09),
+    const g = sub(moves, s * (DOOR + 0.4), FOOT - 0.02 + BALCONY - (s > 0 ? 0.06 : 0), 0.09),
       pts = arch(0.38, 0.68).map(([x, y]) => [x - s * 0.4, y]);
     part(g, pts, BLUE, 0, 0, 0, 0.03);
     part(g, circlePts(0.05, 3, 9), GOLD, 0.03, 0.42, -s * 0.66, 0.02);
@@ -310,12 +231,68 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
     part(peeper, circlePts(0.075, 5, 14), '#ffffff', 0, 0, x, 0.01);
     part(peeper, circlePts(0.035, 6, 10), PLUM, 0.01, 0, x, 0.01);
   }
+  /* the door as the theatre's: its two leaves stand open, behind them light and a curtain; lamps; the carpet, which rolls out */
+  const porch = new THREE.Group(),
+    halves = [],
+    carpet = [];
+  moves.add(porch);
+  {
+    const b = sub(porch, 0, FOOT - 0.02, 0);
+    put(b, arch(0.72, 1.25), '', 0.11, 0, 0, 0.04, lit('#ffd98a', '#ffb552', 0.75));
+    for (const s of [-1, 1]) {
+      const drape = [[s * 0.72, 0], [s * 0.4, 0], [s * 0.56, 0.62], [s * 0.3, 1.25], [0, 1.96], [s * 0.42, 1.84], [s * 0.66, 1.55], [s * 0.72, 1.25]];
+      put(b, s < 0 ? drape : drape.reverse(), s < 0 ? '#cc4f55' : '#bb434b', 0.16, 0, 0, 0.04);
+      put(b, circlePts(0.075, 4, 12), GOLD, 0.2, 0.62, s * 0.6, 0.03);
+      const g = sub(b, s * 0.74, 0, 0.17),
+        half = [[0, 0], [0.66, 0], [0.66, 1.92], ...arc(0.66, 1.25, 0.66, Math.PI * 0.52, Math.PI)].map(([x, y]) => [-s * x, y]);
+      put(g, s < 0 ? half : half.reverse(), BLUE, 0, 0, 0, 0.05);
+      put(g, circlePts(0.07, 3, 10), GOLD, 0.04, 0.62, -s * 0.54, 0.03);
+      halves.push({ g, s });
+    }
+    const lamp = lit('#ffdf86', '#ffb94a', 0.7);
+    for (let i = 0; i < 11; i++) {
+      const a = (Math.PI * i) / 10;
+      put(b, circlePts(0.075, 4, 12), '', 0.12, 1.25 + Math.sin(a) * 0.96, Math.cos(a) * 0.96, 0.05, lamp);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) put(b, circlePts(0.075, 4, 12), '', 0.12, 0.2 + i * 0.38, s * 0.96, 0.05, lamp);
+    for (let i = 0; i < 15; i++) put(b, circlePts(0.08, 4, 12), '', 0.68, BALCONY - 0.1, -2.94 + i * 0.42, 0.03, lamp);
+    // the carpet: a piece on every step, from the door down, and the last one over the paving
+    for (let i = STEPS - 1; i >= 0; i--) {
+      const d = (STEPS - i) * DEEP + LAND + 0.03;
+      carpet.push(put(porch, box(-0.62, 0, 0.62, UP + 0.012), '#cc4f55', d / 2, i * UP, 0, d, null, paper('#a8383f')));
+    }
+    const g = sub(porch, 0, 0, STEPS * DEEP + LAND);
+    put(g, box(-0.62, 0, 0.62, 0.075), '#cc4f55', 1.0, 0, 0, 2.0, null, paper('#a8383f'));
+    carpet.push(g);
+  }
+  let shows2 = null,
+    waits = 0;
+  /** how far the theatre's door is open, 0 to 1: a while after they are together again, or at once when she is not there to see it */
+  const showtime = (dt, here) => {
+    const is = fair.past('ribbon') && !fair.white();
+    if (!is) shows2 = waits = 0;
+    else if (shows2 === null || !here || girl.x < S.at([-9.6, 0])[0]) shows2 = 1;
+    else if (shows2 < 1 && !S.playing() && (waits += dt) > 5) {
+      if (!shows2) {
+        sfx.creak?.();
+        sfx.chime();
+      }
+      shows2 = Math.min(1, shows2 + dt / 2.6);
+    }
+    door.visible = !shows2;
+    porch.visible = !!shows2;
+    const wide = soft(clamp(shows2 / 0.45, 0, 1)),
+      roll = clamp((shows2 - 0.35) / 0.65, 0, 1) * carpet.length;
+    for (const { g, s } of halves) g.rotation.y = s * 1.95 * wide;
+    carpet.forEach((m, i) => (m.visible = roll > i));
+    carpet.at(-1).scale.z = Math.max(0.01, clamp(roll - carpet.length + 1, 0, 1));
+  };
   const flap = sub(slot, 0, 0.1, 0.05);
   part(flap, box(-0.36, -0.22, 0.36, 0), GOLD, 0, 0, 0, 0.03);
   peeper.visible = false;
 
   const bare = bareTwin(hall),
-    all = [hall, bare, moves, wide];
+    all = [hall, bare, moves];
   for (const g of all) {
     g.position.set(HX, 0, HZ);
     g.scale.setScalar(K);
@@ -323,7 +300,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
 
   /* ---------------- the paper figures ---------------- */
   const row = MARCH.map(([name, high, ...frames]) => {
-    const g = sub(aloft, 0, FOOT - 0.02 + BALCONY, LINE),
+    const g = sub(moves, 0, FOOT - 0.02 + BALCONY, LINE),
       spec = FOLK[name],
       two = frames.map(n => {
         const m = partCard({ ...spec, draw: q => spec.draw(q, n) }, high);
@@ -344,7 +321,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
       return m;
     };
   const plateAt = find(face, 2.1, 2.1, 0, 0, 0.3),
-    balcony = find(aloft, 5.9, 1.5, 0, FOOT + BALCONY + 0.55, 0.7);
+    balcony = find(moves, 5.9, 1.5, 0, FOOT + BALCONY + 0.55, 0.7);
 
   /* ---------------- how it goes ---------------- */
   const [wx, wz] = S.at([HX, HZ]),
@@ -404,6 +381,13 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
     }
     start(GOES[taps++ % GOES.length]);
   };
+  const goIn = () => {
+    if (S.playing()) return;
+    S.walkThen(...S.at([HX, HZ + 0.6]), () => S.through('schouwburg'), 0.5);
+  };
+  // (in: up the steps and on, or a tap on door, curtain or carpet)
+  S.door('schouwburg', [HX - 0.7, HZ - 0.1, HX + 0.7, HZ + 0.42], [HX, HZ + 0.62], [0, -1], false, null, null, () => shows2 === 1).byTap = 0.6;
+  S.tap(porch, goIn, 'schouwburgdeur');
   const tapDoor = () => {
     const [x, z] = S.at([HX, HZ + 0.55]);
     S.walkThen(
@@ -421,30 +405,6 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
   S.tap(plateAt, tapClock, 'stadhuisklok');
   S.tap(balcony, tapClock);
   S.tap(door, tapDoor, 'stadhuisdeur');
-
-  /* the house as a theatre: 0 as it always was, 1 grown and open (fair-theatre.js says how far, every frame) */
-  let opened = 0;
-  fair.parts.hall = {
-    open(k) {
-      opened = k;
-      const up = soft(clamp(k / 0.5, 0, 1)),
-        out = soft(clamp((k - 0.5) / 0.5, 0, 1));
-      wide.visible = k > 0;
-      door.visible = !k;
-      aloft.position.y = GROWS * up;
-      grown.position.y = GROWS * (up - 1);
-      for (const { s, outer, inner, tops } of folds) {
-        outer.rotation.y = s * 1.75 * out;
-        inner.rotation.y = -s * 3.0 * out;
-        for (const m of tops) m.position.y = 2.5 + GROWS * (up - 1);
-      }
-    },
-    /** the bell: the moustache once round */
-    strike() {
-      spin = 0;
-      if (near()) sfx.tune('G5 C5 E5 G4:2', 'harp', 0.2);
-    }
-  };
 
   /** how far `q` has come along the balcony, west to east */
   const xOf = q => (q.dir > 0 ? -1 : 1) * (DOOR + IN - clamp(q.s, 0, LONG));
@@ -587,8 +547,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
           for (const q of row) q.g.visible = false;
         }
       }
-      // (fair.js says of each two which one shows; as a theatre it is neither)
-      if (opened) hall.visible = bare.visible = false;
+      showtime(dt, here);
       if (!here) return;
       clock += dt;
       /* the clock's face */
@@ -668,13 +627,18 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
         eyes: eyes.map(e => +e.open.toFixed(1)),
         row: row.filter(q => q.g.visible).map(q => [q.name, +q.g.position.x.toFixed(1)]),
         step: step0,
-        peeps: peeper.visible
+        peeps: peeper.visible,
+        theatre: shows2
       }),
+      /** the theatre's door shut again, to see it open */
+      again: () => {
+        shows2 = 0;
+        waits = 5;
+      },
       start,
       tap: tapClock
     },
-    groups: [hall, bare, moves, wide],
-    glue: [grown, ...folds.flatMap(q => [q.outer, q.inner])],
+    groups: [hall, bare, moves],
     spots: { stadhuisklok: [HX, (FOOT + 2.4 + FACE[1]) * K, HZ], stadhuisdeur: [HX, 1.4, HZ + 0.2] }
   };
 }

@@ -19,7 +19,6 @@ import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
 import { disguise } from './fair-disguise.js';
-import { theatre } from './fair-theatre.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
 import { workshop } from './fair-workshop.js';
@@ -188,7 +187,6 @@ export default {
       planks,
       ashore: ashore(S, fair, BEACH),
       jungle: jungle(S, fair),
-      theatre: theatre(S, fair),
       lion: lion(S, fair),
       doors: doors(S, fair),
       disguise: disguise(S, fair),
@@ -339,8 +337,6 @@ export default {
           // low, and looking up a little: the roofs and the town hall's clock in the picture
           name: 'plein',
           zone: [-9.75, 3, 3.75, 27.5],
-          // (before the open stage the picture is that one's: fair-theatre.js)
-          when: () => !fair.parts.theatre?.front(),
           pad: 0.1,
           ax: -3,
           az: 16.5,

@@ -1,5 +1,5 @@
 // The fair's garden after the surprise: the big wheel to ride in, the flamingos, the maypole, the alpacas; nobody on the pond.
-// ONLY=wheel,line,cupline (getting in and out as a strip of pictures: tmp-shots/line-wheel.jpg, line-cups.jpg),seat (taps on a seat),planks (a tap there while they ride),theatre (she goes there while the guests ride),birds,pole,leave (out of the dance with a tap),wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
+// ONLY=wheel,line,cupline (getting in and out as a strip of pictures: tmp-shots/line-wheel.jpg, line-cups.jpg),seat (taps on a seat),planks (a tap there while they ride),birds,pole,leave (out of the dance with a tap),wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
 const W = 750,
   H = 313;
 import { film } from './film.mjs';
@@ -199,24 +199,6 @@ export default async t => {
     await shot('planks');
     ok(await until(async () => !(await wheel()).riding, 16), 'a tap on the planks and they get out');
     console.log(`      after ${((Date.now() - t0) / 1000).toFixed(1)} s`, JSON.stringify((await wheel()).guests));
-  }
-  if (only.includes('theatre')) {
-    const wheel = () => toy('kermisrad');
-    await stand(-19.4, 13);
-    await tap(-19.4, 3.2, 7);
-    ok(
-      await until(async () => (await wheel()).guests.filter(g => g[1] === 'ride').length === 3, 60),
-      'three guests ride along'
-    );
-    const [x, , z] = (await toy('toneel')).at;
-    await t.ev(`__p.placeAt(${x}, ${z + 3.5})`);
-    await t.sleep(1500);
-    console.log(
-      '      at the theatre',
-      JSON.stringify([await toy('uitlenen'), (await wheel()).guests, (await toy('toneel')).lent])
-    );
-    ok((await toy('uitlenen')).lent && !(await wheel()).guests.length, 'the theatre has them, the wheel does not');
-    await shot('theatre');
   }
   if (only.includes('time')) {
     await stand(-19.4, 13);
