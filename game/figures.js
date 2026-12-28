@@ -514,6 +514,18 @@ const BABY_POSES = {
     ],
     tail: [50, 158, 0.1],
     head: [130, 112, 0.34, 'open']
+  },
+  // sitting, her head turned round to her own back: no wings there? (fair-cliff.js)
+  lookBack: {
+    body: [96, 143, -0.8],
+    legs: [
+      [76, 172, 112, 187],
+      [90, 168, 124, 183],
+      [118, 140, 130, 187],
+      [130, 136, 143, 183]
+    ],
+    tail: [52, 150, 0.5],
+    head: [122, 96, 0.16, 'wide', -1]
   }
 };
 const POSE_LIST = Object.values(BABY_POSES);
