@@ -7708,13 +7708,17 @@ canvas.addEventListener('pointerdown', e => {
   walk();
   hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), walk, from: [e.clientX, e.clientY] };
 });
-/** On a set that says `comes` (the village) a tap always brings her there: a thing that only answers where it stands (a
- *  pigeon, a lantern, a ladybird) has her walk up beside it as well. For a small child a tap is "go there", and one that
- *  moves nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first */
+/** On a set that says `comes` a tap always brings her there: a thing that only answers where it stands (a pigeon, a
+ *  lantern, a ladybird) has her walk up beside it as well. For a small child a tap is "go there", and one that moves
+ *  nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first.
+ *  `comes: 'level'`, where there are ledges, cliffs and water: only to what stands on ground about as high as hers */
 function comeUp(was, fig, x, z) {
   if (!set?.comes || target !== was || playing || through || dragging || flight.on) return;
   if ([girl, uni, zus].includes(fig) || Math.hypot(girl.x - x, girl.z - z) < 1.4) return;
-  target = goTo(...besideSpot(x, z, 0.8));
+  const to = besideSpot(x, z, 0.8),
+    h = heightAt(...to);
+  if (set.comes === 'level' && (h === null || Math.abs(h - (girl.y || 0)) > 0.4)) return;
+  target = goTo(...to);
 }
 let dragging = null;
 const drags = []; // the pieces of things that can be dragged (S.drag); each piece's userData.drag answers start / move / end
