@@ -212,6 +212,11 @@ export function station(S, fair) {
     parcel.add(lid);
   }
 
+  // (the back corner of the left side, where it meets the rails: nobody squeezes in between)
+  {
+    const [cx, cz] = atStation(LEFT - 0.05, NEAR);
+    S.solid({ x: cx, z: cz, r: 0.18 });
+  }
   // (nobody waits behind the fan, where she would not be seen)
   S.wall(-47.7, 11.4, 1.3, 1.1);
   const isUp = () => (S.heightAt(girl.x, girl.z) ?? 0) > DECK - 0.1 && Math.hypot(girl.x - px, girl.z - pz) < 5,
