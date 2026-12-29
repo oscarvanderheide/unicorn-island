@@ -57,7 +57,7 @@ export function map(g, W = 1700, H = 1440) {
   piece(g, '#8D6A48', C(X(36), Z(-17), X(36), Z(-26), 15, 11));
   piece(g, '#4F8F62', U(E(X(36), Z(-29), 74, 48), E(X(32.4), Z(-27), 44, 32), E(X(39.8), Z(-27), 44, 32)));
   line(g, '#F6F1E6', 17, spline([[X(37), Z(-27)], [X(39.2), Z(-23)], [X(38), Z(-19)], [X(41), Z(-16.8)], [X(44), Z(-17.6)]].map(p => p), 8));
-  fig('koning', X(36.4), Z(-24.6), { k: 0.95 });
+  fig('koningMuts', X(36.4), Z(-24.6), { k: 0.95 });
   fig('crownBasket', X(29), Z(-18.5), { k: 1 });
   // the knights on their snails
   fig('snail', X(-41), Z(16), { k: 1 }); fig('snail', X(-24.5), Z(16), { f: 1, flip: true, k: 1 });
@@ -90,10 +90,10 @@ export function map(g, W = 1700, H = 1440) {
   tag('1', 'Landing glade', '30 x 16 steps, the only clear spot', 0, 27.6);
   tag('2', 'Castle court', '45 x 19, 12 s walk from the glade', 0.5, -9.4);
   tag('3', 'The queen’s lake', '31 x 36, 16 s from the court', -36, -33.2);
-  tag('4', 'The snail tournament', '33 x 22, 16 s', -34, 24.6);
-  tag('5', 'The king in the tree', '30 x 25, 17 s', 31, -33.6);
-  tag('6', 'Mattress hill', '30 x 19, 16 s', 40, 7.8);
-  tag('7', 'The blanket garden', '34 x 16, 14 s from the glade', 31, 28.8);
+  tag('4', 'The snail tournament', '33 x 22, 17 s', -34, 24.6);
+  tag('5', 'The king in the tree', '28 x 24, 18 s', 31, -33.6);
+  tag('6', 'Mattress hill', '29 x 19, 17 s', 40, 7.8);
+  tag('7', 'The blanket garden', '31 x 15, 15 s from the glade', 31, 28.8);
   tag('8', 'The flat castle', 'she walks and bounces all over it', -11, -39.6);
   words(g, 'The new castle island, to scale (figures drawn larger). 104 x 71 steps, about twice the fair.', 30, 48, 30, { w: 700, halo: '#86C6CB' });
   words(g, 'Clouds of mist cover all of it but 1 and the tips of the towers, until the wind machine has blown.', 30, 84, 23, { w: 500, halo: '#86C6CB' });

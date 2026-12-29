@@ -53,7 +53,7 @@ function blow(g) {
   // everything that was inside
   const p = set(g, 62);
   p('queenTub', 1022, 236, { rot: 0.24, k: 1.1 });
-  p('koning', 890, 226, { rot: -0.3, f: 1 });
+  p('koningMuts', 890, 226, { rot: -0.3, f: 1 });
   p('nar', 1150, 196, { rot: 0.5, f: 2 });
   p('crownBasket', 1300, 330, { rot: -0.2, k: 0.95 });
   p('ghost', 1408, 300, { f: 1, rot: 0.3 });
@@ -83,7 +83,7 @@ function flat(g) {
   piece(g, '#8D6A48', C(1296, 440, 1296, 300, 15, 11));
   piece(g, '#4F8F62', U(E(1296, 238, 78, 50), E(1240, 262, 48, 34), E(1352, 262, 48, 34)));
   line(g, '#F6F1E6', 14, curve([[1300, 292], [1326, 336], [1306, 384], [1340, 430], [1392, 424]]));
-  far('koning', 1298, 306, { k: 0.95 });
+  far('koningMuts', 1298, 306, { k: 0.95 });
   // the castle: a carpet with creases, its tower out over the sea
   const c = cutout(760, 900, castleDraw(), grain, 2, 7), sh = document.createElement('canvas');
   sh.width = c.width; sh.height = c.height;
@@ -149,4 +149,5 @@ function rise(g) {
   n('baby', 120, 706); n('snail', 700, 708, { k: 0.8 }); n('hen', 330, 706); n('hen', 400, 700, { flip: true }); n('moneypig', 1320, 706);
   frame(g, '3', 'Everybody jumps', 'Whoever she helped in the gardens comes to jump with her. With all of them together the castle fills and stands up in one go.');
 }
+export { sea, cloud, gust, frame, lawn, tuft };
 export const SKETCHES = { blow, flat, rise };

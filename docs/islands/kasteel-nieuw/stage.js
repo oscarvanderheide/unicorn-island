@@ -136,7 +136,10 @@ export function banner(g, W, y, n, t, sub) {
   g.fill();
   words(g, n, 44, y + 47, 27, { a: 'center', b: 'middle', c: '#fff', w: 700 });
   words(g, t, 88, y + 41, 31, { w: 700 });
-  words(g, sub, 88, y + 74, 22, { c: '#8A6C4A', w: 500 });
+  let px = 22;
+  g.font = `500 ${px}px ${FONT}`;
+  while (g.measureText(sub).width > W - 112) g.font = `500 ${(px -= 0.5)}px ${FONT}`;
+  words(g, sub, 88, y + 74, px, { c: '#8A6C4A', w: 500 });
 }
 
 /* ---------------- the castle ---------------- */
