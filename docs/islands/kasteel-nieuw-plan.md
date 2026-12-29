@@ -6,7 +6,7 @@ The last island before the dream begins again. This is a plan: nothing of it is 
 
 | Step | State |
 | --- | --- |
-| 1. Landing to meeting the princess | second round in Act 1: no flying through the mist, one open side; blue gown and rabbit slippers; the cushion is a proposal |
+| 1. Landing to meeting the princess | second round in Act 1: no flying through the mist, one open side; blue gown and rabbit slippers. The giant cushion is out: too childish. What blows the mist away is open again |
 | 2. The wind machine, the mist off, the castle over | not looked at yet |
 | 3. The flat castle to the king | the king's beard leads to his tree (Act 2) |
 | 4. The gardens | the queen in her tub, the lake monster and the king in the tree stay; the snail race stays as an idea, how it is played has to be thought out again |
