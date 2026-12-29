@@ -11,6 +11,7 @@ something funny up their sleeve, and nothing has to be done today. It is cosy bu
 - **She must see from her front door** that it is a nice place to walk into: houses in a loose cluster at angles, never a
   straight row of backs; nothing tall between the camera and her door.
 - The view at her door is close and stays put. A few steps to the right it opens with her own steps (`opens` on the shot `thuis`), so the stair down to the square shows long before she is there. It never sets off by itself.
+- The playground does the same: from the pond's lawn the picture opens with her steps up the stones (`speeltuin-in`), so the whole playground is in view, and can be tapped, before she is on the sand.
 
 A ball at rest stays silent. Nearby bounces, doors and window activity are audible. Bubbles pop aloud on contact or a tap and expire quietly on their own.
 

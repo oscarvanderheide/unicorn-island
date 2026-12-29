@@ -1074,7 +1074,9 @@ export default {
       S.routes(nodes, edges);
     }
     // the playground's sand, on the park's grown west shoulder: about 14 by 8 steps of it
-    const PLAY = [-25.6, -8.6];
+    const PLAY = [-25.6, -8.6],
+      // (how the whole playground looks from its entrance, for the shots below)
+      PLAYVIEW = { ax: PLAY[0], az: PLAY[1] + 0.4, fx: 0.2, fz: 0.4, span: 15.5, rise: 0.37, yaw: 0.12 };
     lay(blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05), sandP);
     // (and a lobe of it out to the west, under the whole seesaw: Oscar, 2026-12-21, "seesaw not fully in the sand")
     lay(blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05), sandP);
@@ -2541,8 +2543,22 @@ export default {
           fz: 0.4,
           span: 13,
           rise: 0.37,
-          yaw: 0.12
+          yaw: 0.12,
+          ease: 1.4,
+          // (at its entrance all of it is in the picture; it comes closer as she goes in)
+          opens: { from: -23.4, to: -20.9, ...PLAYVIEW }
         }, // the playground, from its entrance at a child's height
+        // the lawn before it: the picture opens with her steps up the stones, so that all of the playground shows, and can be tapped, well before the sand
+        {
+          name: 'speeltuin-in',
+          zone: [-26.5, -6.5, -14.2, 0.3],
+          ax: PLAYVIEW.ax,
+          az: PLAYVIEW.az,
+          // (quick enough to keep her in the picture when she runs off to the right)
+          glide: 2.8,
+          ease: 0.6,
+          opens: { near: [-21, -4.6], from: 6.8, to: 1.6, ...PLAYVIEW }
+        },
         // the long bridge to the islet: the camera stays with her the whole way over; the hut's own view begins at the
         // landing (it began halfway over, and swung ahead of her: Oscar, 2026-12-22)
         // (ax, az: the hut's anchor, which does nothing while fx and fz are 1. With the anchor already there, only fx eases

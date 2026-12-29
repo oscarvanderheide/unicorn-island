@@ -563,7 +563,8 @@ function shotAhead(dt) {
   if (h === null || Math.abs(h - (girl.y || 0)) > 1.3) return herGo.at ? shot : now;
   const next = shotFor(...at);
   if (next === shot && !herGo.at) return now === shot || turns(now) ? now : shot;
-  if (turns(next) || turns(now)) {
+  // (a picture that opens with her steps closes with them too: left early for the open lawn, it jumped)
+  if (turns(next) || turns(now) || (now.opens?.near && !next.zone)) {
     herGo.at = null;
     return now;
   }
@@ -582,10 +583,12 @@ let stickYaw = null,
   stickShot = null;
 /* `opens` { from, to, ...how the shot looks there }: the picture changes with her own steps, from the shot itself where she is at
    x = `from` to that other look at x = `to`. Nothing sets off by itself: she stops, it stops (the garden, up to the stair) */
-function opened(q, x) {
+function opened(q, x, z) {
   const o = q.opens;
   if (!o) return q;
-  const u = ease01((x - o.from) / (o.to - o.from));
+  // (`near` [x, z]: `from` and `to` are how far she still is from that spot, whichever way she comes)
+  const at = o.near ? Math.hypot(x - o.near[0], z - o.near[1]) : x,
+    u = ease01((at - o.from) / (o.to - o.from));
   if (!u) return q;
   const r = { ...q };
   for (const n of SHOT_KEYS) if (n in o) r[n] = lerp(q[n], o[n], u);
@@ -1985,7 +1988,14 @@ function buildSet(def) {
     ax: (q.ax ?? SHOT_DEF.ax) + ox,
     az: (q.az ?? SHOT_DEF.az) + oz,
     ...(q.opens
-      ? { opens: { ...q.opens, from: q.opens.from + ox, to: q.opens.to + ox, ax: q.opens.ax + ox, az: q.opens.az + oz } }
+      ? { opens: {
+            ...q.opens,
+            ...(q.opens.near
+              ? { near: [q.opens.near[0] + ox, q.opens.near[1] + oz] }
+              : { from: q.opens.from + ox, to: q.opens.to + ox }),
+            ax: q.opens.ax + ox,
+            az: q.opens.az + oz
+          } }
       : {}),
     ...(q.zone ? { zone: [q.zone[0] + ox, q.zone[1] + oz, q.zone[2] + ox, q.zone[3] + oz] } : {})
   }));
@@ -10594,7 +10604,7 @@ function frame(now) {
             yaw: 0
           }
         : null;
-    const here = opened(shot, girl.x),
+    const here = opened(shot, girl.x, girl.z),
       base = lens ? { ...here, ...lens } : here;
     lens = null;
     if (reveal && ((playing && playing.shot) || flight.on)) reveal = null;
