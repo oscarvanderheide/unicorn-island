@@ -8484,6 +8484,7 @@ function restoreSave(sv) {
   delete gear.sawLeap;
   delete gear.cakes;
   delete gear.paper;
+  delete gear.been;
   delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});

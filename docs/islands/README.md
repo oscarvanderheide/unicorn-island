@@ -29,6 +29,11 @@ played are they not there). It comes to the beach as soon as it has its oar, to 
 once she has been on the fair, so it never turns up before the story has given it. A jetty's planks need a floor that comes
 before any floor that says "no ground here" (a stream, the sea beside the farm), or she cannot walk out to the boat.
 
+**The sea map in the boat** (`seamap.js`): once the star is hers, while she sails, a map in the bottom left corner. It must be hardly there: no frame, no
+colours, no marks, only pale shapes in a thin mist on the sea itself (`FAINT` makes it fainter still, 0 takes it away). Mist lies over everything but the
+islands she has stood on; the five of the story are always clear, the others once she has been there (`gear.been`). It never shows where to go: an island she
+has not been to is not drawn at all. A tiny boat is where she is. It is gone in films and when the camera shows something.
+
 **What floats in the sea** (`afloat.js`): the boat never goes through anything, and nothing stops it dead: she is led round it, and glides along its
 side. Whatever is put in the water where the boat can come (a boat, a whale, a sandbank, a buoy) adds itself to `S.shared.afloat`. What moves by
 itself waits while she is close. Nothing goes round before a jetty: there the boat comes in by itself.
