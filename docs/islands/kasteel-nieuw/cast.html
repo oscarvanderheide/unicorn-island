@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>The new castle island: who lives there</title>
+<style>body{margin:0;background:#d9c7a7;font:600 15px "Avenir Next",sans-serif;color:#5a4636}#s{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 26px;padding:24px}figure{margin:0;text-align:center}canvas{filter:drop-shadow(1px 4px 4px rgba(60,40,30,.35))}</style><div id="s"></div>
+<script type="module">
+import { CAST } from './cast.js';
+import { cutout, paperCanvas, FIGS } from '../../../game/figures.js';
+const gr = paperCanvas(256, 7, 400), K = 125, s = document.getElementById('s');
+const add = (n, D, f) => { const c = cutout(D.w, D.h, g => D.draw(g, f), gr); c.style.height = K * D.size + 'px'; const b = document.createElement('figure'); b.append(c, document.createElement('br'), n + ' ' + f); s.append(b); };
+add('anna', FIGS.anna, 0); add('fenna', FIGS.fenna, 0);
+for (const [n, D] of Object.entries(CAST)) for (let f = 0; f < D.frames; f++) add(n, D, f);
+</script>
