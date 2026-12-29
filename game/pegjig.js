@@ -5,7 +5,7 @@
 //                            dance: every stamp rocks the ship, faster and faster (a tap: faster at once). All three legs up,
 //                            and one great stamp: his goes right through the deck, and comes out of the hull under the old patch
 //   the leg waggles          she pushes it back in (a tap, or by herself after a while), and he shoots up out of his deck like a cork
-// The stick or the arrow keys let her go at any time. No zoom: all of it is in the ship's ordinary picture.
+// A tap on the sand well away from the ship, the stick or the arrow keys let her go at any time. No zoom: all of it is in the ship's ordinary picture.
 import { THREE, PAPER } from './kit.js';
 import { C, E, P, piece, ink, cutout } from './cut.js';
 import { come, run, home, mine } from './sister.js';
@@ -148,7 +148,9 @@ export function pegJig(S, f, rock, { deck, at: ship, boom, shake }) {
   };
   const film = {
     look: null,
-    touch() {
+    touch(far = 0, cx = 0, cy = 0) {
+      // (a finger on the sand well away from her and the ship: she goes there, and it is over)
+      if (far > 240 && cy > innerHeight * 0.5 && phase !== 'gather') return false;
       if (phase === 'dance') beat += 1.2;
       else if (phase === 'stuck' && t > 1.4) pushed = true;
       return true;

@@ -82,7 +82,7 @@ Later, when the witch has asked for it:
   leg when they come by. A tap on him: he peers at them through his telescope, knocks, she answers with her wooden leg, her sister with
   hers, and they dance, faster and faster (a tap: faster at once), the ship rocking. All three legs up, one great stamp, and his goes
   through the deck and out of the hull under the old yellow patch. A tap (or a while) and she pushes it back in, and he shoots up like a cork; his
-  cannon goes off. No zoom, no bars; the stick lets her go. The next tap is one of his other jokes, then the dance again. While he calls them
+  cannon goes off. No zoom, no bars; a tap on the sand well away from the ship lets her go. The next tap is one of his other jokes, then the dance again. While he calls them
   for the map, the map comes first. Test: `t-strand-pirates`.
 - On the jetty: fishing, the crab boy, the three mermaids. Captain Ko's ship with the wheel and the cannon.
 

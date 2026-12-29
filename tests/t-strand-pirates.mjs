@@ -52,6 +52,12 @@ export default async function (t) {
     ok(await until("__p.toy('kapitein').jig.phase", 5), 'a tap: the dance begins');
     if (E.AT === 'push') { await until("(j => j.phase === 'stuck' && j.t > 1.6)(__p.toy('kapitein').jig)", 40); await t.click(375, 200); }
     if (E.AT) await until(`__p.toy('kapitein').jig.phase === '${E.AT}'`, 30);
+    if (E.LEAVE) {
+      await t.sleep(1500); await t.click(120, 235); await t.sleep(400);
+      const j = await t.ev("[__p.toy('kapitein').jig.phase, __p.info().playing, __p.info().pose]"), a = await t.ev("__p.where('zus')"); await t.sleep(900);
+      ok(j[0] === null && !j[1] && !j[2], 'a tap on the sand far off ends it ' + JSON.stringify(j)); const b = await t.ev("__p.where('zus')");
+      return ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.5, 'and her sister runs off');
+    }
     if (E.PIC) { await t.sleep(+E.PIC); return t.shot(`tmp-shots/pirates-pic-${E.AT}.png`); }
     const reel = await film(t, { every: +(E.STEP || 0.7), n: +(E.N || 48), crop: JSON.parse(E.CROP || '[200,20,400,275]'), cols: +(E.COLS || 6), scale: +(E.SCALE || 0.75), info: "(j => (j.phase || '-') + ' ' + j.t.toFixed(1))(__p.toy('kapitein').jig)" });
     if (E.PUSH) { await until("(j => j.phase === 'stuck' && j.t > 2.5)(__p.toy('kapitein').jig)", 30); await t.click(375, 200); }

@@ -3318,6 +3318,7 @@ function kidFB(g, o, R, wear, eyes, back) {
           piece(g, on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin, C(...top, ...foot, legR));
           piece(g, back ? o.shoe2 : o.shoe, E(foot[0], foot[1] - 2, 8, 11));
         }
+        if (boy) shortLeg(g, top, foot, back);
         continue;
       }
       // (the wooden one is the same leg seen from the front and from behind)
