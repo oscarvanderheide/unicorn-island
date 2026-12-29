@@ -367,7 +367,7 @@ export default async function (t) {
       await t.ev(`__p.toyDo('achtbaan', 'skip', ${parts.launch - 8}, 16)`);
       await until(async () => (await toy('achtbaan')).ph === 'sea', 20);
       await start();
-      await until(async () => (await toy('steiger')).t > 3, 25);
+      await until(async () => (await toy('steiger')).t > 5, 25);
       await save('splash');
     },
     async jetty() {

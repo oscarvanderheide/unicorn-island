@@ -246,12 +246,24 @@ export function track(THREE, moor = [-62.74, 20]) {
     out.v = 0;
     return out;
   };
-  /** on the water, from where they fell in to the jetty. k: 0 to 1 */
-  const WLEN = Math.hypot(moor[0] - LAND[0], moor[1] - LAND[1]),
+  /** on the water, from where they fell in to the jetty, in one bend: off towards the land, along the shore, and round the end of the planks with its bow
+   *  out to sea, as it is to lie there. It always sails the way it points. k: 0 to 1, evenly along the way */
+  const WAY = [LAND, [LAND[0] + 3, LAND[1] + 3.1], [moor[0] + 3.1, moor[1] - 1.4], moor],
+    way = (k, i) => {
+      const u = 1 - k;
+      return u * u * u * WAY[0][i] + 3 * u * u * k * WAY[1][i] + 3 * u * k * k * WAY[2][i] + k * k * k * WAY[3][i];
+    },
+    LONGS = [0];
+  for (let i = 1; i <= 80; i++) LONGS.push(LONGS[i - 1] + Math.hypot(way(i / 80, 0) - way((i - 1) / 80, 0), way(i / 80, 1) - way((i - 1) / 80, 1)));
+  const WLEN = LONGS[80],
     float = (k, out) => {
-      const bow = Math.sin(k * Math.PI) * 0.9;
-      out.p.set(LAND[0] + (moor[0] - LAND[0]) * k - bow, WATER, LAND[1] + (moor[1] - LAND[1]) * k);
-      out.t.set(moor[0] - LAND[0] - Math.cos(k * Math.PI) * Math.PI * 0.9, 0, moor[1] - LAND[1]).normalize();
+      const l = clamp(k, 0, 1) * WLEN,
+        i = Math.max(1, LONGS.findIndex(q => q >= l)),
+        u = (i - 1 + (l - LONGS[i - 1]) / (LONGS[i] - LONGS[i - 1])) / 80,
+        a = Math.max(0, u - 0.01),
+        b = Math.min(1, u + 0.01);
+      out.p.set(way(u, 0), WATER, way(u, 1));
+      out.t.set(way(b, 0) - way(a, 0), 0, way(b, 1) - way(a, 1)).normalize();
       out.up.set(0, 1, 0);
       out.up0.set(0, 1, 0);
       out.side.crossVectors(out.t, out.up);
