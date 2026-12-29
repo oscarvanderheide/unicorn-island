@@ -1004,7 +1004,7 @@ export default {
     );
     // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
     // (turned a little clockwise: its pop hole looks a bit to the west, at the yard)
-    henHouse(S, 32.5, G(32.5, -15.0), -15.0, -0.26);
+    const theCoop = henHouse(S, 32.5, G(32.5, -15.0), -15.0, -0.26);
     // behind the buildings she would be out of sight, and there is nothing there: the farm's own fence runs from the
     // farmhouse to the shore, from the barn round the hens to the shed, and from the shed to the foot of the gorge's rock
     {
@@ -1101,9 +1101,9 @@ export default {
         S,
         YARDHEN,
         [
-          [32.3, -13.3],
-          [33.0, -13.1],
-          [31.8, -12.9]
+          [31.4, -12.8],
+          [33.3, -12.9],
+          [31.2, -13.4]
         ],
         'erfkip',
         () => S.sfx.cluck(),
@@ -2398,6 +2398,7 @@ export default {
         abed.step(e);
         moestuin.step(e);
         theBarn.step(e.dt);
+        theCoop.step(e.dt);
         mudSteps.step(e);
         fieldSprinkler.step(e);
         crow.step(e);
@@ -2467,6 +2468,7 @@ export default {
         veldsproeier: fieldSprinkler,
         modderstappen: mudSteps,
         boerenschuur: theBarn,
+        kippenhok: theCoop,
         vogelverschrikker: crow,
         soeppan: thePot,
         ...flies,

@@ -67,6 +67,10 @@ Bubble = what is in the thought bubble.
 - **The field:** six rows of holes and only a few vegetables standing in it. Every hole can be watered and grows a surprise. One pour of
   the can reaches three holes side by side, a full can gives six pours. Pulled, a hole comes back by itself. Nothing in it is decoration.
   Every point of a hole's drawing takes the height of the drawn soil under it (`soil` in `turnipfield.js`), and the plants stand on it too: nothing flat on a hill.
+- **The hen house** (`henhouse.js`, inside `set-kippenhok.js`): a tap, or walking up its steps, and she crawls in on hands and knees, sticks at
+  her middle, wriggles, pops through, two feet kicking. Inside: a low room of old boards with straw that flies up round her feet, three nests with coins
+  in them, a hen who gets up from one more, and three chicks on their perches who learn to fly: head first into the straw, then with a somersault, the
+  third time a round through the room and onto her head, where all three can sit on each other. She crawls out backwards.
 - **The field's sprinkler** stands on a bale in the big red barn, whose doors open on a tap (`barn` in `farmstead.js`, `sprinkler.js`). A tap takes it, a
   tap puts it down: in the field it stands in a furrow and everything within three steps comes up by and by, from the middle outwards; on grass it brings daisies. A tap on the
   barn puts it back.

@@ -21,12 +21,12 @@ const DOOR = {
     // the string over its peg, and the hatch: two boards with a heart sawn out
     piece(g, '#7A5A3E', C(110, 22, 110, 72, 4), 0.4);
     piece(g, '#E9B64F', E(110, 22, 11, 11), 0.5);
-    piece(g, '#B98A56', CUT([[62, 62], [158, 62], [158, 150], [62, 150]]), 0.8);
-    line(g, 'rgba(122,90,62,.45)', 3, [[62, 91], [158, 91]]);
-    line(g, 'rgba(122,90,62,.45)', 3, [[62, 121], [158, 121]]);
-    ink(g, '#5A4232', SM([[110, 98], [120, 88], [133, 99], [124, 116], [110, 129], [110, 129], [96, 116], [87, 99], [100, 88]]));
-    piece(g, '#FCF3E0', arch(84, 366));
-    ink(g, '#4A362B', arch(62, 360));
+    piece(g, '#B98A56', CUT([[62, 56], [158, 56], [158, 144], [62, 144]]), 0.8);
+    line(g, 'rgba(122,90,62,.45)', 3, [[62, 85], [158, 85]]);
+    line(g, 'rgba(122,90,62,.45)', 3, [[62, 115], [158, 115]]);
+    ink(g, '#5A4232', SM([[110, 92], [120, 82], [133, 93], [124, 110], [110, 123], [110, 123], [96, 110], [87, 93], [100, 82]]));
+    piece(g, '#FCF3E0', arch(92, 366));
+    ink(g, '#4A362B', arch(74, 360));
     // (a little light on the back wall, and the straw)
     ink(g, '#5E4636', U(E(110, 262, 44, 44), CUT([[66, 262], [154, 262], [154, 340], [66, 340]])));
     piece(g, '#D9A94E', U(...[52, 74, 98, 122, 146, 168].map((x, i) => E(x, 350, 17, i % 2 ? 18 : 13))), 0.4);
@@ -128,7 +128,7 @@ export function henHouse(S, x, y, z, turn = 0) {
   add(card([[0, 0], [L, -fallBy], [L, -fallBy - 0.2], [0, -0.2], [-L, -fallBy - 0.2], [-L, -fallBy]], 0.035, CREAM, edgeMat), 0, TOP + 0.19, OUT - 0.03);
 
   // the way in, and two steps up to it between their two cheeks
-  const door = partCard(DOOR, 0.98);
+  const door = partCard(DOOR, 1.06);
   door.position.set(0, 0.03, DEEP + 0.165);
   g.add(door);
   for (const [top, pz] of [[0.24, 0.76], [0.12, 1.0]]) box(0.6, 0.05, 0.25, '#c4935f', 0, top - LIFT - 0.025, pz);
@@ -142,5 +142,88 @@ export function henHouse(S, x, y, z, turn = 0) {
   const cock = partCard(COCK, 0.52);
   cock.position.set(0, TOP + 0.33, DEEP - 0.1);
   g.add(cock);
-  return g;
+
+  /* she crawls in: up the steps on her hands and knees, stuck at her middle, she wriggles, pop, two feet kick and are gone.
+     And out the same way, backwards. A tap on the house, or walking up the steps, does it */
+  const { girl, sfx } = S,
+    at = (u, v) => S.at([x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)]),
+    STAND = 1.5,
+    SILL = 0.8, // (as far as she gets: just before the door's card)
+    IN = { stuck: 1.1, pop: 2.2, gone: 2.9 },
+    straw = n => {
+      const [wx, wz] = at(0, SILL + 0.05);
+      S.confetti(wx, y + LIFT + 0.4, wz, ['#f0cf7c', '#d9a94e', '#fbe7ae'], n, undefined, 1.3);
+    },
+    film = { step() {}, look: at(0, 0.6) };
+  let way = 0, // 1 in, -1 out
+    t = 0,
+    armed = true;
+  /** where she is and how she looks, `s` seconds into going in */
+  const pose = s => {
+    const k = Math.min(1, Math.max(0, (s - 0.25) / (IN.stuck - 0.35))),
+      v = 1.2 + (SILL - 1.2) * k;
+    [girl.x, girl.z] = at(0, v);
+    // (one step, the next, and the sill)
+    girl.lift = k < 0.3 ? 0 : k < 0.6 ? 0.12 : k < 0.95 ? 0.24 : LIFT + 0.02;
+    girl.view = 'back';
+    girl.walking = false;
+    girl.poseName = s < IN.stuck ? 'kruip0' : s < IN.pop ? 'kruip' + (1 + (Math.floor((s - IN.stuck) / 0.17) % 2)) : 'kruip' + (3 + (Math.floor(s / 0.13) % 2));
+  };
+  const begin = w => {
+    way = w;
+    t = w > 0 ? 0 : IN.gone;
+    S.play(film);
+    pose(t);
+  };
+  const enter = () => S.playing() || S.walkThen(...at(0, STAND), () => !S.playing() && begin(1), 0.3);
+  const [sx, sz] = [Math.sin(turn), Math.cos(turn)],
+    mouth = [x + sx * STAND, z + sz * STAND];
+  // (its zone never takes her by itself: `ok`. The crawl does)
+  S.door('kippenhok', [mouth[0] - 0.05, mouth[1] - 0.05, mouth[0] + 0.05, mouth[1] + 0.05], mouth, [0, -1], false, () => begin(-1), null, () => false);
+  g.name = 'kippenhok';
+  S.tap(g, enter, 'kippenhok');
+  return {
+    g,
+    state: () => ({ way, t }),
+    step(dt) {
+      if (!way) {
+        const [mx, mz] = at(0, 1.3),
+          near = Math.hypot(girl.x - mx, girl.z - mz) < 0.3;
+        if (!near) armed = true;
+        else if (armed && girl.walking && girl.dirZ < -0.4 && !S.playing()) begin(1);
+        return;
+      }
+      armed = false;
+      const was = t;
+      // (out goes a little quicker)
+      t += way > 0 ? dt : -dt * 1.25;
+      const on = s => (was < s) !== (t < s);
+      if (on(IN.stuck)) sfx.squeeze();
+      if (on(IN.stuck + 0.5)) {
+        sfx.squeeze();
+        straw(5);
+      }
+      if (on(IN.pop)) {
+        sfx.pop();
+        straw(12);
+      }
+      if (way > 0 && t >= IN.gone) {
+        way = 0;
+        S.stopPlay();
+        S.through('kippenhok');
+        return;
+      }
+      if (way < 0 && t <= 0) {
+        way = 0;
+        S.stopPlay();
+        [girl.x, girl.z] = at(0, STAND);
+        girl.view = 'front';
+        girl.hopV = 1.6;
+        S.confetti(girl.x, (girl.y || 0) + 0.9, girl.z + 0.1, ['#f0cf7c', '#d9a94e', '#fbe7ae'], 14, undefined, 1.6);
+        sfx.giggle();
+        return;
+      }
+      pose(t);
+    }
+  };
 }

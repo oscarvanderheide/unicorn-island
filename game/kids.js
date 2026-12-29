@@ -4029,6 +4029,30 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     g.restore();
     return;
   }
+  // crawling away from us through a door much too small (henhouse.js): 'kruip0' on her hands and knees, 'kruip1' and '2' her head and
+  // arms are in already and the rest wriggles, 'kruip3' and '4' only two kicking feet still show
+  const crawls = /^kruip(\d)$/.exec(pose || '');
+  if (crawls && view === 'back') {
+    const n = +crawls[1],
+      o = fromBehind(dollOf(who, look)),
+      R = rig(o, 'back', 'sup', 8),
+      floor = o.foot + 2;
+    R.handL = [R.cx - 33, o.foot - 5];
+    R.handR = [R.cx + 33, o.foot - 5];
+    if (n > 2) R.soles = n === 3 ? [[-13, 0], [15, 20]] : [[-15, 20], [13, 0]];
+    g.save();
+    if (n) {
+      const lean = n === 1 ? 0.13 : n === 2 ? -0.13 : 0,
+        top = n > 2 ? o.hem - 9 : o.neck + 5;
+      g.transform(1, 0, lean, 1, -lean * floor, 0);
+      g.beginPath();
+      g.roundRect(R.cx - 60, top, 120, 200, 26);
+      g.clip();
+    }
+    kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null }, eyes, true);
+    g.restore();
+    return;
+  }
   // (on the paddle board: her near arm alone, on the card before hers)
   if (pose === 'suparm') {
     const o = dollOf(who, look);

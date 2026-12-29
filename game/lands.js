@@ -93,7 +93,8 @@ export const WORLDS = [
     'verkeer',
     'ziekenhuis',
     'mri',
-    'schouwburg'
+    'schouwburg',
+    'kippenhok'
   ]
 ];
 
@@ -789,3 +790,5 @@ ORIGIN.ziekenhuis = [-56, -44];
 ORIGIN.mri = [-200, 300];
 /** the fair's theatre: a room far beside the world (set-schouwburg.js), in through the town hall's door */
 ORIGIN.schouwburg = [-200, 390];
+/** inside the farm's hen house: a small room far beside the world (set-kippenhok.js), she crawls in through the hens' door */
+ORIGIN.kippenhok = [-200, 450];
