@@ -2512,8 +2512,11 @@ export default {
           tall: 7,
           rise: 0.21,
           ly: 0.5,
-          yaw: -0.3
-        }, // her garden: one settled view, nearly north, of the door, both beds and the first stretch of path; it barely moves while she plays on the lawn
+          yaw: -0.3,
+          ease: 1.4,
+          // (a few steps to the right of her door and the picture has opened: the whole path, and the stair down at its end)
+          opens: { from: -9.4, to: -6.8, ax: -6.8, az: -9.0, fx: 0.3, fz: 0.3, span: 13.5, rise: 0.54, ly: 0.25, yaw: 0, dof: 0.35 }
+        }, // her garden: at her door one settled view, nearly north, of the door, both beds and the first stretch of path; it opens as she walks towards the stair
         // the babies' pen: a settled view from a little higher, so that five foals behind each other are all seen, with her
         // at its fence (2026-12-23)
         {
@@ -2527,7 +2530,8 @@ export default {
           rise: 0.74,
           range: 1.8
         },
-        { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], span: 9, tall: 7, rise: 0.5 }, // the bend and the stair down: gliding with her, the treads and her feet in view
+        // (ax, az: the garden's, which do nothing while fx and fz are 1: with another anchor the picture ran ahead of her and came back)
+        { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], ax: -6.8, az: -9.0, span: 10, tall: 7, rise: 0.5, glide: 1.5, ease: 1.4 }, // the bend and the stair down: gliding with her, the treads and her feet in view
         {
           name: 'speeltuin',
           zone: [PLAY[0] - 7.4, PLAY[1] - 4.6, PLAY[0] + 6.6, PLAY[1] + 4.1],

@@ -580,8 +580,22 @@ const toFloor = (sx, sz, yw = camYaw) => [
 // and push again, and it follows the camera. Only for such a shot: everywhere else the stick follows the camera at once)
 let stickYaw = null,
   stickShot = null;
+/* `opens` { from, to, ...how the shot looks there }: the picture changes with her own steps, from the shot itself where she is at
+   x = `from` to that other look at x = `to`. Nothing sets off by itself: she stops, it stops (the garden, up to the stair) */
+function opened(q, x) {
+  const o = q.opens;
+  if (!o) return q;
+  const u = ease01((x - o.from) / (o.to - o.from));
+  if (!u) return q;
+  const r = { ...q };
+  for (const n of SHOT_KEYS) if (n in o) r[n] = lerp(q[n], o[n], u);
+  return r;
+}
 // (seconds since the camera set off on a soft glide, and the ramp that glide starts with)
 let softT = Infinity;
+// (`ease`: so many seconds in which the camera gets going into or out of that shot, instead of setting off at full speed. The shot may still be chosen ahead of her)
+let easeT = Infinity,
+  easeFor = 0;
 const ease01 = u => {
   const k = Math.max(0, Math.min(1, u));
   return k * k * (3 - 2 * k);
@@ -1970,6 +1984,9 @@ function buildSet(def) {
     ...q,
     ax: (q.ax ?? SHOT_DEF.ax) + ox,
     az: (q.az ?? SHOT_DEF.az) + oz,
+    ...(q.opens
+      ? { opens: { ...q.opens, from: q.opens.from + ox, to: q.opens.to + ox, ax: q.opens.ax + ox, az: q.opens.az + oz } }
+      : {}),
     ...(q.zone ? { zone: [q.zone[0] + ox, q.zone[1] + oz, q.zone[2] + ox, q.zone[3] + oz] } : {})
   }));
   root.traverse(o => {
@@ -10551,10 +10568,13 @@ function frame(now) {
     if (next !== shot) {
       // (into or out of a shot that turns far round, `soft`: the glide starts gently and takes its time)
       softT = next.soft || shot.soft ? 0 : Infinity;
+      easeFor = Math.max(next.ease || 0, shot.ease || 0);
+      easeT = 0;
       shot = next;
       shotChanges++;
     }
     softT += dt;
+    easeT += dt;
     const FLY = flight.intro
       ? firstShot(flight.intro.t, flight.alt)
       : flight.alt > 0.2
@@ -10574,7 +10594,8 @@ function frame(now) {
             yaw: 0
           }
         : null;
-    const base = lens ? { ...shot, ...lens } : shot;
+    const here = opened(shot, girl.x),
+      base = lens ? { ...here, ...lens } : here;
     lens = null;
     if (reveal && ((playing && playing.shot) || flight.on)) reveal = null;
     if (reveal && (reveal.t += dt) > REVEAL.hold + REVEAL.glide) reveal = null;
@@ -10601,7 +10622,7 @@ function frame(now) {
                       ? 3
                       : softT < 8 && !want.glide
                         ? 0.85 * ease01(softT / 2)
-                        : want.glide || 1.7)
+                        : (want.glide || 1.7) * (easeFor ? ease01(easeT / easeFor) : 1))
           );
     // (a toy's, a flight's or a look's own span is not held to the place's distance and lens)
     if (want !== base) {

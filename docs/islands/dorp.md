@@ -10,6 +10,7 @@ something funny up their sleeve, and nothing has to be done today. It is cosy bu
 - **Keep it so:** open from the start; the drawbridge to the forest is the one closed way. No riddles: an errand here is clear at a glance. Nothing big, dark or witchy; the fortune teller's islet may be a little mysterious, in soft evening light.
 - **She must see from her front door** that it is a nice place to walk into: houses in a loose cluster at angles, never a
   straight row of backs; nothing tall between the camera and her door.
+- The view at her door is close and stays put. A few steps to the right it opens with her own steps (`opens` on the shot `thuis`), so the stair down to the square shows long before she is there. It never sets off by itself.
 
 A ball at rest stays silent. Nearby bounces, doors and window activity are audible. Bubbles pop aloud on contact or a tap and expire quietly on their own.
 
