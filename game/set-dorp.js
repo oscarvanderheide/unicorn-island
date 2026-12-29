@@ -2517,7 +2517,7 @@ export default {
           yaw: -0.3,
           ease: 1.4,
           // (a few steps to the right of her door and the picture has opened: the whole path, and the stair down at its end)
-          opens: { from: -9.4, to: -6.8, ax: -6.8, az: -9.0, fx: 0.3, fz: 0.3, span: 13.5, rise: 0.54, ly: 0.25, yaw: 0, dof: 0.35 }
+          opens: { from: -9.4, to: -6.8, ax: -6.8, az: -9.0, fx: 0.3, fz: 0.3, span: 13.5, rise: 0.54, ly: 0.25, yaw: 0, dof: 0.35, ahead: 0.6 }
         }, // her garden: at her door one settled view, nearly north, of the door, both beds and the first stretch of path; it opens as she walks towards the stair
         // the babies' pen: a settled view from a little higher, so that five foals behind each other are all seen, with her
         // at its fence (2026-12-23)
@@ -2533,7 +2533,7 @@ export default {
           range: 1.8
         },
         // (ax, az: the garden's, which do nothing while fx and fz are 1: with another anchor the picture ran ahead of her and came back)
-        { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], ax: -6.8, az: -9.0, span: 10, tall: 7, rise: 0.5, glide: 1.5, ease: 1.4 }, // the bend and the stair down: gliding with her, the treads and her feet in view
+        { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], ax: -6.8, az: -9.0, span: 12, tall: 7, rise: 0.52, glide: 1.5, ease: 1.4, ahead: 1 }, // the bend and the stair down: gliding with her, the treads and her feet in view
         {
           name: 'speeltuin',
           zone: [PLAY[0] - 7.4, PLAY[1] - 4.6, PLAY[0] + 6.6, PLAY[1] + 4.1],
@@ -2546,7 +2546,8 @@ export default {
           yaw: 0.12,
           ease: 1.4,
           // (at its entrance all of it is in the picture; it comes closer as she goes in)
-          opens: { from: -23.4, to: -20.9, ...PLAYVIEW }
+          ahead: 0.6,
+          opens: { from: -23.4, to: -20.9, out: true, ...PLAYVIEW, ahead: 0 }
         }, // the playground, from its entrance at a child's height
         // the lawn before it: the picture opens with her steps up the stones, so that all of the playground shows, and can be tapped, well before the sand
         {
@@ -2557,7 +2558,8 @@ export default {
           // (quick enough to keep her in the picture when she runs off to the right)
           glide: 2.8,
           ease: 0.6,
-          opens: { near: [-21, -4.6], from: 6.8, to: 1.6, ...PLAYVIEW }
+          ahead: 1,
+          opens: { near: [-21, -4.6], from: 6.8, to: 1.6, out: true, ...PLAYVIEW, ahead: 0 }
         },
         // the long bridge to the islet: the camera stays with her the whole way over; the hut's own view begins at the
         // landing (it began halfway over, and swung ahead of her: Oscar, 2026-12-22)
@@ -2569,7 +2571,8 @@ export default {
           ax: HUT[0] + 0.6,
           az: HUT[1] + 1.4,
           span: 11.5,
-          rise: 0.27
+          rise: 0.27,
+          ahead: 0.7
         },
         {
           name: 'hut',
@@ -2580,7 +2583,8 @@ export default {
           fz: 0.4,
           span: 11.4,
           rise: 0.27,
-          ly: 0.95
+          ly: 0.95,
+          ahead: 0.5
         }, // the purple hut with its whole roof, and her
         {
           name: 'vijver',
@@ -2591,9 +2595,11 @@ export default {
           fz: 0.45,
           span: 11.5,
           rise: 0.4,
-          range: 1.6
+          range: 1.6,
+          ease: 1.2,
+          ahead: 0.8
         }, // the pond: from its near bank, the reeds, the ducks and the fisherman across the water
-        { name: 'plein', zone: [-6.2, -3.2, 8.2, 4.7], ax: 1.0, az: -1.1, fx: 0.75, fz: 0.7, span: 13, rise: 0.27 }, // the square: it settles as she clears the corner, the fountain just below the middle
+        { name: 'plein', zone: [-6.2, -3.2, 8.2, 4.7], ax: 1.0, az: -1.1, fx: 0.75, fz: 0.7, span: 13, rise: 0.27, ease: 0.9, ahead: 1 }, // the square: it settles as she clears the corner, the fountain just below the middle
         {
           name: 'brug-oost',
           zone: [8.3 * K + 5.2, 2.4 * K - 1.5, EAST.x1 - 0.2, 2.4 * K + 1.5],
@@ -2630,7 +2636,8 @@ export default {
           far: 9.5,
           dof: 0.5,
           range: 3,
-          play: false
+          play: false,
+          ahead: 0.7
         }, // the drawbridge's keeper and winch: as low and close as on the bridge, so grandma's house stays out of the picture
         // (`far`, here and on the bridge: in a squarer window than a phone the camera stood behind that house, its roof
         // before the winch and her. Oscar, 2026-12-23. tests/t-dorp-bridgecam.mjs. The bridge and the lane have their ax, az
@@ -2641,16 +2648,19 @@ export default {
           zone: [8.6, -8.1, 12.0, -3.8],
           ax: 10.4,
           az: -10.6,
-          span: 9,
+          span: 10,
           tall: 7.5,
-          rise: 0.26,
+          rise: 0.28,
           yaw: 0.12,
-          far: 8.8,
+          far: 9.6,
           dof: 0.6,
-          range: 2.5
+          range: 2.5,
+          glide: 1.2,
+          ease: 1,
+          ahead: 1
         }, // the lane behind her house: closer already, so the house slides out at the left as she walks up to the bridge
         // (and beside the house the ordinary picture, halfway in: from the village's the way in one go was a swoop on a big window)
-        { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15 },
+        { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15, glide: 1.2, ease: 1, ahead: 1 },
         // everything south of the brook has one view that simply walks along with her: a little closer and higher than the
         // village's, so the crates on the bank show over the hedge and the tall flowers. It changes only where she crosses
         // the brook. (Two settled views, the pool's and the garden's, with the village's own between, east and south of
@@ -2659,8 +2669,8 @@ export default {
           ['tuinen', [-14.6, 8.0, 3.4, 26 + DORP_SOUTH]],
           ['tuinen-oost', [3.4, 9.6, 5.9, 26 + DORP_SOUTH]],
           ['tuinen-strand', [5.9, 11.6, 8.2, 26 + DORP_SOUTH]]
-        ].map(([name, zone]) => ({ name, zone, span: 13, tall: 7.5, rise: 0.46 })),
-        { name: 'dorp', span: 14 } // everywhere else
+        ].map(([name, zone]) => ({ name, zone, span: 13, tall: 7.5, rise: 0.46, ease: 0.9, ahead: 1 })),
+        { name: 'dorp', span: 14, ahead: 1 } // everywhere else
       ],
       spots: {
         wip: [SS[0], 0.6, SS[1]],

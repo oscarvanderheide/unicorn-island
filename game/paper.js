@@ -443,6 +443,7 @@ const world = { ms: 0 };
                      her towers over her
      up              (a toy's or film's shot) what is different on a phone held upright: with dist and fov the picture there is
                      only a quarter as wide as lying down
+     ahead           0 to 1: how much the picture runs ahead of her, the way she walks (`leadOn` below)
      glide           how fast it goes there (1.7 as usual) */
 const SHOT_KEYS = [
   'ax',
@@ -463,7 +464,8 @@ const SHOT_KEYS = [
   'near',
   'side',
   'dist',
-  'fov'
+  'fov',
+  'ahead'
 ];
 const SHOT_DEF = {
   ax: 0,
@@ -486,6 +488,7 @@ const SHOT_DEF = {
   pad: 0.8,
   dist: 0,
   fov: 0,
+  ahead: 0,
   play: true
 };
 const SHOT0 = { ...SHOT_DEF, name: 'eiland', fx: 0.7, fz: 0.6, lag: 0.8, span: 12.5, tall: 7.5 }; // the test island's, and the look it was approved with
@@ -581,6 +584,31 @@ const toFloor = (sx, sz, yw = camYaw) => [
 // and push again, and it follows the camera. Only for such a shot: everywhere else the stick follows the camera at once)
 let stickYaw = null,
   stickShot = null;
+/* The picture runs ahead of her, so that where she is going shows long before she is there: to either side, and towards us, where the ground ends
+   soonest below in the picture (there the camera rises a little too). It is made of her own steps: each one pushes it on a bit the way she goes, and turned round it comes
+   back with the steps back. She stands still, it stays as it is. x, z in the floor's measure */
+const LEADS = { side: 2.8, near: 2.5, far: 0.4, push: 1, soft: 2, rise: 0.13 };
+const lead = { x: 0, z: 0, px: 0, pz: 0 };
+// (0 to 1: how far it runs ahead towards us)
+let nearer = 0;
+function leadOn() {
+  const dx = girl.x - lead.px,
+    dz = girl.z - lead.pz,
+    d = Math.hypot(dx, dz);
+  lead.px = girl.x;
+  lead.pz = girl.z;
+  // (put down somewhere else: from nothing)
+  if (camCut || d > 1.5) return void (lead.x = lead.z = 0);
+  if (d < 1e-4 || playing || through || flight.on || reveal) return;
+  // (her way as the picture sees it)
+  const [sx, sz] = toScreen(dx / d, dz / d),
+    [tx, tz] = toFloor(sx * LEADS.side, sz * (sz > 0 ? LEADS.near : LEADS.far)),
+    left = Math.hypot(tx - lead.x, tz - lead.z);
+  if (left < 1e-4) return;
+  const by = Math.min(LEADS.push, left / LEADS.soft) * Math.min(d, 1);
+  lead.x += ((tx - lead.x) / left) * Math.min(by, left);
+  lead.z += ((tz - lead.z) / left) * Math.min(by, left);
+}
 /* `opens` { from, to, ...how the shot looks there }: the picture changes with her own steps, from the shot itself where she is at
    x = `from` to that other look at x = `to`. Nothing sets off by itself: she stops, it stops (the garden, up to the stair) */
 function opened(q, x, z) {
@@ -588,7 +616,9 @@ function opened(q, x, z) {
   if (!o) return q;
   // (`near` [x, z]: `from` and `to` are how far she still is from that spot, whichever way she comes)
   const at = o.near ? Math.hypot(x - o.near[0], z - o.near[1]) : x,
-    u = ease01((at - o.from) / (o.to - o.from));
+    // (`out`: on her way off again it closes sooner, by her steps too, or she walked out of the picture)
+    off = o.out ? clamp((lead.x * (x - o.ax) + lead.z * (z - o.az)) / (Math.hypot(x - o.ax, z - o.az) || 1) / LEADS.side, 0, 1) : 0,
+    u = ease01((at - o.from) / (o.to - o.from)) * (1 - ease01(off));
   if (!u) return q;
   const r = { ...q };
   for (const n of SHOT_KEYS) if (n in o) r[n] = lerp(q[n], o[n], u);
@@ -6499,7 +6529,7 @@ function wayNear(gx, gz, me) {
     q = [[0, 0]];
   let best = [0, 0],
     bd = Math.hypot(gx - x0, gz - z0);
-  for (let n = 0; n < q.length && n < 1600 && bd > step * 0.75; n++) {
+  for (let n = 0; n < q.length && n < 3600 && bd > step * 0.75; n++) {
     const [i, j] = q[n],
       h = hs.get(key(i, j));
     for (const [di, dj] of [
@@ -10574,6 +10604,7 @@ function frame(now) {
   // (was this frame a cut: for the watchdog, after the picture is drawn)
   let wasCut = camCut;
   {
+    leadOn();
     const next = shotAhead(dt);
     if (next !== shot) {
       // (into or out of a shot that turns far round, `soft`: the glide starts gently and takes its time)
@@ -10640,6 +10671,9 @@ function frame(now) {
       if (!own.dist) want.dist = 0;
       if (!own.fov) want.fov = 0;
     }
+    // (a toy's or a film's own picture is just as it was made; nor does it run ahead in the air)
+    const still = FLY || reveal || (playing && (playing.shot || playing.look));
+    if (still && cam.ahead < 0.02) lead.x = lead.z = 0;
     const tanH = Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect,
       // (of whoever says the span now: a toy's or a flight's own shot is not held back by the place it is played at)
       far = playing && playing.shot ? playing.shot.far : FLY || reveal ? undefined : base.far;
@@ -10647,6 +10681,7 @@ function frame(now) {
       if (n === 'dist' || n === 'fov') continue;
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
       let w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
+      if (n === 'ahead' && still) w = 0;
       if (n === 'span' && far && !portrait) w = Math.min(w, 2 * far * tanH);
       cam[n] += (w - cam[n]) * k;
     } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
@@ -10664,7 +10699,9 @@ function frame(now) {
       camera.fov = cam.fov;
       camera.updateProjectionMatrix();
     }
-    camH = camDist * (portrait ? cam.riseTall : cam.rise);
+    // (running ahead of her, towards us: a little higher too)
+    nearer = clamp((lead.x * Math.sin(cam.yaw) + lead.z * Math.cos(cam.yaw)) / LEADS.near, 0, 1) * cam.ahead;
+    camH = camDist * ((portrait ? cam.riseTall : cam.rise) + nearer * LEADS.rise);
     {
       // (upright the picture stands far back while she flies: the haze begins behind her there too)
       const far = Math.max(0, camDist - (flight.intro ? 45 : lerp(45, 25, clamp(flight.alt / ALT, 0, 1))));
@@ -10720,6 +10757,8 @@ function frame(now) {
     const [lx, lz] = playing && playing.look ? playing.look : [girl.x, girl.z]; // on a toy the camera looks at the toy, not at her going to and fro
     let lookX = cam.ax + (lx - cam.ax) * cam.fx,
       lookZ = cam.az + (lz - cam.az) * cam.fz;
+    lookX += lead.x * cam.ahead;
+    lookZ += lead.z * cam.ahead;
     if (!(playing && (playing.shot || playing.look))) {
       // (the give: towards the camera and to either side she may go only so far from where it looks; past that it follows.
       //  Not in a toy's or a film's own way of looking)
@@ -10788,7 +10827,8 @@ function frame(now) {
       key.position.copy(key.target.position).addScaledVector(d, sun3.length());
     }
     post.uniforms.dof.value = dofBase * cam.dof;
-    post.uniforms.range.value = cam.range;
+    // (what she walks up to, towards us, is not a blur)
+    post.uniforms.range.value = cam.range * (1 + 1.3 * nearer);
   }
   if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge);
   nudge = false;
