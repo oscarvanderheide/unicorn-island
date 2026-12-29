@@ -15,19 +15,19 @@ Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). 
 - Terraces: valley 0, gardens 0.5, maze 1.1, court and wings and inner court 3.1. World = set + (159.75, -0.57) (22 further east since 2026-12-22, `CASTLE_SEA` in `lands.js`: its west range had grown into the meadow's mountains).
 - Marks in the save: `kk-bal`, `kk-boog`, `kk-hof`, `kk-oost`, `kk-west`, `kk-brug`; `castleStage` reads them. Whoever had been inside the old castle counts as over the bridge. A new dream forgets them.
 - Landing: `mayLand` per stage; a save that stands on closed ground opens at the landing.
-- Mist: real mist, the one thing in the game that is not cut from paper (`mist.js`, a sum in the picture's last pass; no meshes, 80 KB of maps). It covers the whole island, its mountains and a little of the sea; only the valley where she lands and the castle's towers stand free. The same cloud is seen from the sea, the air, the meadow's mountain and the valley. `mistTop` in `castleland.js` says how high it lies where. It has four parts (gardens, maze, court with both wings, castle's bank), and each sinks into the ground when its part opens. On foot in the valley it stands round her behind the gate and the rocks; once the arch is open the gardens and the maze are clear, and only the court and the castle stay in it, until her last steps up the maze's stairs lift it. It never lies between her and the eye. While the cliff stands for the rowing boat it keeps behind it. In the evening it is dim and bluish, so that it is no white wall behind the fair.
+- Mist: real mist, the one thing in the game that is not cut from paper (`mist.js`, a sum in the picture's last pass; no meshes, about 70 KB of maps). It covers the whole island, its mountains and a little of the sea; only the valley where she lands and the castle's towers stand free. The same cloud is seen from the sea, the air, the meadow's mountain and the valley. `mistTop` in `castleland.js` says how high it lies where. It has four parts (gardens, maze, court with both wings, castle's bank), and each sinks into the ground when its part opens. On foot in the valley it stands round her behind the wall and the rocks; the gardens clear at her first steps past the gate, the maze when its roses open, and only the court and the castle stay in it, until her last steps up the maze's stairs lift it. It never lies between her and the eye. While the cliff stands for the rowing boat it keeps behind it. In the evening it is dim and bluish, so that it is no white wall behind the fair.
 
 ![the island as it is now, from above](kasteel-map-sleeping.jpg)
 
 ## Choices
 
-- The mill lies upstream of the landing, past the plank bridge; the landing's picture stops at the wheel's wooden guard, so the ball only shows now and then.
+- The mill lies upstream of the landing, past the plank bridge; the landing's picture already shows the dragon and the tub with his ball.
 - The lake lies half a step above the valley, so its outflow can fall to the mill's stream.
 - The castle is 1.45 times as big as it was.
 
 ## Real
 
-- 1 · The dragon and the mill (game/drakenmolen.js): brake, gate in the gutter, wheel by hand, the ball that only comes from a wheel that is held and dry; the paper boat, leaves, smoke rings, the mouse behind the falls. Hints: after 55 s the ball glints, after 110 s the two handles creak. Nothing more.
+- 1 · The dragon and the mill (game/drakenmolen.js, its water game/paperwater.js): the bucket wheel, the trough, the glass tub with its hole and cork, the ball that floats up; the paper boat, leaves, smoke rings, the mouse behind the falls. Hints: after 40 s the ball glints, after 80 s the wheel rocks and the cork swings. Nothing more.
 
 ## The swan gardens (beat 2): built
 
@@ -59,6 +59,9 @@ Real (`game/rozendoolhof.js`, test `t-paper-kasteel-doolhof.mjs`, parts rules, r
 My choices: she turns a handle by walking round it, not by standing on the turning planter. If a hedge closes between her and
 the unicorn, it flutters over. No canopy of rose arches over the whole maze (it hid her): an arch in its own colour over each planter.
 The hedges inside are lower than she is, else nobody could tap the ways behind them; so the maze is easier to overlook than in the plan.
+The picture is low there (`doolhof` in `set-kasteel.js`; no lower, or a hedge hides the lane behind it) and goes up high while a planter turns
+(`HIGH` in `rozendoolhof.js`); under a dragging finger only once it lets go. A tap or a push brings it down sooner.
+In the swan boat a finger on the maze or the sky says which way to sail; on the banks it still brings her ashore.
 
 ## Inside the castle (beats 8 to 10): built
 
@@ -90,7 +93,10 @@ The old test `t-paper-castlepuzzles.mjs` played the two rooms that were replaced
 
 My choices: no clipped trees at the head of the stairs (they hid the dragon); the bridge's film has no black bars (the towers need the
 height); the archery target for hide and seek moved to the east end of the court; the golden ball on its pedestal stands well away from
-the lion, so nobody tries that one. Clues after a minute: the slack chain creaks, or, both tight, the carved ball catches the light.
+the lion, so nobody tries that one, across the round from him. The frog king's
+fountain stands in the middle of the round (`frogfountain.js`, test `t-paper-frogking.mjs`), on the way from the stairs to the bridge: pushing
+straight at it brings her round it, behind it the court's camera rises so that he does not hide her, and the camera at the castle's door stays
+just over his crown. Clues after a minute: the slack chain creaks, or, both tight, the carved ball catches the light.
 
 Checked (`t-paper-kasteel-hof.mjs`, parts look, gag, early, open, again; gears; two streams of water): all well, 0 CONTINUITY lines.
 
@@ -151,10 +157,14 @@ picture; flying out of the maze and back in keeps its turned hedges.
 
 ## The stables and the waterfall, on the far bank
 
-`game/stallen.js`, `game/stalpaarden.js`, `game/waterval.js`, test `t-paper-stallen.mjs`. An enormous old horse who brings his head down
+`game/stallen.js`, `game/stalpaarden.js`, `game/waterval.js`, test `t-paper-stallen.mjs`. A big old horse who brings his head down
 to her and leans into a rub behind the ear; a vain one whose twelve locks stay as she combs them; a foal who only comes when she stands
 still; hay, a trough, a lantern and nightcaps by night. The waterfall parts round a finger; three sooty pans on a rope wash clean.
 
+- The horses are big beside the girls, which is impressive, so their stable is big too: every bay longer and higher than who stands in it, with
+  air over their ears also when they lift their heads, and nobody through a wall or a roof (`air` in the state of `stallen`, checked in the
+  test's `look`). The old one's back is just over the elder sister's head. All of it is drawn larger and stands in one group made smaller
+  (`K` in `stallen.js`).
 - The stables stand at x 15.2, the waterfall at x -9: between the water wall and the castle's left tower. It was built for x -19, but
   there the back of the water wall stands before it. Now it belongs to the picture of the court.
 - Over the bridge the picture comes close and low (`poort`, `stalpad`): the walls stand over her.

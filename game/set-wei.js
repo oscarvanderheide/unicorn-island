@@ -21,6 +21,7 @@
 //   the mountain     four tiers, a climbing wall up each, a rope bridge over a chasm and two rock pillars to hop across on
 //                    the way; the nest on the top, and a zipline from there all the way down to the meadow
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
+import { shut } from './shut.js';
 import { wanderer } from './candy.js';
 import { piece as cutPiece, E as cutE } from './cut.js';
 import { CARDS3 } from './cards3.js';
@@ -71,7 +72,8 @@ import { donkey } from './donkey.js';
 import { foal } from './foal.js';
 import { penGames } from './pengames.js';
 import { shedNight } from './shednight.js';
-import { barn, henHouse, yardFence } from './farmstead.js';
+import { barn, yardFence } from './farmstead.js';
+import { henHouse } from './henhouse.js';
 import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
@@ -1002,7 +1004,18 @@ export default {
     );
     // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
     // (turned a little clockwise: its pop hole looks a bit to the west, at the yard)
-    henHouse(S, 32.5, G(32.5, -15.0), -15.0).rotation.y = -0.26;
+    const theCoop = henHouse(S, 32.5, G(32.5, -15.0), -15.0, -0.26);
+    // behind the buildings she would be out of sight, and there is nothing there: the farm's own fence runs from the
+    // farmhouse to the shore, from the barn round the hens to the shed, and from the shed to the foot of the gorge's rock
+    {
+      const west = [[21.7, -19.0], [20.2, -20.0], [19.0, -21.2], [18.3, -22.5]],
+        yard = [[30.2, -18.6], [32.0, -17.7], [33.7, -16.3], [33.9, -13.8], [33.8, -11.0]],
+        rock = [[36.8, -9.7], [39.1, -9.5]];
+      yardFence(S, G, soft(west), 439, true);
+      yardFence(S, G, soft(yard), 440, true);
+      yardFence(S, G, rock, 441, true);
+      shut(S, [...west, [19.5, -26], [41, -26], [41, -9.9], ...[...rock].reverse(), [36.8, -11.0], ...[...yard].reverse(), [30.2, -20.2], [21.7, -20.2]]);
+    }
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
@@ -1088,9 +1101,9 @@ export default {
         S,
         YARDHEN,
         [
-          [32.3, -13.3],
-          [33.0, -13.1],
-          [31.8, -12.9]
+          [31.4, -12.8],
+          [33.3, -12.9],
+          [31.2, -13.4]
         ],
         'erfkip',
         () => S.sfx.cluck(),
@@ -2364,6 +2377,7 @@ export default {
     ];
     for (const [y, ...at] of CAPS) for (const [x, z] of at) S.coinAt(x, z, y);
     return {
+      comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       // from the air: anywhere on the rock, but not on the low ground behind it or in its clefts, where the rock stands between
       // her and the camera
       mayLand: (x, z) => x < 38.6 || z > -4.9 || (S.heightAt(x + OX, z + OZ) ?? 0) > 1,
@@ -2384,6 +2398,7 @@ export default {
         abed.step(e);
         moestuin.step(e);
         theBarn.step(e.dt);
+        theCoop.step(e.dt);
         mudSteps.step(e);
         fieldSprinkler.step(e);
         crow.step(e);
@@ -2453,6 +2468,7 @@ export default {
         veldsproeier: fieldSprinkler,
         modderstappen: mudSteps,
         boerenschuur: theBarn,
+        kippenhok: theCoop,
         vogelverschrikker: crow,
         soeppan: thePot,
         ...flies,

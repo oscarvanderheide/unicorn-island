@@ -10,12 +10,13 @@
 // The camera looks north all over the island; everything high stands north of where she walks.
 import { THREE, rng, paper, slab, card, blob, circlePts, inPoly, edgeDist, whiteEdge, grassMap, grassBump } from './kit.js';
 import { way, ground } from './paths.js';
-import { meadow, bouquet, fountain } from './props.js';
+import { meadow, bouquet } from './props.js';
+import { frogFountain } from './frogfountain.js';
 import { castle } from './castle.js';
 import { draaimolen } from './draaimolen.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
-import { drakenmolen } from './drakenmolen.js';
+import { drakenmolen, MILL_STAGE } from './drakenmolen.js';
 import { stallen } from './stallen.js';
 import { waterval } from './waterval.js';
 import { warmebron, bronPlants, BLAD } from './warmebron.js';
@@ -35,6 +36,7 @@ import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 import { sisters } from './kasteelzus.js';
 import { wildGrass, byEdge, CASTLE } from './wildgrass.js';
+import { valleyWall, dragonGate, roseGate, stairDoor, wingHedge } from './castlegates.js';
 import { castleLand, castleStage, castleMist, mayLand, mayStand, rect, STONE } from './castleland.js';
 
 const { L, M, C } = KK,
@@ -68,7 +70,7 @@ export default {
       [-11.9, -27.4, -6.9, -23.8, 9.7],
       [13.2, -28.3, 18, -25.5, 8.7],
       [-23.8, -7.4, -21, -6.6, 7.5],
-      [-10.4, 6.1, -9.4, 6.9, 5.6]
+      [-12, 5.4, -7.8, 6.7, 6]
     ])
       S.peak(rect(x0, z0, x1, z1), h);
     const land = castleLand(S, {
@@ -78,7 +80,8 @@ export default {
         { h: L, pts: rect(6.2, 4, 7.6, 8.4), fn: moon },
         { h: L, pts: blob(6.9, 9.4, 2.2, 1.25, 811, 30, 0.04) },
         { h: L, pts: rect(10.3, 1.5, 14.9, 4), fn: hump },
-        { h: C, pts: rect(0.95, -22.4, 3.05, -19.1), off: true }
+        { h: C, pts: rect(0.95, -22.4, 3.05, -19.1), off: true },
+        { h: 0.1, pts: rect(...MILL_STAGE) }
       ]
     });
     const { box, P } = land,
@@ -216,7 +219,7 @@ export default {
       1,
       745
     );
-    round(C, 2, FZ, 2.8, 2.2, 746);
+    round(C, 2, FZ, 3.4, 2.45, 746);
     // the fair's own ground: from the toymaker's wall to the carousel
     round(C, 20.6, -12.9, 5.3, 2.7, 751);
     // to the stables and to the waterfall
@@ -312,16 +315,10 @@ export default {
         .map(a => [LAND[0] + 0.1 + Math.cos(a) * 1.6, LAND[1] + Math.sin(a) * 1.25]),
       0
     );
-    // the garden wall with the old arch in it: from the falls' ledge to the corner, the way through at x = -9.9
-    const WZ = 6.15;
-    box(0.55, 1.5, 0.5, STONE.side, -11.05, L, WZ);
-    box(2.3, 1.05, 0.42, STONE.side, -7.75, L, WZ);
-    box(2.4, 0.14, 0.56, STONE.cope, -7.75, L + 1.05, WZ);
-    S.wall(-11.05, WZ, 0.3, 0.3);
-    S.wall(-7.75, WZ, 1.2, 0.26);
-    const archGate = arch(S, box, -9.9, L, WZ);
-    // (its wall a little wider than it is: a drawing of her standing close is as broad as her arms)
-    hedge(-6.5, 5.5, -6.5, 13.4, L, 1.2)[2] = 0.72;
+    // the garden wall from rock to rock, with the sleeping dragon's gate in it (castlegates.js)
+    const WZ = 6.15,
+      archGate = dragonGate(S, box, -9.9, L, WZ);
+    valleyWall(S, box, -9.9, WZ, L);
 
     /* ---------------- the gardens ---------------- */
     // the little stone bridge behind the arch, the moon bridge, the hump over the grotto
@@ -390,11 +387,10 @@ export default {
     mazePlants(flora);
 
     /* ---------------- the court ---------------- */
-    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera. The fountain on
-    //  one side, the stone lion on the other, close to the bridge and big; the ball on its pedestal well away from him)
-    const FOUNT = fountain(S, -2.8, C, -15.6),
-      ball = goldBall(S, -7.4, C, -14.6);
-    S.solid({ x: -2.8, z: -15.6, r: 0.9 });
+    // (the frog king's fountain in the middle of the round, with room to walk on all sides; the stone lion on the lawn east of
+    //  it, and across from him, well away, the golden ball the frog would so like to have)
+    const FOUNT = frogFountain(S, 2, C, -15),
+      ball = goldBall(S, -3.4, C, -17);
     // a low rose hedge along the drop to the maze, open at the stairs' head and the ramps
     roseHedge(S, -7.6, -11, 0.3, -11, C, 760, flora);
     roseHedge(S, 3.7, -11, 13.6, -11, C, 761, flora);
@@ -409,6 +405,9 @@ export default {
       box(x1 - x0, 0.07, 0.24, STONE.cope, (x0 + x1) / 2, C, -19.2);
 
     /* ---------------- the wings ---------------- */
+    // (each wing a place of its own: from the court only the way in shows)
+    wingHedge(S, box, -10.2, -19.05, -10.7, -14.95, -4.3, C, HEDGE, HEDGE2);
+    wingHedge(S, box, 15.78, -19.05, -10.7, -14.8, -4.3, C, HEDGE, HEDGE2);
     const turn = draaimolen(S, {
       x: 19.6,
       y: C,
@@ -476,7 +475,7 @@ export default {
         zwanen: lake.big
       },
       // at the way in to the fair, beside his wall and never before it: the machine is looked at from the south
-      maker = toymaker(S, 16.5, -12.5);
+      maker = toymaker(S, 17.1, -12.5);
     /* ---------------- the lion, the two mechanisms, the herald over the water ---------------- */
     const heraut = herald(S, live.trompetter, stage, bridge, burg),
       // (the moat's singing swan is answered by him)
@@ -577,7 +576,8 @@ export default {
     const mist = castleMist(S, stage, land.RIM),
       rampW = S.wall(-9, 1.4, 1.25, 0.46),
       rampE = S.wall(15, 1.4, 1.25, 0.46),
-      wickets = [wicket(S, box, -9, L, 1.95), wicket(S, box, 15, L, 1.95)],
+      wickets = [stairDoor(S, box, -9, L, 1.95, -11.3, -7.9), stairDoor(S, box, 15, L, 1.95, 13.8, 16.6)],
+      roses2 = roseGate(S, box, { x: 8.8, z: 0.9, y: M, half: 1.24, HEDGE, HEDGE2, opened: () => stage.is.roos() }),
       open = w => (w[2] = w[3] = -1);
     S.shared.openGround = { ...(S.shared.openGround || {}), kasteel: (wx, wz) => mayStand(stage)(wx - OX, wz - OZ) };
     const order = {
@@ -586,7 +586,8 @@ export default {
         mist: mist.state(),
         ...bridge.state(),
         swans: bridge.swans(),
-        gate: archGate.state()
+        gate: archGate.state(),
+        roses: roses2.state()
       }),
       /** (a look at this island by itself, and the tests: every gate open) */
       openGate: () => stage.earn('brug'),
@@ -600,6 +601,11 @@ export default {
         if (here && !stage.is.hof() && z < -11.4 && z > -19 && x > -1 && x < 5) stage.earn('hof');
         // (out of the castle's door she comes with the bridge down, whatever her save says)
         if (here && !stage.is.brug() && z < -23) stage.earn('brug');
+        // the first steps past the dragon's gate: the mist over the lake sinks away. The maze's goes with its own gate
+        if (here && !stage.is.tuin() && z < 5 && x > -11.4) stage.earn('tuin');
+        const walks = here && !S.playing() && !S.riding?.();
+        if (roses2.step(e, here && !S.playing() && Math.hypot(x - 8.8, z - 2.6) < 1.5)) stage.earn('roos');
+        if (walks && !stage.is.roos() && z < 0.6 && z > -10 && x > -7.6 && x < 13.6) stage.earn('roos');
         archGate.want(stage.is.boog());
         if (stage.is.hof()) {
           open(rampW);
@@ -629,8 +635,22 @@ export default {
           });
         }
         // (until the bridge is down the court's picture is the castle's: closer, the far bank's stables out of it)
-        if (here && !S.playing() && !stage.is.brug() && inHof(x, z))
-          S.lens({ span: 15.5, tall: 11, ax: OX + 1, ly: 2.35 });
+        if (here && !S.playing() && inHof(x, z)) {
+          // (behind the fountain, on her way to the bridge, the picture looks from a little higher, over the frog king)
+          const soft = q => Math.max(0, Math.min(1, q)),
+            k = soft((2.6 - Math.abs(x - 2)) / 1.4) * soft((-15.2 - z) / 1) * soft((z + 20.5) / 1),
+            over = k > 0 ? { rise: 0.21 + 0.17 * k } : null;
+          if (!stage.is.brug())
+            // (towards either wing it goes along with her: the way through the hedge must be in the picture to tap on)
+            S.lens({
+              span: 15.5,
+              tall: 11,
+              ax: OX + 1 + Math.sign(x - 1) * Math.max(0, Math.abs(x - 1) - 5) * 1.05,
+              ly: 2.35,
+              ...over
+            });
+          else if (over) S.lens(over);
+        }
         mist.step(e);
       }
     };
@@ -638,22 +658,25 @@ export default {
     const V = (name, zone, o) => ({ name, zone, ...o }),
       HOF = [
         [-10.2, -22.6, 3.7, -10.6],
-        [9.8, -22.6, 15.9, -10.6],
+        [9.8, -22.6, 14.6, -10.6],
         [3.7, -13.8, 9.8, -10.6]
       ],
       BOOG = {
-        ax: -9.9,
-        fx: 0.4,
+        // (it hardly goes along to the side: past the south end of the wall one would see the lake)
+        ax: -10.2,
+        fx: 0.12,
         az: 7.6,
         fz: 0.5,
+        // (low: the wall and its towers stand over her, and nothing behind them shows)
         span: 13,
         tall: 7.5,
-        rise: 0.2,
-        ly: 1.35,
+        rise: 0.1,
+        ly: 1.75,
         pad: 0.5
       },
       inHof = (x, z) => HOF.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) && z < -12.4;
     return {
+      comes: 'level',
       start: LAND,
       uni: [-22.2, 9.5],
       pets: [live.pauw.f],
@@ -693,6 +716,7 @@ export default {
         haasje: maze.haas,
         rozenblaadjes: petals,
         kasteel: burg,
+        kikkerkoning: FOUNT,
         leeuw: lion,
         samen,
         heraut,
@@ -709,10 +733,30 @@ export default {
         bloemen: flora
       },
       shots: [
-        // the valley: low behind the landing's roses, the stream in front, the arch to one side
+        // the mill: the dragon, his ball in the tub, the wheel and she herself in one picture, on both sides of the stream
+        ...[
+          [-19.5, 5, -17.6, 9.1],
+          // (over the water behind the wheel too: the camera looks ahead of where she walks)
+          [-17.2, 5, -11.3, 11.4]
+        ].map(zone =>
+          V('molen', zone, {
+            ax: -15.2,
+            fx: 0.1,
+            az: 7.4,
+            fz: 0.12,
+            span: 11.4,
+            tall: 7.2,
+            rise: 0.2,
+            riseTall: 0.32,
+            ly: 0.95,
+            dof: 0.5,
+            range: 3,
+            pad: 0.4
+          })
+        ),
+        // the valley: low behind the landing's roses, the stream in front, the dragon by the tub to the right
         V('landing', [-26, 3, -17.2, 15], {
-          // (the mill is round the bend: only its gutter shows, coming down out of the rocks to the right)
-          ax: -20.4,
+          ax: -19.9,
           fx: 0.12,
           az: 7.9,
           fz: 0.2,
@@ -722,34 +766,42 @@ export default {
           ly: 0.3,
           pad: 0.3
         }),
-        V('molen', [-17.2, 7.6, -11.3, 11.4], {
-          ax: -14.5,
-          fx: 0.12,
-          az: 7.4,
-          fz: 0.15,
-          span: 11.8,
-          tall: 8,
-          rise: 0.2,
-          riseTall: 0.32,
-          ly: 1.05,
-          dof: 0.5,
-          range: 3,
-          pad: 0.5
-        }),
         // (seen through the arch, also from the first steps behind it: from over the wall it was mostly the arch's own top)
         V('boog', [-11.3, 6.3, -6.6, 11], BOOG),
-        V('weide', [-17.2, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
+        // (before the mill only from well down in the grass: the way past the wheel keeps the mill's own picture)
+        ...[
+          [-17.2, 11.4, -11.3, 15],
+          [-11.3, 9.6, -6.6, 15]
+        ].map(zone => V('weide', zone, { ax: -12, fx: 0.22, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 })),
         // the lake, wide, its water in front of her
-        V('boog', [-11.4, 1.3, -8.6, 6.3], BOOG),
-        V('meer', [-8.6, 1.3, 4.6, 5], {
+        V('boog', [-11.4, 4.1, -8.6, 6.3], { ...BOOG, pad: 0.2 }),
+        // just past the gate: from the side, over the corner of the lake. From the south the wall and its gate stand before her
+        V('voorhof', [-11.4, 1.3, -5.9, 6.3], {
+          ax: -8.4,
+          fx: 0.6,
+          az: 3,
+          fz: 0.6,
+          span: 10.5,
+          tall: 7.5,
+          rise: 0.64,
+          riseTall: 0.8,
+          yaw: 0.9,
+          ly: 0.3,
+          dof: 0.3,
+          range: 6,
+          pad: 0.3
+        }),
+        V('meer', [-5.9, 1.3, 4.6, 5], {
           ax: 0,
           fx: 0.4,
           az: 6.4,
           fz: 0.25,
+          // (low over the water: the maze behind its hedge is only a green edge)
           span: 17,
           tall: 9.5,
-          rise: 0.34,
-          ly: 0.2,
+          rise: 0.22,
+          riseTall: 0.34,
+          ly: 0.5,
           pad: 0.6
         }),
         V('picknick', [4.6, 4, 9.6, 11.4], { ax: 6.9, fx: 0.4, fz: 0.5, span: 14, tall: 8.5, rise: 0.36, pad: 0.4 }),
@@ -760,12 +812,15 @@ export default {
           fz: 0.25,
           span: 15.5,
           tall: 9,
-          rise: 0.34,
+          rise: 0.18,
+          riseTall: 0.34,
+          ly: 0.4,
           pad: 0.4
         }),
         // the stairs: from close behind her to the whole castle over the last steps (order: `lens`, castle's reveal)
         V('trap', [0.7, -12.4, 3.3, -7.0], { ax: 2, fx: 0.4, fz: 1, span: 11, tall: 7, rise: 0.5, pad: 0.2 }),
-        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 11, tall: 7, rise: 0.76, pad: 0.2 }),
+        // (low, between the hedges: a bit lost. The picture goes up high whenever a hedge turns, rozendoolhof.js)
+        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 9.2, tall: 6.6, rise: 0.47, riseTall: 0.6, ly: 0.3, pad: 0.2 }),
         // the two ramps down
         V('hellingwest', [-10, -10.6, -8, 1.3], { fx: 0.8, ax: -9, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
         V('hellingoost', [14, -10.6, 16, 1.3], { fx: 0.8, ax: 15, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
@@ -795,12 +850,12 @@ export default {
           fx: 0.5,
           az: -25,
           fz: 0.4,
-          // (low, from just above the bridge, looking up: the towers go up out of the picture's middle into the sky)
+          // (low, but just over the frog king's crown: the camera stands where his fountain is)
           span: 10.8,
           tall: 8.5,
-          rise: -0.1,
-          riseTall: 0.02,
-          ly: 1.7,
+          rise: 0.05,
+          riseTall: 0.1,
+          ly: 1.75,
           fy: 1,
           dof: 0.12,
           range: 12,
@@ -835,19 +890,25 @@ export default {
           range: 8,
           pad: 0.4
         }),
-        V('werkplaats', [15.9, -19.3, 27, -10.3], {
-          ax: 20.6,
-          fx: 0.6,
-          az: -12.4,
-          fz: 0.7,
-          span: 10,
-          tall: 7.5,
-          rise: 0.58,
-          ly: 1.75,
-          pad: 0.4
-        }),
+        ...[
+          [15.9, -19.3, 27, -10.3],
+          // (and the way through the hedge: from the court she would be behind the rose keeper and the toymaker)
+          [14.6, -19.3, 15.9, -13.6]
+        ].map(zone =>
+          V('werkplaats', zone, {
+            ax: 20.6,
+            fx: 0.6,
+            az: -12.4,
+            fz: 0.7,
+            span: 10,
+            tall: 7.5,
+            rise: 0.58,
+            ly: 1.75,
+            pad: 0.4
+          })
+        ),
         // the west wing: before the waterworks' rock, and the warm terrace south of it
-        V('waterwerk', [-25, -19.3, -10.2, -13], {
+        V('waterwerk', [-25, -19.3, -9.3, -13], {
           ax: -16.8,
           fx: 0.42,
           az: -16.4,
@@ -922,7 +983,7 @@ export default {
         grotto: [12.6, 2.8],
         ...maze.places,
         stairs: [2, -12.6],
-        court: [2, -17.2],
+        court: [3.5, -13.4],
         herald: [-0.6, -17.4],
         lion: [5.4, -15.2],
         west: [-16, -11],
@@ -935,7 +996,7 @@ export default {
         dragon: [-18.2, 7.6],
         carousel: [17.4, -4.7],
         fair: [20.6, -11.6],
-        toymaker: [17.1, -11.7],
+        toymaker: [17.7, -11.7],
         inner: [2, -23.4],
         gate: [2, CZ + 2.1 * CK]
       }
@@ -943,153 +1004,6 @@ export default {
   }
 };
 
-/** the old arch: two piers and a round of stones, a grating of wood in it that rises. A lantern hangs over its middle */
-function arch(S, box, x, y, z) {
-  for (const s of [-1, 1]) {
-    box(0.5, 1.9, 0.6, STONE.side, x + s * 1.05, y, z);
-    box(0.6, 0.12, 0.7, STONE.cope, x + s * 1.05, y + 1.9, z);
-    S.wall(x + s * 1.05, z, 0.26, 0.3);
-  }
-  // the round: seven stones
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI * (0.06 + (i / 6) * 0.88),
-      m = box(0.44, 0.4, 0.5, i % 2 ? '#e2d7c8' : '#cfc2b2', x + Math.cos(a) * 1.02, 0, z);
-    m.position.y = y + 2.0 + Math.sin(a) * 0.82;
-    m.rotation.z = a - Math.PI / 2;
-  }
-  const g = new THREE.Group();
-  g.userData.live = true;
-  g.position.set(x, y, z);
-  S.root.add(g);
-  for (let i = 0; i < 6; i++) box(0.1, 2.2, 0.07, '#8d6a48', -0.68 + i * 0.272, 0.02, 0, 0, g);
-  for (const h of [0.45, 1.1, 1.75]) box(1.6, 0.1, 0.09, '#a07c55', 0, h, 0, 0, g);
-  S.glue(g);
-  // the paper lantern on its top: eight folds of card, a ring at its foot, and the rope from it to the gate's top bar
-  const L = new THREE.Group();
-  L.userData.live = true;
-  S.root.add(L);
-  const glow = ['#e98f7a', '#f3dcc0'].map(
-    c =>
-      new THREE.MeshStandardMaterial({
-        color: c,
-        roughness: 0.9,
-        flatShading: true,
-        emissive: '#f2a04a',
-        emissiveIntensity: 0
-      })
-  );
-  for (let i = 0; i < 8; i++) {
-    const m = new THREE.Mesh(
-      new THREE.LatheGeometry(
-        [
-          [0.17, 0],
-          [0.36, 0.26],
-          [0.4, 0.5],
-          [0.3, 0.76],
-          [0.1, 0.88]
-        ].map(p => new THREE.Vector2(...p)),
-        1,
-        (i * Math.PI) / 4,
-        Math.PI / 4
-      ),
-      glow[i % 2]
-    );
-    m.castShadow = true;
-    L.add(m);
-  }
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 8), paper('#8d6a48'));
-  L.add(foot);
-  const rope = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.045), paper('#a98a62'));
-  rope.userData.live = true;
-  S.root.add(rope);
-  const lamp = S.lamp(0, '#ffb765', 7, 1.6),
-    REST = y + 2.52;
-  let lit = 0,
-    litGoal = 0,
-    time = 0;
-  const w = S.wall(x, z, 0.85, 0.22);
-  let up = -1,
-    goal = 0,
-    tug = 0;
-  // a tap on the gate or the lantern: she goes there and gives it a shake. The bars are heavy, the lantern sags cold on its
-  // rope over them
-  const [OX, OZ] = S.at([0, 0]),
-    shake = () => {
-      if (S.playing()) return;
-      S.walkThen(
-        x + OX,
-        z + OZ + 1.15,
-        () => {
-          tug = 1;
-          S.sfx.thud();
-        },
-        0.8
-      );
-    };
-  S.tap(g, shake);
-  S.tap(L, shake);
-  return {
-    g,
-    state: () => +up.toFixed(2),
-    lantern: () => [L.position.x, L.position.y, L.position.z],
-    light: () => (litGoal = 1),
-    want: v => (goal = v ? 1 : 0),
-    step({ dt }) {
-      if (up < 0) {
-        up = goal;
-        if (up) lit = litGoal = 1;
-      }
-      // (slowly: it is a paper lantern that lifts it)
-      up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt / 3.6);
-      const e = up * up * (3 - 2 * up);
-      tug *= Math.exp(-dt * 2.6);
-      const jolt = Math.abs(Math.sin(time * 13)) * 0.09 * tug * (1 - e);
-      g.position.y = y + e * 2.15 + jolt;
-      g.scale.y = 1 - e * 0.78;
-      w[2] = up > 0.8 ? -1 : 0.85;
-      time += dt;
-      lit += (litGoal - lit) * Math.min(1, dt * 2.2);
-      for (const m of glow) m.emissiveIntensity = lit * (0.62 + Math.sin(time * 5.3) * 0.05);
-      const sway = Math.sin(time * 0.9) * 0.07 * e + Math.sin(time * 13) * 0.06 * tug;
-      L.position.set(x + sway, REST + e * 1.75 - jolt * 0.6 + Math.sin(time * 1.4) * 0.05 * e, z + 0.36);
-      L.rotation.z = -sway * 0.6;
-      // (the rope from its foot to the gate's top)
-      const y0 = y + e * 2.15 + 2.02 * (1 - e * 0.78),
-        y1 = L.position.y;
-      rope.position.set(x + sway / 2, (y0 + y1) / 2, z + 0.34);
-      rope.scale.y = Math.max(0.05, y1 - y0);
-      rope.rotation.z = -Math.atan2(sway, y1 - y0);
-      if (lamp.position.set) {
-        const [wx, wz] = S.at([L.position.x, L.position.z]);
-        lamp.position.set(wx, L.position.y + 0.3, wz + 0.4);
-        lamp.intensity = lit * (0.6 + S.eve() * 1.6);
-      }
-    }
-  };
-}
-/** a low garden gate of two leaves: shut from below until she has come round from above */
-function wicket(S, box, x, y, z) {
-  const leaves = [-1, 1].map(s => {
-    const g = new THREE.Group();
-    g.userData.live = true;
-    g.position.set(x + s * 0.8, y, z);
-    S.root.add(g);
-    for (let i = 0; i < 4; i++) box(0.09, 0.8 + (i % 2) * 0.1, 0.05, '#f0e6d6', -s * (0.1 + i * 0.2), 0, 0, 0, g);
-    for (const h of [0.2, 0.62]) box(0.78, 0.07, 0.06, '#e2d5c1', -s * 0.4, h, 0.01, 0, g);
-    S.glue(g);
-    return { g, s };
-  });
-  let k = -1,
-    goal = 0;
-  return {
-    want: v => (goal = v ? 1 : 0),
-    step({ dt }) {
-      if (k < 0) k = goal;
-      k += (goal - k) * Math.min(1, dt * 2.5);
-      for (const q of leaves) q.g.rotation.y = -q.s * k * 1.7;
-    }
-  };
-}
 /** the moon bridge's planks and rails, along z from z0 to z1 at x */
 function planks(root, h, x, z0, z1) {
   const n = 18,

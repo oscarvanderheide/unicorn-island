@@ -38,14 +38,15 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
    her unicorn. *Bubble over the sisters: the star. Then: their boat.* The film: [regenboog-surprise.md](regenboog-surprise.md).
 5. **Into the garden** (`ribbon`). The garden's gate opens: roses round the arch, a hedge in lamplight behind it. Nothing leads to the boat, they find it by exploring. Past the bridge they look up and see the star, high over the rails.
-6. **The last parcel** (`boat`). In it is their own boat, on wheels. Up a lift as high as a tower, down, over their heads, round hairpins, and off the end of the rails far into the sky; there is the star. Down into the sea, and mama in the stars over the castle.
-7. **Free** (`done`). The boat floats to the jetty by itself; the fairy waits there and wakes the star with her wand, its light draws mama above the castle's tower, and the whole sea is open.
+6. **The last parcel** (`boat`). A boat wrapped in her own paper. The fairy comes along and can hardly keep it to herself; the sisters pull the ribbon, and there is their own boat, on wheels. Up a lift as high as a tower, down, over their heads, round hairpins, and off the end of the rails far into the sky; there is the star. Down into the sea.
+7. **Free** (`done`). The boat sails to the jetty by itself, in one smooth bend. The fairy asks whether they have the star; the unicorn nods, and it lights up at her neck and stays there. They look up: mama in the stars above the castle's tower. *Bubble over the unicorn: the castle. Then over the sisters: their boat.* The whole sea is open.
 
 **After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot flies over it and back, as if it were nothing. *Bubble, the unicorn: herself with wings, over the cliff.* She has none. He thinks, has an idea, and shows them how to flap; they flap along, three
 times, wilder each time, and he laughs a feather loose. The unicorn flaps it as hard as she can: nothing happens. *Bubble, she: a helicopter.* The girls laugh. *Then "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
 
 ## Just to play
 
+- **A tap brings her there** (`comes: 'level'` in `set-regenboog.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
 - **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.

@@ -54,6 +54,7 @@ Later, when the witch has asked for it:
 
 ## Just to play
 
+- **A tap brings her there** (`comes: 'level'` in `set-strand.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
 - **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders; a few small paper drops fly up from her hands and feet, and before her unicorn's chest), the big duck, the child in the ring to tow along.
 - **The diving tower** at the quiet west end: a ladder up from the water (and down again from the top), the jetty from the sand, a springboard into the
   open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one

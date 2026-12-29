@@ -267,6 +267,7 @@ export default {
     }
 
     return {
+      comes: 'level',
       start: SPOTS.landing,
       uni: [SPOTS.landing[0] - 1, SPOTS.landing[1] + 0.4],
       standNow: () => fair.stand(),
@@ -339,7 +340,8 @@ export default {
         for (const p of all) p.step?.(e);
       },
       toys: {
-        kermis: { state: fair.state, go: fair.go },
+        // (`mine`, for tests: these are her prints and her paper)
+        kermis: { state: fair.state, go: fair.go, mine: (prints, hue) => (fair.prints(prints), !!fair.paper(hue)) },
         opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() },
         ...gather('toys')
       },

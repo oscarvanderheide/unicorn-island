@@ -1356,6 +1356,7 @@ export function ride(S, fair) {
       STEP[ph](dt);
     }
   };
+  const SAIL = 10.4; // (seconds from the splash to the jetty)
   const SLOW = 2.8; // (seconds the splash goes slowly)
   const DRIFT = GLIDE + ROLL; // (seconds from the opening of the parasol till it stands still)
   const turnWheels = dt => {
@@ -1609,19 +1610,20 @@ export function ride(S, fair) {
         Object.assign(cam, { yaw: 0, span: 11, rise: 0.07 });
       }
     },
-    /* in the water, one thing at a time: the splash, and up they bob; the sky fills (3.4 to 5.4); and they float to the jetty by themselves,
-       where the fairy waits (fair-jetty.js). Neither the castle nor mama is to be seen yet: that is for there */
+    /* in the water: the splash, and up they bob, and on they sail, in one smooth bend to the jetty, never standing still till they are there. On the way the sky
+       fills (3.4 to 5.4). At the jetty the fairy waits (fair-jetty.js). Neither the castle nor mama is to be seen yet: that is for there */
     sea(dt) {
       // (the splash itself at half the speed: it is a big one, and there is time to see it)
       const since = t < SLOW ? t / 2 : t - SLOW / 2,
-        k = mix(0.4 * (1 - Math.exp(-since * 0.9)), 1, ease((since - 6.4) / 4.4)),
+        // (fast out of the splash, and slower and slower)
+        k = 1 - (1 - clamp(since / SAIL, 0, 1)) ** 1.7,
         before = t - dt < SLOW ? (t - dt) / 2 : t - dt - SLOW / 2,
         lvl = ease((since - 0.12) / 0.55),
-        turned = ease((since - 0.8) / 2.2);
+        turned = ease((k - 0.86) / 0.14);
       T.float(k, F);
       let yaw = Math.atan2(-d.z, d.x),
         a = Math.PI - yaw;
-      // (it turns by itself till its bow points out to sea, as it lies at the jetty)
+      // (what is left to turn at the very end, till its bow points straight out to sea, as it lies at the jetty)
       a = Math.atan2(Math.sin(a), Math.cos(a));
       yaw += a * turned;
       const calm = Math.exp(-Math.max(0, since - 0.3) * 1.3);
@@ -1647,12 +1649,12 @@ export function ride(S, fair) {
         if (before < from && since >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
       });
       // (then the camera looks down at the water: the castle's island comes back, for what they see from the jetty)
-      const down = ease((since - 6.8) / 2.2);
-      if (since > 8.2) others('kasteel');
+      const down = ease((since - 5.6) / 3);
+      if (since > 7.4) others('kasteel');
       toy.rate = 14;
-      aim(dt, [p.x + mix(0, 2.6, down), mix(1.35, 0.4, down), p.z], 0, mix(12.5, 16, down), mix(0.05, 0.38, down), 30);
-      if (star.visible && since > 9) star.visible = false;
-      if (since > 11.4) leave();
+      aim(dt, [p.x + mix(0, 3.4, down), mix(1.35, 0.7, down), p.z], 0, mix(12.5, 11, down), mix(0.05, 0.36, down), 30);
+      if (star.visible && since > 7) star.visible = false;
+      if (since > SAIL + 0.3) leave();
     },
     // (the cart, later: home under the parasol)
     drift(dt) {

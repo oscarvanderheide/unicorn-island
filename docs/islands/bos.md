@@ -58,6 +58,7 @@ Later, with the baby unicorn:
 
 ## Just to play
 
+- **A tap brings her there** (`comes: 'level'` in `set-bos.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
 - Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, six berry plants whose berries colour her footsteps (yellow then blue makes green).
 - She can sit down to hear *Behind the Beech* again with the animals. If he is still playing, she joins him partway through. The picnic, where they come one by one.
 - The tidy gnomes in the landing glade: she runs through their heap, up go their hands, and they rake every leaf back in about six seconds. The next time the smallest lies on top and flies up with the leaves; after that they rake it once more and jump in themselves, and it starts again. They wait only while somebody stands in the leaves. A tap on one: he pats the heap smooth. Test: `tests/t-bos-tidygnomes.mjs`.

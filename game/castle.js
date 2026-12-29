@@ -12,6 +12,7 @@ import { ANIMALS2 } from './animals2.js';
 import { cutout } from './cut.js';
 import { windowJokes } from './castle-jokes.js';
 import { CASTLECARDS } from './castlecards.js';
+import { castleTrim } from './castletrim.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
 const facet = geo => {
@@ -131,6 +132,14 @@ export function castle(S, x, y, z, door = null, K = 1) {
     f.position.set(fx + 0.015, fy + 0.6, fz);
     g.add(f);
   }
+  // stone, shingles, pennants, a climbing rose: all that lies on the walls and roofs (castletrim.js)
+  castleTrim(g, {
+    roofs: [
+      { x: 0, y0: 3.5, h: 1.2, r: 1.5 * Math.SQRT1_2, n: 4, z: -0.25, turn: 0, cols: ['#8fc3e0', '#7db3d3', '#9ccde6'] },
+      { x: -3.9, y0: 3.3, h: 1.4, r: 0.98, n: 6, z: 0.1, turn: 0, cols: ['#e98f8f', '#dd7f82', '#f09d9a'] },
+      { x: 3.9, y0: 3.3, h: 1.4, r: 0.98, n: 6, z: 0.1, turn: 0, cols: ['#bba6ea', '#ab95de', '#c7b5ef'] }
+    ]
+  });
   // the gate: a dark arch, two doors of wood
   const arch = card(
     [

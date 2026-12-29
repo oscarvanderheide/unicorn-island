@@ -11,6 +11,9 @@ A sliding penguin and the family coming out of the igloo are audible only nearby
 No story beats. Find the lost presents for Santa and visit his house, ride the sleigh, throw snowballs with her sister, build up the
 snowman, slide on the ice with the penguins, light up the reindeer. *Deep tracks stay behind in the snow.*
 
+- **A tap brings her there** (`comes: 'level'` in `set-sneeuw.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
+- Santa's firewood (`firewood.js`) stands stacked from his house to the shore on both sides, and closes the ground behind it, where nobody would see her.
+
 Map: `SETS=sneeuw node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). Copies as of 2026-12-01 are next to this file:
 `sneeuw-map.jpg` and `sneeuw-map-labels.jpg` (before), `sneeuw-map-rebuilt.jpg` (after). The map is in the world's
 measure. `set-sneeuw.js` uses its own: world = set + (8.04, -96.25). Coordinates below are the set's own, as in the code.

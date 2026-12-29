@@ -1,8 +1,12 @@
-// The station (docs/islands/regenboog-fair-plan.md, steps 16, 19 and 20): the last parcel on the rails, in it their own boat; the ride;
+// The station (docs/islands/regenboog-fair-plan.md, steps 16, 19 and 20): the last parcel on the rails, in it their own boat, and the fairy who cannot
+// keep it to herself; the ride;
 // and later the ordinary cart. The boat and the cart themselves, and all that rolls, are fair-ride.js.
 import { THREE, card, slab, paper, whiteEdge, circlePts } from './kit.js';
 import { SPOTS } from './fair.js';
 import { START, atStation } from './fair-track.js';
+import { boatWrap } from './fair-boatwrap.js';
+import { fairyPose } from './fair-fairy.js';
+import { come, run } from './sister.js';
 
 const LAMP = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.6 } });
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
@@ -26,6 +30,11 @@ const STEPS = 4,
     [a1, b1],
     [a0, b1]
   ];
+/** how high its floor is, `b` towards us from the middle of what stands on the rails */
+const floorAt = b => {
+  for (let i = 0; i < STEPS; i++) if (b < EDGE + i * TREAD) return DECK - i * RISE;
+  return 0;
+};
 /** its floors, the highest first; to be asked for before the ground's (the first floor that holds a spot counts) */
 export function stationFloors(S) {
   // (each reaches a little past its own edge: whoever stands close before the next step, a flat card turned to us, would have a foot inside it)
@@ -157,55 +166,20 @@ export function station(S, fair) {
     }
   }
 
-  /* the last parcel: her own paper round the boat, five pieces that fall open, with a bow on top */
-  const W = 3,
-    H = 1.75,
-    D = 1.15,
-    parcel = new THREE.Group(),
-    flaps = [];
+  /* the last parcel: their own boat in her own paper, in its own shape (fair-boatwrap.js) */
+  const wrap = boatWrap(S, fair, floorAt),
+    parcel = new THREE.Group();
   parcel.userData.live = parcel.userData.tapWhenVisible = parcel.userData.walkIn = true;
   parcel.rotation.order = 'YZX';
   parcel.visible = false;
-  root.add(parcel);
-  const flap = (w, dx, dz, ry) => {
-    const g = new THREE.Group(),
-      hinge = new THREE.Group();
-    g.position.set(dx, 0, dz);
-    g.rotation.y = ry;
-    hinge.add(fair.wrap(box4(w, 0, H), 0.04));
-    // (the ribbon down its middle)
-    const r = card(box4(0.24, 0, H), 0.06, paper('#8a5fd0'), whiteEdge);
-    hinge.add(r);
-    g.add(hinge);
-    parcel.add(g);
-    flaps.push(hinge);
-  };
-  flap(W, 0, D / 2, 0);
-  flap(W, 0, -D / 2, Math.PI);
-  flap(D, W / 2, 0, Math.PI / 2);
-  flap(D, -W / 2, 0, -Math.PI / 2);
-  const lid = new THREE.Group();
+  parcel.add(wrap.g);
   {
-    const top = fair.wrap(box4(W, -D / 2, D / 2), 0.05);
-    top.rotation.x = -Math.PI / 2;
-    lid.add(top);
-    // (a bow as big as her head)
-    const loop = Array.from({ length: 24 }, (_, i) => {
-      const a = (i / 24) * Math.PI * 2;
-      return [0.42 + Math.cos(a) * 0.42, 0.34 + Math.sin(a) * (0.16 + 0.12 * (1 + Math.cos(a)))];
-    });
-    for (const s of [0, Math.PI]) {
-      const m = card(loop, 0.12, paper('#8a5fd0'), whiteEdge);
-      m.rotation.y = s;
-      m.position.z = s ? 0.01 : 0;
-      lid.add(m);
-    }
-    const knot = card(circlePts(0.17, 41), 0.2, paper('#a67be4'), whiteEdge);
-    knot.position.y = 0.34;
-    lid.add(knot);
-    lid.position.y = H;
-    parcel.add(lid);
+    // (a box nobody sees takes the tap, wider than the paper is)
+    const m = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.7, 1.3), new THREE.MeshBasicMaterial({ visible: false }));
+    m.position.y = 0.8;
+    parcel.add(m);
   }
+  root.add(parcel, ...wrap.tails);
 
   // (the back corner of the left side, where it meets the rails: nobody squeezes in between)
   {
@@ -220,9 +194,11 @@ export function station(S, fair) {
   }
   // (nobody waits behind the fan, where she would not be seen)
   S.wall(-53, 1.9, 2.1, 1.2);
+  /* where everybody stands at the foot of the steps, so that nobody is before the boat: [along the rails, towards us]. The fairy a little apart, on the lawn */
+  const HERE = { girl: [-1.75, 3.95], zus: [1.6, 3.72], uni: [-0.25, 4.35], fee: [3.0, 3.75] };
   const isUp = () => (S.heightAt(girl.x, girl.z) ?? 0) > DECK - 0.1 && Math.hypot(girl.x - px, girl.z - pz) < 5,
-    // up on the boards, a step aside, where the paper does not fall on her
-    beside = then => () => S.walkThen(...S.at(atStation(0.95, 1.75)), then, 0.8),
+    // to the foot of the steps, on the left, where her end of the ribbon hangs
+    beside = then => () => S.walkThen(...S.at(atStation(...HERE.girl)), then, 0.9),
     // to the foot of the steps, from where all three walk up together; or from the boards, if she is up there already
     there = then => () => (isUp() ? then() : S.walkThen(px, pz, then, 1.2));
   let open = -1, // (seconds since the bow was pulled)
@@ -269,11 +245,20 @@ export function station(S, fair) {
     sfx.chime();
     ride.twinkle();
   };
-  // their own boat, and they are glad; then its little wheels; then up along the rails, to the star; and back
-  const WHEELS = 2.6,
-    UP = 6,
-    HOME = 12.4,
-    END = 14.8;
+  /* The film at the parcel, `burst`: the seconds since the paper sprang open, less than 0 before that.
+     First: the fairy comes running, and must not show how glad she is. Who, she? She whistles, and jumps, and claps her hands to her mouth. Each sister
+     takes an end of the ribbon, and they pull: once, twice, and at the third time the paper springs open. Our boat! And now the fairy lets it all out.
+     Then: its little wheels; then up along the rails, to the star; and back */
+  const FIRST = -11.6,
+    FEE = { runs: -10.9, stops: -9.6, whistles: -8.9, slips: -7.0, hush: -6.55, again: -5.3 },
+    TAKE = -4.5, // (the ribbon's ends are in their hands)
+    TUGS = [-3.2, -1.9, -0.08],
+    GLAD = 1.1,
+    LETGO = 2.0,
+    WHEELS = 5.4,
+    UP = 8.8,
+    HOME = 15.2,
+    END = 17.6;
   const joy = {
     rate: 3,
     look: S.at([x + 1.3, z + 0.5]),
@@ -300,11 +285,22 @@ export function station(S, fair) {
     },
     step(dt) {
       const was = burst,
-        all = [girl, S.uni && !S.uni.away ? S.uni : null, S.zus()];
+        all = trio(),
+        hit = q => was < q && burst >= q;
       burst += dt;
-      // (one after the other, twice)
+      try {
+        if (burst < WHEELS) unwrapping(dt, was);
+        if (hit(0)) springs();
+      } catch (e) {
+        // (whatever breaks in it: the boat is there, and she is not held)
+        console.error('the film at the parcel is ended early', e);
+        fair.go('boat');
+        calm();
+        return S.stopPlay();
+      }
+      // (they see it; and then, one after the other, twice)
       all.forEach((f, i) => {
-        for (const at of [0.35, 1.05])
+        for (const at of [GLAD, GLAD + 0.7])
           if (f && was < at + i * 0.13 && burst >= at + i * 0.13) {
             f.hopV = 3.4;
             if (f !== S.uni) f.poseName = 'up';
@@ -312,9 +308,8 @@ export function station(S, fair) {
             if (f === S.uni) sfx.neigh();
           }
       });
-      const hit = q => was < q && burst >= q;
-      if (hit(2.3)) calm(true);
-      if (burst > 2.3) {
+      if (hit(GLAD + 1.9)) calm(true);
+      if (burst > WHEELS - 0.3) {
         const a = wide,
           b = [[x + 0.1, 0.55, z], 5.6, 0.3],
           // (past the awning first, then round to the sea's side: seen from the lawn the tent stands before the rails)
@@ -329,7 +324,7 @@ export function station(S, fair) {
         between(
           joy,
           [
-            [2.3, ...a],
+            [WHEELS - 0.3, ...a],
             [WHEELS + 0.9, ...b],
             [UP, ...b],
             ...rails,
@@ -351,10 +346,142 @@ export function station(S, fair) {
         if (hit(UP + 4.5)) twinkle();
         if (hit(HOME)) lookUp(false);
       }
-      if (burst > (eager ? 2 : END)) {
+      if (burst > (eager ? 2.6 : END)) {
         calm();
         S.stopPlay();
       }
+    }
+  };
+  let held = 0; // (how far the ribbon's ends are in their hands)
+  const me = {},
+    fee = () => fair.parts.fairy.f,
+    pose = n => fee().setFrame(fairyPose(n, true)),
+    spot = who => S.at(atStation(...HERE[who])),
+    flip = secs => Math.floor(performance.now() / 1000 / secs) % 2,
+    /** one step towards a spot; true once there */
+    step = (f, [tx, tz], v, dt) => {
+      const dx = tx - f.x,
+        dz = tz - f.z,
+        d = Math.hypot(dx, dz);
+      f.walking = d > v * dt;
+      if (!f.walking) {
+        [f.x, f.z] = [tx, tz];
+        return true;
+      }
+      f.x += (dx / d) * v * dt;
+      f.z += (dz / d) * v * dt;
+      f.dirX = dx / d;
+      f.view = 'side';
+      if (Math.abs(dx) > 0.02) f.face = Math.sign(dx);
+      return false;
+    };
+  let every = 0;
+  const bounce = (dt, secs, v) => {
+    if ((every -= dt) > 0) return;
+    every = secs;
+    fee().hopV = v;
+  };
+  const unwrapping = (dt, was) => {
+    const hit = q => was < q && burst >= q,
+      f = fee(),
+      z = S.zus(),
+      u = S.uni && !S.uni.away ? S.uni : null;
+    // --- the three go to their places, and look who comes there
+    const placed = [
+      // (with the ribbon in their hands they stay where they are)
+      held || step(girl, spot('girl'), 2.2, dt),
+      !z || held || run(z, ...spot('zus'), dt, 4.6),
+      !u || ((u.busy = true), step(u, spot('uni'), 2.6, dt))
+    ];
+    if (burst < TAKE - 0.4) {
+      if (placed[0]) [girl.view, girl.face] = ['side', 1];
+      if (placed[1] && z) [z.view, z.face] = ['side', 1];
+    } else if (burst < 0.6) {
+      [girl.view, girl.face] = ['side', 1];
+      if (z) [z.view, z.face] = ['side', -1];
+    }
+    if (placed[2] && u) [u.view, u.face] = ['side', 1];
+    // --- the fairy
+    if (burst < FEE.runs) [f.x, f.z] = S.at(atStation(9.2, 5.2));
+    else if (burst < FEE.stops) {
+      const k = (burst - FEE.runs) / (FEE.stops - FEE.runs),
+        [x0, z0] = S.at(atStation(9.2, 5.2)),
+        [x1, z1] = spot('fee'),
+        e = 1 - (1 - k) ** 1.35;
+      [f.x, f.z] = [x0 + (x1 - x0) * e, z0 + (z1 - z0) * e];
+      pose(flip(0.11) ? 'run1' : 'run2');
+    } else [f.x, f.z] = spot('fee');
+    f.face = -1;
+    if (hit(FEE.runs)) sfx.giggle();
+    if (hit(FEE.stops)) (sfx.squeak(), (f.hopV = 1.4));
+    if (hit(FEE.whistles)) sfx.tune('G5 E5 A5 G5:2', 'flute', 0.2, 0.5);
+    if (hit(FEE.slips)) (sfx.cheer?.(), (f.hopV = 3.2));
+    if (hit(FEE.hush)) sfx.squeak();
+    if (hit(FEE.again)) sfx.tune('E5 G5:2', 'flute', 0.2, 0.4);
+    f.lean = 0;
+    if (burst >= FEE.stops && burst < FEE.whistles) pose('oops');
+    else if (burst >= FEE.whistles && burst < FEE.slips) {
+      // (nothing the matter! Only her feet cannot keep still)
+      pose('innocent');
+      bounce(dt, 0.45, 0.9);
+      f.lean = Math.sin(burst * 7) * 0.05;
+    } else if (burst >= FEE.slips && burst < FEE.hush) pose('cheer');
+    else if (burst >= FEE.hush && burst < FEE.again) pose('hush');
+    else if (burst >= FEE.again && burst < TUGS[0] - 0.4) {
+      pose(burst > FEE.again + 0.8 ? 'peek' : 'innocent');
+      bounce(dt, 0.5, 0.9);
+    } else if (burst >= TUGS[0] - 0.4 && burst < TUGS[1]) {
+      pose('peek');
+      bounce(dt, 0.35, 1.2);
+    } else if (burst >= TUGS[1] && burst < LETGO) {
+      // (nearly, nearly... and even now she waits for them to see it)
+      pose('hush');
+      if (burst < 0) bounce(dt, 0.3, 1.1);
+    } else if (burst >= LETGO) {
+      // now it all comes out: up on her wings, round and round, in a rain of gold
+      const q = burst - LETGO,
+        k = Math.min(1, q / 2.9);
+      f.lift = Math.sin(k * Math.PI) * 0.85;
+      f.x += Math.sin(k * Math.PI * 4) * 0.45;
+      f.face = k < 1 && Math.floor(q / 0.22) % 2 ? 1 : -1;
+      pose(flip(0.2) ? 'cheer' : 'arms');
+      if (k < 1 && Math.floor(was / 0.12) !== Math.floor(burst / 0.12)) S.confetti(f.x, 1.2 + f.lift, f.z + 0.1, ['#ffe27a', '#fff6d0', '#f2ca62'], 4, S.starGeo, 1.6);
+      if (hit(LETGO) || hit(LETGO + 1.5)) sfx.cheer();
+      if (hit(LETGO + 0.7)) sfx.giggle();
+    }
+    // --- the ribbon
+    if (hit(TAKE)) sfx.rustle(0.3);
+    held = burst < TAKE ? 0 : burst < 0 ? ease((burst - TAKE) / 0.5) : 0;
+    const pull = TUGS.reduce((m, at) => Math.max(m, burst > at - 0.3 && burst < at + 0.35 ? Math.sin(((burst - at + 0.3) / 0.65) * Math.PI) : 0), 0);
+    for (const q of [girl, z]) {
+      if (!q) continue;
+      const on = burst > TAKE && burst < 0.05;
+      if (on) q.poseName = 'trek';
+      else if (q.poseName === 'trek') q.poseName = null;
+      // (she hangs back from it)
+      q.lean = on ? q.face * (0.05 + 0.2 * pull) : 0;
+      if (on && placed[q === girl ? 0 : 1]) q.x = spot(q === girl ? 'girl' : 'zus')[0] - q.face * 0.22 * pull;
+    }
+    TUGS.forEach((at, i) => {
+      if (!hit(at)) return;
+      wrap.tug(i + 1);
+      shake = 0.8 + i * 0.1;
+      sfx.rustle(0.5 + i * 0.2);
+      if (i < 2) sfx.rubber?.();
+    });
+    if (held) {
+      // (in both her hands, before her, also as she hangs back; its very end behind her fists)
+      const [ox, oz] = S.at([0, 0]),
+        HANDS = { anna: 0.52, fenna: 0.74 };
+      wrap.ends(
+        [girl, z].map(q => {
+          if (!q) return null;
+          const back = Math.abs(q.lean || 0),
+            up = HANDS[q === z ? S.sister() : S.sister() === 'anna' ? 'fenna' : 'anna'];
+          return [q.x - ox + q.face * (0.36 * Math.cos(back) - up * Math.sin(back)), up * Math.cos(back) + 0.36 * Math.sin(back), q.z - oz - 0.03];
+        }),
+        held
+      );
     }
   };
   const calm = (on = false) => {
@@ -362,6 +489,11 @@ export function station(S, fair) {
     if (on) return;
     if (burst > UP - 0.5) lookUp(false);
     burst = 0;
+    held = 0;
+    wrap.tug(0);
+    wrap.ends([], 0);
+    for (const f of trio()) if (f) [f.busy, f.walking] = [false, false];
+    for (const f of [girl, S.zus()]) if (f?.poseName === 'trek') f.poseName = null;
     ride.nudge(0);
   };
   /* They are in the garden, and the unicorn sees it first: high over the garden, at the top of the rails, hangs the star. Once, a few
@@ -424,24 +556,29 @@ export function station(S, fair) {
       if (look > 10.6) S.stopPlay();
     }
   };
-  const unwrap = beside(() => {
-    if (fair.at() !== 'ribbon') return;
-    open = burst = 0;
-    eager = false;
+  /** the paper springs open */
+  const springs = () => {
+    open = 0;
     sfx.pop();
     sfx.rustle();
     const [cx, cz] = S.at([x, z]);
     S.confetti(cx, 2.2, cz, ['#8a5fd0', '#e98f8f', '#8fc3e0', '#f2d86b'], 44, undefined, 3.4);
     fair.go('boat');
-    // (wide enough for her sister too, wherever she has got to)
-    const far = Math.max(3.2, Math.min(6.5, (S.zus()?.x ?? 0) - cx + 0.6));
-    joy.look = [cx + far / 2, cz + 0.5];
-    joy.shot.span = Math.max(9, far * 1.6 + 3);
-    joy.shot.tall = joy.shot.span * 0.75;
-    boatAt = 0.5 - far / 2 / joy.shot.span;
-    wide = [[x + far / 2, 0.75, z + 0.5], joy.shot.span, 0.3];
-    joy.shot.rise = 0.3;
-    joy.shot.ly = 0.75;
+  };
+  const unwrap = beside(() => {
+    if (fair.at() !== 'ribbon' || S.playing()) return;
+    burst = FIRST;
+    eager = false;
+    every = 0;
+    const zz = S.zus();
+    if (zz) come(S, me, spot('zus'), { far: 9 });
+    fair.parts.fairy.lend(true);
+    fee().lift = 0;
+    const mid = atStation(0.45, 2.7);
+    wide = [[mid[0], 0.55, mid[1]], 10, 0.3];
+    boatAt = 0.46;
+    joy.look = S.at(mid);
+    Object.assign(joy.shot, { span: 10, tall: 7.5, rise: 0.3, riseTall: 0.36, ly: 0.55, yaw: 0 });
     only(joy);
     S.play(joy);
   });
@@ -474,9 +611,11 @@ export function station(S, fair) {
     },
     'grootpak'
   );
+  let off = false;
   const getIn = there(() => {
     if (fair.at() !== 'boat') return;
-    fair.parts.jetty.wait();
+    // (the fairy waves them off, and goes to the jetty as soon as nobody sees her go)
+    off = true;
     fair.parts.ride.go(seats => {
       fair.go('done');
       fair.parts.jetty.begin(seats);
@@ -496,10 +635,36 @@ export function station(S, fair) {
         free = !fair.parts.ride.on(),
         here = S.where() === 'regenboog' && !S.playing();
       if (open >= 0) open += dt;
+      // --- the fairy, from the moment the boat is out until they are off in it: beside the steps, and she cannot keep still
+      if (at === 'boat' && S.playing() !== joy && (free || off)) {
+        const f = fee(),
+          q = S.onScreen(f.x, 0.6, f.z);
+        if (off && !free && (!q || q[0] < -60 || q[0] > innerWidth + 60 || q[1] < -60 || q[1] > innerHeight + 60)) {
+          off = false;
+          fair.parts.jetty.wait();
+        } else {
+          fair.parts.fairy.lend(true);
+          [f.x, f.z] = spot('fee');
+          f.lift = f.lean = 0;
+          f.face = -1;
+          pose(flip(0.45) ? 'cheer' : 'arms');
+          if (here || !free) bounce(dt, 1.1, 1.5);
+        }
+      } else if (S.playing() === joy && burst > WHEELS) {
+        const f = fee();
+        [f.x, f.z] = spot('fee');
+        f.lift = 0;
+        f.face = -1;
+        pose(burst > UP - 0.3 && burst < HOME ? 'up' : flip(0.4) ? 'cheer' : 'arms');
+      }
       // (it springs up out of its paper)
       boat.scale.setScalar(burst > 0 && burst < 1.4 ? 1 + 0.22 * Math.sin(burst * 9) * Math.exp(-burst * 2.6) : 1);
       if (S.playing() !== joy) {
-        if (burst) calm();
+        if (burst) {
+          // (left halfway: she goes back to the square, and the parcel waits)
+          if (burst < 0) fair.parts.fairy.lend(false);
+          calm();
+        }
         if (eager) {
           eager = false;
           if (here) getIn();
@@ -527,6 +692,7 @@ export function station(S, fair) {
       }
       if (open > 2.4 || !fair.past('boat')) open = -1;
       parcel.visible = (at !== null && !fair.past('boat')) || open >= 0;
+      for (const m of wrap.tails) m.visible = parcel.visible && open < 0;
       if (free) {
         boat.visible = at === 'boat';
         cart.visible = fair.past('done');
@@ -544,18 +710,7 @@ export function station(S, fair) {
       }
       parcel.position.set(boat.position.x, boat.position.y - 0.28, boat.position.z);
       parcel.rotation.set(Math.sin(shake * 22) * 0.05 * shake, free ? boat.rotation.y : parcel.rotation.y, 0);
-      const k = open < 0 ? 0 : ease((open - 0.1) / 0.7),
-        gone = open < 0 ? 0 : ease((open - 1.5) / 0.8);
-      flaps.forEach((f, i) => {
-        // (the one before the boat blows away at once: it does not come down on whoever stands there)
-        const off = i !== 1 || open < 0 ? gone : ease((open - 0.3) / 0.45);
-        f.rotation.x = (i === 1 ? 0.9 : 1.9) * k;
-        f.scale.setScalar(Math.max(0.01, 1 - off));
-        f.position.y = -0.02 * i;
-      });
-      lid.position.y = H + 2.6 * Math.sin(Math.min(1, Math.max(0, open) / 1.1) * Math.PI * 0.6);
-      lid.rotation.y = Math.max(0, open) * 3;
-      lid.scale.setScalar(open < 0 ? 1 : Math.max(0.01, 1 - ease((open - 0.3) / 0.7)));
+      wrap.open(open);
     },
     spots: { grootpak: [x, 1.2, z], bootopwielen: [x, 1, z], karretje: [x, 1, z] }
   };

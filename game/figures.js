@@ -526,7 +526,10 @@ const BABY_POSES = {
     ],
     tail: [52, 150, 0.5],
     head: [122, 96, 0.16, 'wide', -1]
-  }
+  },
+  // yes: her head up, and down (fair-jetty.js)
+  nodUp: { body: [97, 136, 0], legs: LEGS, tail: [40, 118, 0.1], head: [138, 103, -0.2, 'open'] },
+  nodDown: { body: [95, 134, 0.08], legs: LEGS, tail: [39, 112, 0.3], head: [146, 124, 0.34, 'shut'] }
 };
 const POSE_LIST = Object.values(BABY_POSES);
 export const POSE_NAMES = Object.keys(BABY_POSES);

@@ -3,7 +3,7 @@
 //   out for every point how much cloud lies between there and the eye. So it is soft on every side, from the sea, the air
 //   and the ground alike, closes round a tower without an edge, and costs one small sum instead of layers of paper.
 //   A small map (64 x 64) says how high the cloud lies in each spot, one colour for each of its four parts, and a small
-//   tile of noise gives it its billows. Both together are 32 KB.
+//   tile of noise gives it its billows. All of it is about 70 KB.
 //   mistMap     makes that map from a function
 //   MIST_GLSL   the sum itself, for the last pass
 //   makeMist    its numbers, set anew for every picture

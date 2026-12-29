@@ -98,6 +98,9 @@ where they stand.
 - **Heights are climbed, not stair-stepped,** where it is a mountain or a cliff: stones on the rock (`climbwall.js`). A
   waterfall runs down a face it touches.
 - **Things are flat paper:** a new prop is cut from card (`cut.js` drawings as figures, `card()` pieces), not a 3D solid.
+- **The camera sets off early** (`shotAhead` in `game/paper.js`): a shot begins 1.2 seconds before she walks into its zone, so draw a zone where the place really begins, not wider to
+  make up for a late camera. Shots with `soft` or `hold` wait until she is there.
+- **A tap brings her there** where the set says `comes: true` (or `'level'` on an island with ledges and water). Ground where she would be out of sight and has nothing to do is closed by a hedge or a fence, and by `shut(S, outline)` from the air.
 - **Check from both sides:** the map for the layout, and the place shots at 750 × 313 (`tests/t-paper-placelook.mjs`) for what the camera sees.
 
 ## How an island is laid out anew

@@ -106,6 +106,7 @@ import verkeer from './set-verkeer.js';
 import ziekenhuis from './set-ziekenhuis.js';
 import mri from './set-mri.js';
 import schouwburg from './set-schouwburg.js';
+import kippenhok from './set-kippenhok.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -164,6 +165,7 @@ const SETS = {
   ziekenhuis,
   mri,
   schouwburg,
+  kippenhok,
   diepzee
 };
 
@@ -508,6 +510,65 @@ function shotFor(x, z) {
     if (hit) return hit;
   }
   return set.shots[set.shots.length - 1]; // everywhere else: the last shot of the set she stands on
+}
+/* The camera sets off before she gets there: while she walks, the shot is chosen for where she will be LEAD seconds on (along
+   her way when a tap sent her, straight on when she is steered), so that the new place is in view as she comes into it.
+   Stopping short of it keeps the new shot, or the picture would swing back; turning round gives her the old one again.
+   Not into or out of a shot that turns far round (`soft`, `hold`): walls stand between, and those keep their own moment. */
+const LEAD = 1.2;
+const herGo = { x: 0, z: 0, vx: 0, vz: 0, at: null, tapped: false };
+function spotAhead(dist) {
+  let x = girl.x,
+    z = girl.z;
+  if (!target) {
+    const v = Math.hypot(herGo.vx, herGo.vz);
+    return [x + (herGo.vx / v) * dist, z + (herGo.vz / v) * dist];
+  }
+  for (const [px, pz] of [...(target.way || []), [target.x, target.z]]) {
+    const d = Math.hypot(px - x, pz - z);
+    if (d >= dist) return [x + ((px - x) * dist) / d, z + ((pz - z) * dist) / d];
+    dist -= d;
+    x = px;
+    z = pz;
+  }
+  return [x, z];
+}
+function shotAhead(dt) {
+  const now = shotFor(girl.x, girl.z),
+    dx = girl.x - herGo.x,
+    dz = girl.z - herGo.z;
+  herGo.x = girl.x;
+  herGo.z = girl.z;
+  // (put down somewhere else, in a toy, a doorway or the air: only where she is counts)
+  if (camCut || playing || through || flight.on || reveal || dt <= 0 || Math.hypot(dx, dz) > 1) {
+    herGo.vx = herGo.vz = 0;
+    herGo.at = null;
+    return now;
+  }
+  const k = 1 - Math.exp(-dt * 8);
+  herGo.vx += (dx / dt - herGo.vx) * k;
+  herGo.vz += (dz / dt - herGo.vz) * k;
+  const v = Math.hypot(herGo.vx, herGo.vz),
+    turns = q => q.soft || q.hold;
+  // (a tap's walk that has just ended: she stands there, however fast she came. Taken for steered, it looked on past the end)
+  const ended = !target && (herGo.tapped || Math.hypot(dx, dz) < 1e-4);
+  herGo.tapped = !!target;
+  if (v < 0.5 || ended) {
+    if (herGo.at && Math.hypot(girl.x - herGo.at[0], girl.z - herGo.at[1]) < 4) return shot;
+    herGo.at = null;
+    return now;
+  }
+  const at = spotAhead(Math.min(4, v * LEAD)),
+    h = heightAt(...at);
+  if (h === null || Math.abs(h - (girl.y || 0)) > 1.3) return herGo.at ? shot : now;
+  const next = shotFor(...at);
+  if (next === shot && !herGo.at) return now === shot || turns(now) ? now : shot;
+  if (turns(next) || turns(now)) {
+    herGo.at = null;
+    return now;
+  }
+  herGo.at = next === now ? null : at;
+  return next;
 }
 // the stick and her drawings think in the screen's left-right and near-far; the floor's east and south are turned by the camera's yaw
 const toFloor = (sx, sz, yw = camYaw) => [
@@ -5768,6 +5829,7 @@ const flight = {
     'vijverduik',
     'kersthuis',
     'schouwburg',
+    'kippenhok',
     'maan',
     'diepzee'
   ]);
@@ -6254,8 +6316,11 @@ function stepAlone() {
   }
 }
 /** send her to a spot and do something when she is there (or as near as she can get, if that is within `near`) */
+// (a tapped thing asked for her at a spot where she stands already: then comeUp must not bring her somewhere else)
+let inPlace = false;
 function walkThen(x, z, then, near = 0.3) {
   if (Math.hypot(girl.x - x, girl.z - z) < 0.2) {
+    inPlace = true;
     then();
     return;
   }
@@ -7664,6 +7729,7 @@ canvas.addEventListener('pointerdown', e => {
     )
       return;
     const was = target;
+    inPlace = false;
     if (hit.object.userData.tap(hit) === 'on') walkOn();
     else {
       const f = hit.object.userData.fig;
@@ -7695,6 +7761,7 @@ canvas.addEventListener('pointerdown', e => {
     const was = target,
       f = mesh?.userData.fig,
       at = f || spotAt(near);
+    inPlace = false;
     if (near.fn() === 'on') walkOn();
     else if (at) comeUp(was, f, at.x, at.z);
     return;
@@ -7714,7 +7781,7 @@ canvas.addEventListener('pointerdown', e => {
  *  nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first.
  *  `comes: 'level'`, where there are ledges, cliffs and water: only to what stands on ground about as high as hers */
 function comeUp(was, fig, x, z) {
-  if (!set?.comes || target !== was || playing || through || dragging || flight.on) return;
+  if (!set?.comes || inPlace || target !== was || playing || through || dragging || flight.on) return;
   if ([girl, uni, zus].includes(fig) || Math.hypot(girl.x - x, girl.z - z) < 1.4) return;
   const to = besideSpot(x, z, 0.8),
     h = heightAt(...to);
@@ -10479,7 +10546,7 @@ function frame(now) {
   // (was this frame a cut: for the watchdog, after the picture is drawn)
   let wasCut = camCut;
   {
-    const next = shotFor(girl.x, girl.z);
+    const next = shotAhead(dt);
     if (next !== shot) {
       // (into or out of a shot that turns far round, `soft`: the glide starts gently and takes its time)
       softT = next.soft || shot.soft ? 0 : Infinity;

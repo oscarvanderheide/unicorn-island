@@ -7,6 +7,8 @@
 //   the snowball yard in the south-west: a heap of snow to make snowballs from, and the snowman she builds
 //   the ice           the frozen pond: she glides on it
 // The camera looks from the south: tall things stand at the back and the sides, the south is open.
+import { shut } from './shut.js';
+import { firewood } from './firewood.js';
 import { THREE, rng, paper, slab, card, blob, ribbon, inPoly, edgeDist } from './kit.js';
 import { sneeuwLand } from './lands.js';
 import { cardField } from './cardfield.js';
@@ -208,6 +210,14 @@ export default {
     /* ---------------- the things ---------------- */
     const tree = christmasTree(S, 0, H, -1.3);
     const shop = workshop(S, -9.6, H, -8.1);
+    // Santa's firewood, stacked from his house to the shore on both sides: behind the house she would be out of sight
+    {
+      const east = [[-7.5, -8.2], [-6.5, -10.6]],
+        west = [[-11.65, -7.5], [-12.6, -8.6]];
+      firewood(S, H, east);
+      firewood(S, H, west, 62);
+      shut(S, [...east, [-6.5, -13.5], [-12.9, -13.5], ...[...west].reverse(), [-11.4, -9.0], [-7.7, -9.0]]);
+    }
     // (higher than she flies: she goes over them, peaks.js)
     S.peak([0, -1.3, 1.5], 5.4);
     S.peak([-8.4, -8.4, 0.8], 5.6);
@@ -590,6 +600,7 @@ export default {
       penguins: flock
     };
     return {
+      comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       start: [0, 8.6],
       uni: [-1.1, 9.0],
       pets: flock.loose(),

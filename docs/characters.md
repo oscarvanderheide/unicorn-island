@@ -101,6 +101,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | piglet (big2) | tears round the mud, its curly tail pulled straight, boing at the end; a round more with every tap, up to three | own |
 | hen (erfkip) | goes to her nest by the hen house and lays an egg; with three she sits on them | own |
 | hen (erfkip2) | a dust bath; comes out as a ball of fluff, then shakes it smooth | own |
+| hen house chicks (hokkuiken1-3) | learn to fly, each at its own pace: every tap the next try, first upside down in the straw, a somersault, then round the room and onto the girl's head; a tap there: home to its perch | own |
+| hen house hen (hokkip) | gets up off her nest and looks: a coin under her, after that an egg | own |
 | goat (geit) | climbs the rock face, a ledge higher with every tap; bleats from the top, then comes down | own |
 | mimic (naaap) | on its shelf on the mountain's lowest face; climbs beside her when she climbs the first wall, dances when she dances. A tap, by turns: the painter (thumb out, one eye shut, a leaf for a palette), the otter flat on its back, the girls' dance (`monkeys.js`) | own |
 | swinger (slingeraap) | on a vine over the chasm, a real pendulum: a tap pushes it, most in the middle of the swing; high enough it lets go, rolls over in the air, lands on the goat's side, and jumps for the vine when it comes back | own |
@@ -195,7 +197,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Now | Is |
 | --- | --- | --- |
-| little dragon | smoke rings, ball, dream, goes along | own |
+| little dragon | sits by the mill's glass tub and dreams of his ball, sneezes at a tap; with the ball out he flies to her, then smoke rings, his ball, his fire, and goes along | own |
 | mill mouse (molenmuis) | falls into the flour sack, comes out white, frightens itself in the mill's window, is washed clean by the falls | own |
 | moat swans grachtzwaan0–1 | 0 draws itself up to sing and a ship's horn comes out; 1 lifts its wings as sails and goes faster than it meant | own |
 | swans zwaan0–1 | bow into a heart, look for their chicks | own |

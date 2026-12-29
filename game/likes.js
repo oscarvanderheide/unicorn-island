@@ -246,7 +246,7 @@ export const MOUTHS = {
   aapkind: [0.5, 0.57]
 };
 // (the meadow's farm has names of its own for the same kinds)
-const SAME = { erfkip: 'kip', 'mais-kip': 'kip', big: 'varken', erfpauw: 'pauw' };
+const SAME = { erfkip: 'kip', hokkip: 'kip', hokkuiken: 'mais-kuiken', 'mais-kip': 'kip', big: 'varken', erfpauw: 'pauw' };
 const base = name => {
   const b = (name || '')
     .replace(/^feest-/, '')

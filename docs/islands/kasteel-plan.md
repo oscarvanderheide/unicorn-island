@@ -60,9 +60,9 @@ Each row includes all earlier openings. Save the earned stage. If she takes off,
 
 ### 1 · The dragon and the mill
 
-**First shot.** Low behind the landing flowers. Stream in front, old stone arch to one side, tall cypresses against lavender rock. Only a flag above. A smoke ring floats out of a wild rose bush. On tapping the baby dragon, he tries to breathe fire and sneezes a pathetic puff. His thought bubble shows him playing with his favourite golden ball and accidentally knocking it into the stream.
+**First shot.** Low behind the landing flowers. Stream in front, old stone arch to one side, tall cypresses against lavender rock. Only a flag above. The baby dragon sits by the miller's glass tub, his golden ball at its bottom. On tapping the baby dragon, he tries to breathe fire and sneezes a pathetic puff. His thought bubble shows him playing with his favourite golden ball and accidentally knocking it into the tub.
 
-**Search.** Walk upstream around a bend. In a separate side view of the watermill, a flash of gold occasionally shows between paddles. Let her work out how to stop the wheel with its brake, divert the flow with the sluice and free the ball from the paddles. A stopped wheel with water still pressing on the ball and a diverted stream with the ball still caught should feel visibly different. Leave the brake and sluice set when released. No timed grabs. Keep the ball retrievable.
+**Puzzle.** The ball lies in full sight at the bottom of a tall glass tub, the dragon beside it. The wheel's buckets fill the tub, a hole keeps the water below halfway, a cork closes it. Every push shows in the ball's height, so she always sees how far she is. (Brake, sluice and a ball between the paddles were taken out: two hidden conditions at once, and the ball turned out of sight.)
 
 **Play.** Float leaves and folded boats, turn the wheel by hand, splash, chase smoke rings and discover a tiny cave behind the lower falls.
 
