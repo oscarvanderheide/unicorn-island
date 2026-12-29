@@ -1,5 +1,5 @@
 // The bouncy ball with ears on the village playground (hopball.js).
-//   PART=sheet | hop | film | edges | slide | seesaw | plain | other | wall  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
+//   PART=sheet | hop | film | edges | slide | seesaw | plain | other | wall | door  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
 import fs from 'node:fs';
 import { film } from './film.mjs';
 export default async function (t) {
@@ -172,6 +172,47 @@ export default async function (t) {
     ok(await until(`__p.toy('skippybal').mode === 'free'`, 8), 'loose again');
     await t.ev('__p.tap("vijverduik")');
     ok(await until(`__p.toy('skippybal').mode === 'gone'`, 12), 'a film: gone, though nobody sat on it');
+  }
+  if (part === 'door') {
+    // in at every door of the village on it: it waits beside the door, and out she comes without touching it
+    const doors = await t.ev(`__p.dbg.sets().find(q => q.name === 'dorp').doors.filter(d => !d.ok || d.ok()).map(d => d.name)`);
+    console.log('doors', JSON.stringify(doors));
+    const tapDoor = async (set, name) => {
+      const d = await t.ev(`__p.dbg.doorOf('${set}', '${name}')`);
+      await t.click(...(await t.ev(`__p.point(${d.edge[0]}, ${d.h}, ${d.edge[1]})`)));
+    };
+    for (const name of (process.env.DOORS ? process.env.DOORS.split(',') : doors)) {
+      const d = await t.ev(`__p.dbg.doorOf('dorp', '${name}')`);
+      await t.ev(`__p.placeAt(${d.stand[0] - d.dir[0] * 1.2}, ${d.stand[1] - d.dir[1] * 1.2})`);
+      await t.sleep(1500);
+      await t.ev(`__p.toyDo('skippybal', 'bring')`);
+      await t.ev(`__p.toyDo('skippybal', 'tap')`);
+      if (!(await until(`__p.toy('skippybal').mode === 'held'`, 6))) {
+        console.log('FAIL not on it at ' + name);
+        continue;
+      }
+      await t.sleep(300);
+      console.log(name, 'riding', JSON.stringify(await st()), JSON.stringify((await t.ev('__p.info()')).girl));
+      await tapDoor('dorp', name);
+      if (!(await until(`__p.dbg.set.name !== 'dorp'`, 10))) {
+        console.log('FAIL not in at ' + name);
+        continue;
+      }
+      await t.sleep(200);
+      const inside = await t.ev(`__p.dbg.set.name`),
+        s = await st();
+      ok(s.mode === 'free', name + ' (' + inside + '): stand ' + d.stand.map(v => v.toFixed(2)) + ', ball ' + s.at);
+      await t.sleep(400);
+      // (out by walking, as she does: the inner door is at the front of the room)
+      await push([d.dir[1] < 0 ? 's' : 'w']);
+      const out = await until(`__p.dbg.set.name === 'dorp'`, 10);
+      await push([]);
+      ok(out, 'out again');
+      await t.sleep(name === 'voordeur' ? 3500 : 700);
+      await t.shot(`tmp-shots/hop-door-${name}.png`);
+      const a = await st();
+      ok(Math.hypot(a.at[0] - s.at[0], a.at[1] - s.at[1]) < 0.1, 'the ball lay still: ' + a.at);
+    }
   }
   if (part === 'wall') {
     // along the raised lawn right of the slide and into its corners: never is half the ball in it; and up the stairs she still can

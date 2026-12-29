@@ -1,7 +1,7 @@
 // The big bouncy ball with ears on the village playground: a face, two ears to hold on to, and she hops about on it, as far as she likes.
 //   hopball(S, o)   o: { home: [x, z] where it lies (the world's measure), lands(x, z, hard 0 .. 1): it comes down there, for its print }
 // A tap on it and it is under her; pushing on, every hop is a bit higher than the last, up to a big one. A tap on her and she is off it. Walked
-// into, it bounces away. It goes along to the slide and the seesaw (toys.js asks `take`). It is no part of a film: as one begins it
+// into, it bounces away. Ridden in at a door, it waits beside the door, not on the doorstep. It goes along to the slide and the seesaw (toys.js asks `take`). It is no part of a film: as one begins it
 // bounces off out of the picture, and it lies on the playground again afterwards. Left far behind, it is back there too.
 // Underneath her it is held as anything in her hands is (paper.js `hands`): whatever she takes up next, or a toy, has her off it.
 import { S as curve, E, piece, ink, line, eye } from './cut.js';
@@ -152,8 +152,9 @@ export function hopball(S, o) {
       });
     y = h + b;
     if (S.rootHere() !== S.root) {
-      // (in at a door: it waits outside)
-      [x, z] = safe;
+      // (in at a door: it waits outside, beside it, so that she does not come out into it)
+      [x, z] = beside(S.doorUsed()) || safe;
+      v = [0, 0, 0];
       y = null;
       return;
     }
@@ -161,6 +162,29 @@ export function hopball(S, o) {
     if (a !== undefined) push(Math.cos(a) * girl.face, Math.sin(a), 1.6, 2.4);
   };
   let safe = [x, z];
+  /** a free spot along the wall beside door d, if it is the one she has just ridden to; or null */
+  const beside = d => {
+    if (!d || Math.hypot(d.stand[0] - safe[0], d.stand[1] - safe[1]) > 1.8) return null;
+    const [dx, dz] = d.dir,
+      [sx, sz] = d.stand,
+      h = S.heightAt(sx, sz);
+    if (h === null) return null;
+    // (her unicorn comes out 0.9 to one side of the doorstep, as paper.js stepDoors puts it: the ball is not to lie behind it)
+    const uni = [0.9, -0.9].map(q => [sx + q, sz + 0.1]).find(([a, c]) => S.free(a, c, h)),
+      // (west of the door first; near the wall before out from it)
+      s0 = dz < 0 ? -1 : 1;
+    for (const out of [1.1, 1.4, 1.7, 2.1, 2.5])
+      for (const deep of [0.45, 0.25, 0, -0.3])
+        for (const s of [s0, -s0]) {
+          const a = sx - dz * s * out + dx * deep,
+            c = sz + dx * s * out + dz * deep,
+            g = S.heightAt(a, c);
+          if (g === null || Math.abs(g - h) > 0.2 || S.banked(a, c, g, R * U)) continue;
+          if (uni && Math.abs(a - uni[0]) < 1 && Math.abs(c - uni[1]) < 1.6) continue;
+          if ([[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]].every(([i, j]) => !wet(a + i, c + j) && S.clear(a + i, c + j, g))) return [a, c];
+        }
+    return null;
+  };
   const mount = () => {
     if (mode !== 'free' || S.playing() || S.riding()) return;
     S.hands.take(key, off, undefined, true);

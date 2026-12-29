@@ -1609,6 +1609,7 @@ function buildSet(def) {
     heightAt: (x, z) => heightAt(x, z),
     seaCrest,
     riding: () => ride.on,
+    doorUsed: () => wentBy,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
     viewOf: f => viewFor(f), // (which side of somebody the camera sees as they go the way they go)
@@ -6770,11 +6771,14 @@ function walkOut(d) {
   hold = null;
   walkThen(to[0], to[1], () => (!d.ok || d.ok()) && goThrough(d), 0.45);
 }
+// (the door she went through last: the bouncy ball waits beside it, hopball.js)
+let wentBy = null;
 function goThrough(d) {
   if (ride.on) dismount(true);
   const twin = sets.flatMap(q => q.doors).find(q => q.name === d.name && q !== d);
   if (!twin || through) return;
   reveal = null;
+  wentBy = d;
   through = { twin, t: 0, done: false };
   fadeEl.style.opacity = 1;
   sfx.door(1);

@@ -71,7 +71,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   on the playground. Left far behind it is back there too. **On the slide with it**: she throws it up onto the platform, climbs after it,
   pushes it off, and it goes down ahead of her and off the end another way every time. **On the seesaw with it** the ball takes the other
   end instead of her sister: she sits down on hers and throws it over; it comes down and up she goes, down she comes and up it flies. A push
-  in between makes the next one higher. On it she is as wide as the ball: it never sinks into a bank or a raised lawn. **In the sand**, of the playground and
+  in between makes the next one higher. Ridden in at a door, it waits beside the door, clear of where she and her unicorn come out. On it she is as wide as the ball: it never sinks into a bank or a raised lawn. **In the sand**, of the playground and
   the shore, every hop leaves a print: a flat round spot with a ring pushed up round it, wider the harder it lands, also when it bounces by itself. Test:
   `PART=hop|film|edges|slide|seesaw|plain|other|wall node cdp.mjs tests/t-dorp-hopball.mjs`.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. It is folded card in three dimensions (two wheels, a reel that turns with them, a handle up to
