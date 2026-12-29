@@ -17,6 +17,9 @@ export default async function (t) {
   await t.ev(`['devbar','points'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; })`);
   await say();
   await t.shot('tmp-shots/seamap-castle.png');
+  await t.ev(`document.getElementById('sky').click()`);
+  await t.sleep(9000);
+  await t.shot('tmp-shots/seamap-evening.png');
   // (the same boat trip with the star not hers yet: the map goes)
   await t.ev(`__p.gear({ star: 'cake' })`);
   await t.sleep(4000);
