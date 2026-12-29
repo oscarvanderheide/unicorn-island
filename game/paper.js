@@ -8412,8 +8412,8 @@ for (const g of hungs) bake(g);
    the save played last, where she left it; an empty one begins with the dream. What a save keeps: who she is, where the
    story stands, her tools, her coins (and which coins of the islands she has picked up, and which first times have
    given a coin), what she owns and has on, where she stands, day or evening. It is written every few seconds while she
-   plays (not while a toy has her) and when the page is closed. The button top right (three little cards) opens the
-   three saves: a tap on one plays it (the page starts again in it); hold the bin under one to start it afresh. ?new
+   plays (not while a toy has her) and when the page is closed. The button top right (three little cards), held a
+   moment, opens the three saves: a tap on one plays it (the page starts again in it); hold the bin under one to start it afresh. ?new
    starts the save being played afresh (the tests use it) */
 const SLOTS = 3,
   SLOT_COLS = [
@@ -8789,6 +8789,17 @@ function openSaves() {
   veil.appendChild(row);
   document.body.appendChild(veil);
   const close = () => veil.remove();
+  // the finger that held the button open may come up on a card lying under it: a click counts only after a new press in
+  // the book (a controller's or a key's click has no detail)
+  let pressed = false;
+  veil.addEventListener('pointerdown', () => (pressed = true), true);
+  veil.addEventListener(
+    'click',
+    e => {
+      if (e.detail && !pressed) e.stopPropagation();
+    },
+    true
+  );
   veil.addEventListener('pointerdown', e => {
     if (e.target === veil) close();
   });
@@ -8846,7 +8857,24 @@ function openSaves() {
 }
 if (savesBtn) {
   if (ASK.has('set') || TESTING) savesBtn.hidden = true;
-  savesBtn.addEventListener('click', openSaves);
+  // held, not tapped: a small child touches every button, and one tap led straight to another girl's game
+  let held = null;
+  const let_ = () => {
+    savesBtn.classList.remove('holding');
+    clearTimeout(held);
+    held = null;
+  };
+  savesBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    let_();
+    savesBtn.classList.add('holding');
+    held = setTimeout(() => {
+      let_();
+      if (!document.body.classList.contains('cinema')) openSaves();
+    }, 1500);
+  });
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) savesBtn.addEventListener(type, let_);
+  savesBtn.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 /* ---------------- the story points (?test): Oscar's quick way to any part of the story ----------------

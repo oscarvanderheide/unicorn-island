@@ -587,6 +587,8 @@ export default async function (t) {
   if (!only || only === 'save') {
     const bare = async () => { await t.go(`http://127.0.0.1:${port}/game/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
     const center = async sel => t.ev(`(r => [r.left + r.width / 2, r.top + r.height / 2])(document.querySelector('${sel}').getBoundingClientRect())`);
+    // (the button top right is held with a real finger, and let go where it is: nothing under the finger may be picked)
+    const holdSaves = async pic => { const [hx, hy] = await center('#saves'); await t.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: hx, y: hy }] }); await t.sleep(800); if (pic) await t.shot('tmp-shots/y-saves-hold-land.png'); await t.sleep(1100); await t.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t.sleep(600); };
     await open('', LAND); await t.sleep(1500); ok((await t.ev('__p.quest()')).stage === 'dream', 'a fresh save begins with the dream');
     await t.ev(`__p.quest({ stage: 'zoek' })`); await t.ev(`__p.keys(['d'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
     await t.ev(`__p.quest({ stage: 'baby' })`); const d = await t.ev(`__p.places('dorp')`), c = (await t.ev(`__p.dbg.figures.filter(f => f.name === 'munt' && f.g.visible).map(f => [f.x, f.z])`))[0], n0 = await t.ev(`__p.dbg.figures.filter(f => f.name === 'munt' && f.g.visible).length`);
@@ -595,12 +597,12 @@ export default async function (t) {
     await bare(); const i1 = await t.ev('__p.info()');
     ok((await t.ev('__p.quest()')).stage === 'baby' && await t.ev('__p.coins()') === 1, 'the page opened again: the same save, her coin still hers');
     ok(Math.hypot(i1.girl[0] - d.fountain[0], i1.girl[1] - d.fountain[1]) < 1, 'and she stands where she left off'); ok(await t.ev(`__p.dbg.figures.filter(f => f.name === 'munt' && f.g.visible).length`) === n0 - 1, 'the coin she took is not lying there again'); await t.shot('tmp-shots/y-save-back-land.png');
-    let [x, y] = await center('#saves'); await t.click(x, y); await t.sleep(500); ok(await t.ev(`document.querySelectorAll('#savebook .savecard').length === 3 && document.querySelectorAll('#savebook .savecard')[0].classList.contains('cur')`), 'the button top right: three saves, the one being played lit'); await t.shot('tmp-shots/y-saves-land.png');
+    let [x, y] = await center('#saves'); await t.click(x, y); await t.sleep(500); ok(!(await t.ev(`!!document.getElementById('savebook')`)), 'a tap on the saves button opens nothing'); await holdSaves(true); ok(await t.ev(`document.querySelectorAll('#savebook .savecard').length === 3 && document.querySelectorAll('#savebook .savecard')[0].classList.contains('cur')`), 'the button top right: three saves, the one being played lit'); await t.shot('tmp-shots/y-saves-land.png');
     [x, y] = await center('#savebook .savecol:nth-child(2) .savecard'); await t.click(x, y); await t.sleep(800); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1200);
     ok((await t.ev('__p.quest()')).stage === 'dream' && await t.ev('__p.coins()') === 0, 'the second save: empty, so it begins with the dream');
-    [x, y] = await center('#saves'); await t.click(x, y); await t.sleep(500); [x, y] = await center('#savebook .savecol:nth-child(1) .savecard'); await t.click(x, y); await t.sleep(800); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1200);
+    await holdSaves(); [x, y] = await center('#savebook .savecol:nth-child(1) .savecard'); await t.click(x, y); await t.sleep(800); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1200);
     ok((await t.ev('__p.quest()')).stage === 'baby' && await t.ev('__p.coins()') === 1, 'and back in the first, as she left it');
-    [x, y] = await center('#saves'); await t.click(x, y); await t.sleep(500); [x, y] = await center('#savebook .savecol:nth-child(1) .savebin');
+    await holdSaves(); [x, y] = await center('#savebook .savecol:nth-child(1) .savebin');
     await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await t.sleep(400); await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); await t.sleep(600);
     ok(await t.ev(`!!document.getElementById('savebook')`) && (await t.ev('__p.coins()')) === 1, 'a quick tap on the bin does nothing');
     await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await t.sleep(1600); await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
