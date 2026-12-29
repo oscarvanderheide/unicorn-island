@@ -122,7 +122,48 @@ export function armour(g, f = 0) {
   piece(g, '#AEB7BF', E(66, 178, 22, 24), 0.3);
   piece(g, K.dark, E(66, 178, 7, 7), 0.6);
 }
+/** the rabbit slippers alone, their soles at (x, y): two rabbits side by side */
+export const slippers = (g, x, y, gap = 34) => {
+  for (const q of [x, x + gap]) {
+    piece(g, '#F7C6D8', U(C(q + 4, y - 14, q - 6, y - 36, 5.4, 4.8), C(q + 13, y - 14, q + 11, y - 38, 5.4, 4.8)), 0.5);
+    ink(g, '#E9849F', U(C(q + 3, y - 17, q - 5, y - 32, 2.2, 2), C(q + 13, y - 17, q + 11.4, y - 34, 2.2, 2)));
+    piece(g, '#F7C6D8', E(q + 6, y - 6, 20, 11), 0.5);
+    ink(g, K.ink, E(q + 13, y - 9, 2.2, 2.2));
+    ink(g, '#D0607F', E(q + 24, y - 6, 2.5, 2.1));
+  }
+};
+/** the blue ball gown on rabbit slippers. `who` 0: dark curls; 1: dark purple hair that has just been slept on.
+ *  f: 0 stands, 1 startled with a hand on the one in front, 2 leaps, both arms up */
+const gownOn = who => (g, f = 0) => {
+  const skin = who ? K.skin : '#A8714C', skin2 = who ? K.skin2 : '#946040', hair = who ? '#4A4160' : '#3B2A2C', gown = '#6E9BD6', gown2 = '#5784C2', up = f === 2;
+  piece(g, skin2, U(C(102, 196, 102, 234, 8, 8), C(128, 196, 134, 234, 8, 8)));
+  slippers(g, 96, 247, 38);
+  if (up) piece(g, skin2, C(92, 142, 56, 104, 8, 8));
+  piece(g, gown, S([[96, 128], [132, 128], [150, 160], [184, 200], [166, 210], [114, 216], [62, 210], [44, 200], [78, 160]]));
+  piece(g, gown2, S([[44, 200], [78, 191], [114, 200], [150, 191], [184, 200], [166, 212], [114, 218], [62, 212]]), 0.5);
+  piece(g, '#FCF8F1', S([[90, 160], [114, 166], [138, 160], [140, 168], [114, 176], [88, 168]]), 0.4);
+  if (who) piece(g, hair, U(E(114, 74, 50, 48), E(74, 66, 24, 24), E(68, 94, 17, 20), C(84, 48, 66, 32, 18, 12), C(100, 40, 94, 18, 15, 9), C(146, 84, 152, 112, 18, 10)));
+  else {
+    piece(g, hair, U(E(114, 62, 58, 48), E(62, 78, 26, 28), E(166, 78, 26, 28), E(78, 36, 28, 24), E(150, 36, 28, 24), E(114, 24, 30, 20), E(66, 108, 18, 16), E(162, 108, 18, 16)));
+    for (const [x, y] of [[70, 60], [92, 30], [136, 28], [160, 58], [60, 92], [168, 92]]) line(g, 'rgba(255,255,255,.13)', 3, [[x - 8, y], [x - 3, y - 7], [x + 5, y - 5], [x + 6, y + 2]]);
+  }
+  piece(g, skin, E(116, 86, 40, 37), 0.6);
+  if (who) piece(g, hair, S([[72, 76], [80, 42], [116, 32], [150, 44], [160, 78], [146, 66], [136, 56], [122, 66], [108, 56], [96, 70], [86, 64]]));
+  else piece(g, hair, U(E(88, 56, 18, 13), E(114, 52, 20, 12), E(142, 57, 17, 13)), 0.4);
+  if (up) {
+    for (const x of [103, 130]) line(g, K.ink, 2.8, [[x - 6, 90], [x, 84], [x + 6, 90]]);
+    ink(g, '#8A3D4C', E(118, 103, 8, 6.5));
+  } else face(g, 116, 88, f);
+  const c = who ? undefined : 'rgba(230,100,100,.4)';
+  cheek(g, 90, 101, 7, c); cheek(g, 143, 101, 7, c);
+  if (who) crown(g, 122, 42, 22, 20, 0.14); else crown(g, 118, 31, 20, 20, -0.12);
+  piece(g, gown, U(E(90, 138, 15, 13), E(138, 138, 15, 13)), 0.6);
+  if (up) piece(g, skin, C(142, 140, 176, 102, 8, 8));
+  else piece(g, skin, U(C(86, 146, 78, 176, 8, 8), f === 1 ? C(144, 144, 178, 156, 8, 8) : C(142, 146, 152, 174, 8, 8)));
+};
 export const PRINCESSES = {
+  royal: { w: 226, h: 262, draw: gownOn(0), frames: 3, size: 1.42 },
+  royal2: { w: 226, h: 262, draw: gownOn(1), frames: 3, size: 1.42 },
   bed: { w: 220, h: 262, draw: bed, frames: 2, size: 1.42 },
   curls: { w: 220, h: 262, draw: curls, frames: 2, size: 1.42 },
   armour: { w: 220, h: 262, draw: armour, frames: 2, size: 1.42 }

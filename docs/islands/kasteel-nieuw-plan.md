@@ -6,7 +6,7 @@ The last island before the dream begins again. This is a plan: nothing of it is 
 
 | Step | State |
 | --- | --- |
-| 1. Landing to meeting the princess | drawn again in Act 1; the princess's look is to be chosen |
+| 1. Landing to meeting the princess | second round in Act 1: no flying through the mist, one open side; blue gown and rabbit slippers; the cushion is a proposal |
 | 2. The wind machine, the mist off, the castle over | not looked at yet |
 | 3. The flat castle to the king | the king's beard leads to his tree (Act 2) |
 | 4. The gardens | the queen in her tub, the lake monster and the king in the tree stay; the snail race stays as an idea, how it is played has to be thought out again |
@@ -55,35 +55,39 @@ Two to three and a half hours the first time, so several evenings. Every garden,
 
 **Step 1: from the landing to the princess**
 
-![A bowl of mountains, full of mist](kasteel-nieuw/pictures/step1-a.jpg)
+![One side is open](kasteel-nieuw/pictures/step1-a.jpg)
 
 | Beat | What she sees and does | Seconds |
 | --- | --- | --- |
-| Over the mountains | The wings are strong enough now. Up along a wall of rock and snow, over the edge, and there it lies: a bowl of mountains full of white mist, a few castle tips sticking out, one green hill | 20 |
-| Where to land | She steers herself. Down into the mist: they come up again sneezing. On the great tower: its roof is pointed and smooth, so they slide off it, *wheee*, into the white, and roll out onto the hill. Only the hill holds them | she plays |
-| Down | The baby flops onto the grass, tongue out, wings like wet towels | 10 |
-| **Now what?** | Nothing happens. The picture stands still: hill, mist, castle tips far off. The sisters look left, look right, and shrug at each other. Far away somebody is singing in the bath. A tap on the edge of the mist: she puts her arm in, and it is gone to the elbow | she plays |
+| Over the mountains | Up along a wall of rock and snow, over the edge, and there it lies: mountains all round, and between them white mist with only the castle's tips above it | 20 |
+| One side is open | **Nobody flies through the mist, over it, or to the tower.** Wherever they come near, it puffs up in front of them, the baby shakes her head and turns round. In front one meadow is clear, and only there can they land | she steers |
+| Now what? | Nothing happens. The sisters look left, look right, and shrug at each other. Far away somebody is singing in the bath | she plays |
+| **What is that?** | On the meadow lies a purple cushion as big as a paddling pool, with gold tassels and a pink neck. It leaks a little, *pf, pf*, and that is why just this spot is clear. She jumps on it: *pffrrrt*. A round hole in the mist; it closes again | as often as she likes |
+| Two rabbits | Through one of those holes two pink rabbits hurry by, *flop, flop*. Slippers, with legs in them. Then white again. Somebody is in there | 6 |
 | In alone | She walks in. White. She comes out behind her sister, who is still staring at the place where she went in, and taps her on the shoulder. Her sister jumps a foot high | 12 |
-| All together | This time they hold on to each other. All white, only footsteps: two girls, four small hooves, and then something that goes *flop, flop, flop* | 10 |
-| **In with three, out with four** | They come out one by one: her sister, she, somebody in a dressing gown, the unicorn with the belt in its mouth. Nobody notices (5). She turns round (2). They look at each other (3). All four jump and shriek (2), and then they cannot stop laughing (4) | 16 |
-| Who she is | The princess. This morning she took two steps out of her front door and has not found it since. She points at the castle tips. Her bubble: her own bed. All four look at the mist | 12 |
+| All together | This time they hold on to each other. All white, only footsteps: two girls, four small hooves, and then *flop, flop, flop* | 10 |
+| **In with three, out with four** | They come out one by one: her sister, she, a girl in a blue gown, the unicorn with the hem in its mouth. Nobody notices (5). She turns round (2). They look at each other (3). All four jump and shriek (2), and then they cannot stop laughing (4) | 16 |
+| Who she is | The princess. She sees the cushion and claps: it is hers. Her bubble: the king sits down on his throne, *pffrrrt*. That was the plan, but it came out a little too big. She only went out to fetch it, and two steps from the front door she was lost | 14 |
 
-![In with three, out with four](kasteel-nieuw/pictures/step1-b.jpg)
+![Pffrrrt](kasteel-nieuw/pictures/step1-b.jpg)
 
-**Help:** first her sister goes to stand at the edge of the mist and puts one foot in; then she walks in by herself and comes out on the other side.
+![In with three, out with four](kasteel-nieuw/pictures/step1-c.jpg)
 
-**The princess** was drawn too much like the fairy of the fair. Three new looks; the first is the proposal, because the whole royal house was just getting up: the king has his nightcap on, the queen is in her bath.
+**Help:** the cushion gives a small *pf* by itself; then her sister climbs on. At the mist: her sister puts one foot in, then walks in and comes out on the other side.
 
-![Three looks for the princess](kasteel-nieuw/pictures/step1-c.jpg)
+**The princess** wears a blue ball gown and rabbit slippers. Curls or hair she has slept on: to be chosen.
 
-**Step 2: the wind machine** (as first written, not refined yet)
+![The princess](kasteel-nieuw/pictures/step1-d.jpg)
+
+**Step 2: the mist off** (as first written, not refined yet)
+
+**The wind machine is now this cushion.** Wherever a chapter below still says wind machine, folds, horn or cart, it is the cushion. By oneself it makes a hole that closes; only with all four in the air at once does it blow everything away.
 
 ![One jump too many](kasteel-nieuw/pictures/sketch-01.jpg)
 
 | Beat | What she sees and does | Seconds |
 | --- | --- | --- |
-| The machine | The three pull it out of the mist by a rope: a harmonica of folded paper as big as a hay cart, a cushion on top, a horn like a great flower. A bird has a nest in the horn | 12 |
-| The first jump | **She taps, she jumps.** A long rude toot. The nest shoots out, the bird sits in it, offended. A round hole in the mist, and it closes again | her own pace |
+| The first jump | **She taps, she jumps.** A long rude toot. With the princess on it too the hole is bigger, and it still closes again | her own pace |
 | More jumps | Three on the cushion, in turns. Each tap a jump: holes, then lanes. A tap at the moment the cushion comes up gives a bigger puff. Any tap works | 6 to 10 taps |
 | The mist goes | It lets go of the ground, rolls up like a carpet, off over the edge and down into the sea | 14 |
 | **Look** | The island in the sun, gardens left and right, and in the middle the castle, enormous. Nobody does anything. Birds. The music opens | 10 |
