@@ -1,5 +1,5 @@
-// The castle's fountain (docs/islands/kasteel.md, the court): the frog king on his stone lily leaf, in the lion's stone and
-// straight across the round from him. Two small frogs on the rim of his pool spit a thin arc of water each.
+// The castle's fountain (docs/islands/kasteel.md, the court): the frog king on his stone lily leaf, in the lion's stone, in
+// the middle of the round. Low, so that he does not hide whoever goes by behind him. Two small frogs on the rim of his pool spit a thin arc of water each.
 //   a tap        both spit into his mouth, and his cheeks swell; the next one: enormous
 //   the third    it comes out under his crown, which dances on top of the jet; it lands crooked, and the next tap begins again
 //   left alone   with his cheeks full he swallows it after a while
@@ -16,11 +16,14 @@ const ST = '#cdc5c4',
   MOSS = '#a9b98a',
   GOLD = '#e2a94a',
   GOLD2 = '#f2c65c',
-  PX = 170,
+  PX = 180,
+  // (the king and his crown: so many drawn points to a step, and how much smaller than drawn at 170 that is)
+  KPX = 210,
+  Q = 170 / KPX,
   // his leaf over the lawn, how high he is on it, and where his mouth and the top of his head are
-  LEAF = 0.6,
-  MOUTH = LEAF + 0.47,
-  HEAD = LEAF + 0.8,
+  LEAF = 0.5,
+  MOUTH = LEAF + 0.47 * Q,
+  HEAD = LEAF + 0.8 * Q,
   POOL = 0.27,
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   oval = (rx, rz, n = 26) =>
@@ -144,9 +147,9 @@ export function frogFountain(S, x, y, z) {
   g.add(slab(oval(0.62, 0.34, 20), LEAF, 0.08, cope, side));
   const kings = [0, 1, 2, 3].map(v => {
     const m = put(
-      sheet(220, 172, c => king(c, v), PX),
+      sheet(220, 172, c => king(c, v), KPX),
       0,
-      LEAF + (172 / 2 - 8) / PX,
+      LEAF + (172 / 2 - 8) / KPX,
       0.02
     );
     m.userData.live = true;
@@ -156,7 +159,7 @@ export function frogFountain(S, x, y, z) {
   for (const s of [-1, 1]) {
     put(sheet(100, 80, c => small(c, s > 0), PX), s * 1.2, 0.38 + (80 / 2 - 7) / PX, 0.1);
   }
-  const hat = put(sheet(76, 64, crown, PX), 0, HEAD, 0.05);
+  const hat = put(sheet(76, 64, crown, KPX), 0, HEAD, 0.05);
   hat.userData.live = true;
   S.wall(x, z, 1.34, 0.74);
 
@@ -189,11 +192,38 @@ export function frogFountain(S, x, y, z) {
     spits = full === 2 ? 0.7 : 1.1;
     sfx.blub();
   });
+  /** pushing straight on at the pool brings her round it, on the side she is on already: it stands in the way from the stairs to
+   *  the bridge, and nobody should get stuck at it */
+  const round = dt => {
+    const { girl } = S,
+      [px, pz] = S.pushing(),
+      l = Math.hypot(px, pz);
+    if (l < 0.4 || S.playing() || S.flying() || Math.abs((girl.y || 0) - y) > 0.4) return;
+    const ex = (girl.x - wx) / 1.75,
+      ez = (girl.z - wz) / 1.12,
+      d = Math.hypot(ex, ez);
+    if (d > 1.12 || d < 0.3) return;
+    // (out of the oval here, and along it)
+    let nx = ex / 1.75,
+      nz = ez / 1.12;
+    const n = Math.hypot(nx, nz);
+    nx /= n;
+    nz /= n;
+    const into = -(px * nx + pz * nz) / l;
+    if (into < 0.3) return;
+    let tx = -nz,
+      tz = nx;
+    const way = (px * tx + pz * tz) / l;
+    if (way < -0.02 || (Math.abs(way) <= 0.02 && tx * (girl.x - wx) + tz * (girl.z - wz) < 0)) [tx, tz] = [-tx, -tz];
+    const st = 2.6 * into * dt;
+    S.move(girl, (tx + nx * 0.25) * st, (tz + nz * 0.25) * st);
+  };
   return {
     state: () => ({ full, taps, blown, crown: +hatY.toFixed(2) }),
     step({ dt }) {
       t += dt;
       if (Math.hypot(S.girl.x - wx, S.girl.z - wz) > 34) return;
+      round(dt);
       const was = spits;
       spits = Math.max(0, spits - dt);
       aim += ((spits > 0 ? 1 : 0) - aim) * Math.min(1, dt * 7);

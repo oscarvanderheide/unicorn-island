@@ -59,7 +59,7 @@ export default async function (t) {
       ok(await until(`__p.toy('orde').bridge === 1`, 12), 'the bridge is down'); await shot('open-9'); await t.sleep(1200); await shot('open-10');
       ok(await until(`__p.toy('leeuw').hatch > .3`, 9), 'the little door opens'); await t.sleep(700); await shot('open-11');
       ok(await until(`__p.toy('leeuw').place === 'his' && !__p.toy('leeuw').film`, 9), 'the ball is with the dragon'); await shot('open-12');
-      const p = await t.ev(`__p.places('kasteel')`); await t.ev(`__p.placeAt(${p.court[0]}, ${p.court[1] + .4})`); await t.sleep(800); await t.ev(`__p.keys(['w'])`); await t.sleep(4200); await t.ev('__p.keys([])');
+      const p = await t.ev(`__p.places('kasteel')`); await t.ev(`__p.placeAt(${p.stairs[0]}, ${p.stairs[1] - 4.4})`); await t.sleep(800); await t.ev(`__p.keys(['w'])`); await t.sleep(4200); await t.ev('__p.keys([])');
       const g = await t.ev('__p.info().girl'); ok(g[1] < p.inner[1] + 1.4, 'she walks over the bridge', [g, p.inner]); await shot('open-13');
       await t.go(`http://127.0.0.1:${port}/game/?test`); await until('!!window.__p', 20); await t.sleep(1500); ok((await orde()).bridge === 1, 'after a reload it is still down');
     }

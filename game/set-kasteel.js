@@ -219,7 +219,7 @@ export default {
       1,
       745
     );
-    round(C, 2, FZ, 2.8, 2.2, 746);
+    round(C, 2, FZ, 3.4, 2.45, 746);
     // the fair's own ground: from the toymaker's wall to the carousel
     round(C, 20.6, -12.9, 5.3, 2.7, 751);
     // to the stables and to the waterfall
@@ -387,11 +387,10 @@ export default {
     mazePlants(flora);
 
     /* ---------------- the court ---------------- */
-    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera. The frog king's
-    //  fountain on one side, the stone lion on the other, both on the lawn between the path and the moat; the golden ball he
-    //  would so like to have beside him, well away from the lion)
-    const FOUNT = frogFountain(S, -2.8, C, -17.1),
-      ball = goldBall(S, -5.9, C, -17);
+    // (the frog king's fountain in the middle of the round, with room to walk on all sides; the stone lion on the lawn east of
+    //  it, and across from him, well away, the golden ball the frog would so like to have)
+    const FOUNT = frogFountain(S, 2, C, -15),
+      ball = goldBall(S, -3.4, C, -17);
     // a low rose hedge along the drop to the maze, open at the stairs' head and the ramps
     roseHedge(S, -7.6, -11, 0.3, -11, C, 760, flora);
     roseHedge(S, 3.7, -11, 13.6, -11, C, 761, flora);
@@ -636,14 +635,22 @@ export default {
           });
         }
         // (until the bridge is down the court's picture is the castle's: closer, the far bank's stables out of it)
-        if (here && !S.playing() && !stage.is.brug() && inHof(x, z))
-          // (towards either wing it goes along with her: the way through the hedge must be in the picture to tap on)
-          S.lens({
-            span: 15.5,
-            tall: 11,
-            ax: OX + 1 + Math.sign(x - 1) * Math.max(0, Math.abs(x - 1) - 5) * 1.05,
-            ly: 2.35
-          });
+        if (here && !S.playing() && inHof(x, z)) {
+          // (behind the fountain, on her way to the bridge, the picture looks from a little higher, over the frog king)
+          const soft = q => Math.max(0, Math.min(1, q)),
+            k = soft((2.6 - Math.abs(x - 2)) / 1.4) * soft((-15.2 - z) / 1) * soft((z + 20.5) / 1),
+            over = k > 0 ? { rise: 0.21 + 0.17 * k } : null;
+          if (!stage.is.brug())
+            // (towards either wing it goes along with her: the way through the hedge must be in the picture to tap on)
+            S.lens({
+              span: 15.5,
+              tall: 11,
+              ax: OX + 1 + Math.sign(x - 1) * Math.max(0, Math.abs(x - 1) - 5) * 1.05,
+              ly: 2.35,
+              ...over
+            });
+          else if (over) S.lens(over);
+        }
         mist.step(e);
       }
     };
@@ -843,12 +850,12 @@ export default {
           fx: 0.5,
           az: -25,
           fz: 0.4,
-          // (low, from just above the bridge, looking up: the towers go up out of the picture's middle into the sky)
+          // (low, but just over the frog king's crown: the camera stands where his fountain is)
           span: 10.8,
           tall: 8.5,
-          rise: -0.1,
-          riseTall: 0.02,
-          ly: 1.7,
+          rise: 0.05,
+          riseTall: 0.1,
+          ly: 1.75,
           fy: 1,
           dof: 0.12,
           range: 12,
@@ -976,7 +983,7 @@ export default {
         grotto: [12.6, 2.8],
         ...maze.places,
         stairs: [2, -12.6],
-        court: [2, -17.2],
+        court: [3.5, -13.4],
         herald: [-0.6, -17.4],
         lion: [5.4, -15.2],
         west: [-16, -11],

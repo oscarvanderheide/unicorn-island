@@ -93,7 +93,10 @@ The old test `t-paper-castlepuzzles.mjs` played the two rooms that were replaced
 
 My choices: no clipped trees at the head of the stairs (they hid the dragon); the bridge's film has no black bars (the towers need the
 height); the archery target for hide and seek moved to the east end of the court; the golden ball on its pedestal stands well away from
-the lion, so nobody tries that one, beside the frog king's fountain (`frogfountain.js`, test `t-paper-frogking.mjs`). Clues after a minute: the slack chain creaks, or, both tight, the carved ball catches the light.
+the lion, so nobody tries that one, across the round from him. The frog king's
+fountain stands in the middle of the round (`frogfountain.js`, test `t-paper-frogking.mjs`), on the way from the stairs to the bridge: pushing
+straight at it brings her round it, behind it the court's camera rises so that he does not hide her, and the camera at the castle's door stays
+just over his crown. Clues after a minute: the slack chain creaks, or, both tight, the carved ball catches the light.
 
 Checked (`t-paper-kasteel-hof.mjs`, parts look, gag, early, open, again; gears; two streams of water): all well, 0 CONTINUITY lines.
 
