@@ -2225,12 +2225,6 @@ export default {
         [-6.9, -8.0, 0.5, 0.3, 'daisy', ['#f2efe6', '#f4a6c4']],
         // (clear of the birdwatcher's bush, which stood in this bed: Oscar, 2026-12-21, "this bush is weirdly positioned in
         // a flower bed")
-        // a long border at the foot of the park's hedge, on the square's side, south of the arch (it lay alone in the
-        // middle of the lawn; the two patches on the brook's far bank and the raised knoll on the waterfront went too:
-        // Oscar, 2026-12-21, "i dont like randomly placed stuff just to fill up the space")
-        [-12.75, 3.0, 0.35, 1.45, 'tulip', ['#f2c65c', '#e98f8f']],
-        // (and its pair north of the arch: Oscar, 2026-12-21, "flowers on one side of it but not on the other")
-        [-11.45, -3.7, 0.35, 1.3, 'tulip', ['#f2c65c', '#e98f8f']],
         // grandma's sunflowers, a narrow bed along her gable behind the bench, clear of the bench and of the forest's way
         // just past them (Oscar, 2026-12-21 and 22: partly on the path, then the bench partly in the flowers)
         [9.72, -0.45, 0.28, 0.5, 'sun', ['#f2c65c', '#e6b748'], true]
@@ -2337,6 +2331,27 @@ export default {
           scale: 1.48 - rr * 0.25
         })
       );
+    // the border along the park's hedge, on the square's side, either side of the arch: tulips in twos and threes, a step from
+    // the bushes, each with room round it, so that none stands against a bush or behind another flower
+    const [RED, YELLOW] = ['#e98f8f', '#f2c65c'];
+    for (const [x, z, col] of [
+      // south of the arch, down to the brook
+      [-12.45, 1.75, RED],
+      [-11.95, 2.0, YELLOW],
+      [-12.6, 3.05, YELLOW],
+      [-12.05, 3.3, RED],
+      [-11.55, 2.95, YELLOW],
+      [-12.45, 4.4, RED],
+      [-11.85, 4.2, YELLOW],
+      // north of it, up to her hill
+      [-11.4, -2.6, RED],
+      [-10.9, -2.35, YELLOW],
+      [-11.2, -3.8, YELLOW],
+      [-10.65, -3.55, RED],
+      [-11.0, -4.95, RED],
+      [-10.45, -4.7, YELLOW]
+    ])
+      tulips.push([x, z, col, 1.35]);
     for (const [x, z, col, scale] of tulips) inGrassFlowers.add('tulip', x, yAt(x, z), z, { v: bloomVariant('tulip', col, DR), scale });
     inGrassFlowers.build();
     const theHedges = growHedges(S);
