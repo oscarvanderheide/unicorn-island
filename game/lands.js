@@ -160,6 +160,13 @@ export function dorpLand() {
       i = GRASS.findIndex(corner);
     GRASS.splice(i, GRASS.filter(corner).length, ...cut(q([-13.88, 17.0], [-14.9, 12.2], [-21.36, 10.45], 16), 73));
   }
+  // where the brook drops onto the beach the lawn ends on both banks, square across the water in line with the fall (set-dorp.js):
+  // the shore crossed the brook further on and at a slant, which left a thin green point on either side
+  {
+    const corner = ([x, z]) => x > 7.3 && x < 8.6 && z > 11.3 && z < 15.5,
+      i = GRASS.findIndex(corner);
+    GRASS.splice(i, GRASS.filter(corner).length, [8.45, 11.33], [7.87, 11.47], [7.04, 11.92], [6.84, 12.05], [6.73, 12.3], [6.72, 12.75], [6.82, 13.45], [6.98, 14.25], [7.1, 15.1]);
+  }
   // the south point: the sand runs out a little way, for the skipping stones
   SAND.forEach((p, i) => {
     if (p[1] > 24 && p[0] > -8.5 && p[0] < 3.5) SAND[i] = [p[0], p[1] + 1.7 * Math.sin(((p[0] + 8.5) / 12) * Math.PI) ** 2];

@@ -462,7 +462,8 @@ export default {
     const WATER = paper('#a6d3dc');
     root.add(slab(ribbon(BROOK, brookWide(0.14), 476, 0.06), BROOK_Y, 0.12, WATER, whiteEdge));
     // (its own colour at its side too: its end lies on the mouth's first sheet, and a pale side drew a line across the water)
-    root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.05, WATER, WATER));
+    // (a ribbon's ends are cut round: it begins a little way in under the upper water, or its corners are missing at the fall's foot)
+    root.add(slab(ribbon([[7.2, 11.24], ...BROOK_RUN], BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.05, WATER, WATER));
     ['#a6d3dc', '#8cc3c9', '#70adb0'].forEach((col, i) => {
       const y = BROOK_SAND_Y - 0.002 - i * 0.045;
       root.add(slab(MOUTH[i], y, 0.02, paper(col), whiteEdge));
@@ -497,6 +498,8 @@ export default {
         g.computeVertexNormals();
         root.add(new THREE.Mesh(g, mat));
       };
+      // (the upper water runs on to the curtain over its whole width: its own end is cut round)
+      root.add(slab([at(-0.08, -0.7), at(1.08, -0.7), at(1.08, -0.08), at(1, 0.035), at(0, 0.035), at(-0.08, -0.08)], BROOK_Y + 0.001, 0.1, WATER, WATER));
       sheet(0, 1, top, curtain, 0.04);
       for (const [k0, k1, y1] of [
         [0.08, 0.18, top],
@@ -518,8 +521,8 @@ export default {
         f.position.set(fx, foot + 0.012, fz);
         root.add(f);
       }
-      for (const k of [-0.12, 1.12]) {
-        const [sx, sz] = at(k, 0.02);
+      for (const k of [-0.2, 1.2]) {
+        const [sx, sz] = at(k, 0.2);
         pebble(root, sx, H_SAND - 0.01, sz, 0.14, 0.08, k * 3, k < 0 ? 0 : 2, ['#cfc8ba', '#bdb5a6', '#ddd6c8']);
       }
     }
