@@ -2331,27 +2331,28 @@ export default {
           scale: 1.48 - rr * 0.25
         })
       );
-    // the border along the park's hedge, on the square's side, either side of the arch: tulips in twos and threes, a step from
-    // the bushes, each with room round it, so that none stands against a bush or behind another flower
-    const [RED, YELLOW] = ['#e98f8f', '#f2c65c'];
-    for (const [x, z, col] of [
-      // south of the arch, down to the brook
-      [-12.45, 1.75, RED],
-      [-11.95, 2.0, YELLOW],
-      [-12.6, 3.05, YELLOW],
-      [-12.05, 3.3, RED],
-      [-11.55, 2.95, YELLOW],
-      [-12.45, 4.4, RED],
-      [-11.85, 4.2, YELLOW],
-      // north of it, up to her hill
-      [-11.4, -2.6, RED],
-      [-10.9, -2.35, YELLOW],
-      [-11.2, -3.8, YELLOW],
-      [-10.65, -3.55, RED],
-      [-11.0, -4.95, RED],
-      [-10.45, -4.7, YELLOW]
-    ])
-      tulips.push([x, z, col, 1.35]);
+    // the bed along the park's hedge, on the square's side, either side of the arch: small tulips, full, in staggered rows
+    // that follow the bushes, a hand's width clear of them and of each other, so that no flower covers the next
+    {
+      const R = rng(97);
+      for (const line of [
+        // south of the arch, down to the brook; north of it, up to her hill
+        [[-13.6, 1.5], [-13.7, 3.0], [-13.6, 4.6]],
+        [[-12.45, -2.4], [-12.15, -4.3], [-12.05, -5.3]]
+      ])
+        for (const [i, [a, b]] of [[line[0], line[1]], [line[1], line[2]]].entries()) {
+          const rows = Math.round(Math.abs(b[1] - a[1]) / 0.36);
+          for (let r = 0; r < rows + i; r++)
+            for (let c = 0; c < 4; c++) {
+              const k = r / rows,
+                x = a[0] + (b[0] - a[0]) * k + 0.9 + c * 0.34 + (r % 2) * 0.17 + (R() - 0.5) * 0.08,
+                z = a[1] + (b[1] - a[1]) * k + (R() - 0.5) * 0.08;
+              // (the outer edge loose, not a ruler's line)
+              if (c === 3 && R() < 0.5) continue;
+              if (grassOk(x, z)) tulips.push([x, z, R() < 0.5 ? '#e98f8f' : '#f2c65c', 0.78 + R() * 0.1]);
+            }
+        }
+    }
     for (const [x, z, col, scale] of tulips) inGrassFlowers.add('tulip', x, yAt(x, z), z, { v: bloomVariant('tulip', col, DR), scale });
     inGrassFlowers.build();
     const theHedges = growHedges(S);
