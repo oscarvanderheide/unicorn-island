@@ -5,6 +5,7 @@
 First you are small and lost between the corn, then you climb until you can see it all. (A first wording, easy to change.) Three moods in a row: getting lost in the cornfield, pottering about on a friendly farm, and a really
 adventurous climb up the mountain.
 
+- **The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops. On the mountain only to either side (`aheadNear: 0`: the rock stands right behind the camera), and not in the gorge, which has a camera of its own behind her (`eastcam.js`).
 - **An honest note:** the meadow has no very distinct feel of its own yet. It looks nice and there are things to do, and that is
   good enough for now. So this is no assignment to redo it. Whoever changes something here anyway: pick
   what makes small to high stronger, and leave out what could stand on any island.

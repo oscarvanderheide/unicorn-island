@@ -2,6 +2,8 @@
 
 ## How it feels
 
+**The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops.
+
 A holiday: Christmas, sheltered in a snowy hollow, with the whole day to play. (A first wording, easy to change.) It is a bonus for whoever can fly: no story, nothing to solve.
 
 A sliding penguin and the family coming out of the igloo are audible only nearby on the snow island.

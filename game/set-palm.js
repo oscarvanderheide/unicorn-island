@@ -79,6 +79,8 @@ export default {
         for (const p of palms) p.step(e);
       },
       toys: { piratenkist: { state: () => ({ open }) } },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [{ name: 'palm', span: 13, tall: 9, rise: 0.3, ly: 0.7 }],
       places: { start: [5.2, 0.8], chest: [C[0] + 1.0, C[1] + 0.35] }
     };

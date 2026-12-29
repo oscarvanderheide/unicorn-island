@@ -635,6 +635,8 @@ export default {
         voetstappen: steps,
         ...Object.fromEntries(deer.map(d => [d.f.name, d]))
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         {
           name: 'iglo',

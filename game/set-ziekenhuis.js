@@ -256,6 +256,8 @@ export default {
         deuren: { state: () => ({ open, visits }) },
         ...toys.toys
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         {
           name: 'voordeur',

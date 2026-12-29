@@ -1616,6 +1616,9 @@ export default {
       // table). Between the rooms the follow camera, `bos`, as before. Every shot was computed against the island's
       // trunks and then seen in the game at 750 x 313 (docs/islands/bos-cameras-*.jpg). `fx`/`fz` well under 1: the
       // camera leans after her a little, so she never walks out of the picture; `min` 3 lets a narrow one come close
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      // (in the rooms to either side only: at each room's foot stands the wood)
+      leads: { near: 0 },
       shots: [
         // Each room has a camera of its own, nearly still while she is in it (Oscar, 2026-12-18: "like the candy island,
         // the forest should feel like it has separate areas"). Since 2026-12-19 the rooms are cut out of a thick wood and
@@ -1639,6 +1642,7 @@ export default {
         // See the high crown, the drift and the sign together as she comes off the lane.
         {
           name: 'kruispunt',
+          aheadNear: 1,
           zone: [CR[0] - 6.2, CR[1] - 4.6, CR[0] + 6.2, CR[1] + 4.6],
           ax: CR[0] + 0.1,
           az: CR[1] - 0.1,
@@ -1811,7 +1815,7 @@ export default {
           range: 1.4
         },
         // on the ways: behind her and a little above, the wood close on both sides
-        { name: 'bos', span: 11, rise: 0.6 }
+        { name: 'bos', span: 11, rise: 0.6, aheadNear: 1 }
       ],
       spots: { grot: [rx, 0.6, mouthZ] },
       places: {

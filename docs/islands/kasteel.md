@@ -6,6 +6,7 @@ The big puzzle adventure at the end, the real challenge, and then the reward for
 walk is through sleeping gardens in the mist where every gate is earned. Then the climb up the tower, the hardest puzzles
 of the game, and at the top the stars, mama, the feast and home to bed.
 
+- **The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops. Not in the arrival valley and just past its gate: what lies further on stays there until she goes to it.
 - **Keep it so:** she comes by air and lands in one closed valley. When the arch opens she sees where it all leads: far off, a castle
   on the clouds, only its towers. Whole and near it shows itself late and all at once, at the top of the maze's stairs. The puzzles may be hard here, because she has learned everything on the way; they are never
   mean (`puzzle-design`). After the last key nothing is difficult any more: the ending is only reward, and takes its time.

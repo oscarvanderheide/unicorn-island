@@ -6,6 +6,7 @@ A place where you can feel lost without it being scary. Thick wood on all sides,
 expect, somebody living there, and then trees again. The signpost by the old beech is what guides you through: you really
 need it, so it has to be right.
 
+- **The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops. In the rooms, except the beech's clearing, only to either side (`leads: { near: 0 }`): the wood stands at each room's foot. Not in the cave's hollow, where the camera turns far round.
 - **By day** it is wondering what is round the next tree. **By night**, later in the game, she walks it again with a lantern
   in her hand, and it is magical: fireflies, glowing toadstools, a fox's eyes, an owl calling from the dark.
 - **Keep it so:** trees from shore to shore, no lawn left over, no drawn paths. Dark is cosy here, never threatening: whoever lives in

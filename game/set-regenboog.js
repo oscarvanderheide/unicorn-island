@@ -348,6 +348,8 @@ export default {
       spots: gather('spots'),
       places,
       // one still camera for each place, gliding into the next
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         ...all.flatMap(p => p.shots || []),
         {

@@ -16,6 +16,8 @@ not for sale; the shop's book shows it once it is hers.
 
 ## Areas now
 
+**The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops.
+
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
 | The hideaway | Where a pirate left his treasure; nobody is home | **Sail**, thin grass: hung between two palms, the chest in its shade, a small palm behind | - |

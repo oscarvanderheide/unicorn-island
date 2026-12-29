@@ -8,6 +8,7 @@ The set, its files and the saves keep the old name `regenboog`. The candy island
 First strange and a little lonely, never scary: a fair that was meant to be fun and has stopped, all white and silent. Then so cheerful that the girls want
 to go straight back in after the ride for what they have not tried yet.
 
+- **The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops. Only as much as a place's picture goes along with her, and not before the great doors: what is behind them stays a surprise.
 - **At one glance a four-year-old sees who is there and what to do.** One thing to look at in each picture.
 - **One job before the surprise (the paper), only play after it.** Nobody has to be fetched anything.
 - **Nobody has the star.** It hangs far up in the sky, over the end of the roller coaster's rails, in sight once from the garden.

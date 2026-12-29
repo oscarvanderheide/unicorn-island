@@ -3530,6 +3530,8 @@ export default {
           }
         }
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         // behind the houses (their gardens, the north road behind them): from higher up, over their roofs
         { name: 'achter', zone: BEHIND, span: 13, tall: 9, rise: 0.85, riseTall: 0.95, ly: 0.3 },

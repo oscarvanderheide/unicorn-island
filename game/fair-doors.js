@@ -805,6 +805,8 @@ export function doors(S, fair) {
       {
         // the doors between their bushes, and she before them: wide, from a little above
         name: 'deuren',
+        // (still: what is behind them stays a surprise)
+        ahead: 0,
         // (as far as `before` ever lets it: outside it no other shot of here holds)
         zone: [-8.4, 26.6, 2.4, 31.3],
         pad: 0,
@@ -827,6 +829,7 @@ export function doors(S, fair) {
       {
         // upright: from the bell to the bush on the right, whoever is in it
         name: 'deuren-op',
+        ahead: 0,
         zone: [-8.4, 26.6, 2.4, 31.3],
         pad: 0,
         when: () => before() && upright(),

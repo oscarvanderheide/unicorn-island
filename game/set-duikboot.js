@@ -1048,6 +1048,8 @@ export default {
         },
         walrus: { f: walrus, state: () => ({ drum: drum >= 0, song: drumSong }) }
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         {
           name: 'haven',

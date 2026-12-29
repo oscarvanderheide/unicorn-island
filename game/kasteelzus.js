@@ -89,7 +89,7 @@ export function sisters(S, { stage, bridge, machines, wing, lion, foot, hall }) 
     // (off she runs, in plain view; out of the picture she need not be waited for)
     unseen = gone(z) ? unseen + dt : 0;
     if (far > 0.1 && unseen > 1.2) {
-      S.cut('her sister, out of the picture');
+      // (no cut of the camera: it stays with the girl who walks)
       put(z, m.stand);
     } else if (far > 0.1) {
       z.poseName = null;

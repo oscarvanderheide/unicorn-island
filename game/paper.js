@@ -443,7 +443,10 @@ const world = { ms: 0 };
                      her towers over her
      up              (a toy's or film's shot) what is different on a phone held upright: with dist and fov the picture there is
                      only a quarter as wide as lying down
-     ahead           0 to 1: how much the picture runs ahead of her, the way she walks (`leadOn` below)
+     ahead           0 to 1: how much the picture runs ahead of her, the way she walks (`leadOn` below). A set that says `leads: true` gives it
+                     to all its shots, as much as they go along with her (fx, fz); not where the camera turns far round (`soft`, `hold`) or has rock
+                     or a wall behind it (`dist`), unless the shot says so itself. `leads: { near }`: their `aheadNear`
+     aheadNear       how much of that goes towards us (0: only to either side, where the camera has rock behind it)
      glide           how fast it goes there (1.7 as usual) */
 const SHOT_KEYS = [
   'ax',
@@ -465,7 +468,8 @@ const SHOT_KEYS = [
   'side',
   'dist',
   'fov',
-  'ahead'
+  'ahead',
+  'aheadNear'
 ];
 const SHOT_DEF = {
   ax: 0,
@@ -489,6 +493,7 @@ const SHOT_DEF = {
   dist: 0,
   fov: 0,
   ahead: 0,
+  aheadNear: 1,
   play: true
 };
 const SHOT0 = { ...SHOT_DEF, name: 'eiland', fx: 0.7, fz: 0.6, lag: 0.8, span: 12.5, tall: 7.5 }; // the test island's, and the look it was approved with
@@ -2015,6 +2020,9 @@ function buildSet(def) {
   } // where its floors lie: a far set is passed over quickly
   s.shots = (s.shots || [SHOT0]).map(q => ({
     ...SHOT_DEF,
+    ...(s.leads && !q.soft && !q.hold && !q.dist ? { ahead: clamp(((q.fx ?? 1) + (q.fz ?? 1)) / 2, 0, 1), aheadNear: s.leads.near ?? 1 } : {}),
+    // (and it gets going gently into every next picture)
+    ...(s.leads && !q.soft && !q.hold ? { ease: 1, glide: 1.2, led: !q.glide } : {}),
     ...q,
     ax: (q.ax ?? SHOT_DEF.ax) + ox,
     az: (q.az ?? SHOT_DEF.az) + oz,
@@ -10680,7 +10688,7 @@ function frame(now) {
                     ? 1.2
                     : reveal
                       ? 3
-                      : softT < 8 && !want.glide
+                      : softT < 8 && (want.led || !want.glide)
                         ? 0.85 * ease01(softT / 2)
                         : (want.glide || 1.7) * (easeFor ? ease01(easeT / easeFor) : 1))
           );
@@ -10719,7 +10727,7 @@ function frame(now) {
       camera.updateProjectionMatrix();
     }
     // (running ahead of her, towards us: a little higher too)
-    nearer = clamp((lead.x * Math.sin(cam.yaw) + lead.z * Math.cos(cam.yaw)) / LEADS.near, 0, 1) * cam.ahead;
+    nearer = clamp((lead.x * Math.sin(cam.yaw) + lead.z * Math.cos(cam.yaw)) / LEADS.near, 0, 1) * cam.ahead * cam.aheadNear;
     camH = camDist * ((portrait ? cam.riseTall : cam.rise) + nearer * LEADS.rise);
     {
       // (upright the picture stands far back while she flies: the haze begins behind her there too)
@@ -10776,8 +10784,6 @@ function frame(now) {
     const [lx, lz] = playing && playing.look ? playing.look : [girl.x, girl.z]; // on a toy the camera looks at the toy, not at her going to and fro
     let lookX = cam.ax + (lx - cam.ax) * cam.fx,
       lookZ = cam.az + (lz - cam.az) * cam.fz;
-    lookX += lead.x * cam.ahead;
-    lookZ += lead.z * cam.ahead;
     if (!(playing && (playing.shot || playing.look))) {
       // (the give: towards the camera and to either side she may go only so far from where it looks; past that it follows.
       //  Not in a toy's or a film's own way of looking)
@@ -10794,6 +10800,14 @@ function frame(now) {
         lookX += d * tz;
         lookZ -= d * tx;
       }
+    }
+    // (and on top of that: ahead of her)
+    {
+      const tx = Math.sin(cam.yaw),
+        tz = Math.cos(cam.yaw),
+        t = Math.max(0, lead.x * tx + lead.z * tz) * (1 - cam.aheadNear);
+      lookX += (lead.x - t * tx) * cam.ahead;
+      lookZ += (lead.z - t * tz) * cam.ahead;
     }
     // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
     // (flying over high rock it goes up with her, not with the ground that comes up under her: `flight.low`, `flight.rise`)
@@ -11935,6 +11949,8 @@ window.__p = {
     if (name) standOn(sets.find(q => q.name === name));
   },
   /** the named places of the set she stands on, or of the set called `name` */
+  /** (for tests) a set by its name */
+  setOf: name => sets.find(q => q.name === name),
   places(name) {
     return (sets.find(q => q.name === name) || set).places;
   },
@@ -11992,7 +12008,7 @@ window.__p = {
   },
   /** where the camera looks and stands */
   cam() {
-    return { look: camLook.toArray(), pos: camPos.toArray() };
+    return { look: camLook.toArray(), pos: camPos.toArray(), fov: camera.fov };
   },
   /** what she is playing on (a toy's own state), or null */
   toy(name) {

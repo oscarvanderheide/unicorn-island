@@ -33,6 +33,8 @@ flying). Out at sea the tail's fin flicks up behind her now and then.
 
 ## From the plan
 
+**The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops.
+
 From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The submarine and the mermaid tail (built 2026-12-02)

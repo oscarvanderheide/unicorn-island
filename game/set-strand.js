@@ -1381,10 +1381,14 @@ export default {
         gras: grass,
         bank: benches[0]
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         // Keep north up all the way round the fishing pier. Both sides of the crest share a bearing.
         {
           name: 'brug-zuid',
+          // (still, so that the dune keeps the beach to itself)
+          ahead: 0,
           zone: [-1.1, BR.z0 + 0.9, 1.1, -13.35],
           az: -16.5,
           fz: 0.08,
@@ -1397,6 +1401,7 @@ export default {
         // the jetty: close enough to meet who sits there
         {
           name: 'steigerkop',
+          aheadNear: 0,
           zone: [-2.4, -13.55, 1.3, -11.35],
           span: 12,
           tall: 8,
@@ -1407,6 +1412,7 @@ export default {
         },
         {
           name: 'steiger',
+          aheadNear: 0,
           zone: [JT.x0 - 1, -13.55, -2.4, -11.35],
           span: 9,
           tall: 6.6,

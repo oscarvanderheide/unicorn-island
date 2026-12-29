@@ -8,6 +8,7 @@ Two feelings, one after the other:
    moment. Nothing asks anything of you there.
 2. **Then the beach, and fun:** lots to do, and swimming is an important part of it.
 
+- **The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops. Not on the bridge and the dune: they keep the beach to themselves until the second top. On the jetty only to either side.
 - **Keep it so:** where the camera turns by the dune, the sea's strips slide down and new ones come up the other way round, like scenery being changed in a toy theatre. It shows that it is all paper, and that is the fun of it. Waves that turn smoothly along with the camera were tried and are not wanted.
 - **Keep it so:** the first top of the dune stays empty: no toy, no character, no bubble, no island in sight, only sea and gulls.
   The camera does not circle or zoom there. The beach shows only after the second top. The quiet is what makes the busy

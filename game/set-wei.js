@@ -1997,6 +1997,7 @@ export default {
         dof: 0.35,
         range: 3
       },
+      // (nothing runs ahead in these two: the gorge has a camera of its own, right behind her, eastcam.js)
       KLOOF = { name: 'kloof', zone: [32.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
       VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 58.5, 3.4], ...BASIN, pad: 0, hold: true };
     const eastView = eastCam(S, {
@@ -2521,6 +2522,8 @@ export default {
         waterglijbaan: glide,
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         // the mountain (docs/islands/wei-east-plan.md): on each ledge side-on and a little above, her own height kept (fy 1),
         // the top first (its zone inside the others)
@@ -2542,6 +2545,9 @@ export default {
           tall: 7,
           dist: 10,
           fov: 42,
+          // (the camera stands right before the rock: to either side only)
+          ahead: 0.7,
+          aheadNear: 0,
           rise: 0.14,
           riseTall: 0.2,
           ly,
@@ -2583,6 +2589,8 @@ export default {
         // the basin: wide, the mountain behind
         {
           name: 'kom',
+          ahead: 0.7,
+          aheadNear: 0,
           zone: [52.0, -4.9, 69.5, 11],
           ...BASIN
         },
@@ -2600,7 +2608,8 @@ export default {
           yaw: -0.98,
           ly: 0.63,
           pad: 0.6,
-          soft: true
+          soft: true,
+          ahead: 0.6
         },
         // the ewe's patch: out of the corn the camera lifts a little and turns towards the gate in the hedge; over the hedge
         // only the farm's treetops and the farmhouse's roof

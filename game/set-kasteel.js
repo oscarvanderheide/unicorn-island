@@ -732,6 +732,8 @@ export default {
         gras: grass,
         bloemen: flora
       },
+      // (the picture runs ahead of her: `ahead` in paper.js)
+      leads: true,
       shots: [
         // the mill: the dragon, his ball in the tub, the wheel and she herself in one picture, on both sides of the stream
         ...[
@@ -739,7 +741,9 @@ export default {
           // (over the water behind the wheel too: the camera looks ahead of where she walks)
           [-17.2, 5, -11.3, 11.4]
         ].map(zone =>
+          // (the valley's pictures are still ones: what lies past the gate stays there)
           V('molen', zone, {
+            ahead: 0,
             ax: -15.2,
             fx: 0.1,
             az: 7.4,
@@ -756,6 +760,7 @@ export default {
         ),
         // the valley: low behind the landing's roses, the stream in front, the dragon by the tub to the right
         V('landing', [-26, 3, -17.2, 15], {
+          ahead: 0,
           ax: -19.9,
           fx: 0.12,
           az: 7.9,
@@ -767,16 +772,17 @@ export default {
           pad: 0.3
         }),
         // (seen through the arch, also from the first steps behind it: from over the wall it was mostly the arch's own top)
-        V('boog', [-11.3, 6.3, -6.6, 11], BOOG),
+        V('boog', [-11.3, 6.3, -6.6, 11], { ...BOOG, ahead: 0 }),
         // (before the mill only from well down in the grass: the way past the wheel keeps the mill's own picture)
         ...[
           [-17.2, 11.4, -11.3, 15],
           [-11.3, 9.6, -6.6, 15]
         ].map(zone => V('weide', zone, { ax: -12, fx: 0.22, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 })),
         // the lake, wide, its water in front of her
-        V('boog', [-11.4, 4.1, -8.6, 6.3], { ...BOOG, pad: 0.2 }),
+        V('boog', [-11.4, 4.1, -8.6, 6.3], { ...BOOG, pad: 0.2, ahead: 0 }),
         // just past the gate: from the side, over the corner of the lake. From the south the wall and its gate stand before her
         V('voorhof', [-11.4, 1.3, -5.9, 6.3], {
+          ahead: 0,
           ax: -8.4,
           fx: 0.6,
           az: 3,

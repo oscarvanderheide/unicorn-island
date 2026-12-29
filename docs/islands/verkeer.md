@@ -35,6 +35,8 @@ unicorn like the other bonus islands. The rest below is Claude's own pitch.
 
 ## More (the petrol station, the car wash, riding the train, her sister along)
 
+**The picture runs ahead of her with her own steps**, so that the next place shows, and can be tapped, well before she is there (`leads: true` in the set, `ahead` on a shot, `paper.js`). She stops, it stops.
+
 Claude's own pitch, beat by beat.
 
 9. **The garage:** a lay-by along the south road's westbound lane, north of the road, under the train's oval (x 4 to 13):
