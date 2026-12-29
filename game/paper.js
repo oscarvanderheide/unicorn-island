@@ -6316,8 +6316,11 @@ function stepAlone() {
   }
 }
 /** send her to a spot and do something when she is there (or as near as she can get, if that is within `near`) */
+// (a tapped thing asked for her at a spot where she stands already: then comeUp must not bring her somewhere else)
+let inPlace = false;
 function walkThen(x, z, then, near = 0.3) {
   if (Math.hypot(girl.x - x, girl.z - z) < 0.2) {
+    inPlace = true;
     then();
     return;
   }
@@ -7726,6 +7729,7 @@ canvas.addEventListener('pointerdown', e => {
     )
       return;
     const was = target;
+    inPlace = false;
     if (hit.object.userData.tap(hit) === 'on') walkOn();
     else {
       const f = hit.object.userData.fig;
@@ -7757,6 +7761,7 @@ canvas.addEventListener('pointerdown', e => {
     const was = target,
       f = mesh?.userData.fig,
       at = f || spotAt(near);
+    inPlace = false;
     if (near.fn() === 'on') walkOn();
     else if (at) comeUp(was, f, at.x, at.z);
     return;
@@ -7776,7 +7781,7 @@ canvas.addEventListener('pointerdown', e => {
  *  nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first.
  *  `comes: 'level'`, where there are ledges, cliffs and water: only to what stands on ground about as high as hers */
 function comeUp(was, fig, x, z) {
-  if (!set?.comes || target !== was || playing || through || dragging || flight.on) return;
+  if (!set?.comes || inPlace || target !== was || playing || through || dragging || flight.on) return;
   if ([girl, uni, zus].includes(fig) || Math.hypot(girl.x - x, girl.z - z) < 1.4) return;
   const to = besideSpot(x, z, 0.8),
     h = heightAt(...to);

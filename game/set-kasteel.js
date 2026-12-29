@@ -10,7 +10,8 @@
 // The camera looks north all over the island; everything high stands north of where she walks.
 import { THREE, rng, paper, slab, card, blob, circlePts, inPoly, edgeDist, whiteEdge, grassMap, grassBump } from './kit.js';
 import { way, ground } from './paths.js';
-import { meadow, bouquet, fountain } from './props.js';
+import { meadow, bouquet } from './props.js';
+import { frogFountain } from './frogfountain.js';
 import { castle } from './castle.js';
 import { draaimolen } from './draaimolen.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
@@ -386,11 +387,11 @@ export default {
     mazePlants(flora);
 
     /* ---------------- the court ---------------- */
-    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera. The fountain on
-    //  one side, the stone lion on the other, close to the bridge and big; the ball on its pedestal well away from him)
-    const FOUNT = fountain(S, -2.8, C, -15.6),
-      ball = goldBall(S, -7.4, C, -14.6);
-    S.solid({ x: -2.8, z: -15.6, r: 0.9 });
+    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera. The frog king's
+    //  fountain on one side, the stone lion on the other, both on the lawn between the path and the moat; the golden ball he
+    //  would so like to have beside him, well away from the lion)
+    const FOUNT = frogFountain(S, -2.8, C, -17.1),
+      ball = goldBall(S, -5.9, C, -17);
     // a low rose hedge along the drop to the maze, open at the stairs' head and the ramps
     roseHedge(S, -7.6, -11, 0.3, -11, C, 760, flora);
     roseHedge(S, 3.7, -11, 13.6, -11, C, 761, flora);
@@ -699,6 +700,7 @@ export default {
         haasje: maze.haas,
         rozenblaadjes: petals,
         kasteel: burg,
+        kikkerkoning: FOUNT,
         leeuw: lion,
         samen,
         heraut,

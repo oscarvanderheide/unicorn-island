@@ -200,7 +200,7 @@ function luik(g) {
 }
 
 /** the paper of one drawing, `w` by `h`, its middle at the middle of the plane */
-function sheet(w, h, draw, px = PX) {
+export function sheet(w, h, draw, px = PX) {
   const t = new THREE.CanvasTexture(cutout(w, h, draw, PAPER, 2));
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
