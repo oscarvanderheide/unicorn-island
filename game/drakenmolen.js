@@ -379,7 +379,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     root.add(cork, cord);
     box(0.24, 0.06, 0.06, WOOD2, NAIL[0] - 0.08, NAIL[1] - 0.03, NAIL[2] - 0.03);
   }
-  const corkHit = touch(new THREE.BoxGeometry(0.84, 0.84, 0.1), root);
+  const corkHit = touch(new THREE.BoxGeometry(1.2, 0.9, 0.1), root);
   corkHit.position.set(HX + 0.3, HY + 0.02, HZ + 0.32);
   const tubHit = touch(new THREE.PlaneGeometry(TW + 0.3, TH + 0.6), root);
   tubHit.position.set(TX, TF + TH / 2 + 0.2, FRONT + 0.04);
@@ -422,7 +422,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     wheel.add(grip);
   }
   S.glue(wheel);
-  const wheelHit = touch(new THREE.CircleGeometry(R + 0.3, 24), wheel);
+  const wheelHit = touch(new THREE.CircleGeometry(R + 0.16, 24), wheel);
   wheelHit.position.z = WW / 2 + 0.2;
   // its axle, into the house's wall
   {
@@ -567,11 +567,15 @@ export function drakenmolen(S, { box, stage, archGate }) {
   const done = () => {
     if (girl.poseName === 'up') girl.poseName = null;
   };
-  /** she goes and stands by the wheel; on the dragon's side of the stream she stays where she is, by the tub. What the finger did
-   *  has happened already: nothing waits for her */
+  /** she goes and stands by the wheel, over the planks too. What the finger did has happened already: nothing waits for her */
   const come = () => {
-    if (inValley() && !S.playing() && girl.x - OX > -16.6 && !near(...STAND, 0.7))
+    if (inValley() && !S.playing() && !near(...STAND, 0.7))
       S.walkThen(STAND[0] + OX, STAND[1] + OZ, () => (armT = Math.max(armT, 0.7)), 0.4);
+  };
+  /** and on the dragon's side of the stream: to the tub, for the cork and the ball in it */
+  const toTub = () => {
+    if (inValley() && !S.playing() && girl.x - OX < -17.2 && !near(-18.35, 8.05, 0.8))
+      S.walkThen(-18.35 + OX, 8.05 + OZ, () => {}, 0.4);
   };
   const V3 = (x, y, z) => new THREE.Vector3(x + OX, y, z + OZ);
 
@@ -657,6 +661,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
         if (!atMill()) return false;
         from = [cx, cy];
         far = 0;
+        toTub();
         reach(HX);
       },
       move(cx, cy) {
@@ -697,7 +702,9 @@ export function drakenmolen(S, { box, stage, archGate }) {
       }
     });
     S.tap(corkHit, () => {
-      if (inValley() && !S.playing() && !atMill()) setCork(cGoal ? 0 : 1);
+      if (!inValley() || S.playing() || atMill()) return;
+      toTub();
+      setCork(cGoal ? 0 : 1);
     });
   }
 
@@ -706,6 +713,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     if (!inValley() || S.playing()) return;
     changed = 1;
     if (ripe()) return free();
+    toTub();
     sfx.knock();
     b.vy += 1.1;
     b.vx += b.x > TX ? -0.5 : 0.5;

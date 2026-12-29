@@ -2,6 +2,7 @@
 //   ONLY=look    pictures of the machine in its states, set by hand (quick)
 //   ONLY=play    from the landing: the wheel alone, the cork, the brim, the ball, the dragon, the gate open
 //   ONLY=drag    the wheel and the cork by dragging, both ways
+//   ONLY=arrive  as she comes: from the landing, on the dragon's side of the stream
 //   ONLY=water   a strip of frames of the running water, close together
 export default async function (t) {
   const port = process.env.SERVE || 8765, only = process.env.ONLY || 'play', ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
@@ -20,6 +21,10 @@ export default async function (t) {
     await set({ level: 0.42 }); await tapOn('wheel'); await t.sleep(1700); await shot('5-squirts');
     await set({ cork: 1, level: 0.7 }); await t.sleep(900); await shot('6-corked');
     await set({ level: 0.98 }); await t.sleep(1500); await shot('7-brim');
+  }
+  if (only === 'arrive') {
+    await put('start'); await tapOn('ball'); await t.sleep(1800); await shot('a1-ball'); await tapOn('cork'); await t.sleep(900); ok((await M()).cork === 1, 'from the landing: the cork goes in');
+    await tapOn('cork'); await t.sleep(900); ok((await M()).cork === 0, 'and out'); await tapOn('wheel'); await t.sleep(1500); await shot('a2-wheel'); ok((await M()).level > 0.03, `a push from this side brings water (${(await M()).level})`); await t.sleep(6000); await shot('a3-there');
   }
   if (only === 'water') {
     await put('mill'); await set({ level: 0.42 }); await tapOn('wheel'); await t.sleep(700);

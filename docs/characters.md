@@ -195,7 +195,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Now | Is |
 | --- | --- | --- |
-| little dragon | smoke rings, ball, dream, goes along | own |
+| little dragon | sits by the mill's glass tub and dreams of his ball, sneezes at a tap; with the ball out he flies to her, then smoke rings, his ball, his fire, and goes along | own |
 | mill mouse (molenmuis) | falls into the flour sack, comes out white, frightens itself in the mill's window, is washed clean by the falls | own |
 | moat swans grachtzwaan0–1 | 0 draws itself up to sing and a ship's horn comes out; 1 lifts its wings as sails and goes faster than it meant | own |
 | swans zwaan0–1 | bow into a heart, look for their chicks | own |

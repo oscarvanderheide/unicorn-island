@@ -60,7 +60,7 @@ Each row includes all earlier openings. Save the earned stage. If she takes off,
 
 ### 1 · The dragon and the mill
 
-**First shot.** Low behind the landing flowers. Stream in front, old stone arch to one side, tall cypresses against lavender rock. Only a flag above. A smoke ring floats out of a wild rose bush. On tapping the baby dragon, he tries to breathe fire and sneezes a pathetic puff. His thought bubble shows him playing with his favourite golden ball and accidentally knocking it into the stream.
+**First shot.** Low behind the landing flowers. Stream in front, old stone arch to one side, tall cypresses against lavender rock. Only a flag above. The baby dragon sits by the miller's glass tub, his golden ball at its bottom. On tapping the baby dragon, he tries to breathe fire and sneezes a pathetic puff. His thought bubble shows him playing with his favourite golden ball and accidentally knocking it into the tub.
 
 **Puzzle.** The ball lies in full sight at the bottom of a tall glass tub, the dragon beside it. The wheel's buckets fill the tub, a hole keeps the water below halfway, a cork closes it. Every push shows in the ball's height, so she always sees how far she is. (Brake, sluice and a ball between the paddles were taken out: two hidden conditions at once, and the ball turned out of sight.)
 
