@@ -35,6 +35,7 @@ import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 import { sisters } from './kasteelzus.js';
 import { wildGrass, byEdge, CASTLE } from './wildgrass.js';
+import { valleyWall, dragonGate, roseGate, stairDoor } from './castlegates.js';
 import { castleLand, castleStage, castleMist, mayLand, mayStand, rect, STONE } from './castleland.js';
 
 const { L, M, C } = KK,
@@ -68,7 +69,7 @@ export default {
       [-11.9, -27.4, -6.9, -23.8, 9.7],
       [13.2, -28.3, 18, -25.5, 8.7],
       [-23.8, -7.4, -21, -6.6, 7.5],
-      [-10.4, 6.1, -9.4, 6.9, 5.6]
+      [-12, 5.4, -7.8, 6.7, 6]
     ])
       S.peak(rect(x0, z0, x1, z1), h);
     const land = castleLand(S, {
@@ -313,16 +314,10 @@ export default {
         .map(a => [LAND[0] + 0.1 + Math.cos(a) * 1.6, LAND[1] + Math.sin(a) * 1.25]),
       0
     );
-    // the garden wall with the old arch in it: from the falls' ledge to the corner, the way through at x = -9.9
-    const WZ = 6.15;
-    box(0.55, 1.5, 0.5, STONE.side, -11.05, L, WZ);
-    box(2.3, 1.05, 0.42, STONE.side, -7.75, L, WZ);
-    box(2.4, 0.14, 0.56, STONE.cope, -7.75, L + 1.05, WZ);
-    S.wall(-11.05, WZ, 0.3, 0.3);
-    S.wall(-7.75, WZ, 1.2, 0.26);
-    const archGate = arch(S, box, -9.9, L, WZ);
-    // (its wall a little wider than it is: a drawing of her standing close is as broad as her arms)
-    hedge(-6.5, 5.5, -6.5, 13.4, L, 1.2)[2] = 0.72;
+    // the garden wall from rock to rock, with the sleeping dragon's gate in it (castlegates.js)
+    const WZ = 6.15,
+      archGate = dragonGate(S, box, -9.9, L, WZ);
+    valleyWall(S, box, -9.9, WZ, L);
 
     /* ---------------- the gardens ---------------- */
     // the little stone bridge behind the arch, the moon bridge, the hump over the grotto
@@ -578,7 +573,8 @@ export default {
     const mist = castleMist(S, stage, land.RIM),
       rampW = S.wall(-9, 1.4, 1.25, 0.46),
       rampE = S.wall(15, 1.4, 1.25, 0.46),
-      wickets = [wicket(S, box, -9, L, 1.95), wicket(S, box, 15, L, 1.95)],
+      wickets = [stairDoor(S, box, -9, L, 1.95, -11.3, -7.9), stairDoor(S, box, 15, L, 1.95, 13.8, 16.6)],
+      roses2 = roseGate(S, box, { x: 8.8, z: 0.9, y: M, half: 1.24, HEDGE, HEDGE2, opened: () => stage.is.roos() }),
       open = w => (w[2] = w[3] = -1);
     S.shared.openGround = { ...(S.shared.openGround || {}), kasteel: (wx, wz) => mayStand(stage)(wx - OX, wz - OZ) };
     const order = {
@@ -587,7 +583,8 @@ export default {
         mist: mist.state(),
         ...bridge.state(),
         swans: bridge.swans(),
-        gate: archGate.state()
+        gate: archGate.state(),
+        roses: roses2.state()
       }),
       /** (a look at this island by itself, and the tests: every gate open) */
       openGate: () => stage.earn('brug'),
@@ -601,6 +598,11 @@ export default {
         if (here && !stage.is.hof() && z < -11.4 && z > -19 && x > -1 && x < 5) stage.earn('hof');
         // (out of the castle's door she comes with the bridge down, whatever her save says)
         if (here && !stage.is.brug() && z < -23) stage.earn('brug');
+        // the first steps past the dragon's gate: the mist over the lake sinks away. The maze's goes with its own gate
+        if (here && !stage.is.tuin() && z < 5 && x > -11.4) stage.earn('tuin');
+        const walks = here && !S.playing() && !S.riding?.();
+        if (roses2.step(e, here && !S.playing() && Math.hypot(x - 8.8, z - 2.6) < 1.5)) stage.earn('roos');
+        if (walks && !stage.is.roos() && z < 0.6 && z > -10 && x > -7.6 && x < 13.6) stage.earn('roos');
         archGate.want(stage.is.boog());
         if (stage.is.hof()) {
           open(rampW);
@@ -643,14 +645,16 @@ export default {
         [3.7, -13.8, 9.8, -10.6]
       ],
       BOOG = {
-        ax: -9.9,
-        fx: 0.4,
+        // (it hardly goes along to the side: past the south end of the wall one would see the lake)
+        ax: -10.2,
+        fx: 0.12,
         az: 7.6,
         fz: 0.5,
+        // (low: the wall and its towers stand over her, and nothing behind them shows)
         span: 13,
         tall: 7.5,
-        rise: 0.2,
-        ly: 1.35,
+        rise: 0.1,
+        ly: 1.75,
         pad: 0.5
       },
       inHof = (x, z) => HOF.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) && z < -12.4;
@@ -750,18 +754,36 @@ export default {
         ...[
           [-17.2, 11.4, -11.3, 15],
           [-11.3, 9.6, -6.6, 15]
-        ].map(zone => V('weide', zone, { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 })),
+        ].map(zone => V('weide', zone, { ax: -12, fx: 0.22, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 })),
         // the lake, wide, its water in front of her
-        V('boog', [-11.4, 1.3, -8.6, 6.3], BOOG),
-        V('meer', [-8.6, 1.3, 4.6, 5], {
+        V('boog', [-11.4, 4.1, -8.6, 6.3], { ...BOOG, pad: 0.2 }),
+        // just past the gate: from the side, over the corner of the lake. From the south the wall and its gate stand before her
+        V('voorhof', [-11.4, 1.3, -5.9, 6.3], {
+          ax: -8.4,
+          fx: 0.6,
+          az: 3,
+          fz: 0.6,
+          span: 10.5,
+          tall: 7.5,
+          rise: 0.64,
+          riseTall: 0.8,
+          yaw: 0.9,
+          ly: 0.3,
+          dof: 0.3,
+          range: 6,
+          pad: 0.3
+        }),
+        V('meer', [-5.9, 1.3, 4.6, 5], {
           ax: 0,
           fx: 0.4,
           az: 6.4,
           fz: 0.25,
+          // (low over the water: the maze behind its hedge is only a green edge)
           span: 17,
           tall: 9.5,
-          rise: 0.34,
-          ly: 0.2,
+          rise: 0.22,
+          riseTall: 0.34,
+          ly: 0.5,
           pad: 0.6
         }),
         V('picknick', [4.6, 4, 9.6, 11.4], { ax: 6.9, fx: 0.4, fz: 0.5, span: 14, tall: 8.5, rise: 0.36, pad: 0.4 }),
@@ -772,7 +794,9 @@ export default {
           fz: 0.25,
           span: 15.5,
           tall: 9,
-          rise: 0.34,
+          rise: 0.18,
+          riseTall: 0.34,
+          ly: 0.4,
           pad: 0.4
         }),
         // the stairs: from close behind her to the whole castle over the last steps (order: `lens`, castle's reveal)
@@ -956,153 +980,6 @@ export default {
   }
 };
 
-/** the old arch: two piers and a round of stones, a grating of wood in it that rises. A lantern hangs over its middle */
-function arch(S, box, x, y, z) {
-  for (const s of [-1, 1]) {
-    box(0.5, 1.9, 0.6, STONE.side, x + s * 1.05, y, z);
-    box(0.6, 0.12, 0.7, STONE.cope, x + s * 1.05, y + 1.9, z);
-    S.wall(x + s * 1.05, z, 0.26, 0.3);
-  }
-  // the round: seven stones
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI * (0.06 + (i / 6) * 0.88),
-      m = box(0.44, 0.4, 0.5, i % 2 ? '#e2d7c8' : '#cfc2b2', x + Math.cos(a) * 1.02, 0, z);
-    m.position.y = y + 2.0 + Math.sin(a) * 0.82;
-    m.rotation.z = a - Math.PI / 2;
-  }
-  const g = new THREE.Group();
-  g.userData.live = true;
-  g.position.set(x, y, z);
-  S.root.add(g);
-  for (let i = 0; i < 6; i++) box(0.1, 2.2, 0.07, '#8d6a48', -0.68 + i * 0.272, 0.02, 0, 0, g);
-  for (const h of [0.45, 1.1, 1.75]) box(1.6, 0.1, 0.09, '#a07c55', 0, h, 0, 0, g);
-  S.glue(g);
-  // the paper lantern on its top: eight folds of card, a ring at its foot, and the rope from it to the gate's top bar
-  const L = new THREE.Group();
-  L.userData.live = true;
-  S.root.add(L);
-  const glow = ['#e98f7a', '#f3dcc0'].map(
-    c =>
-      new THREE.MeshStandardMaterial({
-        color: c,
-        roughness: 0.9,
-        flatShading: true,
-        emissive: '#f2a04a',
-        emissiveIntensity: 0
-      })
-  );
-  for (let i = 0; i < 8; i++) {
-    const m = new THREE.Mesh(
-      new THREE.LatheGeometry(
-        [
-          [0.17, 0],
-          [0.36, 0.26],
-          [0.4, 0.5],
-          [0.3, 0.76],
-          [0.1, 0.88]
-        ].map(p => new THREE.Vector2(...p)),
-        1,
-        (i * Math.PI) / 4,
-        Math.PI / 4
-      ),
-      glow[i % 2]
-    );
-    m.castShadow = true;
-    L.add(m);
-  }
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 8), paper('#8d6a48'));
-  L.add(foot);
-  const rope = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.045), paper('#a98a62'));
-  rope.userData.live = true;
-  S.root.add(rope);
-  const lamp = S.lamp(0, '#ffb765', 7, 1.6),
-    REST = y + 2.52;
-  let lit = 0,
-    litGoal = 0,
-    time = 0;
-  const w = S.wall(x, z, 0.85, 0.22);
-  let up = -1,
-    goal = 0,
-    tug = 0;
-  // a tap on the gate or the lantern: she goes there and gives it a shake. The bars are heavy, the lantern sags cold on its
-  // rope over them
-  const [OX, OZ] = S.at([0, 0]),
-    shake = () => {
-      if (S.playing()) return;
-      S.walkThen(
-        x + OX,
-        z + OZ + 1.15,
-        () => {
-          tug = 1;
-          S.sfx.thud();
-        },
-        0.8
-      );
-    };
-  S.tap(g, shake);
-  S.tap(L, shake);
-  return {
-    g,
-    state: () => +up.toFixed(2),
-    lantern: () => [L.position.x, L.position.y, L.position.z],
-    light: () => (litGoal = 1),
-    want: v => (goal = v ? 1 : 0),
-    step({ dt }) {
-      if (up < 0) {
-        up = goal;
-        if (up) lit = litGoal = 1;
-      }
-      // (slowly: it is a paper lantern that lifts it)
-      up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt / 3.6);
-      const e = up * up * (3 - 2 * up);
-      tug *= Math.exp(-dt * 2.6);
-      const jolt = Math.abs(Math.sin(time * 13)) * 0.09 * tug * (1 - e);
-      g.position.y = y + e * 2.15 + jolt;
-      g.scale.y = 1 - e * 0.78;
-      w[2] = up > 0.8 ? -1 : 0.85;
-      time += dt;
-      lit += (litGoal - lit) * Math.min(1, dt * 2.2);
-      for (const m of glow) m.emissiveIntensity = lit * (0.62 + Math.sin(time * 5.3) * 0.05);
-      const sway = Math.sin(time * 0.9) * 0.07 * e + Math.sin(time * 13) * 0.06 * tug;
-      L.position.set(x + sway, REST + e * 1.75 - jolt * 0.6 + Math.sin(time * 1.4) * 0.05 * e, z + 0.36);
-      L.rotation.z = -sway * 0.6;
-      // (the rope from its foot to the gate's top)
-      const y0 = y + e * 2.15 + 2.02 * (1 - e * 0.78),
-        y1 = L.position.y;
-      rope.position.set(x + sway / 2, (y0 + y1) / 2, z + 0.34);
-      rope.scale.y = Math.max(0.05, y1 - y0);
-      rope.rotation.z = -Math.atan2(sway, y1 - y0);
-      if (lamp.position.set) {
-        const [wx, wz] = S.at([L.position.x, L.position.z]);
-        lamp.position.set(wx, L.position.y + 0.3, wz + 0.4);
-        lamp.intensity = lit * (0.6 + S.eve() * 1.6);
-      }
-    }
-  };
-}
-/** a low garden gate of two leaves: shut from below until she has come round from above */
-function wicket(S, box, x, y, z) {
-  const leaves = [-1, 1].map(s => {
-    const g = new THREE.Group();
-    g.userData.live = true;
-    g.position.set(x + s * 0.8, y, z);
-    S.root.add(g);
-    for (let i = 0; i < 4; i++) box(0.09, 0.8 + (i % 2) * 0.1, 0.05, '#f0e6d6', -s * (0.1 + i * 0.2), 0, 0, 0, g);
-    for (const h of [0.2, 0.62]) box(0.78, 0.07, 0.06, '#e2d5c1', -s * 0.4, h, 0.01, 0, g);
-    S.glue(g);
-    return { g, s };
-  });
-  let k = -1,
-    goal = 0;
-  return {
-    want: v => (goal = v ? 1 : 0),
-    step({ dt }) {
-      if (k < 0) k = goal;
-      k += (goal - k) * Math.min(1, dt * 2.5);
-      for (const q of leaves) q.g.rotation.y = -q.s * k * 1.7;
-    }
-  };
-}
 /** the moon bridge's planks and rails, along z from z0 to z1 at x */
 function planks(root, h, x, z0, z1) {
   const n = 18,

@@ -24,6 +24,8 @@ export const CASTLE_MARKS = [
   'kk-zwaan-2',
   'kk-zwaan-3',
   'kk-boog',
+  'kk-tuin',
+  'kk-roos',
   'kk-hof',
   'kk-oost',
   'kk-west',
@@ -51,6 +53,9 @@ export function castleStage(S) {
     brug: () => had('kk-brug') || INSIDE.some(had),
     hof: () => had('kk-hof') || is.brug(),
     boog: () => had('kk-boog') || is.hof(),
+    // (she has walked in through the gate; the roses before the maze have opened)
+    tuin: () => had('kk-tuin') || is.roos(),
+    roos: () => had('kk-roos') || is.hof(),
     oost: () => had('kk-oost') || is.brug(),
     west: () => had('kk-west') || is.brug()
   };
@@ -472,8 +477,8 @@ export function castleMist(S, stage, rim) {
         // (until she has climbed the maze's stairs the castle stays in its cloud: from the valley and the gardens there are
         // only the towers. Her own last steps lift it)
         below = lv < 2 && S.girl.z - cloud.at[1] > -7.4,
-        // (on foot nothing hangs over ground she can walk on: the maze is clear as soon as the arch is open)
-        want = up ? [lv < 1, lv < 1, below, below] : [lv < 1, lv < 2, lv < 2, lv < 3];
+        // (on foot a part clears when she herself goes in: the gardens at her first steps past the gate, the maze as its roses open)
+        want = up ? [!stage.is.tuin(), !stage.is.roos(), below, below] : [lv < 1, lv < 2, lv < 2, lv < 3];
       want.forEach((w, i) => {
         // (there or not there at once when it starts; afterwards it sinks into the ground, or rises out of it)
         if (k[i] < 0) k[i] = +w;
