@@ -655,6 +655,7 @@ export default {
       },
       inHof = (x, z) => HOF.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) && z < -12.4;
     return {
+      comes: 'level',
       start: LAND,
       uni: [-22.2, 9.5],
       pets: [live.pauw.f],

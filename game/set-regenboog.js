@@ -267,6 +267,7 @@ export default {
     }
 
     return {
+      comes: 'level',
       start: SPOTS.landing,
       uni: [SPOTS.landing[0] - 1, SPOTS.landing[1] + 0.4],
       standNow: () => fair.stand(),

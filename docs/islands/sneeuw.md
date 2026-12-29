@@ -12,6 +12,7 @@ No story beats. Find the lost presents for Santa and visit his house, ride the s
 snowman, slide on the ice with the penguins, light up the reindeer. *Deep tracks stay behind in the snow.*
 
 - **A tap brings her there** (`comes: 'level'` in `set-sneeuw.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
+- Santa's firewood (`firewood.js`) stands stacked from his house to the shore on both sides, and closes the ground behind it, where nobody would see her.
 
 Map: `SETS=sneeuw node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). Copies as of 2026-12-01 are next to this file:
 `sneeuw-map.jpg` and `sneeuw-map-labels.jpg` (before), `sneeuw-map-rebuilt.jpg` (after). The map is in the world's
