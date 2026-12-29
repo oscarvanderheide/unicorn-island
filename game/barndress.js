@@ -98,8 +98,63 @@ const PEGS = {
   }
 };
 
+/** three bells on their straps, big, middle and small: cow, sheep and goat */
+const BELLS = {
+  w: 110,
+  h: 420,
+  draw(g) {
+    piece(g, '#A97A4E', CUT([[8, 22], [102, 22], [102, 48], [8, 48]]), 0.6);
+    for (const [x, y, k, strap, c, c2] of [
+      [34, 190, 1.25, '#5F8F9B', '#E9B64F', '#C98F35'],
+      [78, 128, 0.85, '#C4574F', '#D9A94E', '#B9823A'],
+      [76, 292, 0.95, '#7FA676', '#EBC568', '#C98F35']
+    ]) {
+      piece(g, strap, U(C(x - 7 * k, 36, x - 7 * k, y, 5), C(x + 7 * k, 36, x + 7 * k, y, 5)), 0.5);
+      piece(g, '#6E5A4A', E(x, y + 58 * k, 7 * k, 8 * k), 0.4);
+      piece(g, c, CUT([[x - 13 * k, y], [x + 13 * k, y], [x + 23 * k, y + 54 * k], [x - 23 * k, y + 54 * k]]), 0.7);
+      piece(g, c2, CUT([[x - 21 * k, y + 42 * k], [x + 21 * k, y + 42 * k], [x + 24 * k, y + 55 * k], [x - 24 * k, y + 55 * k]]), 0.3);
+    }
+  }
+};
+/** the brush on its peg, and under it a pail with apples and a carrot in it */
+const CARE = {
+  w: 110,
+  h: 420,
+  draw(g) {
+    piece(g, '#A97A4E', CUT([[8, 22], [102, 22], [102, 48], [8, 48]]), 0.6);
+    line(g, '#8A6A48', 5, [[55, 40], [55, 92]]);
+    piece(g, '#E9D3A4', CUT([[24, 104], [36, 104], [36, 196], [24, 196]]), 0.4);
+    piece(g, '#B98A56', E(60, 150, 27, 60), 0.7);
+    piece(g, '#C4574F', E(62, 150, 10, 40), 0.4);
+    piece(g, '#7FA676', U(C(76, 286, 90, 262, 5), C(76, 286, 74, 256, 5)), 0.4);
+    piece(g, '#E2803E', C(76, 292, 66, 330, 10), 0.5);
+    piece(g, '#C9483F', U(E(34, 312, 17, 17), E(56, 304, 16, 16)), 0.6);
+    piece(g, '#5F8F9B', CUT([[8, 322], [102, 322], [92, 410], [18, 410]]), 0.8);
+    piece(g, '#FCF3E0', CUT([[10, 340], [100, 340], [98, 354], [12, 354]]), 0.3);
+  }
+};
+
 /** `g` the barn's group; `profile` its gable, `d` how deep it is, the way in `wide` and `high` */
 export function dressBarn(g, profile, d, wide, high) {
+  const { F, put, box } = cladding(g, profile, d, wide, high, [[2.76, 2.18], [1.86, 3.56], [0, 4.26]], [[0, 3.92], [1.67, 3.3], [2.49, 2.02]]);
+  put(LOFT, 1.0, 0, 2.34, F + 0.085);
+  // the hoist: a beam out of the gable, the bale in its sling
+  box(0.13, 0.13, 0.72, paper('#8a6242'), 0, 3.7, F + 0.3);
+  put(BALE, 1.3, 0, 2.34, F + 0.68);
+  put(QUILT, 1.02, 1.73, 0.62, F + 0.09);
+  put(PEGS, 1.35, -1.73, 0.42, F + 0.09);
+}
+/** the animals' shed in the pasture (shed.js): the barn's boards and shakes, and beside its doors what the animals need: their
+ *  bells on the left, brush and pail on the right */
+export function dressShed(g, profile, d, wide, high) {
+  const { F, put } = cladding(g, profile, d, wide, high, [[2.12, 2.1], [0, 3.4]], [[0, 3.07], [1.87, 1.93]], true);
+  const x = (wide / 2 + 0.12 + profile[profile.length - 1][0] - 0.09) / 2;
+  put(BELLS, 1.3, -x, 0.42, F + 0.09);
+  put(CARE, 1.3, x, 0.42, F + 0.09);
+}
+/** what both have: boards, corners, a band, rows of shakes and a cream edge along the gable (`edge` its outside, `under` its
+ *  inside, both on the right half). `fit`: boards cut to end where the way in begins */
+function cladding(g, profile, d, wide, high, edge, under, fit = false) {
   const F = d / 2,
     HALF = profile[profile.length - 1][0],
     EAVE = profile[1][1],
@@ -116,7 +171,7 @@ export function dressBarn(g, profile, d, wide, high) {
     // how high the wall is at x
     tall = x => {
       const a = Math.abs(x),
-        i = [...profile.keys()].find(k => k >= 3 && profile[k][0] <= a + 1e-6 && profile[k + 1][0] >= a - 1e-6);
+        i = [...profile.keys()].find(k => k >= profile.length >> 1 && profile[k][0] <= a + 1e-6 && profile[k + 1][0] >= a - 1e-6);
       const [x0, y0] = profile[i],
         [x1, y1] = profile[i + 1];
       return x1 === x0 ? y0 : y0 + ((y1 - y0) * (a - x0)) / (x1 - x0);
@@ -124,11 +179,14 @@ export function dressBarn(g, profile, d, wide, high) {
 
   // upright boards, every other one a little forward; above the way in they are short
   const W = 0.25,
-    n = Math.round((HALF * 2) / W);
-  for (let i = 0; i < n; i++) {
-    const a = -HALF + i * W,
-      b = a + W,
-      foot = b > -wide / 2 - 0.02 && a < wide / 2 + 0.02 ? high + 0.02 : 0;
+    cut = (from, to) => {
+      const n = Math.round((to - from) / W);
+      return Array.from({ length: n }, (_, i) => [from + ((to - from) * i) / n, from + ((to - from) * (i + 1)) / n]);
+    },
+    boards = fit ? [...cut(-HALF, -wide / 2), ...cut(-wide / 2, wide / 2), ...cut(wide / 2, HALF)] : cut(-HALF, HALF);
+  for (const [i, [a, b]] of boards.entries()) {
+    const mid = (a + b) / 2,
+      foot = (fit ? Math.abs(mid) < wide / 2 : b > -wide / 2 - 0.02 && a < wide / 2 + 0.02) ? high + 0.02 : 0;
     add(card([[a, foot], [b, foot], [b, tall(b) - 0.03], [a, tall(a) - 0.03]], 0.02, REDS[Math.floor(R() * 3)], edgeMat), 0, 0, F + (i % 2 ? 0.045 : 0.06));
   }
   const m = Math.round(d / W);
@@ -141,9 +199,11 @@ export function dressBarn(g, profile, d, wide, high) {
   // the roof: rows of shakes cut uneven, on each of its four slopes, the upper over the lower
   const OUT = F + 0.24,
     BROWN = ['#8d4636', '#9b5242', '#80402f', '#944c3b'].map(c => paper(c)),
-    [e, k, t] = [profile[1], profile[2], profile[3]].map(([x, y]) => [-x, y]);
+    slopes = profile.slice(1, (profile.length >> 1) + 1).map(([x, y]) => [-x, y]), // (from the eave up to the ridge)
+    t = slopes[slopes.length - 1],
+    falls = slopes.slice(1).map((from, i) => [from, slopes[i], 0.1 + i * 0.045]);
   for (const s of [0, 1])
-    for (const [from, to, base] of [[k, e, 0.1], [t, k, 0.145]]) {
+    for (const [from, to, base] of falls) {
       const slope = Math.atan2(from[1] - to[1], to[0] - from[0]),
         L = Math.hypot(from[1] - to[1], to[0] - from[0]) + 0.1,
         rows = Math.round(L / 0.36),
@@ -174,9 +234,7 @@ export function dressBarn(g, profile, d, wide, high) {
       }
     }
   // the cream edge along the bent gable
-  const edge = [[2.76, 2.18], [1.86, 3.56], [0, 4.26]],
-    under = [[0, 3.92], [1.67, 3.3], [2.49, 2.02]],
-    left = p => p.map(([x, y]) => [-x, y]).reverse();
+  const left = p => p.map(([x, y]) => [-x, y]).reverse();
   add(card([...edge, ...left(edge).slice(1), ...left(under), ...under.slice(1)], 0.035, CREAM, edgeMat), 0, 0, F + 0.225);
 
   const put = (D, height, x, y, z) => {
@@ -184,10 +242,5 @@ export function dressBarn(g, profile, d, wide, high) {
     c.position.set(x, y, z);
     g.add(c);
   };
-  put(LOFT, 1.0, 0, 2.34, F + 0.085);
-  // the hoist: a beam out of the gable, the bale in its sling
-  box(0.13, 0.13, 0.72, paper('#8a6242'), 0, 3.7, F + 0.3);
-  put(BALE, 1.3, 0, 2.34, F + 0.68);
-  put(QUILT, 1.02, 1.73, 0.62, F + 0.09);
-  put(PEGS, 1.35, -1.73, 0.42, F + 0.09);
+  return { F, put, box };
 }

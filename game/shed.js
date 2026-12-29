@@ -5,6 +5,7 @@
 import { THREE, rng, paper, slab, card, edgeMat } from './kit.js';
 import { gabled } from './farmstead.js';
 import { KITTENS } from './shedcards.js';
+import { dressShed } from './barndress.js';
 
 // half its width, its depth, and the way in: how wide, how high
 const HALF = 1.9,
@@ -20,18 +21,19 @@ const ease = k => k * k * (3 - 2 * k);
 export function shed(S, x, y, z) {
   const { girl, sfx } = S,
     [wx, wz] = S.at([x, z]),
+    GABLE = [
+      [-HALF, 0],
+      [-HALF, 2.0],
+      [0, 3.15],
+      [HALF, 2.0],
+      [HALF, 0]
+    ],
     g = gabled(
       S,
       x,
       y,
       z - DEEP / 2,
-      [
-        [-HALF, 0],
-        [-HALF, 2.0],
-        [0, 3.15],
-        [HALF, 2.0],
-        [HALF, 0]
-      ],
+      GABLE,
       DEEP,
       '#c4634c',
       '#8d4636',
@@ -45,6 +47,7 @@ export function shed(S, x, y, z) {
       to.add(m);
       return m;
     };
+  dressShed(g, GABLE, DEEP, WAY, HIGH);
   // the walls: the back, the sides, a cheek each side of the way in, and the shut doors
   S.wall(x, z - DEEP, HALF + 0.1, 0.1);
   for (const s of [-1, 1]) {
@@ -55,8 +58,8 @@ export function shed(S, x, y, z) {
     // (while they sleep there is no room for her among them: she stays on the doorstep)
     full = S.wall(x, z + 0.05, 0, 0);
   // a white frame round the way in
-  box(WAY + 0.28, 0.12, 0.05, 0, HIGH + 0.05, front + 0.05, '#f4ecdc');
-  for (const s of [-1, 1]) box(0.12, HIGH, 0.05, s * (WAY / 2 + 0.06), HIGH / 2, front + 0.05, '#f4ecdc');
+  box(WAY + 0.28, 0.12, 0.05, 0, HIGH + 0.05, front + 0.095, '#f4ecdc');
+  for (const s of [-1, 1]) box(0.12, HIGH, 0.05, s * (WAY / 2 + 0.06), HIGH / 2, front + 0.095, '#f4ecdc');
   // the little window up in the gable: at night there is light behind it
   const glow = new THREE.MeshStandardMaterial({
     color: '#f6e3b4',
@@ -64,10 +67,10 @@ export function shed(S, x, y, z) {
     emissiveIntensity: 0,
     roughness: 0.9
   });
-  box(0.52, 0.42, 0.04, 0, 2.42, front + 0.045, '#f4ecdc');
-  box(0.4, 0.3, 0.03, 0, 2.42, front + 0.065, glow);
-  box(0.04, 0.3, 0.03, 0, 2.42, front + 0.075, '#f4ecdc');
-  box(0.4, 0.04, 0.03, 0, 2.42, front + 0.075, '#f4ecdc');
+  box(0.52, 0.42, 0.04, 0, 2.42, front + 0.095, '#f4ecdc');
+  box(0.4, 0.3, 0.03, 0, 2.42, front + 0.115, glow);
+  box(0.04, 0.3, 0.03, 0, 2.42, front + 0.125, '#f4ecdc');
+  box(0.4, 0.04, 0.03, 0, 2.42, front + 0.125, '#f4ecdc');
 
   /* ---------------- inside ---------------- */
   // planks on the walls, straw on the floor
