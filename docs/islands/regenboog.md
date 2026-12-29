@@ -83,7 +83,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **Her face follows the story, and only for the moment itself** (`mood` in `fair.js`): sad while she thinks of her sister and her unicorn on the shore, confused while the fairy says no and
   hides the two behind screens; everywhere else she is glad, also when she walks through the jungle and the white fair. Long sadness does not fit her. Sad is only a little (thin brows that
   hardly slant, a small mouth; more looks heartbroken). Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a check at each step.
-- **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
+- **Camera:** one picture per place that glides into the next, no zoom for a toy. Near the workshop's gate the street's picture comes closer and round to it with her own steps (`opens`), so that the way into the narrow alley is no leap. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
 - **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.
 - **A tap on the way on must reach the way:** what stands beside a gate or a path takes taps only where it is drawn.

@@ -22,7 +22,7 @@ export const LANECAMS = [
   { D: 8.4, H: 6 }
 ];
 const FIRST = { fx: 1, fz: 1, lag: 1, span: 6.1, tall: 5, rise: 0.17, riseTall: 0.26, ly: 0.78, min: 6, dof: 0.7, range: 2, glide: 2.8 },
-  AFTER = { fx: 1, fz: 1, lag: 1, span: 9.2, tall: 6.6, rise: 0.72, riseTall: 0.76, ly: 0.1, min: 7, dof: 1, range: 1, glide: 2.2 };
+  AFTER = { fx: 1, fz: 1, lag: 1, span: 9.2, tall: 6.6, rise: 0.72, riseTall: 0.76, ly: 0.1, min: 7, dof: 1, range: 1, glide: 1.6 };
 
 // how far the pines stand from the way's middle: their crowns just meet over it, and awake they leave the view open
 const WIDE = 1.5,
@@ -467,19 +467,21 @@ export function sleepLane(S, o) {
         }
       }
       // the camera, along the way's own bends; towards the clearing it comes round to how that is looked at
-      if (there && o.gateOpen() && her.s > path.s0 - (wasDone ? 0.4 : 1.5) && her.s < path.pairs.at(-1).s + 3.2) {
+      if (there && o.gateOpen() && her.s > path.s0 - 1.5 && her.s < path.pairs.at(-1).s + (wasDone ? 4.8 : 3.2)) {
         const last = path.pairs.at(-1).s;
         // (first up over the last pair, then round once she is out of them: turning earlier she was behind the last pine)
         const up = smooth((her.s - last - 0.3) / 1.3),
-          round = smooth((her.s - last - 1.7) / 1.5),
-          from = pairs.at(-1).state === 'awake' && done() ? AFTER : FIRST;
+          from = pairs.at(-1).state === 'awake' && done() ? AFTER : FIRST,
+          // (awake they leave the view open: then it takes its time, over three of her steps, at both ends)
+          round = from === AFTER ? smooth((her.s - last - 1.5) / 3.1) : smooth((her.s - last - 1.7) / 1.5),
+          into = from === AFTER ? smooth((her.s - path.s0 + 1.5) / 3) : 1;
         S.lens({
           ...from,
           rise: from.rise + (0.6 - from.rise) * up,
           riseTall: from.riseTall + (0.66 - from.riseTall) * up,
           span: from.span + (8.6 - from.span) * up,
           ly: from.ly + (0.4 - from.ly) * up,
-          yaw: (from === AFTER ? path.clear(her.s) : path.yaw(her.s)) * (1 - round) - 0.08 * round
+          yaw: (from === AFTER ? path.clear(her.s) : path.yaw(her.s)) * (1 - round) * into - 0.08 * round
         });
       }
     }

@@ -847,6 +847,7 @@ export function doors(S, fair) {
       },
       {
         name: 'jungle',
+        ahead: 1,
         zone: [-32, 27, 26, 45],
         // (not where the doors have their own: that one lies inside this one, and a shot holds on to her.)
         when: () => !before(),

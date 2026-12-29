@@ -59,10 +59,14 @@ const SQUARE = {
   riseTall: 0.32,
   ly: 2.9,
   fy: 1,
-  near: -1,
+  // (at the street's low end it comes along with her: she never sinks out of the picture)
+  near: -1.9,
   side: 2.5,
+  ahead: 0.7,
   dof: 0.4,
-  range: 5
+  range: 5,
+  // near the workshop's gate it comes closer and half round to it with her own steps: then the way into the narrow alley is no leap
+  opens: { near: [3.1, 18], from: 4.5, to: 1, out: true, ax: 1.5, az: 18.8, fx: 0.5, fz: 0.75, span: 11.5, rise: 0.38, ly: 0.7, yaw: ARCH.work[2] * 0.5 }
 };
 const rect = (x0, z0, x1, z1) => [
   [x0, z0],
@@ -369,6 +373,8 @@ export default {
           zone,
           pad: 0.1,
           hold: true,
+          // (over the bridge into the garden: the wide way shows)
+          ahead: 0.8,
           ax,
           az: 17.9,
           yaw,
@@ -403,7 +409,7 @@ export default {
           yaw: ARCH.work[2],
           ly: 1.15,
           fy: 1,
-          glide: 3.4,
+          glide: 2,
           dof: 0.35,
           range: 5
         },
@@ -571,11 +577,12 @@ export default {
           zone: [-56, -2, -9.75, 27.5],
           ax: -26,
           az: 16.4,
-          span: 12,
-          rise: 0.28,
-          ly: 1.5,
+          span: 13,
+          rise: 0.3,
+          ly: 1.3,
           fx: 0.7,
-          fz: 0.6,
+          fz: 0.7,
+          ahead: 1,
           side: SIDE
         },
         { name: 'regenboog', span: 11.6, tall: 8, fy: 1, ly: 0.48, rise: 0.4, riseTall: 0.36 }
