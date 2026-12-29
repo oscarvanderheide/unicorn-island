@@ -6,6 +6,7 @@
 //                the door; the dragon wakes and looks out over the wall
 //   roseGate     two leaves of hedge with shut rosebuds before the maze: the buds open one after another, then the leaves
 //   stairDoor    a tall garden door before each of the two side stairs, bolted from above
+//   wingHedge    a tall clipped hedge between the court and each of its two wings, with one way through where the path runs
 import { THREE, rng, paper, card, whiteEdge } from './kit.js';
 import { STONE } from './castleland.js';
 
@@ -663,6 +664,8 @@ export function stairDoor(S, box, x, y, z, x0, x1) {
         0,
         g
       );
+    // (a board behind them: no light between two planks)
+    box(HALF - 0.04, H - 0.14, 0.03, '#66897c', (-s * HALF) / 2, 0.03, -0.045, 0, g);
     for (const h of [0.26, 1.24]) box(HALF - 0.06, 0.1, 0.05, '#66897c', (-s * HALF) / 2, h, 0.05, 0, g);
     put(g, oval(0.05, 0.05, 0, 0, 12), '#e2bd5a', -s * (HALF - 0.12), 0.82, 0.07, { t: 0.05 });
     S.glue(g);
@@ -696,4 +699,40 @@ export function stairDoor(S, box, x, y, z, x0, x1) {
       for (const q of leaves) q.g.rotation.y = q.s * (k * 1.7 + Math.max(0, Math.sin(time * 24)) * 0.04 * shake);
     }
   };
+}
+
+/* ---------------- between the court and its wings ---------------- */
+/** x: where the hedge stands; z0 .. z1: from the bank of the moat to the ramp; way: the middle of the way through; low: how
+ *  far it goes on, lower, along the ramp's edge */
+export function wingHedge(S, box, x, z0, z1, way, low, y, HEDGE, HEDGE2) {
+  const H = 1.9,
+    HALF = 1.2,
+    part = (a, b, h) => {
+      box(0.42, h, b - a, HEDGE, x, y, (a + b) / 2);
+      box(0.3, 0.08, b - a - 0.12, HEDGE2, x, y + h, (a + b) / 2);
+      S.wall(x, (a + b) / 2, 0.21, (b - a) / 2);
+    };
+  // (low by the water: the drawbridge's chain hangs over it there)
+  part(z0, z0 + 0.85, 0.5);
+  part(z0 + 0.85, way - HALF, H);
+  // (south of the way lower: the pictures of the wings look over it from there)
+  part(way + HALF, z1, 0.8);
+  if (low > z1) part(z1, low, 0.55);
+  // on either side of the way a clipped pillar with a ball on it, and roses on its foot
+  for (const s of [-1, 1]) {
+    const z = way + s * (HALF + 0.12);
+    // (the one on the south low: she must not vanish behind it in the way through)
+    const top = s < 0 ? H + 0.12 : 0.85,
+      r = s < 0 ? 0.34 : 0.27;
+    box(0.62, top, 0.5, HEDGE2, x, y, z);
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), HEDGE);
+    b.position.set(x, y + top + r * 0.8, z);
+    b.castShadow = true;
+    S.root.add(b);
+    for (let i = 0; i < (s < 0 ? 5 : 2); i++)
+      put(S.root, oval(0.1, 0.1, 0, 0, 7), i % 2 ? '#e98f8f' : '#f4a6c4', x - 0.2 + (i % 3) * 0.2, y + 0.3 + i * 0.36, z + 0.27, {
+        t: 0.05,
+        edge: whiteEdge
+      });
+  }
 }

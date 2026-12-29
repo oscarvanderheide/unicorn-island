@@ -36,7 +36,7 @@ import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 import { sisters } from './kasteelzus.js';
 import { wildGrass, byEdge, CASTLE } from './wildgrass.js';
-import { valleyWall, dragonGate, roseGate, stairDoor } from './castlegates.js';
+import { valleyWall, dragonGate, roseGate, stairDoor, wingHedge } from './castlegates.js';
 import { castleLand, castleStage, castleMist, mayLand, mayStand, rect, STONE } from './castleland.js';
 
 const { L, M, C } = KK,
@@ -406,6 +406,9 @@ export default {
       box(x1 - x0, 0.07, 0.24, STONE.cope, (x0 + x1) / 2, C, -19.2);
 
     /* ---------------- the wings ---------------- */
+    // (each wing a place of its own: from the court only the way in shows)
+    wingHedge(S, box, -10.2, -19.05, -10.7, -14.95, -4.3, C, HEDGE, HEDGE2);
+    wingHedge(S, box, 15.78, -19.05, -10.7, -14.8, -4.3, C, HEDGE, HEDGE2);
     const turn = draaimolen(S, {
       x: 19.6,
       y: C,
@@ -473,7 +476,7 @@ export default {
         zwanen: lake.big
       },
       // at the way in to the fair, beside his wall and never before it: the machine is looked at from the south
-      maker = toymaker(S, 16.5, -12.5);
+      maker = toymaker(S, 17.1, -12.5);
     /* ---------------- the lion, the two mechanisms, the herald over the water ---------------- */
     const heraut = herald(S, live.trompetter, stage, bridge, burg),
       // (the moat's singing swan is answered by him)
@@ -634,7 +637,13 @@ export default {
         }
         // (until the bridge is down the court's picture is the castle's: closer, the far bank's stables out of it)
         if (here && !S.playing() && !stage.is.brug() && inHof(x, z))
-          S.lens({ span: 15.5, tall: 11, ax: OX + 1, ly: 2.35 });
+          // (towards either wing it goes along with her: the way through the hedge must be in the picture to tap on)
+          S.lens({
+            span: 15.5,
+            tall: 11,
+            ax: OX + 1 + Math.sign(x - 1) * Math.max(0, Math.abs(x - 1) - 5) * 1.05,
+            ly: 2.35
+          });
         mist.step(e);
       }
     };
@@ -642,7 +651,7 @@ export default {
     const V = (name, zone, o) => ({ name, zone, ...o }),
       HOF = [
         [-10.2, -22.6, 3.7, -10.6],
-        [9.8, -22.6, 15.9, -10.6],
+        [9.8, -22.6, 14.6, -10.6],
         [3.7, -13.8, 9.8, -10.6]
       ],
       BOOG = {
@@ -874,19 +883,25 @@ export default {
           range: 8,
           pad: 0.4
         }),
-        V('werkplaats', [15.9, -19.3, 27, -10.3], {
-          ax: 20.6,
-          fx: 0.6,
-          az: -12.4,
-          fz: 0.7,
-          span: 10,
-          tall: 7.5,
-          rise: 0.58,
-          ly: 1.75,
-          pad: 0.4
-        }),
+        ...[
+          [15.9, -19.3, 27, -10.3],
+          // (and the way through the hedge: from the court she would be behind the rose keeper and the toymaker)
+          [14.6, -19.3, 15.9, -13.6]
+        ].map(zone =>
+          V('werkplaats', zone, {
+            ax: 20.6,
+            fx: 0.6,
+            az: -12.4,
+            fz: 0.7,
+            span: 10,
+            tall: 7.5,
+            rise: 0.58,
+            ly: 1.75,
+            pad: 0.4
+          })
+        ),
         // the west wing: before the waterworks' rock, and the warm terrace south of it
-        V('waterwerk', [-25, -19.3, -10.2, -13], {
+        V('waterwerk', [-25, -19.3, -9.3, -13], {
           ax: -16.8,
           fx: 0.42,
           az: -16.4,
@@ -974,7 +989,7 @@ export default {
         dragon: [-18.2, 7.6],
         carousel: [17.4, -4.7],
         fair: [20.6, -11.6],
-        toymaker: [17.1, -11.7],
+        toymaker: [17.7, -11.7],
         inner: [2, -23.4],
         gate: [2, CZ + 2.1 * CK]
       }

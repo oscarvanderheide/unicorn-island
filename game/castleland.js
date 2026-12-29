@@ -457,9 +457,21 @@ export function castleMist(S, stage, rim) {
     wide = mistMap(mistTop(rim, false)),
     near = mistMap(mistTop(rim, true)).image.data,
     far = wide.image.data.slice(),
+    // (what is left of the cloud over the castle's bank once she stands before it: a bank of it on either side of the castle,
+    // from the moat on, over the waterfall's rocks and the stables' roof)
+    beside = mistMap((x, z) => {
+      const soft = (a, b, v) => {
+          const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        },
+        side = Math.max(soft(-3.4, -4.9, x), soft(9.2, 12.2, x)),
+        rimmed = soft(-3, 1, edgeDist(rim, x, z) * (inPoly(rim, x, z) ? 1 : -1));
+      return [0, 0, 0, (x < 0 ? 15 : 10.6) * side * (x < 0 ? soft(-18.5, -19.5, z) : soft(-19, -21.6, z)) * rimmed];
+    }).image.data,
     cloud = { map: wide, k: [0, 0, 0, 0], at: S.at([0, 0]), time: 0 },
     k = [-1, -1, -1, -1];
-  let drawn = 0;
+  let drawn = 0,
+    part = -1;
   S.shared.castleMist = cloud;
   return {
     state: () => Object.fromEntries(PARTS.map((n, i) => [n, +k[i].toFixed(2)])),
@@ -467,18 +479,27 @@ export function castleMist(S, stage, rim) {
       cloud.time += dt;
       // (before the cliff has come up out of the sea the cloud has drawn back behind it, and it rolls out again afterwards)
       const back = Math.max(0, Math.min(1, drawn + (S.shared.cliffUp ? dt : -dt) / 1.5));
-      if (back !== drawn) {
-        drawn = back;
-        for (let i = 0; i < far.length; i++) wide.image.data[i] = far[i] + (near[i] - far[i]) * drawn;
-        wide.needsUpdate = true;
-      }
       const lv = stage.level(),
         up = S.where() === 'kasteel' && !S.flying(),
         // (until she has climbed the maze's stairs the castle stays in its cloud: from the valley and the gardens there are
         // only the towers. Her own last steps lift it)
         below = lv < 2 && S.girl.z - cloud.at[1] > -7.4,
         // (on foot a part clears when she herself goes in: the gardens at her first steps past the gate, the maze as its roses open)
-        want = up ? [!stage.is.tuin(), !stage.is.roos(), below, below] : [lv < 1, lv < 2, lv < 2, lv < 3];
+        // (on the court the cloud goes from before the castle only: the waterfall and the stables beside it stay in it until the
+        // bridge is down)
+        front = up && !below && lv < 3 ? 1 : 0,
+        aside = part < 0 ? front : part + Math.sign(front - part) * Math.min(Math.abs(front - part), dt / 2.4),
+        want = up ? [!stage.is.tuin(), !stage.is.roos(), below, lv < 3] : [lv < 1, lv < 2, lv < 2, lv < 3];
+      if (back !== drawn || aside !== part) {
+        drawn = back;
+        part = aside;
+        const e = part * part * (3 - 2 * part);
+        for (let i = 0; i < far.length; i++) {
+          const v = far[i] + (near[i] - far[i]) * drawn;
+          wide.image.data[i] = i % 4 === 3 ? v + (beside[i] - v) * e : v;
+        }
+        wide.needsUpdate = true;
+      }
       want.forEach((w, i) => {
         // (there or not there at once when it starts; afterwards it sinks into the ground, or rises out of it)
         if (k[i] < 0) k[i] = +w;

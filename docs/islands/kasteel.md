@@ -29,10 +29,12 @@ Bubble = what is in the thought bubble.
    bottom. *Bubble, the dragon: how it fell in.* Turn the big wheel and its buckets carry water into the tub: the ball floats up. Not
    quite halfway the water squirts out of a hole; the red cork hangs beside it. At the brim a tap brings the ball into her arms, and the
    dragon comes flying to her. He lights the lantern, it rises, and lifts the gate; the picture climbs
-   with it to the castle on the clouds.
+   with it to the castle on the clouds. The gate is a shut door with a sleeping dragon's face on it, that wakes and looks out over the
+   wall from then on.
 2. **The swan lake.** Sail the swan boat. Not needed for the way on: the three lost cygnets. *Bubble, the big swans, when tapped: their
    three little ones.*
-3. **The rose maze.** Handles turn whole hedges; one way opens and another shuts. Two turns are enough: the red rose at the fork, the
+3. **The rose maze.** Behind a gate of two hedge leaves with shut rosebuds: she comes near, the buds open one after another and the
+   leaves swing apart. Handles turn whole hedges; one way opens and another shuts. Two turns are enough: the red rose at the fork, the
    white one on the peacock's lawn. The yellow one and the white garden are there to find. Up the stairs, and there is the castle.
 4. **The court.** The trumpeter tries the drawbridge: it hardly stirs. Two slack chains lead off, one east, one west.
    Her sister comes running up the stairs and stays with her until the king is awake (`kasteelzus.js`).
@@ -60,6 +62,25 @@ Bubble = what is in the thought bubble.
 11. **The feast.** The hall unfolds like a pop-up book and everybody they met dances. Asleep at mama's feet, the flight home, into bed,
     and the dream begins again with another egg. In the morning after the first round there is a present: the camera.
 
+## The borders
+
+Every area is closed off for real and shows itself only when she goes in. A border runs from rock to rock (or to water), nobody can
+seem to walk round its end, and from this side's ordinary picture nothing behind it shows. Drawn in `castlegates.js`.
+
+| Between | What stands there | Opens | What hides the rest |
+| --- | --- | --- | --- |
+| Valley and lake | The garden wall: from the mill's house over the water, past the gate, south into the mountains. The sleeping dragon's gate with two towers | the lantern | the wall and a low camera; the lake's mist sinks at her first steps past the gate (`kk-tuin`) |
+| Lake and maze | The terrace with its low hedge, the rose gate at the top of the steps | by itself, when she comes near | the maze stays in mist until the roses open (`kk-roos`); the lake's camera is low |
+| Lake and the two side stairs | Tall green garden doors between stone posts, low walls to the rock | from above, once she has reached the court | the doors |
+| Maze and court | The stairs | the maze | the height; the camera's climb |
+| Court and its two wings | A tall clipped hedge from the moat to the ramps, two pillars where the path goes through | always open | the hedge |
+| Court and the far bank | The moat, the drawbridge | the lion | the castle itself shows, it is what she came for; the waterfall and the stables beside it stay in mist until the bridge is down |
+
+- **A wall hides as much on the far side as on this one:** the camera always looks north, so what a wall hides from the south, it hides of her
+  as well just behind it. Past the dragon's gate the picture therefore comes round to the side (`voorhof`), and the maze has mist and not a high hedge.
+- **The picture shows the way through:** near either hedge the court's camera goes along with her, so that the opening is there to tap on. South of
+  each opening the hedge is low, or she would vanish behind it.
+
 ## Just to play
 
 - The mill's wheel, the tub that fills, squirts and runs over, paper boats, smoke rings (once he has his ball), sailing, the picnic island, the warm springs, the carousel and its rings.
@@ -82,7 +103,7 @@ been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The valley | A watermill at the edge of the castle's grounds. The baby dragon waits there; no miller seen | **Landing**, grass, west: wild roses, fallen petals, an urn, cypresses, high grass between the urn and the rock. **Mill**, on the stream: the bucket wheel with its landing stage, the trough from its top to the tall tub on the west bank, the dragon beside the tub, the house with a shelf under its round window, a flour sack on a trestle beside it (the mouse falls into it), the golden ball in the tub, the paper boat; its meadow of high grass with lilac flowers south of the way. **Arch**, east: the plank bridge and the way to it, a lantern | the mill's work, which opens the arch |
+| The valley | A watermill at the edge of the castle's grounds. The baby dragon waits there; no miller seen | **Landing**, grass, west: wild roses, fallen petals, an urn, cypresses, high grass between the urn and the rock. **Mill**, on the stream: the bucket wheel with its landing stage, the trough from its top to the tall tub on the west bank, the dragon beside the tub, the house with a shelf under its round window, a flour sack on a trestle beside it (the mouse falls into it), the golden ball in the tub, the paper boat; its meadow of high grass with lilac flowers south of the way. **Gate**, east: the plank bridge and the way to it, the garden wall with its towers, two climbing roses, the lantern on top | the mill's work, which opens the arch |
 | The swan lake | The lake in the castle's gardens. The swans' | **Swan boat**, west bank: willows, reeds. **Picnic island**: the red moon bridge, a landing stage. **Grotto**, east: the stone bridge, the cygnets. **North path**, gravel: the striped hiding tent | sailing |
 | The rose maze | A clipped garden with turning hedges. The gardener, asleep in the wheelbarrow. Clipped, like the court: no high grass here | **Turning planters**: three, each with the rose sign of its colour. **Checkered lawn**: the peacock. **White garden**, west end: white roses, the stone unicorn by it. **Rabbit doors** in the hedge's foot | finding the way |
 | The court | The forecourt before the drawbridge. The rose keeper, at its east end; otherwise **showpieces in a row** | **Round**, gravel, on the axis stair, drawbridge, door: the lion on the lawn east of it and, straight across, the frog king's fountain west (`frogfountain.js`: the lion's stone, two small frogs that spit), with the golden ball on its pedestal beside him, as in the fairy tale. Nothing stands on the paths. By themselves on the lawn: the rose keeper with the potted bush he clips, and on its other side the birdwatcher, a second one. **Stairs' head**: a pair of potted cones. A low rose hedge along the wall's edge | the view of the castle; splashing in the fountain |
