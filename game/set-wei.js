@@ -72,7 +72,8 @@ import { donkey } from './donkey.js';
 import { foal } from './foal.js';
 import { penGames } from './pengames.js';
 import { shedNight } from './shednight.js';
-import { barn, henHouse, yardFence } from './farmstead.js';
+import { barn, yardFence } from './farmstead.js';
+import { henHouse } from './henhouse.js';
 import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
@@ -1003,7 +1004,7 @@ export default {
     );
     // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
     // (turned a little clockwise: its pop hole looks a bit to the west, at the yard)
-    henHouse(S, 32.5, G(32.5, -15.0), -15.0).rotation.y = -0.26;
+    henHouse(S, 32.5, G(32.5, -15.0), -15.0, -0.26);
     // behind the buildings she would be out of sight, and there is nothing there: the farm's own fence runs from the
     // farmhouse to the shore, from the barn round the hens to the shed, and from the shed to the foot of the gorge's rock
     {

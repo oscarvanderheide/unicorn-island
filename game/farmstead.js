@@ -1,6 +1,6 @@
 // The meadow's farm buildings (docs/islands/wei-farmstead-plan.md; Oscar, 2026-12-22: "the area needs an actual farm
 // house. we got the animals and a corn field but not an actual farm"): the big barn joined to the farmhouse, the pasture's shed
-// (shed.js), the hen house, the yard's fence with its gate, the cart. All folded card; solid.
+// (shed.js), the yard's fence with its gate, the cart. All folded card; solid.
 import { THREE, paper, slab, card, edgeMat } from './kit.js';
 import { rng } from './cut.js';
 
@@ -158,29 +158,6 @@ export function barn(S, x, y, z) {
       for (const { pivot, s } of leaves) pivot.rotation.y = s * open * 3.05;
     }
   };
-}
-export function henHouse(S, x, y, z) {
-  const g = gabled(
-    S,
-    x,
-    y,
-    z,
-    [
-      [-0.75, 0],
-      [-0.75, 0.8],
-      [0, 1.4],
-      [0.75, 0.8],
-      [0.75, 0]
-    ],
-    1.0,
-    '#d3ae7c',
-    '#b85c45'
-  );
-  // the pop hole and its little ladder
-  piece(g, 0.55, [-0.22, 0.18, 0.44, 0.5], '#5a4232');
-  const plank = piece(g, 0.72, [-0.2, 0.06, 0.4, 0.05], '#b98d5e');
-  plank.rotation.x = 0.55;
-  return g;
 }
 /** posts and two rails along a line [[x, z], ...], each post on the ground under it. Solid */
 /** `round`: the line is a bend in many short pieces; only its two ends get a tall post */
