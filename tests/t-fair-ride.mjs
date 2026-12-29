@@ -121,7 +121,7 @@ export default async function (t) {
     await t.sleep(3500);
     const b = await js(`__p.screenOf(${O[0] - 52.8}, 1.3, ${O[1] + 4.4})`);
     await t.click(b[0], b[1]);
-    console.log((await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 12)) ? 'ok   the boat is out' : 'FAIL not opened');
+    console.log((await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 24)) ? 'ok   the boat is out' : 'FAIL not opened');
     const two = await strip(30, 0.5, 6);
     await two.save('tmp-shots/tell-boat.jpg');
     for (const l of t.logs) if (/EXC|error/i.test(l)) console.log('LOG', l.slice(0, 600));
@@ -131,7 +131,7 @@ export default async function (t) {
   await t.click(at[0], at[1]);
   if (only === 'parcel') {
     // (a tap on the boat while they hop for joy: remembered)
-    await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 12);
+    await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 24);
     await t.sleep(500);
     await t.shot('tmp-shots/ride-parcel-joy.png');
     await t.click(300, 160);

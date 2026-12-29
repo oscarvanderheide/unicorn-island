@@ -357,6 +357,23 @@ export default async function (t) {
       }
       await save('lift');
     },
+    // (the last parcel: from the tap on it till she may go; and then off they go in the boat, and the fairy is at the jetty before them.
+    //  Her paper here is not the sample's: mint, with hearts and fishes)
+    async parcel() {
+      await story('The fair: together again');
+      await t.ev(`__p.toyDo('kermis', 'mine', [[0.1,0.1,0.2,3,'#d8576b'],[0.5,0.3,-0.3,7,'#434b82'],[0.8,0.7,0.4,3,'#d8576b'],[0.3,0.8,0.1,7,'#434b82'],[0.7,0.2,0,0,'#e58a4e']], '#aadfc9')`);
+      await put(-49.4, 9.6);
+      await rest(3500);
+      await start();
+      await rest(1200);
+      await tap(-52.8, 1.4, 4.6);
+      await until(playing, 12);
+      await whole('parcel', playing, 1.5);
+      console.log((await toy('kermis')).step === 'boat' ? 'ok   the boat is out' : 'FAIL no boat');
+      await tap(-52.8, 1.2, 4.5);
+      console.log((await until(async () => (await toy('achtbaan')).ph === 'rails', 20)) ? 'ok   and off they go' : 'FAIL they do not go');
+      console.log((await until(async () => (await toy('steiger')).stays, 12)) ? 'ok   the fairy is at the jetty' : 'FAIL the fairy is not at the jetty');
+    },
     // (the end of the first ride: the splash, till they are out of the boat; and then the fairy at the jetty, by itself)
     async splash() {
       await story('The fair: the boat on its rails');
