@@ -1,7 +1,7 @@
 // The royal stables, on the inner bank before the castle's door (docs/islands/kasteel-plan.md, 7: "give the stables a quiet
 // chance to visit the horses"). No task, nothing to finish: three horses, each with their own way of being visited.
-//   the old one     huge, grey and kind. He stands in the tall bay in the middle; from close by only his legs and his belly
-//                   fit in the picture, until his head comes down to her. Rub him behind his ear and he leans into the finger
+//   the old one     big, grey and kind: his back is higher than she is, no more. He stands in the tall bay in the middle, and
+//                   his head comes down to her. Rub him behind his ear and he leans into the finger
 //   the shy foal    lives behind his legs, though it has a door of its own. It only comes to who stands still. Walk, and it is
 //                   gone again. Once it has smelled her hand it dares more, and it meets the unicorn nose to nose
 //   the vain one    hangs over his half door in front of his mirror. His mane is ten locks and a forelock, each a strip of
@@ -217,14 +217,22 @@ const VORK = {
 };
 
 export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
-  const { root, girl, uni, sfx } = S,
+  const { girl, uni, sfx } = S,
     [OX, OZ] = S.at([0, 0]),
+    // The stable was drawn for giants. Everything of it, the horses too, stands in one group this much smaller, about (X, Y, Z);
+    // below "the stable's own measure" is the drawn one. She is not smaller: what goes by her size is divided by K
+    K = 0.6,
+    root = new THREE.Group(),
     P0 = c => paper(c),
     R = rng(881),
     /** a point of the stable's own measure, in the world */
-    V3 = (x, y, z) => new THREE.Vector3(OX + X + x, Y + y, OZ + Z + z),
+    V3 = (x, y, z) => new THREE.Vector3(OX + X + x * K, Y + y * K, OZ + Z + z * K),
     /** where she is in the stable's own measure */
-    her = () => [girl.x - OX - X, girl.z - OZ - Z],
+    her = () => [(girl.x - OX - X) / K, (girl.z - OZ - Z) / K],
+    /** the same in steps, from the middle of the stable's front (the foal and the yard go by that) */
+    herW = () => [girl.x - OX - X, girl.z - OZ - Z],
+    /** a point under a finger, in the stable's own measure */
+    own = p => [(p.x - OX - X) / K, (p.y - Y) / K],
     box = (w, h, d, c, x, y, z, to = root, ry = 0) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), P0(c));
       m.position.set(to === root ? X + x : x, (to === root ? Y : 0) + y + h / 2, to === root ? Z + z : z);
@@ -237,6 +245,10 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       g.userData.live = true;
       return g;
     };
+
+  root.scale.setScalar(K);
+  root.position.set(X * (1 - K), Y * (1 - K), Z * (1 - K));
+  S.root.add(root);
 
   /* ---------------- the building ---------------- */
   // from the left (the side of the castle's door): the vain one's bay, the tall one, a pier with the hay rack, the foal's
@@ -396,7 +408,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     b.position.set(X + A5 + 0.72, Y + 0.13, Z + 0.1);
     b.castShadow = true;
     root.add(b);
-    S.solid({ x: X + A5 + 0.55, z: Z + 0.02, r: 0.34 });
+    S.solid({ x: X + (A5 + 0.55) * K, z: Z + 0.02, r: 0.34 * K });
   }
   const TX = 5.75,
     TZ = 0.55;
@@ -419,11 +431,11 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   troughHit.position.set(X + TX, Y + 0.35, Z + TZ);
   troughHit.userData.live = true;
   root.add(troughHit);
-  S.wall(X + TX, Z + TZ, 0.9, 0.38);
+  S.wall(X + TX * K, Z + TZ * K, 0.9 * K, 0.38 * K);
 
   // nobody walks into the stable but who lives there
-  S.wall(X, Z - 1.6, 4.05, 0.42);
-  for (let i = 0; i < 12; i++) S.solid({ x: X - 3.7 + i * 0.68, z: Z - 0.62, r: 0.85, of: ['stalveulen'] });
+  S.wall(X, Z - 1.6 * K, 4.05 * K, 0.42 * K);
+  for (let i = 0; i < 12; i++) S.solid({ x: X + (-3.7 + i * 0.68) * K, z: Z - 0.62 * K, r: 0.85 * K, of: ['stalveulen'] });
 
   /* ---------------- the lantern ---------------- */
   const LX = A2 + 0.02,
@@ -677,9 +689,9 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   root.add(comb);
   comb.position.set(X + NAIL[0], Y + NAIL[1], Z + NAIL[2]);
   const mirror = puppet(SPIEGEL);
-  mirror.position.set(X + A0 - 0.9, Y + 2.2, Z + 0.2);
+  mirror.position.set(X + A0 - 0.9, Y + 2.72, Z + 0.2);
   root.add(mirror);
-  box(1.0, 0.06, 0.06, WOOD, A0 - 0.44, 2.7, 0.14);
+  box(1.0, 0.06, 0.06, WOOD, A0 - 0.44, 3.22, 0.14);
   const cap = puppet(MUTS),
     PEG = [A1 - 0.42, 1.26, 0.06];
   root.add(cap);
@@ -726,7 +738,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   let inArm = null;
   const handsAt = () => {
     const h = S.hand();
-    return [h.x - OX - X + girl.face * 0.1, h.y - Y + 0.02, h.z - OZ - Z + 0.06];
+    return [(h.x - OX - X + girl.face * 0.1) / K, (h.y - Y + 0.02) / K, (h.z - OZ - Z + 0.06) / K];
   };
   const fresh = () => {
     const w = wads.find(q => q.mode === 'weg') || wads.filter(q => q.mode === 'ligt').sort((a, b) => b.t - a.t)[0];
@@ -758,24 +770,24 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
 
   /* ---------------- walking up to them ---------------- */
   const SPOT = {
-      oud: [-1.72, 0.66],
-      ijdel: [-4.28, 0.62],
-      hooi: [2.1, 0.85],
-      trog: [4.7, 0.95]
+      oud: [-1.95, 0.9],
+      ijdel: [-4.85, 0.9],
+      hooi: [2.0, 1.1],
+      trog: [4.6, 1.35]
     },
-    walk = (n, then = () => {}, near = 0.8) => S.walkThen(OX + X + SPOT[n][0], OZ + Z + SPOT[n][1], then, near),
+    walk = (n, then = () => {}, near = 0.3) => S.walkThen(OX + X + SPOT[n][0] * K, OZ + Z + SPOT[n][1] * K, then, near),
     awayFrom = (px, pz) => {
       const [hx, hz] = her();
       return Math.hypot(hx - px, hz - pz);
     },
     inYard = () => {
-      const [hx, hz] = her();
+      const [hx, hz] = herW();
       return S.where() === 'kasteel' && !S.flying() && hx > -5.2 && hx < 8 && hz > 0 && hz < 3.6;
     },
     free = () => !S.playing() && !S.flying(),
-    byOud = () => inYard() && awayFrom(-1.4, 0.7) < 1.75,
-    byIjdel = () => inYard() && awayFrom(-3.6, 0.7) < 1.5,
-    byRack = () => inYard() && awayFrom(RX, 0.8) < 1.5,
+    byOud = () => inYard() && awayFrom(-1.6, 0.9) < 1.9,
+    byIjdel = () => inYard() && awayFrom(-4.1, 0.9) < 1.75,
+    byRack = () => inYard() && awayFrom(RX, 1) < 1.9,
     reach = to => {
       if (!girl.walking && !inArm) girl.poseName = 'up';
       girl.face = to < her()[0] ? -1 : 1;
@@ -808,7 +820,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         if (!free() || !near() || (inArm && name !== 'ijdel')) return false;
         const p = S.fingerAt(cx, cy, at());
         if (!p) return false;
-        last = [p.x - OX - X, p.y - Y];
+        last = own(p);
         from = [cx, cy];
         far = 0;
         t0 = performance.now();
@@ -820,7 +832,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       move(cx, cy) {
         const p = S.fingerAt(cx, cy, at());
         if (!p) return;
-        const q = [p.x - OX - X, p.y - Y],
+        const q = own(p),
           d = [q[0] - last[0], q[1] - last[1]];
         far = Math.max(far, Math.hypot(cx - from[0], cy - from[1]));
         touchAt = q;
@@ -999,7 +1011,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       if (!w || w.mode !== 'vinger') return;
       const [hx, hy] = handsAt();
       // (let go over her: into her arms)
-      if (Math.hypot(w.x - hx, w.y - hy) < 0.55) intoArms(w);
+      if (Math.hypot(w.x - hx, w.y - hy) < 0.8) intoArms(w);
       else {
         w.mode = 'val';
         w.vy = 0;
@@ -1019,7 +1031,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         w.mode = 'vinger';
         w.z = Math.max(0.75, w.z);
         const p = S.fingerAt(cx, cy, V3(w.x, w.y, w.z));
-        if (p) [w.x, w.y] = [p.x - OX - X, Math.max(0.15, p.y - Y)];
+        if (p) [w.x, w.y] = [own(p)[0], Math.max(0.15, own(p)[1])];
         sfx.rustle();
       },
       move(cx, cy) {
@@ -1027,8 +1039,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         far = Math.max(far, Math.hypot(cx - from[0], cy - from[1]));
         const p = S.fingerAt(cx, cy, V3(w.x, w.y, w.z));
         if (!p) return;
-        const nx = clamp(p.x - OX - X, -5, 8),
-          ny = clamp(p.y - Y, 0.15, 3.6);
+        const nx = clamp(own(p)[0], -7, 8),
+          ny = clamp(own(p)[1], 0.15, 3.6);
         w.a = clamp(w.a + (w.x - nx) * 0.6, -0.6, 0.6);
         [w.x, w.y] = [nx, ny];
       },
@@ -1055,7 +1067,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     () => {
       if (free())
         walk('hooi', () => {
-          S.faceTo(OX + X + RX, OZ + Z);
+          S.faceTo(OX + X + RX * K, OZ + Z);
           const w = fresh();
           if (w) intoArms(w);
         });
@@ -1066,12 +1078,12 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     S.drag(
       w.m,
       wadDrag(() =>
-        (w.mode === 'arm' && !girl.walking) || (w.mode === 'ligt' && inYard() && awayFrom(w.x, w.z) < 1.3) ? w : null
+        (w.mode === 'arm' && !girl.walking) || (w.mode === 'ligt' && inYard() && awayFrom(w.x, w.z) < 1.9) ? w : null
       )
     );
     S.tap(w.m, () => {
       if (w.mode === 'ligt' && free())
-        S.walkBeside(OX + X + w.x, OZ + Z + w.z, () => w.mode === 'ligt' && intoArms(w), 0.55, 0.6);
+        S.walkBeside(OX + X + w.x * K, OZ + Z + w.z * K, () => w.mode === 'ligt' && intoArms(w), 0.55, 0.6);
     });
   }
 
@@ -1097,11 +1109,11 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     let last = null;
     const at = (cx, cy) => {
       const p = S.fingerAt(cx, cy, V3(TX, 0.37, TZ));
-      return p ? p.x - OX - X : TX;
+      return p ? own(p)[0] : TX;
     };
     S.drag(troughHit, {
       start(cx, cy) {
-        if (!free() || !inYard() || awayFrom(TX, TZ) > 1.7) return false;
+        if (!free() || !inYard() || awayFrom(TX, TZ) > 2.4) return false;
         last = at(cx, cy);
         ripple(last, TZ);
       },
@@ -1114,11 +1126,13 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     S.tap(troughHit, () => free() && walk('trog', () => ripple(TX, TZ)), 'staltrog');
   }
 
-  /* ---------------- the foal ---------------- */
+  /* ---------------- the foal: all in steps, from the middle of the stable's front ---------------- */
   const foal = S.figure('stalveulen', VEULEN),
-    HIDE = [0.62, -1.02],
-    PEEK = [0.97, -1.02],
-    OUT = [0.95, 0.42],
+    HIDE = [0.62 * K, -1.02 * K],
+    PEEK = [0.97 * K, -1.02 * K],
+    OUT = [0.95 * K, 0.42],
+    /** where an armful of hay is */
+    hayAt = w => [w.x * K, w.z * K],
     fo = {
       mode: 'weg',
       x: HIDE[0],
@@ -1149,14 +1163,14 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       fo.speed = speed;
       set(m);
     },
-    inside = () => fo.z < -0.4,
+    inside = () => fo.z < -0.28,
     /** who it goes to: her, or the unicorn she sits on */
-    host = () => (S.riding() ? [uni.x - OX - X, uni.z - OZ - Z] : her()),
+    host = () => (S.riding() ? [uni.x - OX - X, uni.z - OZ - Z] : herW()),
     /** its place beside her */
     beside = () => {
       const [hx, hz] = host(),
         s = (fo.side = hx > OUT[0] ? -1 : 1);
-      return [hx + s * (S.riding() ? 1.0 : 0.88), clamp(hz + 0.02, 0.42, 2.4)];
+      return [hx + s * (S.riding() ? 0.95 : 0.8), clamp(hz + 0.02, 0.42, 2.4)];
     },
     /** can it come out from under him, or does she stand right before the way out */
     doorFree = () => {
@@ -1167,7 +1181,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       const [bx, bz] = beside(),
         [hx, hz] = host();
       // (round behind her, along the old one's hooves, when its place is on her other side: in front is the unicorn's way)
-      const back = Math.max(hz - 0.85, -0.2);
+      const back = Math.max(hz - 0.85, -0.05);
       return (hx - fo.x) * (hx - bx) < 0 && Math.abs(hz - fo.z) < 1
         ? [
             [fo.x, Math.min(fo.z, back)],
@@ -1220,12 +1234,12 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     'veulen',
     foal.g,
     () => {
-      const [hx, hz] = her();
+      const [hx, hz] = herW();
       return (
         inYard() && Math.hypot(hx - fo.x, hz - fo.z) < 1.9 && (fo.tame || ['bij', 'snuf', 'slaapt'].includes(fo.mode))
       );
     },
-    () => V3(fo.x, 0.7, fo.z),
+    () => new THREE.Vector3(OX + X + fo.x, Y + 0.55, OZ + Z + fo.z),
     (p, d) => {
       fo.love = clamp(fo.love + d * 0.6, 0, 1);
       o.rub += d;
@@ -1246,7 +1260,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   };
   // Tame, and tapped: up on its hind legs, to be as tall as the old one. Not very high; the next time higher, and the third time
   // nearly straight up. The old one hears it each time, and answers from up there.
-  const HIND = 0.27; // from the middle of its card to its hind hooves
+  const HIND = 0.21; // from the middle of its card to its hind hooves
   const rear = () => {
     if (fo.rear) return;
     if (fo.mode !== 'bij' || fo.way.length || (fo.busy && !fo.aside)) {
@@ -1302,13 +1316,17 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     return true;
   };
   const hearts = (x, y, z, n = 5) => {
-    const p = V3(x, y, z);
+    const p = new THREE.Vector3(OX + X + x, Y + y, OZ + Z + z);
     S.confetti(p.x, p.y, p.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], n, S.heartGeo, 1.4);
   };
   /** the hay on the ground it could go and eat */
   const foalHay = () =>
     wads.find(
-      w => w.mode === 'ligt' && w.z > 0.3 && Math.hypot(w.x - fo.x, w.z - fo.z) < 5 && Math.abs(her()[0] - w.x) > 0.2
+      w =>
+        w.mode === 'ligt' &&
+        w.z > 0.3 &&
+        Math.hypot(hayAt(w)[0] - fo.x, hayAt(w)[1] - fo.z) < 5 &&
+        Math.abs(herW()[0] - hayAt(w)[0]) > 0.2
     );
   function stepFoal(dt, night) {
     fo.t += dt;
@@ -1401,7 +1419,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           if (Math.floor(fo.t / 0.7) !== Math.floor((fo.t - dt) / 0.7)) sfx.sniff();
           if (fo.t > 2.1) {
             fo.tame = true;
-            hearts(fo.x, 1.1, fo.z + 0.1, 3);
+            hearts(fo.x, 0.9, fo.z + 0.1, 3);
             set(S.riding() ? 'neus' : 'bij');
           }
           break;
@@ -1432,7 +1450,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             if (w && !w.taken) {
               w.taken = true;
               fo.eat = w;
-              go([[w.x + (fo.x > w.x ? 0.62 : -0.62), w.z - 0.03]], 1, 'eet');
+              const [ax, az] = hayAt(w);
+              go([[ax + (fo.x > ax ? 0.48 : -0.48), az - 0.03]], 1, 'eet');
             } else if (fo.t > 3.4 && still > 1 && !inArm && !fo.greeted && !S.riding() && !uni.away && hatched())
               meet();
           }
@@ -1461,7 +1480,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           frame = fo.t < 1.1 ? 0 : fo.t < 2.8 ? 5 : 8;
           if (fo.t > 1.1 && fo.t - dt <= 1.1) sfx.sniff();
           if (fo.t > 2.8 && fo.t - dt <= 2.8) {
-            hearts((ux + fo.x) / 2, 1.05, fo.z + 0.15, 6);
+            hearts((ux + fo.x) / 2, 0.95, fo.z + 0.15, 6);
             sfx.stableFoal(1.6);
             foal.hopV = 2.2;
             uni.hopV = 2.4;
@@ -1496,7 +1515,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             fo.eat = null;
             set('bij');
           } else if (there) {
-            foal.face = w.x < fo.x ? -1 : 1;
+            foal.face = hayAt(w)[0] < fo.x ? -1 : 1;
             frame = fo.t % 0.8 < 0.55 ? 7 : 3;
             if (Math.floor(fo.t / 0.8) !== Math.floor((fo.t - dt) / 0.8)) {
               if (nibble(w, 0.18)) {
@@ -1617,7 +1636,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   }
   const hatched = () => S.quest.stage === 'baby';
   function meet() {
-    const s = Math.sign(fo.x - her()[0]) || 1,
+    const s = Math.sign(fo.x - herW()[0]) || 1,
       ux = uni.x - OX - X,
       tx = fo.x + s * 0.98;
     fo.busy = true;
@@ -1644,18 +1663,18 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     }
     if (touching === 'oud' && touchAt) {
       const [hx] = her();
-      return [...toNose(clamp(hx + 0.62, -1.35, -0.6), 0.86 - o.bliss * 0.2), 1.2];
+      return [...toNose(clamp(hx + 0.62 / K, -1.35, -0.6), (0.86 - o.bliss * 0.15) / K), 1.2];
     }
     if (o.nudge > 0 && close) {
       const [hx] = her();
-      return [...toNose(clamp(hx + 0.34, -1.7, -0.6), 0.9), 2.4];
+      return [...toNose(clamp(hx + 0.36 / K, -1.7, -0.6), 0.9 / K), 2.4];
     }
     if (night && o.wake <= 0) return [1.42, -0.52, 0.5];
     if (close && o.seen > 0.7) {
       const [hx] = her(),
         // (with the foal beside her he holds his chin over the two of them)
-        over = fo.z > 0 && fo.x < 0.4 && fo.x > -2.4;
-      return [...toNose(clamp(hx + 0.56, -1.45, -0.55), over ? 1.62 : 0.98), 0.75];
+        over = fo.z > 0 && fo.x < 0.4 * K && fo.x > -2.4 * K;
+      return [...toNose(clamp(hx + 0.56 / K, -1.45, -0.55), (over ? 1.2 : 0.98) / K), 0.75];
     }
     return [REST[0], REST[1], 0.7];
   }
@@ -1874,7 +1893,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           w.t = 0;
           w.taken = false;
           // (never where nobody could come at it)
-          w.z = clamp(w.z, 0.5, 3.6);
+          w.z = clamp(w.z, 0.75, 5);
           sfx.rustle();
         }
       } else if (w.mode === 'ligt') w.t += dt;
@@ -1893,23 +1912,23 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     shots: [
       [
         'stal-ijdel',
-        [-5.2, -0.5, -2.35, 1.12],
-        { ax: -3.15, fx: 0.25, az: 0.6, fz: 0.4, span: 7, tall: 4.7, rise: 0.07, riseTall: 0.14, look: 1.24 }
+        [-5.2, -0.5, -2.9 * K, 1.12],
+        { ax: -2.2, fx: 0.25, az: 0.5, fz: 0.4, span: 5.5, tall: 3.8, rise: 0.08, riseTall: 0.15, look: 0.95 }
       ],
       [
         'stal-groot',
-        [-2.35, -0.5, 1.9, 1.12],
-        { ax: 0.2, fx: 0.3, az: 0.6, fz: 0.4, span: 7.3, tall: 4.8, rise: 0.05, riseTall: 0.12, look: 1.18 }
+        [-2.9 * K, -0.5, 1.9 * K, 1.12],
+        { ax: -0.1, fx: 0.3, az: 0.5, fz: 0.4, span: 5.9, tall: 4, rise: 0.06, riseTall: 0.13, look: 1.0 }
       ],
       [
         'stal-hooi',
-        [1.9, -0.5, 8.3, 1.12],
-        { ax: 1.6, fx: 0.4, az: 0.7, fz: 0.4, span: 9.6, tall: 6.4, rise: 0.1, look: 1.4 }
+        [1.9 * K, -0.5, 8.3, 1.12],
+        { ax: 1.1, fx: 0.4, az: 0.6, fz: 0.4, span: 7, tall: 4.8, rise: 0.1, look: 1.05 }
       ],
       [
         'stal',
         [-5.2, 1.12, 8.3, 4.4],
-        { yaw: -0.16, ax: 0.3, fx: 0.35, az: 1.2, fz: 0.5, span: 13.4, tall: 8.4, rise: 0.14, look: 1.95 }
+        { yaw: -0.16, ax: 0.3, fx: 0.35, az: 1.2, fz: 0.5, span: 9.6, tall: 6.4, rise: 0.14, look: 1.35 }
       ]
     ].map(([name, q, { ax, az, look, ...r }]) => ({
       name,
@@ -1924,10 +1943,10 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       ...r
     })),
     places: {
-      stables: [X + 0.2, Z + 2],
-      oldhorse: [X + SPOT.oud[0], Z + SPOT.oud[1]],
-      vainhorse: [X + SPOT.ijdel[0], Z + SPOT.ijdel[1]],
-      hayrack: [X + SPOT.hooi[0], Z + SPOT.hooi[1]]
+      stables: [X + 0.2, Z + 1.7],
+      oldhorse: [X + SPOT.oud[0] * K, Z + SPOT.oud[1] * K],
+      vainhorse: [X + SPOT.ijdel[0] * K, Z + SPOT.ijdel[1] * K],
+      hayrack: [X + SPOT.hooi[0] * K, Z + SPOT.hooi[1] * K]
     },
     state: () => {
       const w3 = p =>
@@ -1967,7 +1986,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         spots: {
           oudOor: w3(pollAt()),
           oudNeus: w3(noseAt()),
-          veulen: w3([fo.x, 0.75, fo.z]),
+          veulen: w3([fo.x / K, 0.55 / K, fo.z / K]),
           manen: w3([IX + 0.05, 1.95, 0.25]),
           ijdelNeus: w3([IX - 1.1, 1.85, 0.2]),
           bak: w3([TX - 0.3, 0.37, TZ]),
@@ -2017,9 +2036,9 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       glow.emissiveIntensity = smooth(clamp((eve - 0.2) / 0.5, 0, 1)) * 0.8 * flame;
       lampG.rotation.z = Math.sin(time * 0.8) * 0.03;
       lamp.position.copy ? lamp.position.copy(lampAt) : 0;
-      lamp.position.x = X + LX;
-      lamp.position.z = Z + 1.0;
-      lamp.intensity = eve * 5.5 * flame;
+      lamp.position.x = X + LX * K;
+      lamp.position.z = Z + 1;
+      lamp.intensity = eve * 3 * flame;
       if (night && close && (snoreT -= dt) < 0) {
         snoreT = 4.5 + Math.random() * 3;
         if (inYard() && o.wake <= 0 && !S.playing()) sfx.snore();

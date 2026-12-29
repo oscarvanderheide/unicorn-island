@@ -480,7 +480,7 @@ export const VEULEN = {
   w: 200,
   h: 200,
   frames: 9,
-  size: 1.06,
+  size: 0.78,
   draw(g, f = 0) {
     if (f === 4) {
       // folded up small in the straw

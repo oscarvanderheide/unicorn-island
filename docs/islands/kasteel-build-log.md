@@ -154,10 +154,12 @@ picture; flying out of the maze and back in keeps its turned hedges.
 
 ## The stables and the waterfall, on the far bank
 
-`game/stallen.js`, `game/stalpaarden.js`, `game/waterval.js`, test `t-paper-stallen.mjs`. An enormous old horse who brings his head down
+`game/stallen.js`, `game/stalpaarden.js`, `game/waterval.js`, test `t-paper-stallen.mjs`. A big old horse who brings his head down
 to her and leans into a rub behind the ear; a vain one whose twelve locks stay as she combs them; a foal who only comes when she stands
 still; hay, a trough, a lantern and nightcaps by night. The waterfall parts round a finger; three sooty pans on a rope wash clean.
 
+- The horses are as big as horses are beside the girls: the old one's back just over the elder sister's head, his ears under the castle's door top. The
+  whole stable is drawn larger and stands in one group made smaller (`K` in `stallen.js`); drawn full size he was taller than the castle's door.
 - The stables stand at x 15.2, the waterfall at x -9: between the water wall and the castle's left tower. It was built for x -19, but
   there the back of the water wall stands before it. Now it belongs to the picture of the court.
 - Over the bridge the picture comes close and low (`poort`, `stalpad`): the walls stand over her.

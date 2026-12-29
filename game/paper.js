@@ -516,7 +516,7 @@ function shotFor(x, z) {
    Stopping short of it keeps the new shot, or the picture would swing back; turning round gives her the old one again.
    Not into or out of a shot that turns far round (`soft`, `hold`): walls stand between, and those keep their own moment. */
 const LEAD = 1.2;
-const herGo = { x: 0, z: 0, vx: 0, vz: 0, at: null };
+const herGo = { x: 0, z: 0, vx: 0, vz: 0, at: null, tapped: false };
 function spotAhead(dist) {
   let x = girl.x,
     z = girl.z;
@@ -550,7 +550,10 @@ function shotAhead(dt) {
   herGo.vz += (dz / dt - herGo.vz) * k;
   const v = Math.hypot(herGo.vx, herGo.vz),
     turns = q => q.soft || q.hold;
-  if (v < 0.5) {
+  // (a tap's walk that has just ended: she stands there, however fast she came. Taken for steered, it looked on past the end)
+  const ended = !target && (herGo.tapped || Math.hypot(dx, dz) < 1e-4);
+  herGo.tapped = !!target;
+  if (v < 0.5 || ended) {
     if (herGo.at && Math.hypot(girl.x - herGo.at[0], girl.z - herGo.at[1]) < 4) return shot;
     herGo.at = null;
     return now;
