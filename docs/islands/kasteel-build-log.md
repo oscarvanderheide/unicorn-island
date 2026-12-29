@@ -158,8 +158,10 @@ picture; flying out of the maze and back in keeps its turned hedges.
 to her and leans into a rub behind the ear; a vain one whose twelve locks stay as she combs them; a foal who only comes when she stands
 still; hay, a trough, a lantern and nightcaps by night. The waterfall parts round a finger; three sooty pans on a rope wash clean.
 
-- The horses are as big as horses are beside the girls: the old one's back just over the elder sister's head, his ears under the castle's door top. The
-  whole stable is drawn larger and stands in one group made smaller (`K` in `stallen.js`); drawn full size he was taller than the castle's door.
+- The horses are big beside the girls, which is impressive, so their stable is big too: every bay longer and higher than who stands in it, with
+  air over their ears also when they lift their heads, and nobody through a wall or a roof (`air` in the state of `stallen`, checked in the
+  test's `look`). The old one's back is just over the elder sister's head. All of it is drawn larger and stands in one group made smaller
+  (`K` in `stallen.js`).
 - The stables stand at x 15.2, the waterfall at x -9: between the water wall and the castle's left tower. It was built for x -19, but
   there the back of the water wall stands before it. Now it belongs to the picture of the court.
 - Over the bridge the picture comes close and low (`poort`, `stalpad`): the walls stand over her.

@@ -90,6 +90,7 @@ export default async function (t) {
       await put(n);
       await t.sleep(w);
       await shot('look-' + n);
+      { const q = (await K()).air; ok(Math.min(...q) > 0.05, `${n}: their ears stay under the beams (${q})`); }
     }
   }
   if (part('nacht')) {
