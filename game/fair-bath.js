@@ -478,7 +478,8 @@ export function bath(S, fair) {
         dz = P[a + 2] - z,
         d = Math.max(0.12, Math.hypot(dx, dz)),
         reach = 0.9 + big * 0.7;
-      if (d > reach || kept[i] || !ins[i]) continue;
+      // (what is up in the air already is not touched by it)
+      if (d > reach || kept[i] || !ins[i] || (aloft[i] && P[a + 1] > 0.4)) continue;
       still[i] = 0;
       const k = big * (1 - (d / reach) * 0.8),
         up = P[a + 1] > FLOOR + R * 2 ? 1 : 0.55,
@@ -498,7 +499,7 @@ export function bath(S, fair) {
     busy = Math.max(busy, 2);
     for (let i = 0; i < N; i++) {
       const a = i * 3;
-      if (kept[i] || !ins[i] || P[a + 1] < -0.2 || Math.hypot(P[a] - x, P[a + 2] - z) > 0.5) continue;
+      if (kept[i] || !ins[i] || P[a + 1] < -0.2 || (aloft[i] && P[a + 1] > 0.4) || Math.hypot(P[a] - x, P[a + 2] - z) > 0.5) continue;
       const u = (HOME[i].u * 7.3) % 1;
       still[i] = 0;
       V[a] += (HOME[i].u - 0.5) * 2.4 * k;
