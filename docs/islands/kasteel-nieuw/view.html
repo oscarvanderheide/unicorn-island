@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>castle island: one drawing</title><style>body{margin:0;background:#86C6CB}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 // view.html?map, ?strip, or a sketch's name: that one drawing, as large as it is
-const n = location.search.slice(1) || 'map', M = n === 'map' || n === 'strip' ? await import('./map.js') : { ...(await import('./sketches.js')).SKETCHES, ...(await import('./sketches2.js')).SKETCHES2 }, f = M[n], c = document.getElementById('c');
+const n = location.search.slice(1) || 'map', M = n === 'map' || n === 'strip' ? await import('./map.js') : { ...(await import('./sketches.js')).SKETCHES, ...(await import('./sketches2.js')).SKETCHES2, ...(await import('./sketches3.js')).SKETCHES3 }, f = M[n], c = document.getElementById('c');
 [c.width, c.height] = n === 'map' ? [1700, 1440] : n === 'strip' ? [1700, 560] : [1500, 718];
 const g = c.getContext('2d');
 g.colour = true;

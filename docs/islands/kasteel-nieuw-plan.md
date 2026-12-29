@@ -2,9 +2,22 @@
 
 The last island before the dream begins again. This is a plan: nothing of it is in the game yet. It replaces the island that is described in [kasteel.md](kasteel.md) when it is built. Times are first guesses, to be set by playing. Sizes are measured from the drawn outline (`kasteel-nieuw/land.js`).
 
-**The one thing she remembers:** *we blew the castle over by accident, and then everybody jumped it back up.*
+**Refined step by step, from the start.** Where a chapter further on says something else, this table holds.
 
-**The one thing the whole island is about: air, and jumping together.** Jumping blows the mist away, knocks the castle down, fills it again, makes the organ play and starts the dance. It is the same tap every time, so a girl of four knows what to do at the biggest moments.
+| Step | State |
+| --- | --- |
+| 1. Landing to meeting the princess | drawn again in Act 1; the princess's look is to be chosen |
+| 2. The wind machine, the mist off, the castle over | not looked at yet |
+| 3. The flat castle to the king | the king's beard leads to his tree (Act 2) |
+| 4. The gardens | the queen in her tub, the lake monster and the king in the tree stay; the snail race stays as an idea, how it is played has to be thought out again |
+| 5. The castle comes up | everybody pulls on the king's beard, not the wind machine (Act 4) |
+| Everything after | not looked at yet |
+
+**Mountains stand all round the castle.** They are why the boat cannot get in and why the unicorn had to learn to fly, and they hold the mist like a bowl of milk. The map does not show them yet.
+
+**The one thing she remembers:** *we blew the castle over by accident, and then everybody pulled it up again by the king's beard.*
+
+**What the whole island is about: doing it together.** Jumping blows the mist away, knocks the castle down, makes the organ play and starts the dance; pulling brings the castle up. It is the same tap every time, so a girl of four knows what to do at the biggest moments.
 
 ![The map](kasteel-nieuw/pictures/map.jpg)
 
@@ -15,7 +28,7 @@ The last island before the dream begins again. This is a plan: nothing of it is 
 | Mist over everything but the landing spot and the highest castle tips; they cannot get through | What happens when she walks into it, who comes out of it |
 | Somebody helps them to a device they stomp on; it blows the mist away, and then the castle over | The princess who overdoes everything; the wind machine; how it rides |
 | The island is then free to walk and land on, but the tower lies flat | The five gardens and who landed in them |
-| It comes up again all in one go, after plenty to do | How: everybody she helped jumps along (chapter 6 has two other ways) |
+| It comes up again all in one go, after plenty to do | How: everybody she helped pulls on the king's beard |
 | Inside: treasure, games, music; a tower with stairs inside and three new puzzles | Every room, every puzzle |
 | Mama on top, time together; a ride past all islands and friends; a spectacular dance; feast; home to bed; a new dream, the old baby in the pen | The order of the ride, how the dance is built, what she does in both |
 
@@ -26,9 +39,9 @@ The last island before the dream begins again. This is a plan: nothing of it is 
 | Act | What happens | Time |
 | --- | --- | --- |
 | 1 | White island. The mist. The princess. The wind machine. One jump too many | 6 to 8 min |
-| 2 | The flat castle. A first try to blow it up again | 4 to 6 min |
+| 2 | The flat castle. A first try to lift it, and the beard that leads to the king | 4 to 6 min |
 | 3 | Five gardens, in any order | 45 to 75 min |
-| 4 | Everybody jumps: the castle stands up | 3 min |
+| 4 | Everybody pulls: the castle stands up | 3 min |
 | 5 | Inside, where everything came back in the wrong place. Nothing here is required | 30 to 60 min |
 | 6 | The tower: three rooms with a puzzle, stairs between them, from afternoon to starlight | 25 to 40 min |
 | 7 | The top: the star, and mama | 5 min |
@@ -40,22 +53,42 @@ Two to three and a half hours the first time, so several evenings. Every garden,
 
 ### Act 1: one jump too many
 
+**Step 1: from the landing to the princess**
+
+![A bowl of mountains, full of mist](kasteel-nieuw/pictures/step1-a.jpg)
+
+| Beat | What she sees and does | Seconds |
+| --- | --- | --- |
+| Over the mountains | The wings are strong enough now. Up along a wall of rock and snow, over the edge, and there it lies: a bowl of mountains full of white mist, a few castle tips sticking out, one green hill | 20 |
+| Where to land | She steers herself. Down into the mist: they come up again sneezing. On the great tower: its roof is pointed and smooth, so they slide off it, *wheee*, into the white, and roll out onto the hill. Only the hill holds them | she plays |
+| Down | The baby flops onto the grass, tongue out, wings like wet towels | 10 |
+| **Now what?** | Nothing happens. The picture stands still: hill, mist, castle tips far off. The sisters look left, look right, and shrug at each other. Far away somebody is singing in the bath. A tap on the edge of the mist: she puts her arm in, and it is gone to the elbow | she plays |
+| In alone | She walks in. White. She comes out behind her sister, who is still staring at the place where she went in, and taps her on the shoulder. Her sister jumps a foot high | 12 |
+| All together | This time they hold on to each other. All white, only footsteps: two girls, four small hooves, and then something that goes *flop, flop, flop* | 10 |
+| **In with three, out with four** | They come out one by one: her sister, she, somebody in a dressing gown, the unicorn with the belt in its mouth. Nobody notices (5). She turns round (2). They look at each other (3). All four jump and shriek (2), and then they cannot stop laughing (4) | 16 |
+| Who she is | The princess. This morning she took two steps out of her front door and has not found it since. She points at the castle tips. Her bubble: her own bed. All four look at the mist | 12 |
+
+![In with three, out with four](kasteel-nieuw/pictures/step1-b.jpg)
+
+**Help:** first her sister goes to stand at the edge of the mist and puts one foot in; then she walks in by herself and comes out on the other side.
+
+**The princess** was drawn too much like the fairy of the fair. Three new looks; the first is the proposal, because the whole royal house was just getting up: the king has his nightcap on, the queen is in her bath.
+
+![Three looks for the princess](kasteel-nieuw/pictures/step1-c.jpg)
+
+**Step 2: the wind machine** (as first written, not refined yet)
+
 ![One jump too many](kasteel-nieuw/pictures/sketch-01.jpg)
 
 | Beat | What she sees and does | Seconds |
 | --- | --- | --- |
-| Arrival | From the air: a white sea of mist, and out of it only the tips of four towers. One green spot. They sink down to it. The baby flops onto the grass, tongue out, wings like wet towels: it was a long flight | 25 |
-| Quiet | Nothing happens. Mist all round, and sounds in it: somebody sings, *pik-wik-wik*, a hiccup, and a coin rolls out of the white and falls over at her feet | she plays |
-| Into the mist | She walks in, it goes white, and she comes out again on the other side of the same spot. Each time something has changed: a striped sock on her ear; a beard of foam on her sister; a snail on the baby's back, who gets off and goes back in. Every one of them is a hint of who lives there | 5 a time |
-| The fin | After three times, or a minute: a gold crown glides over the top of the mist, turns, and comes straight at them like the fin of a shark. Out steps the princess: crown too big, ball gown with a patch, wellies. She is lost outside her own castle | 12 |
-| Together | She takes them by the hand, straight into the mist, very sure of herself. All of them come out again where they went in. She thinks. Her bubble: a machine, a big jump, the sun | 14 |
 | The machine | The three pull it out of the mist by a rope: a harmonica of folded paper as big as a hay cart, a cushion on top, a horn like a great flower. A bird has a nest in the horn | 12 |
 | The first jump | **She taps, she jumps.** A long rude toot. The nest shoots out, the bird sits in it, offended. A round hole in the mist, and it closes again | her own pace |
 | More jumps | Three on the cushion, in turns. Each tap a jump: holes, then lanes. A tap at the moment the cushion comes up gives a bigger puff. Any tap works | 6 to 10 taps |
 | The mist goes | It lets go of the ground, rolls up like a carpet, off over the edge and down into the sea | 14 |
 | **Look** | The island in the sun, gardens left and right, and in the middle the castle, enormous. Nobody does anything. Birds. The music opens | 10 |
 | One more | The princess claps, all three want to go again. A jump: the castle leans over and comes back. A jump: further, and it only just comes back. A jump: it stands on its edge. A small bird comes and lands on the tip of the tower | 3 taps |
-| **Over** | It goes over backwards, slowly, and lies down flat with a sigh like a big book. From inside it fly a queen in her bathtub, a king in his chair, a jester, two knights, a pile of mattresses, all the washing, coins. The picture follows each one long enough to see in which garden they land | 22 |
+| **Over** | *(the great tower loses its pointed roof here, so that its top is open later on)* It goes over backwards, slowly, and lies down flat with a sigh like a big book. From inside it fly a queen in her bathtub, a king in his chair, a jester, two knights, a pile of mattresses, all the washing, coins. The picture follows each one long enough to see in which garden they land | 22 |
 | The faces | Silence. The princess has both hands before her mouth. From the lake: singing. From the tree: laughing. Then all three of them laugh so hard they roll off the cushion | 12 |
 
 The jumps are hers all the way to the fall. If she stops at the last three, her sister cannot help herself and jumps.
@@ -70,22 +103,26 @@ The jumps are hers all the way to the fall. If she stops at the last three, her 
 | There it lies | On its back, on a slope, so that it shows itself to us like a picture on a drawing board. The machine rolls to a stop before the front door. Nobody does anything | 6 |
 | Up the wall | She walks up the front door, over the windows, over the roofs, and out along the great tower, which sticks out over the cliff. The bubble of air under it plays along (chapter 4) | she plays |
 | **The baby at the tip** | When she comes to the tower: the baby is already standing at its end, looking up (3). The star at her neck twinkles, pulls up a little, and hangs down again (4). Her bubble: the tower standing, and high above it mama (4). She lies down with her chin on the edge (3). That is why the castle has to come up | 14 |
-| The idea | The princess has one, she always has: the horn in the front door, and jump | 6 |
-| The first try | Six taps. One turret swells like a cheek (4), stands (2), wobbles (3), and lies down with a raspberry (4). Too few of them | 6 taps, 13 |
-| Who else? | She looks round at the gardens, one after the other: singing, a beard, feathers. Her bubble: the cushion full of people | 10 |
+| Too heavy | The princess takes hold of the flag at the tower's tip and pulls. The girls help. It lifts a hand's breadth and flops back. Her bubble: a long, long rope | 14 |
+| The beard | Back on the court something white lies before the front door, and its end twitches. It came down when the king flew out last of all, his beard streaming behind him. She taps it: they give it a tug. Far off, *hohoho*, and the top of a tree shakes | 10 |
+| Along it | The beard lies along the path, all the way to his tree. She walks beside it | she plays |
 | The hand puffer | A small one of her own making, out of her pocket, much too big for the pocket. She puffs her own crown off. It is for the girls, and they are free to go anywhere | 9 |
 
-### Act 4: everybody jumps
+**The king comes first**, because of the beard; then the other gardens in any order. When he is down, his beard is tied to the tower's tip and they pull: a bit further, and *flop*. There are too few of them. The loose end stays in front of the castle, so she can always see what it is for. Whoever she helps before the king goes to the castle and waits there.
 
-![Everybody jumps](kasteel-nieuw/pictures/sketch-03.jpg)
+**Help on the way to the king:** the end twitches and he laughs again; then her sister picks it up and starts walking.
+
+### Act 4: everybody pulls
+
+As in the story of the giant turnip. The castle lies on its back, so a rope from the tower's tip, back over the castle to the court, pulls it upright on its own front edge.
 
 | Beat | | Seconds |
 | --- | --- | --- |
-| On the cushion | The last one climbs on. A look along the row: king, queen in her tub, both knights, ghost, jester, puppies, ermines, snails, quails. The dormouse is asleep in the middle | 12 |
-| Jumping | Each tap of hers is everybody's jump. The folds go out, the wall bulges, a window opens and coughs out a quail | 10 to 12 taps |
-| It breathes | Red tower up. Purple tower up. The keep swells, the front door flies open and a doormat comes out. The great tower flops about like an elephant's trunk, left, right, right round | 45 |
-| Nearly | It sags. Everybody holds their breath. Quiet | 4 |
-| **One jump** | Only her, one tap, the smallest puff: and everything stands, with a *thump* that makes the whole court hop | 6 |
+| The row | Each holds on to the one in front: the king at his own beard, both knights, the queen in her tub, the jester, the ghost, puppies, ermines, snails, the princess, the sisters, the unicorn with the last one's belt in its mouth | 14 |
+| Heave | Each tap of hers is one heave of all of them. The tower comes off the ground, sinks back, comes higher | 10 to 12 taps |
+| It hangs | Halfway, and it will not go further. Everybody leans back, nobody breathes | 5 |
+| **The smallest one** | The dormouse wakes, shuffles up yawning, and takes hold of the last tail with one paw | 9 |
+| **One heave** | One tap: the whole castle comes up at once and stands, with a *thump* that makes the court hop. Everybody falls over backwards, in a row, like dominoes | 12 |
 | The tower | It goes on growing, up, through the clouds, and is gone from sight. Last of all her own painted flag pops out at every tip | 18 |
 | Look | The castle in the evening sun, everybody small before it. The front door stands open. The king bows, she first | 12 |
 
@@ -108,7 +145,7 @@ Slow: they look at each other (3 s); nose to nose (4 s); the baby shows her wing
 
 ![All at one scale](kasteel-nieuw/pictures/islands.jpg)
 
-A high plateau with cliffs all round and no mountains: from every garden there is sea behind. An avenue runs from the landing glade straight up to the court and the castle; the gardens lie left and right of it, one path runs round past all five.
+A valley with mountains all round, and behind every garden a mountain, with the sea in the gaps between. They stand outside the sizes above, so the island gets larger, and its place in the world has to be measured again. An avenue runs from the landing glade straight up to the court and the castle; the gardens lie left and right of it, one path runs round past all five.
 
 | Place | Size | Middle (x, z) | How it is closed off from its neighbours |
 | --- | --- | --- | --- |
@@ -141,7 +178,7 @@ A high plateau with cliffs all round and no mountains: from every garden there i
 
 ## 4. The five gardens
 
-Each has one person who was blown there and is having a fine time, one small thread to get him to the wind machine, and things that are only for play. The help comes in two steps, as everywhere: first something in the garden shows where to look, later her sister does the first bit.
+Each has one person who was blown there and is having a fine time, one small thread to bring them to the castle, and things that are only for play. The help comes in two steps, as everywhere: first something in the garden shows where to look, later her sister does the first bit.
 
 **How long the good moments take.** Finding out is hers, at her own pace, five to fifteen minutes a garden. Then the answer gets its time, without a tap:
 
@@ -236,15 +273,15 @@ Nothing here is needed. The tower door stands open at the top of the stairs, and
 
 **Ways that surprise:** a fireplace that turns round with her to the treasure room; the washing chute from the ballroom down to the kitchen; two windowsills she can fly in by; a cracked stone in the wall, and behind it a quail in a nightcap, disturbed.
 
-## 6. How the castle comes up: three ways
+## 6. How the castle comes up: the ways that were weighed
+
+**Chosen: B, with the king's beard for a rope** (Act 4). Blowing it up again fell off: the front door lies flat, so the horn has nowhere to go.
 
 | | How | For | Against |
 | --- | --- | --- | --- |
-| **A. Everybody jumps** (the plan) | Whoever she helps goes to sit on the wind machine. She can try at any time; it rises further each time and sighs flat | One machine from beginning to end. The gardens show in it by themselves, with nothing to count. Trying early is funny, not wrong | The crowd on the cushion has to look good close up. And if it rises further with each friend, that is a little like counting: if that bothers, every early try gives the same raspberry |
-| B. Pull it up | Each garden has a rope; at the end all pull, as with a circus tent | Easy to understand | The machine is only for the beginning; pulling is less fun than jumping |
+| A. Everybody jumps | Whoever she helps goes to sit on the wind machine. She can try at any time; it rises further each time and sighs flat | One machine from beginning to end. The gardens show in it by themselves, with nothing to count. Trying early is funny, not wrong | The crowd on the cushion has to look good close up. And if it rises further with each friend, that is a little like counting: if that bothers, every early try gives the same raspberry |
+| **B. Pull it up** (chosen) | One rope, the king's beard; everybody she helped pulls | One sees what pulls what. A row that grows, as in the giant turnip | The wind machine has its great moment only at the beginning |
 | C. A balloon | The royal blankets are sewn into one balloon that lifts it | Lovely picture, uses the blankets | A sewing job in every garden: that is fetching things |
-
-How far it rises when she tries early: with nobody, a turret like a cheek and a raspberry. With one friend, the red tower stands and lies down. Two, both side towers. Three, the front wall breathes and its windows blink. Four, everything but the great tower, which hangs down like a trunk.
 
 ## 7. The tower
 
@@ -324,7 +361,7 @@ Asleep on mama's back, the islands far below, lights going out one by one (40 s)
 | --- | --- | --- |
 | Mario | your princess is in another castle | the princess is outside, lost, looking for her own castle |
 | The three little pigs | the wolf blows the house down on purpose | the girls do it by accident, and are sorry, and laughing |
-| Zelda | a tool in every dungeon that opens the way; a wood that brings you back; angry chickens that fly at you | a puffer that is no good for anything but fun; a mist that brings you back with a sock on your ear; quails that come to cuddle |
+| Zelda | a tool in every dungeon that opens the way; a wood that brings you back; angry chickens that fly at you | a puffer that is no good for anything but fun; a mist that brings you back with somebody extra; quails that come to cuddle |
 | Castlevania | the castle upside down, full of monsters; a roast chicken in the wall | one kitchen upside down, with a cook who has not noticed; a live quail in the wall, in bed |
 | Luigi's Mansion, Boo | ghosts are frightening, or hide when you look | a ghost who is only seen when he is dressed |
 | Rapunzel | long hair, somebody climbs up | the king's beard, and it lets him down |
@@ -356,7 +393,7 @@ Made in Suno, chosen by ear, all on the white notes like the rest of the game. W
 | --- | --- |
 | In the mist | almost nothing: a soft held note, one plucked string that does not know where to go |
 | The gardens | a royal march that keeps tripping: bassoon, tuba, a triangle too late. Friendly and a bit pompous |
-| Jumping it up | begins with one drum, a new instrument with every friend on the cushion, a held breath, then all |
+| Pulling it up | begins with one drum, a new instrument with every friend in the row, a held breath, then all |
 | Inside | the garden march turned over: tune in the bass, bass in the flute |
 | The tower | one instrument, one more on each floor; the baby's little tune hidden in it |
 | Mama | the baby's tune, whole for the first time. Strings and harp, very slow |
@@ -364,7 +401,7 @@ Made in Suno, chosen by ear, all on the white notes like the rest of the game. W
 | **The dance** | real dance beats: about 116 beats a minute in the first half, 128 in the second, a big silence in between. Made as six layers of the same length, so that each group can bring its own |
 | Home | the ride's tune as a lullaby, on one music box |
 
-[sound.md](../plan/sound.md) says no electronic drums and nothing that builds up. Four pieces are exceptions, because this is the end of the whole game: **jumping it up, the tower and the ride** grow, and **the dance** has a real beat.
+[sound.md](../plan/sound.md) says no electronic drums and nothing that builds up. Four pieces are exceptions, because this is the end of the whole game: **pulling it up, the tower and the ride** grow, and **the dance** has a real beat.
 Sounds of its own: the toot of the machine (five sizes), the sigh of the castle, the tub's trotting feet, the hum of the monster.
 
 ## 13. Keeping it light
@@ -396,7 +433,7 @@ Each piece can be played by itself on the test address before the next begins. I
 2. **The castle that falls and lies flat**, and the bubble under it. The hardest thing to build.
 3. The land, the avenue, the empty gardens: only walking, riding and flying, to feel the size.
 4. The gardens, one at a time: the snails, the blankets, the king, the lake, the hill.
-5. Act 1 as a whole, and the big jump. *Here it is a whole story for the first time.*
+5. Act 1 as a whole, and the big pull. *Here it is a whole story for the first time.*
 6. The hall, then the rooms one by one: music room, kitchen, treasure, ballroom, gallery.
 7. The tower's three rooms.
 8. The ride, first with bare islands, then with the friends.

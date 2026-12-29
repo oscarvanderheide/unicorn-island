@@ -146,7 +146,7 @@ export function banner(g, W, y, n, t, sub) {
 const WALL = '#E5CFA6', WALL2 = '#D4BB8E', STONE = '#CBAF7F', DOOR = '#B9763A', DOOR2 = '#9C5F2C', GLASS = '#7FB0C4';
 const wobble = (o, x, y) => (o.bend ? o.bend(x, y) : [x, y]);
 /** the whole castle on a card of 760 x 900, its foot at y = 880, its middle x = 380.
- *  o.bend(x, y): where each point goes (for one that is only half blown up); o.flag: 0 white flags, 1 her own painted ones */
+ *  o.bend(x, y): where each point goes (for one that is only half blown up); o.flag: 0 white flags, 1 her own painted ones; o.hat: the great tower with a pointed roof on it, as before the fall */
 export function castleDraw(o = {}) {
   const q = (x, y) => wobble(o, x, y),
     // a wall whose sides follow the bend: cut in slices
@@ -193,7 +193,8 @@ export function castleDraw(o = {}) {
     crenels(g, WALL, 438, 562, 134, 4, 30);
     for (const y of [250, 380, 510]) window_(g, 494, y, 36, 62);
     stones(g, [[458, 282, 26], [516, 296, 22], [458, 418, 24], [518, 434, 18], [488, 548, 24], [456, 176, 22]]);
-    flag(g, 500, 106, 1.25);
+    if (o.hat) roof(g, '#8CC3C9', '#79B1B8', 500, 138, 160, 92), flag(g, 500, 52, 1);
+    else flag(g, 500, 106, 1.25);
     // the keep
     slab(g, WALL, 250, 450, 420, 880);
     roof(g, '#8CC3C9', '#79B1B8', 350, 424, 244, 118);
