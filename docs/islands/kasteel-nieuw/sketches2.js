@@ -55,7 +55,7 @@ function tree(g) {
   p('anna', 1186, 646, { view: 'side', pose: 'trek', flip: true });
   
   p('crownBasket', 330, 640, { k: 1.35 }); p('baby', 470, 672, { flip: true });
-  p('princess', 1360, 690, { flip: true }); p('hen', 1250, 700);
+  p('princess', 1360, 690, { flip: true }); p('quail', 1250, 700);
   p('fenna', 980, 690, { pose: 'wijs', flip: true });
   // what falls out of the beard
   piece(g, '#D9A95F', P([[868, 330], [916, 318], [920, 334], [872, 346]])); piece(g, '#8FBF6A', P([[870, 340], [920, 328], [921, 333], [871, 345]]), 0.3); piece(g, '#F3D9A4', P([[864, 316], [914, 304], [917, 318], [868, 330]]));
@@ -69,7 +69,7 @@ function snails(g) {
   // the stands
   for (let i = 0; i < 12; i++) piece(g, i % 2 ? '#FCF8F1' : '#D9594C', P([[330 + i * 70, 214], [400 + i * 70, 214], [404 + i * 70, 268], [365 + i * 70, 282], [326 + i * 70, 268]]), 0.6);
   box(g, '#B98B5A', 320, 330, 860, 16); box(g, '#A5794A', 320, 346, 860, 46);
-  const h = set(g, 80); for (let i = 0; i < 9; i++) h('hen', 390 + i * 90, 332, { flip: i > 4, rot: i === 2 || i === 6 ? 0.25 : 0 });
+  const h = set(g, 80); for (let i = 0; i < 9; i++) h('quail', 390 + i * 90, 332, { flip: i > 4, rot: i === 2 || i === 6 ? 0.25 : 0 });
   lawn(g, 392, '#C3D98A');
   const t = curve([[250, 566], [480, 600], [700, 540], [920, 560], [1240, 566]]);
   line(g, 'rgba(120,150,120,.35)', 44, t.map(([x, y]) => [x, y + 5])); line(g, 'rgba(235,250,245,.95)', 38, t); line(g, 'rgba(255,255,255,1)', 8, t.map(([x, y]) => [x, y - 9]));
@@ -98,8 +98,8 @@ function hillside(g) {
     mattress(g, 760 + dx, y, 330, 28, (r() - 0.5) * 0.05, cols[i % 6], 'rgba(255,255,255,.65)');
   }
   p('dormouse', 730, 268, { k: 1.5 });
-  p('fenna', 850, 214, { pose: 'sprong' }); p('kid', 640, 214, { f: 1, k: 1.1 }); p('kid', 960, 300, { f: 1, rot: 0.5 }); p('kid', 520, 420, { f: 1, rot: -0.3 });
-  p('kid', 330, 560); p('kid', 1130, 590, { flip: true });
+  p('fenna', 850, 214, { pose: 'sprong' }); p('ermine', 640, 214, { f: 1, k: 1.1 }); p('ermine', 960, 300, { f: 1, rot: 0.5 }); p('ermine', 520, 420, { f: 1, rot: -0.3 });
+  p('ermine', 330, 560); p('ermine', 1130, 590, { flip: true });
   // the pillows, and feathers everywhere
   for (const [x, y, c] of [[150, 660, '#FCF8F1'], [240, 676, '#F4A6C4'], [196, 630, '#8CC3C9'], [310, 690, '#FCF8F1'], [100, 694, '#F2C14E'], [260, 634, '#FCF8F1']]) piece(g, c, S([[x - 58, y - 26], [x, y - 20], [x + 58, y - 26], [x + 50, y], [x + 58, y + 26], [x, y + 20], [x - 58, y + 26], [x - 50, y]]));
   p('anna', 206, 604, { pose: 'whee', rot: -0.2 });
@@ -145,7 +145,7 @@ function kitchen(g) {
   p('cook', 880, 0, { k: 1.1 });
   box(g, '#A5794A', 180, -96, 270, 14); box(g, '#A5794A', 196, -84, 14, 84); box(g, '#A5794A', 420, -84, 14, 84); for (const [x, c] of [[230, '#E98A6D'], [290, '#8CC3C9'], [350, '#F2C14E']]) { piece(g, c, S([[x - 22, -96], [x - 26, -130], [x + 26, -130], [x + 22, -96]])); }
   box(g, '#A5794A', 1180, -190, 210, 190); for (const y of [-130, -70]) box(g, '#7A5A3E', 1194, y, 182, 8, 0); for (const [x, y, c] of [[1220, -130, '#D9594C'], [1270, -130, '#9BD3A8'], [1330, -130, '#F4A6C4'], [1230, -70, '#F2C14E'], [1300, -70, '#8CC3C9'], [1350, -70, '#B79AD9']]) piece(g, c, S([[x - 16, y], [x - 18, y - 34], [x + 18, y - 34], [x + 16, y]]), 0.6);
-  p('hen', 500, 0);
+  p('quail', 500, 0);
   g.restore();
   // things she throws up
   const n = set(g, 118);
@@ -178,14 +178,14 @@ function treasure(g) {
   g.restore();
   g.save(); g.beginPath(); g.rect(758, TOP, 742, H); g.clip(); g.translate(750, 0);
   wall(g, '#8CC3C9', '#B98658', 590);
-  const pipes = [[90, 300, 'hen', 1], [190, 250, 'frog', 1.15], [290, 200, 'pup', 1], [400, 230, 'ghost', 0.55], [510, 280, 'monster', 0.42]];
+  const pipes = [[90, 300, 'quail', 1], [190, 250, 'frog', 1.15], [290, 200, 'pup', 1], [400, 230, 'ghost', 0.55], [510, 280, 'monster', 0.42]];
   for (const [x, y, n, k] of pipes) { set(g, 104)(n, x, y + (n === 'monster' ? 14 : 16), { k, f: n === 'ghost' ? 1 : 0 }); piece(g, K.gold2, P([[x - 38, y], [x + 38, y], [x + 34, 520], [x - 34, 520]])); piece(g, K.gold, P([[x - 38, y], [x + 8, y], [x + 6, 520], [x - 34, 520]]), 0); piece(g, '#8A6A20', S([[x - 18, y + 100], [x - 14, y + 74], [x + 14, y + 74], [x + 18, y + 100]]), 0); }
   box(g, '#8D6A48', 34, 516, 550, 40);
   const keys = ['#D9594C', '#F2C14E', '#9BD3A8', '#8CC3C9', '#B79AD9'];
   keys.forEach((c, i) => piece(g, c, P([[50 + i * 104, 604 + (i === 2 ? 10 : 0)], [142 + i * 104, 604 + (i === 2 ? 10 : 0)], [150 + i * 104, 660], [42 + i * 104, 660]])));
   const q = set(g, 104); q('fenna', 306, 600, { pose: 'sprong' }); q('baby', 480, 634); 
   for (const [x, y] of [[250, 130], [330, 118], [140, 220], [450, 150]]) { piece(g, '#fff', U(E(x, y, 8, 6.5, -0.3), P([[x + 5, y], [x + 8, y], [x + 8, y - 28], [x + 5, y - 28]]))); }
-  q('trompetter', 640, 570, { k: 0.85 }); q('hen', 690, 706); q('kid', 610, 704, { f: 1 }); 
+  q('trompetter', 640, 570, { k: 0.85 }); q('quail', 690, 706); q('ermine', 610, 704, { f: 1 }); 
   g.restore();
   frame(g, '10', 'Treasure and music', 'A mountain of coins to dive into, with the king’s true treasures on velvet: a stick, a pebble, a tooth. And an organ with somebody in every pipe.');
 }
@@ -278,7 +278,7 @@ function dance(g) {
   p('queenTub', 1270, 610, { rot: 0.08 }); p('koning', 1130, 604, { f: 1 }); p('nar', 1030, 590, { f: 2 }); p('ghost', 480, 610, { f: 2, rot: -0.1 }); p('ridder', 560, 612, { f: 1 });
   const n = set(g, 98);
   n('grown', 760, 672); n('baby', 910, 690, { flip: true }); n('fenna', 640, 696, { pose: 'floss' }); n('giraf', 1452, 600, { k: 0.95, flip: true });
-  n('hen', 450, 704); n('hen', 510, 698, { flip: true }); n('pup', 1020, 706); n('pup', 1090, 700, { flip: true }); n('moneypig', 1190, 706); n('frog', 590, 708); n('otter', 350, 706); n('olifant', 1370, 706, { flip: true, k: 0.95 }); n('eendje', 260, 706); 
+  n('quail', 450, 704); n('quail', 510, 698, { flip: true }); n('pup', 1020, 706); n('pup', 1090, 700, { flip: true }); n('moneypig', 1190, 706); n('frog', 590, 708); n('otter', 350, 706); n('olifant', 1370, 706, { flip: true, k: 0.95 }); n('eendje', 260, 706); 
   frame(g, '13', 'The dance', 'The wind machine is the drum: she jumps and the beat begins, and the whole castle bounces with it. Every group she taps joins in with its own layer.');
 }
 export const SKETCHES2 = { lake, tree, snails, hillside, blankets, kitchen, treasure, tower, ride, dance };

@@ -59,7 +59,7 @@ function blow(g) {
   p('ghost', 1408, 300, { f: 1, rot: 0.3 });
   mattress(g, 760, 210, 96, 24, 0.5, '#F4A6C4', '#fff'); mattress(g, 1230, 128, 92, 22, -0.4, '#8CC3C9', '#fff'); mattress(g, 1420, 170, 88, 21, 0.3, '#F2C14E', '#fff');
   for (const [x, y, r, k] of [[820, 270, 10, 1], [960, 138, 10, 0.6], [1110, 130, 11, 1], [1130, 292, 9, 0.5], [930, 280, 9, 0.8], [1350, 232, 10, 0.7], [700, 290, 9, 1], [1330, 140, 9, 1]]) coin(g, x, y, r, k);
-  p('hen', 706, 180, { rot: -0.4 }); p('hen', 1236, 300, { flip: true, rot: 0.3, k: 0.8 });
+  p('quail', 706, 180, { rot: -0.4 }); p('quail', 1236, 300, { flip: true, rot: 0.3, k: 0.8 });
   // the machine and the three on it
   card(g, 630, 330, pufferDraw(0.86, 1), 40, 390, { t: [0.96, 0, 0, 0.96, 0, 0], border: 6 });
   const q = set(g, 96);
@@ -112,8 +112,8 @@ function flat(g) {
   });
   lawn(g, 624, '#EBDDBB');
   const n = set(g, 112);
-  n('princess', 170, 706, { f: 2 }); n('moneypig', 1330, 706, { f: 1 }); coin(g, 1210, 694, 13); coin(g, 1160, 702, 13); n('hen', 1060, 704);
-  mattress(g, 420, 690, 150, 30, -0.06, '#F4A6C4', '#fff'); mattress(g, 432, 662, 150, 30, 0.05, '#8CC3C9', '#fff'); n('kid', 430, 646, { f: 1 });
+  n('princess', 170, 706, { f: 2 }); n('moneypig', 1330, 706, { f: 1 }); coin(g, 1210, 694, 13); coin(g, 1160, 702, 13); n('quail', 1060, 704);
+  mattress(g, 420, 690, 150, 30, -0.06, '#F4A6C4', '#fff'); mattress(g, 432, 662, 150, 30, 0.05, '#8CC3C9', '#fff'); n('ermine', 430, 646, { f: 1 });
   frame(g, '2', 'Flat on its back', 'Now she can walk all over the castle. The baby stands on the tip of the tower, but mama lives high in the sky, above a tower that stands.');
 }
 
@@ -137,16 +137,16 @@ function rise(g) {
   };
   card(g, 1050, 900, castleDraw({ bend: puff }), 740, 612 - 880 * 0.62, { t: [0.8, 0, 0, 0.62, 0, 0], border: 7 });
   const p = set(g, 74);
-  p('hen', 1040, 226, { rot: -0.4 }); for (const [x, y] of [[1004, 246], [1066, 256], [990, 214]]) piece(g, '#fff', E(x, y, 7, 4, 0.6), 0.4);
+  p('quail', 1040, 226, { rot: -0.4 }); for (const [x, y] of [[1004, 246], [1066, 256], [990, 214]]) piece(g, '#fff', E(x, y, 7, 4, 0.6), 0.4);
   lawn(g, 600, '#EBDDBB');
   card(g, 630, 330, pufferDraw(0.35), 60, 334, { t: [1.48, 0, 0, 1.1, 0, 0], border: 6 });
   // the whole court on the cushion
   const q = set(g, 86);
   q('koning', 138, 418, { f: 2 }); q('ridder', 214, 366, { f: 1 }); q('queenTub', 330, 420, { rot: -0.08, k: 0.92 }); q('nar', 420, 330, { f: 2 }); q('ghost', 494, 410, { f: 2 });
   q('fenna', 258, 300, { pose: 'sprong' }); q('princess', 556, 400, { f: 1 }); q('anna', 398, 446, { pose: 'up' });
-  q('kid', 78, 372, { f: 1 }); q('pup', 172, 306); q('dormouse', 470, 292); q('frog', 604, 334, { rot: 0.3 });
+  q('ermine', 78, 372, { f: 1 }); q('pup', 172, 306); q('dormouse', 470, 292); q('frog', 604, 334, { rot: 0.3 });
   const n = set(g, 104);
-  n('baby', 120, 706); n('snail', 700, 708, { k: 0.8 }); n('hen', 330, 706); n('hen', 400, 700, { flip: true }); n('moneypig', 1320, 706);
+  n('baby', 120, 706); n('snail', 700, 708, { k: 0.8 }); n('quail', 330, 706); n('quail', 400, 700, { flip: true }); n('moneypig', 1320, 706);
   frame(g, '3', 'Everybody jumps', 'Whoever she helped in the gardens comes to jump with her. With all of them together the castle fills and stands up in one go.');
 }
 export { sea, cloud, gust, frame, lawn, tuft };

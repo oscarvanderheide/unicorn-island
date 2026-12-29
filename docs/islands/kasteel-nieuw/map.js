@@ -65,14 +65,14 @@ export function map(g, W = 1700, H = 1440) {
   line(g, 'rgba(255,255,255,.75)', 9, spline([[X(-46), Z(20)], [X(-38), Z(22)], [X(-30), Z(19.6)], [X(-21), Z(21)]], 9));
   // mattresses
   for (let i = 0; i < 6; i++) mattress(g, X(38) + (i % 2 ? 5 : -4), Z(3.4) - i * 17, 112, 17, i % 2 ? 0.03 : -0.03, ['#F4A6C4', '#8CC3C9', '#F2C14E', '#B79AD9', '#9BD3A8', '#E98A6D'][i], 'rgba(255,255,255,.5)');
-  fig('kid', X(37), Z(3.4) - 98, { f: 1 }); fig('kid', X(30), Z(5)); fig('dormouse', X(39.6), Z(3.4) - 94);
+  fig('ermine', X(37), Z(3.4) - 98, { f: 1 }); fig('ermine', X(30), Z(5)); fig('dormouse', X(39.6), Z(3.4) - 94);
   // the washing
   for (const [x, z, c] of [[24, 18, '#F4A6C4'], [32, 21.6, '#8CC3C9'], [40, 18, '#F2C14E']]) {
     piece(g, '#5F9A66', S([[X(x) - 46, Z(z)], [X(x) - 44, Z(z) - 30], [X(x), Z(z) - 36], [X(x) + 44, Z(z) - 30], [X(x) + 46, Z(z)]]));
     piece(g, c, P([[X(x) - 32, Z(z) - 37], [X(x) + 28, Z(z) - 38], [X(x) + 30, Z(z) - 8], [X(x) + 16, Z(z) - 13], [X(x), Z(z) - 7], [X(x) - 16, Z(z) - 13], [X(x) - 32, Z(z) - 7]]), 0.6);
   }
   fig('ghost', X(35.6), Z(24.6), { f: 2 }); fig('ghost', X(28.4), Z(24.4), { f: 0 });
-  fig('moneypig', X(15.4), Z(0.6), { k: 0.95 }); fig('hen', X(12.5), Z(14)); fig('hen', X(14.6), Z(15), { flip: true });
+  fig('moneypig', X(15.4), Z(0.6), { k: 0.95 }); fig('quail', X(12.5), Z(14)); fig('quail', X(14.6), Z(15), { flip: true });
   for (const [x, z] of [[17.5, 3], [19.4, 5.4], [21.6, 8.2]]) coin(g, X(x), Z(z), 8);
   fig('fenna', X(-2), Z(23.5)); fig('anna', X(0.4), Z(23.8)); fig('baby', X(3.6), Z(23.8));
   fig('baby', X(2.4), Z(-48.4), { flip: true });

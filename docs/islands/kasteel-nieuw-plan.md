@@ -45,7 +45,7 @@ Two to three and a half hours the first time, so several evenings. Every garden,
 | Beat | What she sees and does | Seconds |
 | --- | --- | --- |
 | Arrival | From the air: a white sea of mist, and out of it only the tips of four towers. One green spot. They sink down to it. The baby flops onto the grass, tongue out, wings like wet towels: it was a long flight | 25 |
-| Quiet | Nothing happens. Mist all round, and sounds in it: somebody sings, *tok, tok*, a hiccup, and a coin rolls out of the white and falls over at her feet | she plays |
+| Quiet | Nothing happens. Mist all round, and sounds in it: somebody sings, *pik-wik-wik*, a hiccup, and a coin rolls out of the white and falls over at her feet | she plays |
 | Into the mist | She walks in, it goes white, and she comes out again on the other side of the same spot. Each time something has changed: a striped sock on her ear; a beard of foam on her sister; a snail on the baby's back, who gets off and goes back in. Every one of them is a hint of who lives there | 5 a time |
 | The fin | After three times, or a minute: a gold crown glides over the top of the mist, turns, and comes straight at them like the fin of a shark. Out steps the princess: crown too big, ball gown with a patch, wellies. She is lost outside her own castle | 12 |
 | Together | She takes them by the hand, straight into the mist, very sure of herself. All of them come out again where they went in. She thinks. Her bubble: a machine, a big jump, the sun | 14 |
@@ -64,11 +64,16 @@ The jumps are hers all the way to the fall. If she stops at the last three, her 
 
 ![Flat on its back](kasteel-nieuw/pictures/sketch-02.jpg)
 
-They ride the machine up the avenue to the castle: every jump puffs it four steps on, horn backwards, hens before it. Twelve jumps, half a minute, and a toy for ever after.
-
-The castle lies on its back on a slope, so that it shows itself to us like a picture on a drawing board. She walks up the front door, over the windows, over the roofs, and out along the great tower, which sticks out over the cliff. **The baby is already at its tip.** She looks up. The star at her neck twinkles and pulls up a little, and hangs down again. Her bubble: the tower standing, and high above it mama. That is why the castle has to come up (14 s).
-
-The princess has an idea (she always has): the horn in the front door, and jump. One turret swells like a cheek, stands, wobbles, and lies down with a raspberry. Too few of them. She looks round at the gardens; her bubble: the cushion full of people (10 s). Then she gives the girls the **hand puffer**, a small one of her own making, and they are free to go anywhere.
+| Beat | What she sees and does | Seconds |
+| --- | --- | --- |
+| Up the avenue | They ride the machine to the castle: every jump puffs it four steps on, horn backwards, quails running before it. A toy for ever after | about 12 taps, 30 |
+| There it lies | On its back, on a slope, so that it shows itself to us like a picture on a drawing board. The machine rolls to a stop before the front door. Nobody does anything | 6 |
+| Up the wall | She walks up the front door, over the windows, over the roofs, and out along the great tower, which sticks out over the cliff. The bubble of air under it plays along (chapter 4) | she plays |
+| **The baby at the tip** | When she comes to the tower: the baby is already standing at its end, looking up (3). The star at her neck twinkles, pulls up a little, and hangs down again (4). Her bubble: the tower standing, and high above it mama (4). She lies down with her chin on the edge (3). That is why the castle has to come up | 14 |
+| The idea | The princess has one, she always has: the horn in the front door, and jump | 6 |
+| The first try | Six taps. One turret swells like a cheek (4), stands (2), wobbles (3), and lies down with a raspberry (4). Too few of them | 6 taps, 13 |
+| Who else? | She looks round at the gardens, one after the other: singing, a beard, feathers. Her bubble: the cushion full of people | 10 |
+| The hand puffer | A small one of her own making, out of her pocket, much too big for the pocket. She puffs her own crown off. It is for the girls, and they are free to go anywhere | 9 |
 
 ### Act 4: everybody jumps
 
@@ -76,8 +81,8 @@ The princess has an idea (she always has): the horn in the front door, and jump.
 
 | Beat | | Seconds |
 | --- | --- | --- |
-| On the cushion | The last one climbs on. A look along the row: king, queen in her tub, both knights, ghost, jester, puppies, goats, snails, hens. The dormouse is asleep in the middle | 12 |
-| Jumping | Each tap of hers is everybody's jump. The folds go out, the wall bulges, a window opens and coughs out a hen | 10 to 12 taps |
+| On the cushion | The last one climbs on. A look along the row: king, queen in her tub, both knights, ghost, jester, puppies, ermines, snails, quails. The dormouse is asleep in the middle | 12 |
+| Jumping | Each tap of hers is everybody's jump. The folds go out, the wall bulges, a window opens and coughs out a quail | 10 to 12 taps |
 | It breathes | Red tower up. Purple tower up. The keep swells, the front door flies open and a doormat comes out. The great tower flops about like an elephant's trunk, left, right, right round | 45 |
 | Nearly | It sags. Everybody holds their breath. Quiet | 4 |
 | **One jump** | Only her, one tap, the smallest puff: and everything stands, with a *thump* that makes the whole court hop | 6 |
@@ -116,6 +121,8 @@ A high plateau with cliffs all round and no mountains: from every garden there i
 | 7 The blanket garden | 31 x 15 | 34, 20 | hedges as high as she is, all hung with washing |
 | 8 The castle | 36 wide, 22 long lying down, the tower 16 more | 0, -12 to -50 | |
 
+**In the world:** its middle at about (190, 0), so it lies between x 138 and 242 and z -39 and 33. South of it 19 steps of sea to the fair, west of it 25 to the meadow; north and east nothing but water, so the flat tower lies over open sea, its tip at (197, -50).
+
 **Room:** the gardens are as big as this because they are walked and ridden in, not to be filled. Each holds one big thing, one person, and at most three things to play with.
 
 **One picture for each garden**, and the next one already in view at its edge, large enough to tap. The avenue has the great view of the castle. The flat castle has two pictures: the wall and doors, and the roofs with the tower over the sea.
@@ -136,7 +143,17 @@ A high plateau with cliffs all round and no mountains: from every garden there i
 
 Each has one person who was blown there and is having a fine time, one small thread to get him to the wind machine, and things that are only for play. The help comes in two steps, as everywhere: first something in the garden shows where to look, later her sister does the first bit.
 
-**The hand puffer** is with her from now on. One action: she puffs at what is in front of her. Every thing has its own answer: foam flies, washing fills, a hen becomes a ball, the king's beard goes over his face, the snail pulls in its eyes, a pup sneezes. It opens nothing by force and is never needed twice for the same thing.
+**How long the good moments take.** Finding out is hers, at her own pace, five to fifteen minutes a garden. Then the answer gets its time, without a tap:
+
+| Garden | The answer, beat by beat | Seconds |
+| --- | --- | --- |
+| Lake | the tub touches the bank and stops (2); one lion's foot feels the grass (3), then the others (3); it shakes itself dry like a dog (4); the queen looks as surprised as we do (2); off it trots, round the bend and out of sight, singing (12) | 26 |
+| Tree | the chair touches the ground (3); the king feels for his crown (4), sees who is in it, finger to his lips (4); the puppies wake one by one and yawn (9); the beard is picked up (4); the procession goes, out of step (14) | 38 |
+| Tournament | the snails feel the track (3), glide, slowly, then faster (7); they meet (2); feathers and laughter (9); on their backs, helmets off, they shake hands (5); side by side to the castle (10) | 36 |
+| Mattresses | everything still, only a bell (3); out he shoots, high over the hill (4); hay (2); he stands up, straw everywhere, and bows (5); the dormouse feels the mattress, turns round twice, sighs, sleeps (9); the jester goes on his hands (8) | 31 |
+| Blankets | two eyes in the two holes (3); he turns round once, twice (5); looks at the girls (3); the hug (6); off over the hedges in long leaps, socks last (10) | 27 |
+
+**The hand puffer** is with her from now on. One action: she puffs at what is in front of her. Every thing has its own answer: foam flies, washing fills, a quail becomes a ball, the king's beard goes over his face, the snail pulls in its eyes, a pup sneezes. It opens nothing by force and is never needed twice for the same thing.
 
 ### The queen's lake
 
@@ -156,16 +173,16 @@ Each has one person who was blown there and is having a fine time, one small thr
 - **The thread:** his beard is wound round the trunk. She takes the end and walks round the tree: he comes down, chair and all, turning, *wheee*. The other way round he goes up into the leaves. Three times round, 14 s each on foot, quicker riding. At every round something falls out of the beard: a comb, a sandwich, a mouse in bed. If she lets go he creeps back a little and waits.
 - Down on the ground he takes off his nightcap to put on his crown. It lies on the moss, upside down, and **five corgi puppies are asleep in it.** He puts a finger to his lips. They wake one by one, take the end of the beard in their mouths and carry it behind him like a train, all the way to the machine.
 - **Help:** the beard's end twitches the right way round; then her sister takes hold of it and walks the first quarter.
-- **To play:** *the puppies:* each follows her when tapped, falls asleep wherever it is soft; sit on the moss and all five come and lie on her. *Skipping:* the king turns one end of his beard, the princess the other. Jump in: more and more join (puppies, a hen, the unicorn). Whoever misses is rolled up in beard, and that is just as funny.
+- **To play:** *the puppies:* each follows her when tapped, falls asleep wherever it is soft; sit on the moss and all five come and lie on her. *Skipping:* the king turns one end of his beard, the princess the other. Jump in: more and more join (puppies, a quail, the unicorn). Whoever misses is rolled up in beard, and that is just as funny.
 - **Four / seven years:** the puppies / skipping on the beat.
 
 ### The snail tournament
 
 ![The snail tournament](kasteel-nieuw/pictures/sketch-06.jpg)
 
-- **First sight:** stands with striped cloth, hens with little flags, most of them asleep. Two knights on snails, feather dusters as lances, have been charging at each other since this morning. They are almost past the start.
+- **First sight:** stands with striped cloth, quails with little flags, most of them asleep. Two knights on snails, feather dusters as lances, have been charging at each other since this morning. They are almost past the start.
 - **The thread:** neither will come before the joust is done. There is a third snail, saddled, for her. It leaves a **shining track, and on the track everything is fast.** Draw one from one knight to the other, and off they go, faster and faster. They meet in the middle: feathers, helmets off, tickling, both on the ground with laughter. A draw. If the track goes elsewhere, so do they: round the field, into the hay, past each other with a polite nod. She draws another.
-- **Help:** the hens all turn their heads along the line it should take; then her sister stands at the far end with a flag.
+- **Help:** the quails all turn their heads along the line it should take; then her sister stands at the far end with a flag.
 - **To play:** *her own track:* the snail draws whatever she likes; then slide along it standing, on her belly, on the unicorn; make a ring and it is a race course. *The armour rack:* a pan, a bucket and a cake tin with a feather on top, to wear, also for the baby; a tap on it: *bong*. *The handle in the stone:* a crowd of old footprints round a stone with a handle sticking out. She pulls, with her sister, with the unicorn: out comes a wooden spoon. The stone is a very old pudding.
 - **Four / seven years:** riding the snail and sliding / drawing a track that does what she wants.
 
@@ -173,10 +190,10 @@ Each has one person who was blown there and is having a fine time, one small thr
 
 ![Mattress hill](kasteel-nieuw/pictures/sketch-07.jpg)
 
-- **First sight:** twenty mattresses in a tower on a green hill, goat kids flying up and down. On top a dormouse in a nightcap, turning over and over: there is a lump.
+- **First sight:** twenty mattresses in a tower on a green hill, white ermines flying up and down: they live in the collar of the king's cloak, and the black spots on it are the tips of their tails. On top a dormouse in a nightcap, turning over and over: there is a lump.
 - **The thread:** what is the lump? Far below something tinkles at every jump. The jester was in the middle of a game of hide and seek this morning and is still very pleased with his place. Jump on top, and with every landing a bit more of him comes out at the side: a bell, a shoe, a leg. Or pull at a mattress, and it slides out like a drawer. Both ways work. In the end he shoots out like a pea, over the hill, into the hay, and bows. The dormouse lies down, sighs, and sleeps, and sleeps on through everything until the end of the game.
-- **Help:** the goats all land on one side, where the shoe sticks out; then her sister pulls it.
-- **To play:** *jumping:* a tap at the moment the mattress comes up takes her higher, up to where she sees the sea over the hedges, past goats in odd poses. *The pillow heap:* leap into it from the top and it is winter: feathers everywhere, on everybody, for the puffer to chase.
+- **Help:** the ermines all land on one side, where the shoe sticks out; then her sister pulls it.
+- **To play:** *jumping:* a tap at the moment the mattress comes up takes her higher, up to where she sees the sea over the hedges, past ermines in odd poses. *The pillow heap:* leap into it from the top and it is winter: feathers everywhere, on everybody, for the puffer to chase.
 - **Four / seven years:** jumping and feathers / how high.
 
 ### The blanket garden
@@ -186,44 +203,44 @@ Each has one person who was blown there and is having a fine time, one small thr
 - **First sight:** hedges, and over them all the palace's washing: blankets, curtains, a tablecloth with the tea things still on it, the king's underpants, as big as a tent. Between them warm coloured dens to crawl into. On a wall two striped socks, trembling.
 - **The thread:** the smallest ghost of the castle has lost his sheet, and without it nobody sees him. She throws a cloth over the socks, and there he is: in flowers, in checks with a teapot on his head, in the underpants, which he falls out of. He is very polite about each one. Only one cloth is his: **where the sun shines through it, two round spots of light lie on the grass.** He turns round in it twice, and then hugs her knees.
 - **Help:** the spots of light move a little in the wind; then her sister puts her hand in one.
-- **To play:** *dens:* any cloth she takes hangs over whatever she lets it fall on: a hedge, a line, a goat; inside, a lantern, and everybody she has with her comes to sit in it. *Her flag:* one big white cloth on the line, with paint. What she makes here pops out on every tower when the castle stands, and hangs above the dance. She can always come back and paint it anew (the painting of the log cabin, `atelier.js`).
+- **To play:** *dens:* any cloth she takes hangs over whatever she lets it fall on: a hedge, a line, the money pig; inside, a lantern, and everybody she has with her comes to sit in it. *Her flag:* one big white cloth on the line, with paint. What she makes here pops out on every tower when the castle stands, and hangs above the dance. She can always come back and paint it anew (the painting of the log cabin, `atelier.js`).
 - **Four / seven years:** trying on cloths, crawling / the two spots of light, the flag.
 
 ### Between the gardens
 
 - **The money pig**, the royal treasurer, is trying to find all the coins again. Each time he is nearly full he hiccups, and one rolls away, really rolls, down the slope. About sixty lie about the island, most where something landed. They are ordinary coins, for her purse.
-- **The hens** wear pleated collars. Tap one more than three times and she calls the others: twenty hens come running from all sides, and sit on her. A hill of hens with two hands sticking out.
+- **The royal quails** are round and purple, with a pleated collar and a curl on the head that nods with every step. Tap one more than three times and it calls the others: twenty quails come running from all sides, and sit on her. A hill of quails with two hands sticking out.
 - **The birdwatcher** is here too, dressed as a chess piece among the clipped trees, binoculars and all.
 - **The rose keeper**, who clips his bush into a ball, a heart and a unicorn, moves here from the old castle, to the avenue.
 
 ### On the flat castle itself
 
-Under it a great **bubble of air** is left. Land on it and it slides away under the cloth of the wall; stamp it along: at a window the shutters flap, at a turret it blows up like a balloon and sinks, at the bell it rings, at the chimney it burps out soot and a hen. A small girl stamps and something always happens; a bigger one drives it where she wants.
+Under it a great **bubble of air** is left. Land on it and it slides away under the cloth of the wall; stamp it along: at a window the shutters flap, at a turret it blows up like a balloon and sinks, at the bell it rings, at the chimney it burps out soot and a quail. A small girl stamps and something always happens; a bigger one drives it where she wants.
 
 ## 5. Inside: everything came back in the wrong place
 
-Nothing here is needed. The tower door stands open at the top of the stairs, and the baby lies beside it and waits; so whoever wants to go on can. Each room has one big thing to play with and one joke.
+Nothing here is needed. The tower door stands open at the top of the stairs, and the baby lies beside it and waits; so whoever wants to go on can. Each room has one big thing to play with and one joke. The first time she comes into one there are five seconds in which nothing moves but what is wrong.
 
 ![The kitchen](kasteel-nieuw/pictures/sketch-09.jpg)
 ![Treasure and music](kasteel-nieuw/pictures/sketch-10.jpg)
 
 | Room | Size | What is wrong | To play |
 | --- | --- | --- | --- |
-| **Great hall** | 26 x 16 | a cherry tree stands in the middle and the chandelier lies in the umbrella stand; the mattresses came back on the stairs | sledging down the stairs on a mattress, sister and goats on the back. Suits of armour along the wall: a tap, and one sneezes, one scratches, one hands her a coin |
+| **Great hall** | 26 x 16 | a cherry tree stands in the middle and the chandelier lies in the umbrella stand; the mattresses came back on the stairs | sledging down the stairs on a mattress, sister and ermines on the back. Suits of armour along the wall: a tap, and one sneezes, one scratches, one hands her a coin |
 | **Kitchen** | 18 x 12 | it is upside down. The cook stands on the ceiling and has not noticed | she throws things up into his pan, whatever lies there: carrot, fish, sock, hat, coin. He cooks everything. The soup comes down on a napkin parachute. Each does something: bubbles from her mouth, a trumpet for a voice, hair on end; and one turns *her* upside down, so that for a while she walks on the ceiling beside the cook and the whole room hangs under her |
-| **Treasure room** | 20 x 14 | a mountain of coins came down the chimney | dive in, dig, climb it and slide down with an avalanche (the ball bath's real balls, as coins). The pig sits on top, happy at last; she may take one purse full. On velvet cushions lie the king's true treasures: a stick, a pebble, a first tooth, a drawing by his daughter. In a corner the little dragon guards one teddy bear |
-| **Music room** | 20 x 12 | somebody lives in every organ pipe | *the organ:* five big keys on the floor to jump on, and out of the pipes sing hen, frog, puppy, ghost, and, through the drain, the lake monster. *The band:* six players on a carpet. A tap starts or stops each one, always on the beat. What she builds here is what they play first at the dance |
+| **Treasure room** | 20 x 14 | a mountain of coins came down the chimney | jump in from the gallery, vanish, and come up with a coin on each eye; the mountain slides and settles after every jump. Only that: jump and dive, as in the fair's ball bath, whose balls are the coins here. The pig sits on top, happy at last; she may take one purse full. On velvet cushions lie the king's true treasures: a stick, a pebble, a first tooth, a drawing by his daughter. In a corner the little dragon guards one teddy bear |
+| **Music room** | 20 x 12 | somebody lives in every organ pipe | *the organ:* five big keys on the floor to jump on, and out of the pipes sing quail, frog, puppy, ghost, and, through the drain, the lake monster. *The band:* six players on a carpet. A tap starts or stops each one, always on the beat. What she builds here is what they play first at the dance |
 | **Ballroom** | 26 x 16 | the invitation said a ball | very stately people on bouncy balls. She hops along in the row. A ball gown that grows a layer with every hop, until it fills the hall, takes off like a balloon, and comes down softly |
 | **Portrait gallery** | 24 x 6 | the portraits hang askew, one hangs with its face to the wall | paint a moustache, spots or glasses on a portrait, and the real king, queen or knight has it too, until it is wiped off |
 | **The wardrobe** | in the hall | it is cold in it | behind the coats, snow, and a penguin who comes out to get warm. He puts on a coat and sits by the fire. She can go in as far as the first lamp post |
 
-**Ways that surprise:** a fireplace that turns round with her to the treasure room; the washing chute from the ballroom down to the kitchen; two windowsills she can fly in by; a cracked stone in the wall, and behind it a hen in a nightcap, disturbed.
+**Ways that surprise:** a fireplace that turns round with her to the treasure room; the washing chute from the ballroom down to the kitchen; two windowsills she can fly in by; a cracked stone in the wall, and behind it a quail in a nightcap, disturbed.
 
 ## 6. How the castle comes up: three ways
 
 | | How | For | Against |
 | --- | --- | --- | --- |
-| **A. Everybody jumps** (the plan) | Whoever she helps goes to sit on the wind machine. She can try at any time; it rises further each time and sighs flat | One machine from beginning to end. The gardens show in it by themselves, with nothing to count. Trying early is funny, not wrong | The crowd on the cushion has to look good close up |
+| **A. Everybody jumps** (the plan) | Whoever she helps goes to sit on the wind machine. She can try at any time; it rises further each time and sighs flat | One machine from beginning to end. The gardens show in it by themselves, with nothing to count. Trying early is funny, not wrong | The crowd on the cushion has to look good close up. And if it rises further with each friend, that is a little like counting: if that bothers, every early try gives the same raspberry |
 | B. Pull it up | Each garden has a rope; at the end all pull, as with a circus tent | Easy to understand | The machine is only for the beginning; pulling is less fun than jumping |
 | C. A balloon | The royal blankets are sewn into one balloon that lifts it | Lovely picture, uses the blankets | A sewing job in every garden: that is fetching things |
 
@@ -231,7 +248,7 @@ How far it rises when she tries early: with nobody, a turret like a cheek and a 
 
 ## 7. The tower
 
-Stairs inside, round and round, with a window on every turn: the gardens lie lower each time, the light goes from gold to pink to blue, and whoever she helped waves up, smaller and smaller. Three rooms. One of the music's instruments joins on each floor.
+Stairs inside, round and round, with a window on every turn: the gardens lie lower each time, the light goes from gold to pink to blue, and whoever she helped waves up, smaller and smaller. Three rooms, and between them 30 to 40 seconds of climbing with two or three windows. Each room begins with five seconds of only looking, and when it is solved the way opens slowly: the last flight unfolds step by step (6), the ladder rolls to a stop with a creak (5). One of the music's instruments joins on each floor.
 
 ![The three rooms](kasteel-nieuw/pictures/sketch-11.jpg)
 
@@ -239,17 +256,17 @@ Stairs inside, round and round, with a window on every turn: the gardens lie low
 
 Four ledges and a door high up. The flights of stairs are strips of folded card, as in a book with tabs: **pull a tab and one flight unfolds while another folds away.** Red: floor to first ledge, or second to third. Blue: first to second, or first to third. Yellow: third to the door, or floor to second. The red tab hangs on the floor, the other two on the first ledge.
 
-At the start she can walk up to the third ledge, and the last flight is missing. The answer is to go *down* one ledge, pull yellow, and go up again. There is a second answer by red and blue. Worked out by computer: all 32 ways it can stand lead to the door, so she is never stuck.
+At the start she can walk up to the third ledge, and the last flight is missing. The answer is to go *down* again to the first ledge, pull yellow, and climb back up. There is a second answer, pulling all three. Worked out by computer (`kasteel-nieuw/check.py`): in none of the 32 ways it can stand is she stuck.
 **Wrong:** the flight she stands before folds up with a clap and dust, never the one she is on. **Help:** the two halves of a strip shine at the same time when a tab is touched; then her sister stands at the yellow tab and looks up at the door.
 
 ### Second room, sunset: the room that tips
 
-The whole floor lies on a ball, like a plate. It tips to where they stand, and everything rolls: a pudding, an armchair with the dormouse asleep in it, a suit of armour on wheels, and the ladder she needs, on a rail along the wall. **It has to stand still under the hatch in the middle.** The unicorn is as heavy as the two girls together. She tells the others where to stay with a tap. The baby on one side and both girls on the other, and the floor comes level; a dip in the rail catches the ladder when it comes by slowly.
+The whole floor lies on a ball, like a plate. It tips to where they stand, and everything rolls: a pudding, an armchair with the dormouse asleep in it, a suit of armour on wheels, and the ladder she needs, on a rail along the wall. **It has to stand still under the hatch in the middle.** Four mats show where to stand: far left, left, right, far right. She stands on one herself and sends the others to theirs with a tap. The baby weighs half a girl, as with the balloons at the fair, and whoever stands further out counts for more, as on the village's seesaw. So: one girl far out on one side; on the other her sister close by and the baby far out. Level, and a dip in the rail catches the ladder as it rolls slowly by. There are 64 ways to stand, and four are level; every step shows at once whether the floor hangs less or more.
 **Wrong:** everything slides to the other side, with a crash, a *bong*, and nobody hurt. **Help:** the rail's dip creaks when the ladder passes; then her sister sits down where she should.
 
 ### Third room, dusk: mama's shadow
 
-An attic with a lamp and a white wall. On the plaster is a pale outline, worn there by a unicorn who stood here every evening and looked at the stars. A barrel, a chair, a mop and a funnel stand in the light on little turning stands. **Their shadows together are mama.** Move one along and its shadow moves, nearer the lamp and it grows; turn it and it changes. When the last one is right the shadow blinks. It bends down to the baby on the floor, nose to nose. Then it walks, along the wall and up the stairs, and they go after it.
+An attic with a lamp and a white wall. On the plaster is a pale outline, worn there by a unicorn who stood here every evening and looked at the stars. A barrel, a chair, a mop and a funnel stand in the light on little turning stands. **Their shadows together are mama.** Each of the four stands on a rail with three places, near the lamp (a large shadow) to far (a small one), and can be turned round: six ways each. Each is right or wrong **by itself**: when it is right its shadow fills its part of the outline with a soft note and stays. So it is four small questions, not one large one. When the last one is right: nothing, for a breath (3). The shadow blinks (2). It bends down to the baby on the floor (5), nose to nose (5). Then it walks, along the wall and up the stairs (8), and they go after it.
 **Wrong:** other shadows look like something too: a rabbit, a teapot, the king. **Help:** the baby stands where mama's nose should be and stretches up; then her sister puts her hand on the thing that is wrong.
 
 ## 8. The ride
@@ -261,15 +278,15 @@ The biggest moment. The roller coaster was fast; this is **far**: the whole worl
 | Where | What happens | Seconds |
 | --- | --- | --- |
 | Up | From the tower through the clouds. Only stars. A whale of stars swims by under them. The music holds one note | 40 |
-| **Forest and village** | Down out of the dark to the forest: the cave where the egg lay. The witch on her broom comes alongside, the wrong way round; the gnomes hang from it. The owl. The harpist | 35 |
-| | The village: grandma waves her knitting, and it blows away behind them, longer and longer. The postman throws a letter up. The fountain jumps | 35 |
-| **Meadow and mountain** | Through the corn, a lane opens before them. The farmer, the cow, the pasture's animals running along below. The giant stands up, and they fly once round his head. He holds up a hand and they all stand on it for a moment | 45 |
+| **Forest and village** | Down out of the dark to the forest: the cave where the egg lay. The witch on her broom comes alongside, the wrong way round; the gnomes hang from it. The owl whose feather is in the wings flies wing to wing with the baby. The harpist plays, and the wood lights up | 35 |
+| | The village: the fortune teller holds up her ball, and in it they see themselves fly past. Grandma waves her knitting, and it blows away behind them, longer and longer. The postman throws a letter up. The fountain jumps | 35 |
+| **Meadow and mountain** | Through the corn, a lane opens before them. The lamb of the storm night runs along below them, and its mother, the cow, the whole pasture. The giant stands up, and they fly once round his head. He holds up a hand and they all stand on it for a moment | 45 |
 | | **The nest where she hatched.** Slower, quieter. The baby lands in it. She is much too big for it now. Mama looks a long time | 25 |
-| **Beach** | Low over the water, hooves in it. The mermaids leap, the big whale blows, Captain Ko fires his cannon full of confetti, the lighthouse turns its light with them | 35 |
-| **The fair** | All lights on, once through the big wheel, along the roller coaster, whose cars are full of animals with their hands up. The panda, the lion's tiny mew | 35 |
+| **Beach** | Low over the water, hooves in it. The mermaids leap, the big whale blows, Captain Ko fires his cannon full of confetti, the gull of the feather sits down on mama's horn, the lighthouse turns its light with them | 35 |
+| **The fair** | All lights on, once through the big wheel, along the roller coaster, whose cars are full of animals with their hands up. The honey bear and her cubs wave with honey paws. The parrot with a feather missing. The lion's tiny mew | 35 |
 | **Home to the castle** | They look round: everybody is coming too. Grandma on her knitting as a flying carpet, the giant wading with the farm on his shoulders, the whale with the beach on his back, the witch towing the gnomes, the bears on balloons. The castle stands there with a light in every window | 30 |
 
-Only friends she has really met come along; a friend from a secret island (Santa, the walrus) joins if she knows them.
+Who comes along is not chosen by looks but by the story: everybody who helped her or whom she helped. In order: fortune teller, harpist, gnomes, witch, baker, the lamb, the giant, mermaid, Captain Ko, the honey bear, the lion, the parrot, the gull, the owl, and the whole court. Only friends she has really met; a friend from a secret island (Santa, the walrus) joins if she knows them.
 
 ## 9. The dance
 
@@ -279,10 +296,10 @@ The court by night, the castle as the stage: dancers in every window, on every t
 
 | Part | What | Time |
 | --- | --- | --- |
-| The beat finds itself | Each group she taps gets up and adds its own layer: hens the clicks, knights the claps on their armour, gnomes the bass, mermaids the voices, the giant's foot. First the ones she put together in the music room | 60 s |
+| The beat finds itself | Each group she taps gets up and adds its own layer: quails the clicks, knights the claps on their armour, gnomes the bass, mermaids the voices, the giant's foot. First the ones she put together in the music room | 60 s |
 | Everybody | Everyone dances the move that is theirs: the sisters floss, the king spins in his beard, the ghost dances in a different cloth each bar, the tub does the cha-cha on its lion's feet. She walks among them; tap anyone, and all copy that move | 90 s |
 | The feast | Long tables come out along the sides. The cook lets a cake as big as a cow down from the ceiling on four napkins. The dance goes on round it | as long as she likes |
-| **The silence** | Everything stops. Everybody frozen, one leg up. Four seconds. One hen: *tok*. | 4 s |
+| **The silence** | Everything stops. Everybody frozen, one leg up. Four seconds. One quail: *pik.* | 4 s |
 | Everything | All of it at once, the castle jumps clear off the ground and lands on the beat; feathers from the chimneys, foam from the windows, her flag on every tower, lanterns up into the sky | 60 s |
 | Slow | Lanterns only. Mama and the baby turn slowly. The king dances with the queen, she in the tub. Somebody yawns, and it goes round | 60 s |
 
@@ -296,7 +313,8 @@ Asleep on mama's back, the islands far below, lights going out one by one (40 s)
 
 ![New characters](kasteel-nieuw/pictures/cast.jpg)
 
-**New:** the princess, the queen in her tub, the snails (three), the smallest ghost, five corgi puppies, the money pig, the goat kids, the dormouse, the lake monster, the frog, the cook, the hens with collars. Flat cards like everybody else.
+**New:** the princess, the queen in her tub, the snails (three), the smallest ghost, five corgi puppies, the money pig, the king's ermines, the dormouse, the lake monster, the frog, the cook, the royal quails. Flat cards like everybody else.
+**Not met anywhere before:** ermines, quails, a dormouse, puppies, a lake monster, a frog that does something. Three are cousins of somebody she knows, and are something else here: the money pig is a china money box that lives; the snails are as big as ponies and ridden; the puppies are the first puppies in the game.
 **From the old castle, with a new part** (the girls never met them): the king, the two knights (one drawing, two feathers), the jester, the little dragon, the rose keeper, the lady (a dancer), the trumpeter.
 **Real size:** the princess is as tall as the big sister; the puppies reach their knees; the grown-ups are at most a head taller than the big sister, so nobody is a giant beside the girls.
 
@@ -306,13 +324,29 @@ Asleep on mama's back, the islands far below, lights going out one by one (40 s)
 | --- | --- | --- |
 | Mario | your princess is in another castle | the princess is outside, lost, looking for her own castle |
 | The three little pigs | the wolf blows the house down on purpose | the girls do it by accident, and are sorry, and laughing |
-| Zelda | a tool in every dungeon that opens the way; a wood that brings you back; angry chickens | a puffer that is no good for anything but fun; a mist that brings you back with a sock on your ear; chickens that come to cuddle |
-| Castlevania | the castle upside down, full of monsters; a roast chicken in the wall | one kitchen upside down, with a cook who has not noticed; a live hen in the wall, in bed |
+| Zelda | a tool in every dungeon that opens the way; a wood that brings you back; angry chickens that fly at you | a puffer that is no good for anything but fun; a mist that brings you back with a sock on your ear; quails that come to cuddle |
+| Castlevania | the castle upside down, full of monsters; a roast chicken in the wall | one kitchen upside down, with a cook who has not noticed; a live quail in the wall, in bed |
 | Luigi's Mansion, Boo | ghosts are frightening, or hide when you look | a ghost who is only seen when he is dressed |
 | Rapunzel | long hair, somebody climbs up | the king's beard, and it lets him down |
 | King Arthur | a sword in a stone; a lady in the lake with a sword | a spoon in a pudding; a queen in a bathtub with a brush |
 | The princess and the pea; the frog prince | a pea; a prince | a jester; everything but a prince |
 | Narnia | through the wardrobe into the cold | from the cold through the wardrobe, to get warm |
+
+### What comes close to something the game already has
+
+No toy twice in the world. These come nearest, and this is the difference:
+
+| Here | Elsewhere | Why it is not the same |
+| --- | --- | --- |
+| The wind machine | the trampoline on the meadow | there she jumps; here the jump *does* something, somewhere else |
+| The snail's track | the fair's little snail that draws with sugar | that one draws and is looked at; this one is ridden, and the drawing is a road |
+| The queen's tub, the foam | the bath of foam on the big wheel | a seat there; here it is steered by wind, and the foam is worn |
+| The mattresses | haystacks, the trampoline | springs get higher with good timing, and there is somebody in it. **On purpose:** the girls love jumping |
+| The coin mountain | the fair's ball bath | the same jump and dive. **On purpose**, in gold |
+| Hopping at the ball | the village's bouncy ball | a row of stately people hopping in step. **On purpose** |
+| Her flag, the portraits | painting in the log cabin | what she paints is used: on the towers, on real faces. **On purpose** |
+| The dens | the forest's cabin and treehouse | she makes them, out of anything |
+| The ride | the roller coaster | that one was speed; here she steers, slowly, through everything she knows |
 
 ## 12. Music and sound
 
@@ -330,7 +364,7 @@ Made in Suno, chosen by ear, all on the white notes like the rest of the game. W
 | **The dance** | real dance beats: about 116 beats a minute in the first half, 128 in the second, a big silence in between. Made as six layers of the same length, so that each group can bring its own |
 | Home | the ride's tune as a lullaby, on one music box |
 
-[sound.md](../plan/sound.md) says no electronic drums and nothing that builds up. **The dance and the ride are the two exceptions**, because they are the end of the whole game.
+[sound.md](../plan/sound.md) says no electronic drums and nothing that builds up. Four pieces are exceptions, because this is the end of the whole game: **jumping it up, the tower and the ride** grow, and **the dance** has a real beat.
 Sounds of its own: the toot of the machine (five sizes), the sigh of the castle, the tub's trotting feet, the hum of the monster.
 
 ## 13. Keeping it light
@@ -341,7 +375,7 @@ An iPhone has stopped the game before. The limits stay as they are: at most 1.9 
 - **One castle, not two.** The flat one and the standing one are the same cards on the same fold lines; blowing up is moving them. Lying down it is mostly one big drawing.
 - **The gardens are drawn one or two at a time.** Each is glued into a few pieces and not drawn when it is out of the picture. Hedges, poplars and the slope make sure she rarely sees more than two.
 - **The rooms are built while the castle comes up** (about a minute of film), not when the game starts, and the tower's when she enters it.
-- **Many small things are one thing:** coins, feathers, foam and hens each a single set of cards with a limit (coins 400, feathers 150, foam 200, hens 20).
+- **Many small things are one thing:** coins, feathers, foam and quails each a single set of cards with a limit (coins 400, feathers 150, foam 200, quails 20).
 - **The ride** is the heavy one, for it passes everything. It shows one island at a time; high over the sea and in the clouds between, the last is let go before the next is there. The friends who fly along are the cards they already have.
 - **The dance:** at most 40 dancers, each with four poses made from its own drawings; those in the windows are half the size.
 - **Music:** one minute is about 15 MB unpacked. The dance's six layers are loops of 16 seconds, together about 24 MB, fetched during the ride and let go in bed.
@@ -374,9 +408,10 @@ Each piece can be played by itself on the test address before the next begins. I
 | Hard | Why | Otherwise |
 | --- | --- | --- |
 | The castle swelling and sagging | paper that has to look soft; it must not look like rubber | it unfolds piece by piece on its creases, each with a puff |
-| The snail's track with everybody sliding on it | knights, girls and hens follow a line she drew herself | the line is smoothed and kept within the field |
+| The snail's track with everybody sliding on it | knights, girls and quails follow a line she drew herself | the line is smoothed and kept within the field |
 | The beard round the tree | it winds and unwinds in her hand | whole turns only, drawn as a strip with a few bends |
 | The ride's memory | it passes every island | fewer friends at each stop; clouds between |
+| Six layers that fit together, from Suno | it makes whole songs; taking one apart into clean loops may not work | one whole dance song, and each group she taps adds its own small sound on the beat (clicks, claps, a foot, a trumpet) from the game itself |
 | The dance's layers staying on the beat | phones start sounds a little late | all six start together, silent, and are only turned up |
 
 **If it is too much**, these go first: portrait gallery, wardrobe, skipping, armour rack. Not the wind machine, not the ride, not the dance.

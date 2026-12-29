@@ -233,22 +233,30 @@ export function moneypig(g, f = 0) {
   }
 }
 
-/** a goat kid: 0 stands, 1 in the air, all four feet out */
-export function kid(g, f = 0) {
-  const c = K.cream, s = K.cream3, up = f === 1;
-  if (up) piece(g, s, U(C(56, 88, 26, 104, 7, 6), C(98, 88, 124, 106, 7, 6)));
-  else piece(g, s, U(C(56, 90, 54, 122, 7, 6), C(96, 90, 96, 122, 7, 6)));
-  piece(g, c, S([[32, 78], [44, 56], [92, 54], [112, 70], [104, 98], [50, 98]]));
-  piece(g, '#B98A5C', S([[40, 64], [62, 54], [80, 66], [66, 84], [44, 82]]), 0.4);
-  piece(g, c, C(34, 62, 22, 48, 7, 5));
-  if (up) piece(g, c, U(C(46, 90, 18, 90, 7, 6), C(106, 88, 138, 88, 7, 6)));
-  else piece(g, c, U(C(46, 92, 44, 124, 7, 6), C(106, 92, 108, 124, 7, 6)));
-  piece(g, '#C9B79C', U(C(112, 24, 106, 8, 4, 3), C(126, 22, 126, 6, 4, 3)));
-  piece(g, '#B98A5C', C(98, 36, 82, 46, 7, 6));
-  piece(g, c, S([[94, 34], [112, 18], [134, 24], [150, 48], [142, 62], [112, 62], [96, 52]]));
-  eye(g, 124, 40, 4.4);
-  ink(g, '#D98A96', E(146, 52, 3.6, 3));
-  cheek(g, 122, 54, 6);
+/** an ermine, one of the king's own: 0 sits up, 1 in the air, long and white, the tip of its tail black */
+export function ermine(g, f = 0) {
+  const c = K.cream, s = K.cream3;
+  if (f === 1) {
+    piece(g, s, U(C(58, 82, 30, 100, 7, 5), C(112, 74, 142, 92, 7, 5)));
+    piece(g, c, S([[34, 84], [44, 52], [88, 40], [126, 48], [138, 66], [120, 82], [84, 72], [54, 96]]));
+    piece(g, c, C(40, 74, 12, 52, 7, 5));
+    piece(g, '#3A3140', C(13, 53, 4, 40, 6, 3), 0.4);
+    piece(g, c, U(C(50, 86, 22, 88, 7, 5), C(118, 76, 150, 80, 7, 5)));
+  } else {
+    piece(g, s, U(C(56, 88, 54, 116, 7, 6), C(108, 88, 110, 116, 7, 6)));
+    piece(g, c, S([[34, 92], [36, 60], [74, 48], [112, 54], [128, 66], [122, 98], [80, 102], [44, 104]]));
+    piece(g, c, C(40, 76, 16, 46, 7, 5));
+    piece(g, '#3A3140', C(16, 46, 16, 30, 6, 3), 0.4);
+    piece(g, c, U(C(48, 94, 44, 118, 7, 6), C(116, 92, 118, 118, 7, 6)));
+  }
+  const y = f === 1 ? -4 : 0;
+  piece(g, c, C(116, 66 + y, 128, 44 + y, 15, 14));
+  piece(g, c, U(E(118, 22 + y, 7, 8), E(140, 22 + y, 7, 8)));
+  ink(g, '#F2C4CC', U(E(118, 23 + y, 3.6, 4.4), E(140, 23 + y, 3.6, 4.4)));
+  piece(g, c, S([[108, 34 + y], [116, 20 + y], [142, 20 + y], [156, 38 + y], [160, 48 + y], [146, 58 + y], [116, 56 + y]]));
+  eye(g, 134, 36 + y, 4.2);
+  ink(g, '#33262e', E(156, 44 + y, 3.6, 3));
+  cheek(g, 130, 48 + y, 5.5);
 }
 /** the dormouse in its nightcap who cannot sleep: something jingles under the mattresses */
 export function dormouse(g) {
@@ -317,16 +325,20 @@ export function cook(g) {
   piece(g, K.skin, E(178, 124, 11, 10));
   piece(g, K.dark, U(C(178, 122, 214, 112, 4, 4), S([[206, 104], [256, 92], [262, 104], [214, 120]])));
 }
-/** a hen with a white pleated collar */
-export function hen(g) {
-  piece(g, '#D99A55', S([[14, 44], [34, 58], [70, 62], [92, 50], [96, 82], [70, 104], [36, 98], [16, 70]]));
-  piece(g, K.gold2, U(C(52, 100, 52, 118, 3, 3), C(68, 100, 68, 118, 3, 3)));
-  piece(g, '#D99A55', C(88, 62, 94, 34, 15, 14));
-  piece(g, K.cream, U(...[0, 1, 2, 3, 4, 5, 6].map(i => E(70 + i * 7, 56 + Math.sin(i * 0.52) * 5, 7, 9))));
-  piece(g, K.red, U(E(88, 18, 6, 7), E(97, 15, 6, 7), E(104, 20, 5, 6)), 0.6);
-  piece(g, K.gold, P([[106, 32], [122, 38], [106, 43]]), 0.5);
-  eye(g, 98, 32, 4);
-  piece(g, '#C58240', S([[30, 64], [58, 64], [66, 80], [44, 90], [28, 78]]), 0.5);
+/** a royal quail: round, speckled, a pleated collar, and a curl on her head that nods with every step */
+export function quail(g) {
+  piece(g, K.gold2, U(C(52, 100, 50, 118, 3, 3), C(68, 100, 70, 118, 3, 3)));
+  piece(g, '#8A6B9A', C(26, 78, 8, 66, 9, 4));
+  piece(g, '#9C7DAE', E(58, 76, 42, 32));
+  piece(g, '#B9A0C8', S([[62, 62], [98, 62], [98, 92], [76, 106], [54, 104]]), 0.4);
+  piece(g, '#8A6B9A', S([[26, 66], [56, 58], [66, 76], [46, 92], [24, 82]]), 0.6);
+  for (const [x, y] of [[36, 72], [48, 68], [44, 80], [80, 78], [72, 90], [86, 90]]) ink(g, '#FCF8F1', E(x, y, 3, 3));
+  piece(g, '#9C7DAE', C(86, 60, 92, 42, 14, 16));
+  piece(g, K.cream, U(...[0, 1, 2, 3, 4, 5, 6].map(i => E(67 + i * 7, 60 + Math.sin(i * 0.52) * 5, 7, 9))));
+  piece(g, '#4A3B5C', U(C(90, 28, 92, 14, 2.6, 3), C(92, 14, 106, 12, 4, 7)), 0.6);
+  piece(g, K.gold, P([[105, 38], [119, 44], [105, 49]]), 0.5);
+  eye(g, 97, 40, 4.2);
+  cheek(g, 92, 50, 5);
 }
 
 const roomy = D => {
@@ -343,11 +355,11 @@ const ALL = {
   pup: { w: 172, h: 126, draw: pup, top: 10, frames: 2, size: 0.5 },
   crownBasket: { w: 354, h: 226, draw: crownBasket, top: 12, frames: 1, size: 0.95 },
   moneypig: { w: 246, h: 196, draw: moneypig, top: 18, frames: 2, size: 1.0 },
-  kid: { w: 162, h: 134, draw: kid, frames: 2, size: 0.62 },
+  ermine: { w: 170, h: 126, draw: ermine, top: 6, frames: 2, size: 0.55 },
   dormouse: { w: 126, h: 114, draw: dormouse, frames: 1, size: 0.4 },
   monster: { w: 172, h: 220, draw: monster, top: 12, frames: 2, size: 2.1 },
   frog: { w: 152, h: 110, draw: frog, frames: 1, size: 0.42 },
   cook: { w: 270, h: 264, draw: cook, frames: 1, size: 1.6 },
-  hen: { w: 128, h: 124, draw: hen, frames: 1, size: 0.55 }
+  quail: { w: 128, h: 124, draw: quail, frames: 1, size: 0.52 }
 };
 export const CAST = Object.fromEntries(Object.entries(ALL).map(([k, D]) => [k, roomy(D)]));
