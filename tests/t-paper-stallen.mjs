@@ -86,7 +86,7 @@ export default async function (t) {
       ['waterfall', 2800],
       ['gate', 2800],
       ['court', 2800]
-    ]) {
+    ].filter(q => !process.env.PLACES || process.env.PLACES.split(',').includes(q[0]))) {
       await put(n);
       await t.sleep(w);
       await shot('look-' + n);

@@ -540,6 +540,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
 
   /* ---------------- the vain one ---------------- */
   const IX = -4.17,
+    NECKZ = -0.38,
     ij = live(),
     ijBody = puppet(IJDEL.body),
     ijNeck = live(),
@@ -552,7 +553,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   ij.position.set(X + IX, Y, Z);
   root.add(ij);
   ijBody.position.set(-0.62, 0.05, -0.62);
-  ijNeck.position.set(0.06, 1.2, 0.16);
+  // (behind his half door, all of him: before it his chest hung over the boards like a flap)
+  ijNeck.position.set(0.06, 1.2, NECKZ);
   ij.add(ijBody, ijNeck);
   const earAt = toNeck([124, 32]);
   ijEar2.position.set(earAt[0] - 0.09, earAt[1] - 0.02, -0.02);
@@ -909,7 +911,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   /* the vain one: down with the comb, or up */
   const inNeck = new THREE.Vector3(),
     asNeck = (wx, wy) => {
-      inNeck.copy(V3(wx, wy, 0.2));
+      inNeck.copy(V3(wx, wy, NECKZ + 0.1));
       ijNeck.worldToLocal(inNeck);
       return [inNeck.x, inNeck.y];
     };
@@ -975,7 +977,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       'ijdel',
       m,
       () => byIjdel() && !inArm,
-      () => V3(IX, 1.8, 0.25),
+      () => V3(IX, 1.8, NECKZ + 0.1),
       (p, d, dd, first) => {
         if (first) {
           const [nx, ny] = asNeck(...p);
@@ -1845,7 +1847,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   }
   function stepComb(dt) {
     let [gx, gy, gz, ga] = [...NAIL, 0];
-    if (cm.hand && touchAt) [gx, gy, gz, ga] = [touchAt[0], touchAt[1] + 0.02, 0.42, 0];
+    if (cm.hand && touchAt) [gx, gy, gz, ga] = [touchAt[0], touchAt[1] + 0.02, 0.16, 0];
     const k = Math.min(1, dt * (cm.hand ? 26 : 7));
     cm.x += (gx - cm.x) * k;
     cm.y += (gy - cm.y) * k;
@@ -1934,7 +1936,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       [
         'stal',
         [-5.2, 1.12, 8.3, 4.4],
-        { yaw: -0.16, ax: -0.1, fx: 0.35, az: 1.2, fz: 0.5, span: 11, tall: 7.2, rise: 0.14, look: 1.65 }
+        // (from high enough to look over the hedge of the fair's wing)
+        { yaw: -0.16, ax: -0.1, fx: 0.35, az: 1.2, fz: 0.5, span: 11, tall: 7.2, rise: 0.26, look: 1.6 }
       ]
     ].map(([name, q, { ax, az, look, ...r }]) => ({
       name,
@@ -1998,8 +2001,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           oudOor: w3(pollAt()),
           oudNeus: w3(noseAt()),
           veulen: w3([fo.x / K, 0.55 / K, fo.z / K]),
-          manen: w3([IX + 0.05, 1.95, 0.25]),
-          ijdelNeus: w3([IX - 1.1, 1.85, 0.2]),
+          manen: w3([IX + 0.05, 1.95, NECKZ + 0.1]),
+          ijdelNeus: w3([IX - 1.1, 1.85, NECKZ + 0.1]),
           bak: w3([TX - 0.3, 0.37, TZ]),
           rek: w3([RX, RY + 0.3, 0.4]),
           arm: inArm ? w3([inArm.x, inArm.y, inArm.z]) : null
