@@ -108,6 +108,11 @@ import mri from './set-mri.js';
 import schouwburg from './set-schouwburg.js';
 import kippenhok from './set-kippenhok.js';
 import diepzee from './set-diepzee.js';
+import proef from './set-proef.js';
+import proefzaal from './set-proefzaal.js';
+import proeftoren from './set-proeftoren.js';
+import proefvlucht from './set-proefvlucht.js';
+import proefthuis from './set-proefthuis.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { watcher } from './watcher.js';
@@ -166,7 +171,13 @@ const SETS = {
   mri,
   schouwburg,
   kippenhok,
-  diepzee
+  diepzee,
+  // (the new castle island's try-out, a world of its own: ?set=proef)
+  proef,
+  proefzaal,
+  proeftoren,
+  proefvlucht,
+  proefthuis
 };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
@@ -1495,6 +1506,22 @@ function buildSet(def) {
     },
     // (`hold`: how many seconds it stays dark)
     dip: (then, secs = 0.7, hold = 0.28) => dip(then, secs, false, hold), // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
+    /** (the castle's try-out, proef-kit.js) in the dark this world goes away and another one is built, and there she stands. `gone` runs just before */
+    chapter: (name, gone, then) =>
+      dip(
+        () => {
+          stopPlay();
+          if (ride.on) dismount(true);
+          zus.out = false;
+          zus.owner = zus.leave = zus.onTap = null;
+          gone?.();
+          loadWorld(name);
+          then?.();
+        },
+        0.7,
+        false,
+        0.4
+      ),
     fadeIn: (secs = 0.8) => dip(null, secs, true), // (from dark at once: a door's swap that should come up slowly)
     lens: o => {
       lens = o;
@@ -5904,7 +5931,11 @@ const flight = {
     'schouwburg',
     'kippenhok',
     'maan',
-    'diepzee'
+    'diepzee',
+    'proefzaal',
+    'proeftoren',
+    'proefvlucht',
+    'proefthuis'
   ]);
 const flyBtn = document.getElementById('fly');
 if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;
@@ -10980,10 +11011,11 @@ function drawStage() {
   }
   if (POST) {
     // (only while its island is in the picture: not sunk, not sent away by a toy, and not on the map)
-    const isle = !mapCam && sets.find(s => s.name === 'kasteel' && s.root.visible);
+    const isle = !mapCam && sets.find(s => (s.name === 'kasteel' || s.name.startsWith('proef')) && s.root.visible && (s.name === 'kasteel' || shared.castleMist));
     mist.aim(isle ? shared.castleMist : null, {
       eye,
-      her: [girl.x, girl.y + (girl.lift || 0) + 0.6, girl.z],
+      // (`her`: a cloud that does not part before her: she walks into it and is gone)
+      her: (isle && shared.castleMist?.her) || [girl.x, girl.y + (girl.lift || 0) + 0.6, girl.z],
       fog: scene.fog,
       sun: sun3,
       key,

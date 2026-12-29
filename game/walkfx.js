@@ -336,7 +336,7 @@ export function flock(S, kind, spots, area, o = {}) {
 
 /** a soap bubble: see-through, a rim that runs pink, mint and lilac, and a white glint (one picture for all of them) */
 let bubbleTex = null;
-function bubblePicture() {
+export function bubblePicture() {
   if (bubbleTex) return bubbleTex;
   const c = document.createElement('canvas'),
     n = 128,

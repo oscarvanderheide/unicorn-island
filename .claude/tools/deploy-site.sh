@@ -10,8 +10,11 @@
 # The two are different sites to the browser, so the girls' saves are never touched by playing the test address.
 #   deploy-site.sh fair   game/ of this checkout, the fair that takes the candy island's place while it is being built
 #                         (docs/islands/regenboog-fair-plan.md) -> a preview of its own, https://fair.unicorn-island.pages.dev
+#   deploy-site.sh castle game/ of this checkout, the try-out of the new castle island (game/set-proef*.js,
+#                         docs/islands/kasteel-nieuw-plan.md) -> a preview of its own, https://castle.unicorn-island.pages.dev,
+#                         which opens on that island by itself
 #
-# Any other word is refused, and so is anything but these three names right before the upload: a slip never lands on
+# Any other word is refused, and so is anything but these four names right before the upload: a slip never lands on
 # another address than the one that was asked for.
 # Builds a copy of game/ without notes or comments (.claude/tools/build-site.mjs: it refuses if a name is left in it)
 # and uploads that copy. Runs from a temporary folder, so wrangler never sees the repository (2026-12-17: run inside
@@ -20,8 +23,8 @@ set -eu
 top=$(git rev-parse --show-toplevel)
 want=${1:-new}
 case "$want" in
-  new | kids | fair) ;;
-  *) echo "deploy-site.sh: '$want' is no address (nothing, kids or fair). Nothing uploaded." >&2; exit 1 ;;
+  new | kids | fair | castle) ;;
+  *) echo "deploy-site.sh: '$want' is no address (nothing, kids, fair or castle). Nothing uploaded." >&2; exit 1 ;;
 esac
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 if [ "$want" = kids ]; then
@@ -40,6 +43,20 @@ elif [ "$want" = fair ]; then
   rev=$(git -C "$top" rev-parse HEAD)
   node "$top/.claude/tools/build-site.mjs" "$tmp/site"
   cf=fair   # a preview branch: fair.unicorn-island.pages.dev
+elif [ "$want" = castle ]; then
+  [ -f "$top/game/set-proef.js" ] || { echo "deploy-site.sh castle: this checkout has no try-out in it. Nothing uploaded." >&2; exit 1; }
+  [ -z "$(git -C "$top" status --porcelain -- game)" ] || { echo "deploy-site.sh castle: commit game/ first. Nothing uploaded." >&2; exit 1; }
+  rev=$(git -C "$top" rev-parse HEAD)
+  node "$top/.claude/tools/build-site.mjs" "$tmp/site"
+  # (the bare address opens the try-out, not the game's own beginning)
+  python3 -I - "$tmp/site/index.html" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+i = s.index('<meta')
+open(p, 'w', encoding='utf-8').write(s[:i] + "<script>if (!location.search) location.replace('?set=proef')</script>\n" + s[i:])
+PY
+  cf=castle   # a preview branch: castle.unicorn-island.pages.dev
 else
   # (the fair is not for the test address until it is on main)
   if [ -f "$top/game/fair.js" ] && ! git -C "$top" merge-base --is-ancestor HEAD origin/main; then
@@ -50,7 +67,7 @@ else
   cf=new    # a preview branch: new.unicorn-island.pages.dev
 fi
 case "$want:$cf" in
-  new:new | kids:main | fair:fair) ;;
+  new:new | kids:main | fair:fair | castle:castle) ;;
   *) echo "deploy-site.sh: '$want' would go to '$cf'. Nothing uploaded." >&2; exit 1 ;;
 esac
 cd "$tmp"

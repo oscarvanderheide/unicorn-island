@@ -1187,3 +1187,5 @@ export const CARDS6 = {
     does: ['sit', 'wave', 'laugh', 'doze']
   } // (drawn sitting: he sits on the throne)
 };
+// (the king standing up, for the new castle island's try-out: proef-cards.js)
+export { kingHead, KING, arm, leg, within, ROSE };

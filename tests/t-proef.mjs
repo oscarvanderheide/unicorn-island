@@ -1,0 +1,60 @@
+// The castle island's try-out (game/set-proef*.js), looked at once, lying down. One part a run, two minutes at most:
+//   ONLY=begin|walk|door|om|king|lake|snails|mattress|wash|pull ...  node cdp.mjs tests/t-proef.mjs       pictures: tmp-shots/proef-<part>-*.png
+export default async function (t) {
+  const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis' }[part.split('-')[0]];
+  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}`);
+  await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
+  for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(400);
+  const info = () => t.ev('JSON.stringify(__p.info())').then(s => { const q = JSON.parse(s || '{}'); return q.stage ? q : q.info || q; });
+  const shot = n => t.shot(`tmp-shots/proef-${part}-${n}.png`);
+  const series = async (name, secs, every) => { for (let i = 0; i * every < secs; i++) { await shot(name + String(i).padStart(2, '0')); await t.sleep(every * 1000); } };
+  const walk = async (x, z, max = 9000) => { await t.ev(`__p.walkTo(${x}, ${z})`); for (let i = 0; i < max / 400; i++) { await t.sleep(400); if (await t.ev(`!__p.goal()`)) break; } };
+  const until = async (js, max = 20000, tap = null) => { for (let i = 0; i < max / 350; i++) { if (await t.ev(js)) return true; if (tap) await t.click(...tap); await t.sleep(350); } return false; };
+  const idle = 'JSON.parse(JSON.stringify(__p.info())).film === false || (__p.info().info||{}).film === false';
+  const put = (x, z) => t.ev(`__p.placeAt(${x}, ${z})`);
+  const name = n => t.ev(`__p.tap && __p.tap(${JSON.stringify(n)})`);
+  console.log(JSON.stringify(await info()).slice(0, 500));
+  if (part === 'begin') {
+    await t.sleep(1500); await shot('a'); await t.ev('__p.walkTo(1.4, 14)'); await t.sleep(3500); await series('c', 14, 2);
+    await t.sleep(1500); await t.ev('__p.walkTo(1.4, 14)'); await t.sleep(5000); await series('d', 32, 2.6);
+  } else if (part === 'walk') {
+    await t.sleep(2500); await shot('a'); await walk(-5, 9); await shot('b'); await walk(-11.4, 1.4); await shot('c');
+    await series('d', 13, 2.4); await t.sleep(800); await walk(-2, 1.6); await shot('e'); await walk(5.4, 2.6); await series('g', 11, 2);
+  } else if (part === 'door') {
+    await t.sleep(1500); await shot('a'); await t.ev(`__p.walkTo(0.4, -6)`); await t.sleep(3500); await series('b', 8, 2);
+    for (let i = 0; i < 30; i++) { if ((await info()).stage === 'duw') break; await t.sleep(400); }
+    await shot('c'); let n = 0;
+    for (let i = 0; i < 20; i++) { if ((await info()).stage !== 'duw') break; await t.click(400, 150); n++; await t.sleep(700); if (i % 2) await shot('d' + i); }
+    console.log('pushes ' + n); await series('e', 42, 1.9);
+  }
+  await (parts[part.split('-')[0]] || (async () => {}))({ t, info, shot, series, walk, until, idle, put, name });
+  console.log(await t.ev('JSON.stringify(__p.info())').then(s => s.slice(0, 900)));
+  console.log('errors: ' + JSON.stringify(await t.ev('window.__err')).slice(0, 1500));
+}
+const film = async ({ info }) => !!(await info()).film;
+const over = async (q, max = 30) => { for (let i = 0; i < max * 2; i++) { if (!(await film(q))) return; await q.t.sleep(500); } };
+const parts = {
+  map: async q => { await q.t.sleep(2500); await q.t.ev('void __p.map(true, 2)'); await q.t.sleep(600); await q.shot('a'); },
+  om: async q => { await q.t.sleep(2500); await q.shot('a'); await q.walk(6, -4); await q.shot('b'); await q.walk(-10, 9); await q.shot('c'); },
+  king: async q => {
+    await q.t.sleep(1500); await q.put(18, -8.6); await q.t.sleep(1800); await q.shot('a'); await q.walk(23.6, -10.6); await q.shot('b');
+    for (let i = 0; i < 3; i++) { await q.t.ev(`__p.tap('koningsboom')`); await q.t.sleep(1400); await q.shot('c' + i); if (i < 2) await over(q); }
+    await q.series('d', 46, 2);
+  },
+  lake: async q => {
+    await q.t.sleep(1500); await q.put(-24, 6.6); await q.t.sleep(2500); await q.shot('a');
+    for (let i = 0; i < 9; i++) { const s = await q.info(); if (s.film || (s.had || '').includes('koningin')) break; const [x, z] = s.lake.tub; const p = await q.t.ev(`__p.screenOf(${x - 2.4}, 0.05, ${z})`); if (p) await q.t.click(p[0], p[1]); else console.log('no screen'); await q.t.sleep(700); if (i % 2 === 0) await q.shot('b' + i); await q.t.sleep(700); }
+    await q.series('c', 18, 1.8);
+  },
+  snails: async q => { await q.t.sleep(1200); await q.put(-38, -22); await q.t.sleep(2200); await q.shot('a'); await q.t.ev(`__p.tap('slakkenberg')`); await q.series('b', 14, 1.6);
+    for (let i = 0; i < 30; i++) { const s = await q.info(); if (s.playing && !s.film) break; await q.t.sleep(300); } await q.shot('c');
+    await q.t.click(400, 160); for (let i = 0; i < 12; i++) { await q.t.sleep(420); await q.shot('d' + String(i).padStart(2, '0')); if (i % 3 === 1) await q.t.click(400, 160); }
+    await q.series('e', 10, 1.5); },
+  mattress: async q => { await q.t.sleep(1200); await q.put(25.6, -26); await q.t.sleep(2200); await q.shot('a'); await q.t.ev(`__p.tap('matras')`); await q.t.sleep(2600); await q.shot('b');
+    for (let i = 0; i < 9; i++) { if ((await q.info()).film) break; await q.t.click(400, 160); await q.t.sleep(420); await q.shot('c' + i); await q.t.sleep(420); } await q.series('d', 12, 1.3); },
+  wash: async q => { await q.t.sleep(1200); await q.put(24, 18.6); await q.t.sleep(2200); await q.shot('a');
+    for (const [i, n] of ['was1', 'was2', 'was3', 'was0'].entries()) { await q.t.ev(`__p.tap('${n}')`); await q.t.sleep(900); await q.shot('b' + i); if (i < 3) await q.t.sleep(1700); if (i === 2) await q.shot('b2b'); } await q.series('c', 10, 1.3); },
+  pull: async q => { await q.t.sleep(1500); await q.shot('a'); await q.series('b', 6, 1.5); for (let i = 0; i < 12; i++) { const s = await q.info(); if (s.film && i > 3) break; await q.t.click(400, 160); await q.t.sleep(700); if (i % 2) await q.shot('c' + i); } await q.series('d', 34, 1.7); }
+};
