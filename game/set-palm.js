@@ -1,8 +1,8 @@
 // The palm island: a small sandy island far south in the sea, at the west end of the row of sandbanks by the candy island.
 // Only the boat goes there (jetty.js, boat.js). A pirate's hideaway: an old striped sail hung between two palms, and in its
 // shade the chest with the pirate's outfit.
-//   the chest   a tap: she walks to it, it opens, and the pirate's outfit is hers (kids.js `piraat`: hat, eyepatch, coat,
-//               wooden leg). After that it shuts and opens, and opening it puts the outfit on her or her sister again
+//   the chest   a tap: she walks to it, it opens, and both sisters wear the pirate's outfit (kids.js `piraat`: hat,
+//               eyepatch, coat, wooden leg). After that it shuts and opens, and opening it puts it on whoever has it off
 import { THREE, paper, slab, card, blob, ribbon, whiteEdge, edgeMat } from './kit.js';
 import { palm } from './beach.js';
 import { CHEST } from './beach2.js';
@@ -68,8 +68,8 @@ export default {
         chest.setFrame(open ? 2 : 0);
         if (!open) return sfx.thud();
         sfx.chime();
-        if (!S.closet.owns('piraat')) S.closet.buy('piraat');
-        else if (!S.closet.wearing('piraat')) S.closet.put('piraat');
+        // (on both of them, whoever opened it)
+        if (!S.closet.bothWear('piraat')) S.closet.dressBoth('piraat');
         S.save();
       });
     };

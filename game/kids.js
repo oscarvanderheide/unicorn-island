@@ -1017,11 +1017,13 @@ function rig(o, view, pose, f) {
       r.handN = pose === 'liaan' ? on(sh - A * 0.35) : [cx + 30 + A * 1.3, sh + A * 0.12];
       r.shF = [cx - 2, sh];
     }
-    if (pose === 'duw') {
+    // ('duwh': the same, her hands a bit higher, for the smallest: they stay clear of her face)
+    if (pose === 'duw' || pose === 'duwh') {
+      const rise = pose === 'duwh' ? A * 0.3 : 0;
       r.footN = [cx + 12, o.foot - 2];
       r.footF = [cx - 24, o.foot - 3];
-      r.handN = [cx + 13 + A * 1.05, sh + A * 0.05];
-      r.handF = [cx + 8 + A * 1.05, sh - A * 0.1];
+      r.handN = [cx + 13 + A * 1.05, sh + A * 0.05 - rise];
+      r.handF = [cx + 8 + A * 1.05, sh - A * 0.1 - rise];
     }
     if (/^trap\d$/.test(pose)) {
       const k = [-1, -0.36, 0.36, 1][+pose[4]];
@@ -1238,6 +1240,27 @@ function rig(o, view, pose, f) {
       [-15, 0],
       [15, 0]
     ];
+  }
+  // the wooden-leg dance with Captain Ko (pegjig.js), seen from the front. 'houtR': her wooden leg kicked out sideways, 'houtL' the
+  // other leg, 'houtH' the wooden one as high as it goes, both arms up: the breath before the great stamp. (From behind the
+  // wooden leg is on the other side, as in the walk)
+  const kick = /^hout([RLH])$/.exec(pose);
+  if (kick) {
+    const wood = kick[1] !== 'L',
+      right = wood === (view === 'front'),
+      d = right ? 1 : -1,
+      high = kick[1] === 'H' ? 24 : 4;
+    r.legs = [
+      [right ? -5 : -9, 0],
+      [right ? 9 : 5, 0]
+    ];
+    r.kick = { i: right ? 1 : 0, top: [cx + d * 22, thigh], foot: [cx + d * 60, thigh - high] };
+    const hi = [w0 + 2 + A * 0.95, -A * 0.7],
+      lo = [w0 + 2 + A * 0.95, A * 0.45],
+      [a, b] = kick[1] === 'H' ? [hi, hi] : right ? [hi, lo] : [lo, hi];
+    r.handL = [cx - a[0], sh + a[1]];
+    r.handR = [cx + b[0], sh + b[1]];
+    r.k = right ? -5 : 5;
   }
   // flat on her tummy in the sand after a big jump (swingjokes.js lays the card down): arms and legs out; 1 and 2: wriggling
   if (pose === 'plat') {
@@ -3288,6 +3311,15 @@ function kidFB(g, o, R, wear, eyes, back) {
   // legs: the one that steps lifts its foot a little
   else
     for (const [i, [sx, l]] of R.legs.entries()) {
+      if (R.kick?.i === i) {
+        const { top, foot } = R.kick;
+        if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
+        else {
+          piece(g, on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin, C(...top, ...foot, legR));
+          piece(g, back ? o.shoe2 : o.shoe, E(foot[0], foot[1] - 2, 8, 11));
+        }
+        continue;
+      }
       // (the wooden one is the same leg seen from the front and from behind)
       if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
         pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);

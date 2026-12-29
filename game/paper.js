@@ -5101,6 +5101,24 @@ const closet = {
     wardrobe.own.add(id);
     closet.put(id);
   },
+  /** do both sisters have it on */
+  bothWear: id => ['anna', 'fenna'].every(k => Object.values(wardrobe.on[k]).includes(id)),
+  /** hers from now on, and on both sisters at once, whoever found it (the pirate's chest, set-palm.js) */
+  dressBoth(id) {
+    const slot = Object.entries(WEAR).find(([, l]) => l.includes(id))[0];
+    wardrobe.own.add(id);
+    const has = f => wardrobe.on[f.kid][slot] === id,
+      fresh = [girl, zus].filter(f => !has(f));
+    for (const k of ['anna', 'fenna']) wardrobe.on[k][slot] = id;
+    redressBoth();
+    sfx.hop();
+    for (const f of fresh) {
+      if (f === zus && !zus.out) continue;
+      // (sitting in the boat she stays on her bench)
+      if (!f.poseName) f.hopV = 2.6;
+      confetti(f.x, f.y + (f.lift || 0) + 1, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, starGeo, 2.2);
+    }
+  },
   put(id) {
     const slotOf = Object.entries(WEAR).find(([, l]) => l.includes(id))[0],
       me = wardrobe.on[girl.kid];

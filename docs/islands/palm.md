@@ -7,8 +7,9 @@ bonus for whoever goes sailing: the story never needs it.
 
 **Just to play**
 
-- **The chest** in the shade of the sail. A tap opens it, and the pirate's outfit is hers to keep: a tall hat with a skull and a pink bow, an eyepatch, a coat
-  over a striped shirt and a wooden leg. Shut and opened again it puts the outfit on whoever has it off, so both sisters can be pirates.
+- **The chest** in the shade of the sail. A tap opens it, and both sisters wear the pirate's outfit at once, whoever opened it, and keep it: a tall hat
+  with a skull and a pink bow, an eyepatch, a coat over a striped shirt and a wooden leg. Shut and opened again it puts it on whoever has it off.
+  Dressed like this they dance with Captain Ko on the [beach](strand.md).
 - **The palms** drop a coconut she can kick, as on the beach.
 
 The outfit is one dress (`piraat` in `kids.js`) that brings its own hat, like the Santa suit, so every pose and film has it by itself. It is

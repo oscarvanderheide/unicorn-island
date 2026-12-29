@@ -78,6 +78,12 @@ Later, when the witch has asked for it:
   out again. A tap on the open gap: she throws the heap back in, and what stands in the pool slowly sinks away. Shut out, the boat waits
   at the mouth. Without the spade she thinks of it. She digs no other holes in the channel, so it keeps its shape.
 - The seal's ball, the frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
+- **Two pirates before Captain Ko's ship** (`pegjig.js`), only in the outfit from the [palm island](palm.md): he knocks on his rail with his wooden
+  leg when they come by. A tap on him: he peers at them through his telescope, knocks, she answers with her wooden leg, her sister with
+  hers, and they dance, faster and faster (a tap: faster at once), the ship rocking. All three legs up, one great stamp, and his goes
+  through the deck and out of the hull under the old yellow patch. A tap (or a while) and she pushes it back in, and he shoots up like a cork; his
+  cannon goes off. No zoom, no bars; the stick lets her go. The next tap is one of his other jokes, then the dance again. While he calls them
+  for the map, the map comes first. Test: `t-strand-pirates`.
 - On the jetty: fishing, the crab boy, the three mermaids. Captain Ko's ship with the wheel and the cannon.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, both built: [the dune and the jetty](strand-dune-plan.md),

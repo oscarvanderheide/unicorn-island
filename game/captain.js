@@ -4,9 +4,11 @@
 // shaped like the parrot that flew off to the candy island.
 //   the captain   a tap and he does his next thing: blows his big brass horn (the whole beach hears it), waves his hat
 //                 and laughs, or looks out to sea through his telescope (and then at her)
+//                 (to two sisters in the pirate's outfit: the dance of the wooden legs, pegjig.js)
 //   the wheel     a tap and he spins it: the ship rocks as if it sailed, though it goes nowhere
 //   the cannon    a tap: BOOM, and a burst of confetti and paper streamers flies out over the sand
 import { treasureMap } from './treasuremap.js';
+import { pegJig } from './pegjig.js';
 import { THREE, paper, slab, blob, whiteEdge, PAPER } from './kit.js';
 import { E, S as SM, C, U, P, piece, ink, line, eye, cutout } from './cut.js';
 
@@ -31,18 +33,29 @@ const arcPts = (cx, cy, r, a0, a1, n = 10) =>
 
 /** frames: 0 standing, 1 blowing his horn, 2 waving his hat, laughing, 3 looking through his telescope, 4 his arms up in
  *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! 7 and 8 the same, his map in his hand,
- *  9 his hand in his coat, 10 his map out of it, rolled up, 11 the map unrolled before him, in both hands */
+ *  9 his hand in his coat, 10 his map out of it, rolled up, 11 the map unrolled before him, in both hands; the dance with the two pirates (pegjig.js):
+ *  12 his wooden leg out over the rail, 13 the same, lifted higher, 14 his boot out the other way, 15 stuck in his own deck */
 export const KAPITEIN = {
   w: 260,
   h: 330,
-  frames: 12,
+  frames: 16,
   size: 1.45,
   draw(g, f) {
     const GY = 322;
     // his legs: a black boot, and a wooden leg
-    piece(g, '#2E2A3A', U(C(104, 252, 102, 302, 17, 15), E(96, 310, 24, 11)));
-    piece(g, WOOD, C(150, 250, 152, 318, 8, 6));
-    piece(g, '#8D6A48', E(152, 318, 9, 5), 0.4);
+    const kicks = f === 12 || f === 13;
+    if (f === 14) piece(g, '#2E2A3A', U(C(96, 246, 40, 230, 17, 15), E(28, 216, 12, 24, -0.25)));
+    else piece(g, '#2E2A3A', U(C(104, 252, 102, 302, 17, 15), E(96, 310, 24, 11)));
+    if (kicks) {
+      const y = f === 13 ? 194 : 230;
+      piece(g, NAVY2, C(158, 246, 194, (246 + y) / 2, 17, 14));
+      piece(g, WOOD, C(194, (246 + y) / 2, 242, y, 9, 7));
+      piece(g, '#6E4A2C', C(192, (246 + y) / 2 - 1, 199, (246 + y) / 2 - 3, 13), 0.4);
+      piece(g, '#8D6A48', E(243, y, 6, 8), 0.4);
+    } else {
+      piece(g, WOOD, C(150, 250, 152, 318, 8, 6));
+      piece(g, '#8D6A48', E(152, 318, 9, 5), 0.4);
+    }
     // the far arm (behind): on his hip, or up holding the hat
     if (f === 2) {
       piece(g, NAVY2, C(84, 156, 40, 96, 15, 13));
@@ -60,7 +73,7 @@ export const KAPITEIN = {
         ]),
         0.7
       );
-    } else if (f > 3 && f < 9) {
+    } else if ((f > 3 && f < 9) || kicks || f === 15) {
       const [x, y] = f === 6 || f === 8 ? [58, 58] : [28, 78];
       piece(g, NAVY2, C(82, 158, x, y + 10, 15, 13));
       piece(g, SK, E(x, y, 13, 13), 0.6);
@@ -147,7 +160,7 @@ export const KAPITEIN = {
       ]);
     piece(g, BEARD, U(E(108, 116, 20, 9), E(140, 116, 20, 9)), 0.5); // his moustache
     piece(g, SK2, E(128, 104, 11, 9), 0.5); // the nose
-    if (f === 4) ink(g, MOUTH, E(126, 132, 8, 10));
+    if (f === 4 || f === 15) ink(g, MOUTH, E(126, 132, 8, 10));
     else if (f === 2 || f > 4) {
       ink(g, MOUTH, gg => {
         gg.moveTo(140, 126);
@@ -277,8 +290,13 @@ export const KAPITEIN = {
       piece(g, '#8D6A48', C(150, 90, 236, 64, 9, 11));
       piece(g, GOLD, C(222, 68, 240, 62, 12));
       piece(g, SK, E(188, 98, 13, 13), 0.6);
+    } else if (kicks) {
+      // (his hand on his belly, clear of the leg)
+      piece(g, NAVY, C(172, 160, 200, 196, 16, 14));
+      piece(g, NAVY, C(200, 196, 172, 212, 14, 12));
+      piece(g, SK, E(164, 214, 13, 13), 0.6);
     } else if (f > 3) {
-      const map = f > 6,
+      const map = f === 7 || f === 8,
         [x, y] = map ? (f === 8 ? [218, 84] : [192, 66]) : f === 6 ? [232, 78] : [198, 56];
       if (map) {
         // (an old sheet with a red cross on it, held up by its lower edge)
@@ -734,7 +752,15 @@ export function captain(S, x, y, z, chart) {
       shows ? 0.9 : 0.2
     );
   };
-  for (const m of [far, near, sail, bank]) S.tap(m, before, m === near ? 'koschip' : undefined);
+  // (the near side of the hull is a card as tall as its stern, so its empty paper hangs before the captain and the cannon: a finger
+  //  there means them, not the ship)
+  const onShip = hit => {
+    const p = hit?.point && rock.worldToLocal(hit.point.clone());
+    if (p && p.y > 1.22 && Math.abs(p.x + 1.05) < 0.55) return f.onTap(hit);
+    if (p && p.y > 1.3 && p.x > 1.0) return onCannon(hit);
+    before(hit);
+  };
+  for (const m of [far, near, sail, bank]) S.tap(m, m === near ? onShip : before, m === near ? 'koschip' : undefined);
   // the sand round the hull where it got stuck: a low paper patch
   S.root.add(slab(blob(x + 0.1, z + 0.15, 2.9, 1.05, 913, 36, 0.06), y + 0.015, 0.02, paper('#E8CF98'), whiteEdge));
 
@@ -757,6 +783,16 @@ export function captain(S, x, y, z, chart) {
     coming = 0,
     bursts = [];
   const map = treasureMap(S, f, chart);
+  // two pirates before his ship (the outfit from the palm island): the dance of the wooden legs, by turns with what he does otherwise.
+  // Never while he calls them for the map: then that comes first
+  const jig = pegJig(S, f, rock, {
+      deck: DECK,
+      at: [x, z],
+      boom: () => fire(),
+      shake: s => (rockT = Math.max(rockT, s))
+    }),
+    pirate = () => girl.wear?.dress === 'piraat';
+  let danced = false;
   const ACTS = ['horn', 'wave', 'look'];
   // the lost star (Oscar, 2026-12-22): "Before the lighthouse scene he does something funny but not show the treasure map",
   // and "have the pirate waving at them after the lighthouse scene". While the lighthouse still blinks he looks at it
@@ -773,11 +809,25 @@ export function captain(S, x, y, z, chart) {
     callT = 9.4,
     rest = 5,
     fire = () => {};
+  const onCannon = hit => (calling() ? before(hit) : fire());
   const puzzled = () => S.gear.star === 'sent' && S.quest.stage === 'baby',
     calling = () =>
       S.gear.star === 'seen' && !!S.gear.boatTry && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
   const mapWanted = () => !puzzled() && !S.gear.snorkel;
   f.onTap = hit => {
+    if (jig.on()) return;
+    if (pirate() && !calling() && !act && !danced) {
+      coming = 25;
+      const [, wz] = S.at([x, z]);
+      S.walkThen(f.x + jig.HER[0], wz + jig.HER[1], () => {
+        coming = 0;
+        if (S.playing()) return;
+        danced = true;
+        jig.start();
+      }, 0.6);
+      return;
+    }
+    danced = false;
     if (puzzled()) {
       if (act) return;
       act = 'peek';
@@ -836,7 +886,7 @@ export function captain(S, x, y, z, chart) {
       rockT = Math.max(rockT, 0.8);
       for (const q of [girl, S.uni]) if (!q.away && Math.hypot(q.x - v.x, q.z - v.z) < 6) q.hopV = 3;
     };
-    S.tap(cannon, hit => (calling() ? before(hit) : fire()), 'kanon');
+    S.tap(cannon, hit => onCannon(hit), 'kanon');
   }
   const spots = {
     kapitein: null,
@@ -857,18 +907,21 @@ export function captain(S, x, y, z, chart) {
       booms,
       calls,
       calling: calling(),
-      map: map.open()
+      map: map.open(),
+      jig: jig.state()
     }),
     step({ dt, time }) {
       map.step();
+      jig.step(dt, pirate() && !calling() && !act && !coming && map.pose() === null);
+      if (!pirate()) danced = false;
       const d = deckAt();
       f.x = d.x;
       f.z = d.z + 0.05;
-      f.floatY = f.y = d.y;
+      f.floatY = f.y = d.y + jig.up();
       f.face = 1;
       const head = f.y + f.H * 0.8;
       coming = girl.walking ? Math.max(0, coming - dt) : Math.max(0, Math.min(coming, 0.6) - dt);
-      const pose = map.pose();
+      const pose = map.pose() ?? jig.pose();
       if (pose !== null) {
         act = null;
         f.setFrame(pose);
