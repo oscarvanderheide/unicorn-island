@@ -68,7 +68,7 @@ Bubble = what is in the thought bubble.
   the can reaches three holes side by side, a full can gives six pours. Pulled, a hole comes back by itself. Nothing in it is decoration.
   Every point of a hole's drawing takes the height of the drawn soil under it (`soil` in `turnipfield.js`), and the plants stand on it too: nothing flat on a hill.
 - **The big barn and the pasture's shed are one farm's** (`barndress.js`): upright boards in three reds, rows of shakes, a cream edge. Beside its doors each wears
-  what is used there: the farmer's hat and fork at the barn, three bells, a brush and a pail of apples at the shed.
+  what is used there: the farmer's hat and fork at the barn, a brush and a pail of apples at the shed. The strip left of the shed's doors stays bare: it is too narrow for more.
 - **The hen house** (`henhouse.js`, inside `set-kippenhok.js`): a tap, or walking up its steps, and she crawls in on hands and knees, sticks at
   her middle, wriggles, pops through, two feet kicking. Inside: a low room of old boards with straw that flies up round her feet, three nests with coins
   in them, a hen who gets up from one more, and three chicks on their perches who learn to fly: head first into the straw, then with a somersault, the

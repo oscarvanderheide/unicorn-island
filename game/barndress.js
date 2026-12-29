@@ -98,24 +98,6 @@ const PEGS = {
   }
 };
 
-/** three bells on their straps, big, middle and small: cow, sheep and goat */
-const BELLS = {
-  w: 110,
-  h: 420,
-  draw(g) {
-    piece(g, '#A97A4E', CUT([[8, 22], [102, 22], [102, 48], [8, 48]]), 0.6);
-    for (const [x, y, k, strap, c, c2] of [
-      [34, 190, 1.25, '#5F8F9B', '#E9B64F', '#C98F35'],
-      [78, 128, 0.85, '#C4574F', '#D9A94E', '#B9823A'],
-      [76, 292, 0.95, '#7FA676', '#EBC568', '#C98F35']
-    ]) {
-      piece(g, strap, U(C(x - 7 * k, 36, x - 7 * k, y, 5), C(x + 7 * k, 36, x + 7 * k, y, 5)), 0.5);
-      piece(g, '#6E5A4A', E(x, y + 58 * k, 7 * k, 8 * k), 0.4);
-      piece(g, c, CUT([[x - 13 * k, y], [x + 13 * k, y], [x + 23 * k, y + 54 * k], [x - 23 * k, y + 54 * k]]), 0.7);
-      piece(g, c2, CUT([[x - 21 * k, y + 42 * k], [x + 21 * k, y + 42 * k], [x + 24 * k, y + 55 * k], [x - 24 * k, y + 55 * k]]), 0.3);
-    }
-  }
-};
 /** the brush on its peg, and under it a pail with apples and a carrot in it */
 const CARE = {
   w: 110,
@@ -144,12 +126,11 @@ export function dressBarn(g, profile, d, wide, high) {
   put(QUILT, 1.02, 1.73, 0.62, F + 0.09);
   put(PEGS, 1.35, -1.73, 0.42, F + 0.09);
 }
-/** the animals' shed in the pasture (shed.js): the barn's boards and shakes, and beside its doors what the animals need: their
- *  bells on the left, brush and pail on the right */
+/** the animals' shed in the pasture (shed.js): the barn's boards and shakes, and on the right of its
+ *  doors a brush and a pail. The narrow strip on the left stays bare: bells there were too much */
 export function dressShed(g, profile, d, wide, high) {
   const { F, put } = cladding(g, profile, d, wide, high, [[2.12, 2.1], [0, 3.4]], [[0, 3.07], [1.87, 1.93]], true);
   const x = (wide / 2 + 0.12 + profile[profile.length - 1][0] - 0.09) / 2;
-  put(BELLS, 1.3, -x, 0.42, F + 0.09);
   put(CARE, 1.3, x, 0.42, F + 0.09);
 }
 /** what both have: boards, corners, a band, rows of shakes and a cream edge along the gable (`edge` its outside, `under` its
