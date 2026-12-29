@@ -245,6 +245,10 @@ export function bath(S, fair) {
             if (d2 >= CELL * CELL || d2 < 1e-9) continue;
             const d = Math.sqrt(d2),
               k = ((CELL - d) / d) * 0.5;
+            hit[i] = hit[j] = 1;
+            // (what flies up takes along what lies on it)
+            if (aloft[i] && !aloft[j] && V[a + 1] > 0.9 && dy > 0) [aloft[j], free[j]] = [1.3, free[i]];
+            else if (aloft[j] && !aloft[i] && V[b + 1] > 0.9 && dy < 0) [aloft[i], free[i]] = [1.3, free[j]];
             if (asleep(j) && CELL - d > 0.012) still[j] = 0;
             P[a] -= dx * k;
             P[a + 1] -= dy * k;
@@ -290,14 +294,36 @@ export function bath(S, fair) {
       b = open[c + e] ? fill[c + e] : here;
     return a - b;
   };
-  // (`flung`: for so long what goes up may fly; `wild`: and over the cushion too)
-  let clack = 0,
-    wild = 0,
-    flung = 0;
+  // (which of them were thrown and are still in the air: nothing holds those but their own weight, until they come down on something:
+  // 2 just thrown, and then down to 1, from where on the first thing they touch ends it.
+  // And which touched another ball or somebody in this step)
+  // (`free`: that one may land anywhere, on the lawn too)
+  const aloft = new Float32Array(N),
+    free = new Uint8Array(N),
+    hit = new Uint8Array(N);
+  /** the push ball `i` just got brings it down in the pit: decided as it is pushed, so nothing has to stop it on its way */
+  const aim = i => {
+    const a = i * 3,
+      t = (V[a + 1] + Math.sqrt(V[a + 1] ** 2 + 19.6 * Math.max(0, P[a + 1]))) / 9.8,
+      x = P[a] + V[a] * t,
+      z = P[a + 2] + V[a + 2] * t,
+      k = far(x, z),
+      most = 0.7 + 0.25 * HOME[i].u;
+    if (k <= most || t < 0.1) return;
+    V[a] = ((x * most) / k - P[a]) / t;
+    V[a + 2] = ((z * most) / k - P[a + 2]) / t;
+  };
+  /** ball `i` has just been thrown */
+  const thrown = (i, anywhere = false) => {
+    aloft[i] = 2;
+    still[i] = 0;
+    free[i] = anywhere ? 1 : 0;
+    if (!anywhere) aim(i);
+  };
+  let clack = 0;
   const roll = (feet, dt) => {
+    hit.fill(0);
     let most = 0;
-    flung -= dt;
-    wild -= dt;
     O.set(P);
     pour();
     for (let i = 0; i < N; i++) {
@@ -331,6 +357,7 @@ export function bath(S, fair) {
           if (d > near || P[a + 1] > f.y + f.tall || P[a + 1] < f.y - R) continue;
           const k = (near - d) / d;
           still[i] = 0;
+          hit[i] = 1;
           P[a] += dx * k;
           P[a + 2] += dz * k;
           // (what she wades into wells up before her)
@@ -343,18 +370,21 @@ export function bath(S, fair) {
         if (ins[i]) {
           low = FLOOR + R;
           if (k > edge) {
-            // (only what somebody threw goes over the cushion)
-            if (wild > 0 && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
+            // (only what was thrown goes over the cushion)
+            if (aloft[i] && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
             else {
               P[a] *= edge / k;
               P[a + 2] *= edge / k;
             }
-          } else if (P[a + 1] > 0.2 && flung <= 0) {
+          } else if (P[a + 1] > 0.2 && hit[i] && !aloft[i]) {
             // (no heap against the edge: it leans in and comes down)
             const lean = edge - (P[a + 1] - 0.2) * 0.8;
             if (k > lean) {
-              P[a] *= 1 - 0.3 * (1 - lean / k);
-              P[a + 2] *= 1 - 0.3 * (1 - lean / k);
+              // (it rolls down, it is not put there)
+              const l = Math.hypot(P[a], P[a + 2]) || 1,
+                g = Math.min(1, (k - lean) * 4) * 3 * dt * dt;
+              P[a] -= (P[a] / l) * g;
+              P[a + 2] -= (P[a + 2] / l) * g;
             }
           }
         } else if (k < edge) ins[i] = 1;
@@ -367,7 +397,7 @@ export function bath(S, fair) {
           } else low = RIM + R * 0.9;
         } else if (P[a + 2] < -3.12 && P[a + 2] > -3.7 && P[a] > -2.9 && P[a] < 3.5 && P[a + 1] < 0.85) {
           // (the hedge behind it stops them)
-          P[a + 2] = -3.12;
+          P[a + 2] = O[a + 2] >= -3.13 ? -3.12 : Math.min(-3.12, P[a + 2] + dt * 0.8);
         } else {
           // (and the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
           const [u, v] = onSteps(P[a], P[a + 2]),
@@ -408,7 +438,11 @@ export function bath(S, fair) {
         V[a + 2] -= (P[a + 2] / l) * 3.4 * dt;
       }
       // (squeezed together they well up, but do not shoot up: only what is thrown flies)
-      if (flung <= 0 && ins[i] && V[a + 1] > 0.9) V[a + 1] = 0.9;
+      if (!aloft[i] && ins[i] && V[a + 1] > 0.9) V[a + 1] = 0.9;
+      if (aloft[i] > 1) aloft[i] = Math.max(1, aloft[i] - dt);
+      else if (aloft[i] && fell <= 0 && (hit[i] || lies)) aloft[i] = 0;
+      // (another ball pushed it: off it goes from there, and still not out of the pit)
+      if (aloft[i] && !free[i] && hit[i] && V[a + 1] > 0.3) aim(i);
       // (they are light: from high up they bounce)
       if (lies && fell < -1.6) {
         V[a + 1] = -fell * (ins[i] ? 0.25 : 0.42);
@@ -438,8 +472,6 @@ export function bath(S, fair) {
   /** somebody lands in it at (x, z), from its middle: up they fly, and most come down where they were */
   const splash = (x, z, big = 1) => {
     busy = 4;
-    if (big > 0.4) flung = 1;
-    if (big > 0.6) wild = 1;
     for (let i = 0; i < N; i++) {
       const a = i * 3,
         dx = P[a] - x,
@@ -454,6 +486,8 @@ export function bath(S, fair) {
       V[a] += (dx / d) * side;
       V[a + 2] += (dz / d) * side;
       V[a + 1] = Math.max(V[a + 1], (2.6 + 3.4 * ((HOME[i].u * 7.3) % 1)) * k * up);
+      // (only her jump off the steps sends them over the cushion and on to the lawn)
+      thrown(i, big > 0.6);
     }
     sfx.thud(0.4 + 0.3 * big);
     sfx.pop();
@@ -462,7 +496,6 @@ export function bath(S, fair) {
   /** the ones on top round (x, z) hop up a little: something goes by there */
   const stir = (x, z, k) => {
     busy = Math.max(busy, 2);
-    flung = Math.max(flung, 0.2);
     for (let i = 0; i < N; i++) {
       const a = i * 3;
       if (kept[i] || !ins[i] || P[a + 1] < -0.2 || Math.hypot(P[a] - x, P[a + 2] - z) > 0.5) continue;
@@ -470,6 +503,7 @@ export function bath(S, fair) {
       still[i] = 0;
       V[a] += (HOME[i].u - 0.5) * 2.4 * k;
       V[a + 1] = Math.max(V[a + 1], (3 + 4 * u) * k);
+      thrown(i);
     }
   };
 
@@ -485,6 +519,19 @@ export function bath(S, fair) {
     if (w) w.s = s;
     f.sink = s;
   };
+
+  /* ---------------- a ball on somebody's head or on the horn: it goes there in a small curve, it is not there at once ---------------- */
+  const lift = (i, how) => {
+      kept[i] = how;
+      kt[i] = 0;
+      from.set(P.subarray(i * 3, i * 3 + 3), i * 3);
+    },
+    bear = (i, to, dt) => {
+      const k = (kt[i] = Math.min(1, kt[i] + dt / 0.3)),
+        e = k * k * (3 - 2 * k);
+      for (let q = 0; q < 3; q++) P[i * 3 + q] = from[i * 3 + q] + (to[q] - from[i * 3 + q]) * e;
+      P[i * 3 + 1] += Math.sin(k * Math.PI) * 0.2;
+    };
 
   /* ---------------- how they go about in it ---------------- */
   const moves = bathMoves(S, {
@@ -503,21 +550,19 @@ export function bath(S, fair) {
         const d = Math.hypot(P[i * 3] - x, P[i * 3 + 2] - z) - P[i * 3 + 1] * 0.6;
         if (!kept[i] && ins[i] && d < d0) [best, d0] = [i, d];
       }
-      if (best >= 0) kept[best] = 4;
+      if (best >= 0) lift(best, 4);
       return best;
     },
-    keep(i, x, y, z) {
+    keep(i, x, y, z, dt) {
       busy = Math.max(busy, 1);
-      // (it comes to her, it is not there at once)
-      const k = 0.35;
-      for (const [e, v] of [x, y, z].entries()) P[i * 3 + e] += (v - P[i * 3 + e]) * (Math.abs(v - P[i * 3 + e]) < 0.12 ? 1 : k);
+      bear(i, [x, y, z], dt);
     },
     let(i, v) {
       kept[i] = 0;
       still[i] = 0;
       ins[i] = far(P[i * 3], P[i * 3 + 2]) < 1 ? 1 : 0;
       V.set(v, i * 3);
-      flung = Math.max(flung, v[1] > 1 ? 0.8 : 0);
+      thrown(i, !ins[i]);
       busy = Math.max(busy, 3);
     }
   });
@@ -703,6 +748,7 @@ export function bath(S, fair) {
     ins[i] = far(tip[0], tip[2]) > 1 ? 0 : 1;
     P.set(tip, i * 3);
     V.set(v, i * 3);
+    thrown(i);
     busy = Math.max(busy, 3);
     return true;
   };
@@ -739,6 +785,7 @@ export function bath(S, fair) {
           still[i] = 0;
           ins[i] = inside ? 1 : 0;
           V.set([(n - 1) * 1.9, 3.6 + n * 0.7, 1.4 - n], i * 3);
+          thrown(i, !inside);
         });
         horn.length = 0;
         busy = Math.max(busy, 3);
@@ -757,7 +804,7 @@ export function bath(S, fair) {
         }
         if (best >= 0) {
           horn.push(best);
-          kept[best] = 3;
+          lift(best, 3);
           sfx.pop();
         }
       }
@@ -770,7 +817,7 @@ export function bath(S, fair) {
         sfx.neigh(1.3, 0.5);
       }
     }
-    horn.forEach((i, n) => P.set(at(n), i * 3));
+    horn.forEach((i, n) => bear(i, at(n), dt));
   };
 
   /** what lies on the lawn goes back while nobody is there to see it */
@@ -780,7 +827,7 @@ export function bath(S, fair) {
       if (ins[i] || kept[i]) continue;
       any = true;
       ins[i] = 1;
-      still[i] = 0;
+      still[i] = aloft[i] = 0;
       P.set([HOME[i].x * 0.95, 0.3 + HOME[i].u, HOME[i].z * 0.95], i * 3);
       V.fill(0, i * 3, i * 3 + 3);
     }

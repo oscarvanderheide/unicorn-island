@@ -20,7 +20,7 @@ const WALKS = 2.3,
   };
 
 /** `pit`: { mid: [x, z] in the world, far(x, z): 1 at its edge, R: a ball, WADE, deep(f), splash(x, z, how hard), stir(x, z, how hard),
- *  grab(x, z): a ball there or -1, keep(i, x, y, z), let(i, v) } (from its middle, but for `mid`) */
+ *  grab(x, z): a ball there or -1, keep(i, x, y, z, dt), let(i, v) } (from its middle, but for `mid`) */
 export function bathMoves(S, pit) {
   const { girl, sfx } = S,
     [wx, wz] = pit.mid,
@@ -171,7 +171,7 @@ export function bathMoves(S, pit) {
     if (m.ball >= 0) {
       f.g.updateMatrixWorld(true);
       const p = f.point(kidPoints(f.kid, 'front', 'stand').top, 0.03);
-      if (t < 1.5 && !(m.fresh && t > 0.5)) pit.keep(m.ball, p.x - wx, p.y + pit.R * 0.8, p.z - wz);
+      if (t < 1.5 && !(m.fresh && t > 0.5)) pit.keep(m.ball, p.x - wx, p.y + pit.R * 0.8, p.z - wz, dt);
       else {
         // (she looks up at it, and off it rolls)
         pit.let(m.ball, [m.dir * 0.9, 0.7, 0.5]);
