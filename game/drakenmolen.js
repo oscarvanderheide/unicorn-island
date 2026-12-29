@@ -1220,12 +1220,33 @@ export function drakenmolen(S, { box, stage, archGate }) {
           sfx.door();
         }
         if (at(T3 + 4.2)) sfx.squeak();
-        if (at(T3 + 5.6)) {
+        // the picture climbs with the lantern and on, over the wall: far off a castle stands on the clouds. A while to look,
+        // and it comes down again
+        const VIEW = T3 + 3.0;
+        if (t > VIEW) {
+          const k = smooth(clamp((t - VIEW) / 3.6, 0, 1)) * (1 - smooth(clamp((t - VIEW - 6.6) / 3, 0, 1))),
+            mix = (a, b) => a + (b - a) * k;
+          scene.rate = 4;
+          scene.look = [OX + mix(-10.9, -4.6), OZ + 7.4];
+          scene.shot = {
+            span: mix(13.6, 16),
+            tall: mix(10.5, 12.5),
+            rise: mix(0.12, 0.05),
+            riseTall: mix(0.24, 0.1),
+            ly: mix(1.8, 5.3),
+            fx: 1,
+            fz: 1,
+            dof: mix(0.35, 0.05),
+            range: mix(5, 30)
+          };
+        }
+        if (at(VIEW + 3.1)) sfx.song('fanfare', 'harp');
+        if (at(VIEW + 9.4)) {
           f.hopV = 3;
           girl.hopV = 2.4;
-          sfx.song('fanfare', 'harp');
+          sfx.chime();
         }
-        if (t > T3 + 7.4) {
+        if (t > VIEW + 10.8) {
           film = null;
           f.lean = 0;
           for (const m of flames) m.visible = false;
@@ -1459,8 +1480,12 @@ export function drakenmolen(S, { box, stage, archGate }) {
           // (she goes off with something else: it waits on the stump by the mill)
           if (girl.poseName === 'hold') girl.poseName = null;
           place = 'rest';
-        } else if (!film && !hither && carried > 1.3 && !girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 2.8) home();
-        else if (!film && !hither && carried > 0.4 && girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 1.3) home();
+        } else if (!film && !hither && carried > 1.3 && !girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 3.4) home();
+        // (she walked on with it meanwhile: he comes after her once more)
+        else if (!film && !hither && carried > 2.6 && !girl.walking) {
+          carried = 0.5;
+          comeOver();
+        } else if (!film && !hither && carried > 0.4 && girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 1.3) home();
       } else if (place === 'rest') {
         ball.position.set(...REST);
         ball.rotation.set(0.3, 0.4, 0);

@@ -59,6 +59,9 @@ Real (`game/rozendoolhof.js`, test `t-paper-kasteel-doolhof.mjs`, parts rules, r
 My choices: she turns a handle by walking round it, not by standing on the turning planter. If a hedge closes between her and
 the unicorn, it flutters over. No canopy of rose arches over the whole maze (it hid her): an arch in its own colour over each planter.
 The hedges inside are lower than she is, else nobody could tap the ways behind them; so the maze is easier to overlook than in the plan.
+The picture is low there (`doolhof` in `set-kasteel.js`; no lower, or a hedge hides the lane behind it) and goes up high while a planter turns
+(`HIGH` in `rozendoolhof.js`); under a dragging finger only once it lets go. A tap or a push brings it down sooner.
+In the swan boat a finger on the maze or the sky says which way to sail; on the banks it still brings her ashore.
 
 ## Inside the castle (beats 8 to 10): built
 

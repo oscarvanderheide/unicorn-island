@@ -714,14 +714,14 @@ export function zwanenmeer(S, { box, root, land }) {
     // (a tap this close to her is on her, in points: small, for what she pushes lies right behind her head)
     herself: 20,
     look: [0, 0],
-    // low over the water, close behind: the bridge goes over her head and the reeds stand taller than she does
+    // down at the water, close by: the bridge goes over her head and the reeds stand taller than she does
     shot: {
       yaw: 0,
-      span: 10.2,
-      tall: 7.4,
-      rise: 0.21,
-      riseTall: 0.32,
-      ly: 0.75,
+      span: 8.4,
+      tall: 6.6,
+      rise: 0.09,
+      riseTall: 0.2,
+      ly: 0.95,
       fx: 1,
       fz: 1,
       lag: 1,
@@ -732,8 +732,10 @@ export function zwanenmeer(S, { box, root, land }) {
     at: () => [OX + x, OZ + z],
     /** a finger on the water: there. On the land: to the jetty closest to it */
     aim(cx, cy) {
-      const p = S.groundAt(cx, cy);
-      if (!p || mode !== 'sail') return null;
+      if (mode !== 'sail') return null;
+      let p = S.groundAt(cx, cy);
+      // (from so low the picture is half maze and sky: a finger up there is no place to get out, it says which way to sail)
+      if (!p || p[1] - OZ < 1.3) p = [OX + x + (cx / innerWidth - 0.5) * 9, OZ + Math.max(5.6, z - 1.4)];
       const lx = p[0] - OX,
         lz = p[1] - OZ,
         far = q => Math.hypot(q.out[0] - lx, q.out[1] - lz),

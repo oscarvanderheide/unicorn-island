@@ -777,7 +777,8 @@ export default {
         }),
         // the stairs: from close behind her to the whole castle over the last steps (order: `lens`, castle's reveal)
         V('trap', [0.7, -12.4, 3.3, -7.0], { ax: 2, fx: 0.4, fz: 1, span: 11, tall: 7, rise: 0.5, pad: 0.2 }),
-        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 11, tall: 7, rise: 0.76, pad: 0.2 }),
+        // (low, between the hedges: a bit lost. The picture goes up high whenever a hedge turns, rozendoolhof.js)
+        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 9.2, tall: 6.6, rise: 0.47, riseTall: 0.6, ly: 0.3, pad: 0.2 }),
         // the two ramps down
         V('hellingwest', [-10, -10.6, -8, 1.3], { fx: 0.8, ax: -9, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
         V('hellingoost', [14, -10.6, 16, 1.3], { fx: 0.8, ax: 15, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),

@@ -6,9 +6,13 @@ The big puzzle adventure at the end, the real challenge, and then the reward for
 walk is through sleeping gardens in the mist where every gate is earned. Then the climb up the tower, the hardest puzzles
 of the game, and at the top the stars, mama, the feast and home to bed.
 
-- **Keep it so:** she comes by air and lands in one closed valley. The castle shows itself late and all at once, at the
-  top of the maze's stairs. The puzzles may be hard here, because she has learned everything on the way; they are never
+- **Keep it so:** she comes by air and lands in one closed valley. When the arch opens she sees where it all leads: far off, a castle
+  on the clouds, only its towers. Whole and near it shows itself late and all at once, at the top of the maze's stairs. The puzzles may be hard here, because she has learned everything on the way; they are never
   mean (`puzzle-design`). After the last key nothing is difficult any more: the ending is only reward, and takes its time.
+- **The camera tells how it feels here.** The picture begins low in the grass and ends as high as the stars: one move per place, when
+  something opens or she gets somewhere new, and calm in between. The arch: up with the lantern, over the wall, a look at the castle on the
+  clouds, and down again. The lake: down at the water beside the swan boat. The maze: low between the hedges, up high while a hedge turns, so
+  she sees which way opened. The maze's stairs: from above her to low behind her, and the towers rise.
 - **The mist is real mist, not paper:** soft from every side, over everything but the valley where she lands and the castle's towers. A part of it sinks away
   when that part of the island opens.
 - Everything earned stays earned: gates stay open, puzzles stay toys.
@@ -24,7 +28,8 @@ Bubble = what is in the thought bubble.
 1. **The dragon and the mill.** The little dragon sits with his nose against the miller's tall glass tub: his golden ball lies at the
    bottom. *Bubble, the dragon: how it fell in.* Turn the big wheel and its buckets carry water into the tub: the ball floats up. Not
    quite halfway the water squirts out of a hole; the red cork hangs beside it. At the brim a tap brings the ball into her arms, and the
-   dragon comes flying to her. He lights the lantern, it rises, and lifts the gate.
+   dragon comes flying to her. He lights the lantern, it rises, and lifts the gate; the picture climbs
+   with it to the castle on the clouds.
 2. **The swan lake.** Sail the swan boat. Not needed for the way on: the three lost cygnets. *Bubble, the big swans, when tapped: their
    three little ones.*
 3. **The rose maze.** Handles turn whole hedges; one way opens and another shuts. Two turns are enough: the red rose at the fork, the
@@ -82,7 +87,7 @@ been written down yet.
 | The warm springs, west wing, front | A hot bath by the dragon's cave | **Pools**, sand: steam, the duck, steps, warm rocks. **Cave**: embers at its mouth. **Giant flowers** round both, high grass among those on the east side, and between the pools and the waterworks, clear of the cave's mouth and the stepping stones | bathing |
 | The waterworks, west wing, back | The spring's water led down a rock face to the drawbridge's west chain | **Rock wall**, grass: gutters and dams, the dragon's skull, the heavy bucket on its chain. Stepping stones from the springs | leading the water |
 | The fair, east wing | One fair on one gravel ground, kept by the toymaker (drawn, not approved yet) | **Carousel**, front: its crank box, the animals, high grass behind it up to the rocks. **Workshop wall**, back: wheels, belts, the frog and the knight on a plank floor; the drawbridge's east chain runs from it. **The toymaker** between the two, painting a carousel horse on a trestle (`toymaker.js`; a tap: the next of five colours), with a striped toy chest to hide behind | riding, the gears |
-| The far bank: the castle's front | The castle's door. The trumpeter keeps it | **Door**, gravel, on the axis: two gate pillars, rose hedges, clipped pairs, a bell on the wall by the door, the trumpeter in the west. **Moat**: swans, the drawbridge and its two chains | the way in |
+| The far bank: the castle's front | The castle's door. The trumpeter keeps it | **Door**, gravel, on the axis: two gate pillars, rose hedges, clipped pairs, a bell on the wall by the door, the trumpeter in the west. **The walls** (`castletrim.js`): a foot of big stones, cornerstones, a round of stones over door and windows, shingled roofs, a long pennant with a gold rose on each round tower, one climbing rose at the right end; bare where the shutters swing and the nut falls to the bell. **Moat**: swans, the drawbridge and its two chains | the way in |
 | The royal stables, far bank, east | A stable yard for two horses and a foal | **Stalls**, cobbles and straw: the vain horse with comb and portrait, the old horse with the foal. **Yard**: hay rack, fork, bucket, trough | combing and feeding |
 | The waterfall, far bank, west | A waterfall where sooty pans wash clean. **No cook seen** | **Fall**, rock: the pans on a line beside it, the rainbow, the moat below | washing the pans, parting the water |
 

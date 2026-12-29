@@ -592,10 +592,30 @@ export function rozendoolhof(S, { box, root, stage, HEDGE, HEDGE2, lawn }) {
     keeps = false;
   const near = p => Math.hypot(girl.x - OX - p.x, girl.z - OZ - p.z);
   const stand = (p, a) => [OX + p.x + Math.cos(a) * ARM, OZ + p.z + Math.sin(a) * ARM];
+  // (the picture from high up, over the turning hedges and the stairs; how long after the turn it stays there)
+  const HIGH = { span: 17, tall: 14, rise: 1.15, riseTall: 1.3, ly: 0, fx: 1, fz: 1, lag: 1, dof: 0, range: 60 },
+    DOWN = 1.7;
+  let aside = null;
+  /** the nearest open spot round post p for whoever stands in a hedge there */
+  const clearOf = p => {
+    let best = null,
+      far = 9;
+    for (let i = 0; i < 24; i++)
+      for (const r of [ARM, ARM + 0.25]) {
+        const a = (i / 24) * TAU,
+          q = [OX + p.x + Math.cos(a) * r, OZ + p.z + Math.sin(a) * r],
+          d = Math.hypot(q[0] - girl.x, q[1] - girl.z);
+        if (d < far && S.free(...q, M)) {
+          far = d;
+          best = q;
+        }
+      }
+    return best;
+  };
   const toy = {
     look: [0, 0],
-    rate: 1.5,
-    step(dt) {
+    rate: 1.9,
+    step(dt, inp) {
       const p = now,
         c = p.c;
       t += dt;
@@ -617,7 +637,8 @@ export function rozendoolhof(S, { box, root, stage, HEDGE, HEDGE2, lawn }) {
         if (inWay && t < 6) {
           const [ux, uz] = out(c, u);
           S.leap(ux, uz);
-        } else if (!(u.lift > 0)) {
+        } else if (!(u.lift > 0) && (held || turned || t > 0.8)) {
+          // (first the picture goes up, then the hedge turns)
           // (and there it waits: it must not come running back onto what is turning)
           if (!u.busy) {
             u.busy = true;
@@ -653,23 +674,32 @@ export function rozendoolhof(S, { box, root, stage, HEDGE, HEDGE2, lawn }) {
             p.base += n * Q;
             put(c);
             mode = 'na';
+            // (where the arm ends in a hedge she steps to the open side of it, while the picture is still up high)
+            aside = S.free(girl.x, girl.z, M) ? null : clearOf(p);
             t = 0;
             idle = 0;
             hints = 0;
           }
         }
-      } else if (mode === 'na' && t > 0.75) {
+      } else if (mode === 'na' && aside && t < DOWN) {
+        const k = Math.min(1, dt * 5);
+        girl.x += (aside[0] - girl.x) * k;
+        girl.z += (aside[1] - girl.z) * k;
+      } else if (mode === 'na' && t > DOWN + 0.9) {
         mode = null;
         now = null;
         if (keeps) S.uni.busy = keeps = false;
         S.stopPlay();
       }
-      // the picture goes over to the planter while it turns, and comes back to her
-      const far = Math.hypot(c.x - p.x, c.z - p.z),
-        goes = mode === 'duw' || (mode === 'na' && t < 0.5) ? 1 : 0;
-      lead += (goes - lead) * Math.min(1, dt * 2.2);
-      const k = smooth(Math.min(1, lead)) * (far > 5 ? 0.86 : 0.6);
-      toy.look = [girl.x + (OX + c.x - girl.x) * k, girl.z + (OZ + c.z - girl.z) * k];
+      // between the hedges she sees little: while one turns the picture goes up high, so that she sees which way opened, and
+      // comes down to her again. (Under a finger only once it lets go: the hedge must not slip away from under it)
+      if (mode === 'na' && t > 0.5 && t < DOWN && (inp.act || inp.move)) t = DOWN;
+      const goes = (mode === 'duw' && !held) || (mode === 'na' && t < DOWN) ? 1 : 0;
+      toy.shot = goes ? HIGH : undefined;
+      lead += (goes - lead) * Math.min(1, dt * 2.6);
+      const mx = (c.x + p.x) / 2,
+        cx = OX + mx + (2 - mx) * 0.3;
+      toy.look = [girl.x + (cx - girl.x) * lead, girl.z + (OZ - 3.7 - girl.z) * lead];
     }
   };
   /** the way off planter c for `u`: out by the gap closest to it, on its own side of the hedge */
