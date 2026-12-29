@@ -3,8 +3,8 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis' }[part.split('-')[0]];
-  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}`);
+  const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis' }[part.split('-')[0]];
+  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(400);
   const info = () => t.ev('JSON.stringify(__p.info())').then(s => { const q = JSON.parse(s || '{}'); return q.stage ? q : q.info || q; });
@@ -36,6 +36,28 @@ export default async function (t) {
 const film = async ({ info }) => !!(await info()).film;
 const over = async (q, max = 30) => { for (let i = 0; i < max * 2; i++) { if (!(await film(q))) return; await q.t.sleep(500); } };
 const parts = {
+  zaal: async q => {
+    await q.t.sleep(1500); await q.shot('a'); await q.t.sleep(1200); await q.shot('b');
+    for (const [i, n] of ['kaars1', 'kaars2', 'kaars3', 'kaars4'].entries()) {  const p = [[-3.4, -1.6], [-8.6, -1.2], [5.2, -1.4], [8.6, -1.2]][i]; await q.put(...p); await q.t.sleep(700); await q.shot('c' + i); }
+    await q.series('d', 22, 1.5); await over(q, 10); await q.name('trap'); await q.series('e', 9, 1.3); await over(q, 10); console.log(JSON.stringify(await q.info()));
+    for (let i = 0; i < 4; i++) { await q.name('kroon'); await q.t.sleep(700); if (i > 1) await q.shot('f' + i); } await q.t.sleep(900); await q.shot('g'); await q.name('trap'); await q.t.sleep(4200); await q.shot('h'); console.log(JSON.stringify(await q.info()).slice(0, 200));
+  },
+  goud: async q => {
+    await q.t.sleep(1200); await q.put(-12.6, 0.8); await q.t.sleep(1800); await q.shot('a'); await q.name('goud'); await q.t.sleep(700);
+    for (let i = 0; i < 8; i++) { await q.t.sleep(260); await q.shot('b' + i); }
+    await q.t.click(300, 190); for (let i = 0; i < 5; i++) { await q.t.sleep(300); await q.shot('c' + i); }
+    for (let i = 0; i < 9; i++) { await q.name('spaarvarken'); await q.t.sleep(480); if (i % 2 === 0) await q.shot('d' + i); }
+    await q.series('e', 5, 0.7); await q.t.click(700, 200); await q.t.sleep(1500); await q.shot('f'); console.log(JSON.stringify(await q.info()));
+  },
+  galerij: async q => {
+    await q.t.sleep(1200); await q.put(15, -1.6); await q.t.sleep(1800); await q.shot('a');
+    for (let i = 0; i < 5; i++) { await q.name('portret' + i); await q.t.sleep(500); await q.shot('b' + i); }
+    await q.put(23, -1.6); await q.t.sleep(1600); await q.shot('c'); await q.put(15, 0.2); await q.t.sleep(900); await q.t.ev('__p.walkTo(19, 1.6)'); for (let i = 0; i < 9; i++) { await q.t.sleep(420); await q.shot('d' + i); } await q.t.sleep(1500); await q.shot('e'); console.log(JSON.stringify(await q.info()));
+  },
+  keuken: async q => {
+    await q.t.sleep(1200); await q.put(41, 1); await q.t.sleep(1800); await q.shot('a');
+    for (let i = 0; i < 4; i++) { await q.name('eten' + i); await q.t.sleep(500); await q.shot('b' + i); await q.t.sleep(500); } await q.name('eten5'); await q.series('c', 6, 0.7); console.log(JSON.stringify(await q.info()));
+  },
   map: async q => { await q.t.sleep(2500); await q.t.ev('void __p.map(true, 2)'); await q.t.sleep(600); await q.shot('a'); },
   om: async q => { await q.t.sleep(2500); await q.shot('a'); await q.walk(6, -4); await q.shot('b'); await q.walk(-10, 9); await q.shot('c'); },
   king: async q => {

@@ -195,7 +195,7 @@ export function kingTree(S, K, L, I) {
           up.show = 2;
           confetti(bed[0], 0.8, bed[1], ['#f2c65c', '#fbf5ea', '#f4a6c4'], 16, S.starGeo, 2);
           pups.forEach((p, i) => {
-            p.show = 1;
+            p.show = 0;
             p.face = -1;
             K.bow(p, [bed[0] - 0.4 + i * 0.2, 0.35, bed[1]], [bed[0] - 3.6 + i * 1.25, 0, bed[1] + 1.05 + (i % 2) * 0.4], 0.9 + i * 0.12, 0.8 + i * 0.13, null, 7);
           });
@@ -258,7 +258,7 @@ export function kingTree(S, K, L, I) {
         const p = pups[4],
           [x, zz] = pull.tip();
         if (first) {
-          up.show = 1;
+          up.show = 0;
           up.face = -1;
           K.look(-0.4, -13, { span: 38, tall: 24, rise: 0.46, ly: 0, dof: 0 });
           sfx.yip();
@@ -344,7 +344,7 @@ export function kingTree(S, K, L, I) {
     pups.forEach((p, i) => {
       p.g.visible = true;
       p.floatY = undefined;
-      p.show = 1;
+      p.show = 0;
       K.stand(p, null, i % 2 ? 1 : -1);
       p.home = [[-6.4, -3], [-7.4, -4.6], [-5.6, -1.6], [-8.4, -3.2], [-7, -1.4]][i];
       K.put(p, ...p.home);

@@ -43,6 +43,8 @@ const order = PARTS.map(p => p[0]);
 export const past = part => order.indexOf(P.at) >= order.indexOf(part);
 if (past('tuin')) P.had.koning = true;
 if (past('trek')) for (const f of FRIENDS) P.had[f] = true;
+// (for tests: ?had=licht,klok)
+for (const n of (new URLSearchParams(location.search).get('had') || '').split(',')) if (n) P.had[n] = true;
 export const keep = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(P));

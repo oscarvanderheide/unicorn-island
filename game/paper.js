@@ -109,6 +109,7 @@ import schouwburg from './set-schouwburg.js';
 import kippenhok from './set-kippenhok.js';
 import diepzee from './set-diepzee.js';
 import proef from './set-proef.js';
+import { P as PROEF, setOf } from './proef-kit.js';
 import proefzaal from './set-proefzaal.js';
 import proeftoren from './set-proeftoren.js';
 import proefvlucht from './set-proefvlucht.js';
@@ -9370,7 +9371,7 @@ if (document.querySelector('#opening .op-title'))
     setTimeout(r, 100);
   });
 {
-  const work = building(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland'),
+  const work = building(STORY ? 'dorp' : ASK.get('set') === 'proef' ? setOf(PROEF.at) : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland'),
     title = document.querySelector('#opening .op-title');
   // (behind the title a breath after every set: the page answers, and what a set needed only while it was built is given back
   // before the next one. In one go it all piled up, more than an iPhone lets a page have)
