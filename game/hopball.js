@@ -119,7 +119,9 @@ export function hopball(S, o) {
     alone = 0,
     away = 0,
     hops = 0,
-    rides = 0;
+    rides = 0,
+    // left beside a door: it waits there however long she is in
+    waits = false;
   const key = {},
     asleep = () => Math.hypot(v[0], v[1], v[2]) < 0.01,
     wet = (a, c) => S.waterAt(a, c) != null || S.heightAt(a, c) === null;
@@ -153,7 +155,9 @@ export function hopball(S, o) {
     y = h + b;
     if (S.rootHere() !== S.root) {
       // (in at a door: it waits outside, beside it, so that she does not come out into it)
-      [x, z] = beside(S.doorUsed()) || safe;
+      const by = beside(S.doorUsed());
+      waits = !!by;
+      [x, z] = by || safe;
       v = [0, 0, 0];
       y = null;
       return;
@@ -367,7 +371,8 @@ export function hopball(S, o) {
     f.setFrame(squash > 0 && Math.abs(Math.sin(turn / 2)) < 0.35 ? FLAT : ROUND, 'front');
     // left far behind, it is on the playground again
     const far = (p, q) => Math.hypot(girl.x - p, girl.z - q) > 13;
-    alone = far(x, z) && far(...o.home) ? alone + dt : 0;
+    waits &&= S.rootHere() !== S.root;
+    alone = !waits && far(x, z) && far(...o.home) ? alone + dt : 0;
     if (alone > 3 && Math.hypot(x - o.home[0], z - o.home[1]) > 0.1) home();
   };
 
@@ -417,7 +422,8 @@ export function hopball(S, o) {
         S.hands.free(key);
         off();
       }
-      if (film && mode === 'free') {
+      // (a film indoors does not see it where it waits)
+      if (film && mode === 'free' && !waits) {
         // (wherever it lies, in its own place too: no film has it in the picture)
         mode = 'gone';
         away = 0;

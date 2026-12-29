@@ -192,7 +192,6 @@ export default async function (t) {
         continue;
       }
       await t.sleep(300);
-      console.log(name, 'riding', JSON.stringify(await st()), JSON.stringify((await t.ev('__p.info()')).girl));
       await tapDoor('dorp', name);
       if (!(await until(`__p.dbg.set.name !== 'dorp'`, 10))) {
         console.log('FAIL not in at ' + name);
@@ -202,7 +201,8 @@ export default async function (t) {
       const inside = await t.ev(`__p.dbg.set.name`),
         s = await st();
       ok(s.mode === 'free', name + ' (' + inside + '): stand ' + d.stand.map(v => v.toFixed(2)) + ', ball ' + s.at);
-      await t.sleep(400);
+      // (long enough inside that a ball left far behind would be home again)
+      await t.sleep(2500);
       // (out by walking, as she does: the inner door is at the front of the room)
       await push([d.dir[1] < 0 ? 's' : 'w']);
       const out = await until(`__p.dbg.set.name === 'dorp'`, 10);
