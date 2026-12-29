@@ -23,6 +23,7 @@ export const CASTLE_MARKS = [
   'kk-zwaan-1',
   'kk-zwaan-2',
   'kk-zwaan-3',
+  'kk-dal',
   'kk-boog',
   'kk-tuin',
   'kk-roos',
@@ -53,6 +54,8 @@ export function castleStage(S) {
     brug: () => had('kk-brug') || INSIDE.some(had),
     hof: () => had('kk-hof') || is.brug(),
     boog: () => had('kk-boog') || is.hof(),
+    // (she has walked from where she landed to the dragon and his tub)
+    dal: () => had('kk-dal') || had('kk-bal') || is.boog(),
     // (she has walked in through the gate; the roses before the maze have opened)
     tuin: () => had('kk-tuin') || is.roos(),
     roos: () => had('kk-roos') || is.hof(),
@@ -71,17 +74,19 @@ export function castleStage(S) {
 /** the parts of the island, in the set's measure, each with the stage that opens it for landing. Only broad open ground:
  *  not the banks of the lake, not a stair */
 export const ZONES = [
+  // (until the arch is open only the spot that the cloud leaves free: the mill lies under it, seen from the air)
+  { name: 'landing', level: 0, pts: rect(-24, 6, -20, 14.2) },
   {
     name: 'dal',
-    level: 0,
+    level: 1,
     // (not the corner behind the arch: that is the gardens')
     pts: [
-      [-24, 5],
+      [-20, 5],
       [-18.7, 5],
       [-18.7, 8.7],
       [-6.9, 8.7],
       [-6.9, 14.2],
-      [-24, 14.2]
+      [-20, 14.2]
     ]
   },
   { name: 'tuin', level: 1, pts: rect(-11.2, 1.7, 15.6, 4) },
@@ -402,19 +407,24 @@ export function castleLand(S, o = {}) {
 
 /* ---------------- the mist ---------------- */
 /* One soft cloud over the whole island and a little way out over the sea, its mountains too; mist.js draws it. It leaves free
-   only the valley where she lands and the castle's towers. It lies in four parts, and each sinks away when its ground opens:
-   the swans' gardens, the maze, the court with its two wings, and the castle's own bank */
-const mistTop = (rim, ashore) => {
+   only the spot where she lands and the castle's towers. It lies in four parts, and each sinks away when its ground opens:
+   the swans' gardens, the maze, the court with its two wings, and the castle's own bank. Over the mill's valley (`valley`) it
+   gives way at her first steps from the landing spot */
+const mistTop = (rim, ashore, valley) => {
   const soft = (a, b, x) => {
       const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
       return t * t * (3 - 2 * t);
     },
     out = (r, x, z) => Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3])),
-    // (what stays free: the valley, and the sea before it that the camera looks over)
-    VALLEY = [
-      [-31, 4, -9.4, 24],
-      [-10, 8.7, -6.9, 24]
-    ],
+    // (what stays free, and the sea before it that the camera looks over: the landing spot with the dragon at the cloud's edge,
+    // or the whole valley)
+    FREE = valley
+      ? [[-24.5, 6.3, -20, 24]]
+      : [
+          [-31, 4, -9.4, 24],
+          [-10, 8.7, -6.9, 24]
+        ],
+    [thin, thick] = valley ? [0, 1.9] : [0.6, 6],
     // (where she may walk once the arch is open: the maze is hers on foot before she may land in it)
     WALKED = [
       [-11.3, 1.4, 26, 16],
@@ -426,7 +436,7 @@ const mistTop = (rim, ashore) => {
       behind = ashore ? soft(-7, -3, z) : 0,
       over =
         ((0.55 * soft(-8, -2, edge) + 0.45 * soft(-4, 0.5, edge)) * (1 - behind) + soft(-0.6, 3.4, edge) * behind) *
-        soft(0.6, 6, Math.min(...VALLEY.map(r => out(r, x, z)))),
+        soft(thin, thick, Math.min(...FREE.map(r => out(r, x, z)))),
       // (as high as what stands there: over the trees, up to the snow of the mountains, low round the towers)
       high = soft(1.6, -6, z),
       hills = soft(4.5, 0.5, edge) * soft(4, -8, z),
@@ -454,9 +464,12 @@ const mistTop = (rim, ashore) => {
 /** rim: the island's edge */
 export function castleMist(S, stage, rim) {
   const PARTS = ['tuin', 'doolhof', 'hof', 'burcht'],
-    wide = mistMap(mistTop(rim, false)),
-    near = mistMap(mistTop(rim, true)).image.data,
+    wide = mistMap(mistTop(rim, false, false)),
+    near = mistMap(mistTop(rim, true, false)).image.data,
     far = wide.image.data.slice(),
+    // (the same two with the mill's valley under it)
+    nearV = mistMap(mistTop(rim, true, true)).image.data,
+    farV = mistMap(mistTop(rim, false, true)).image.data,
     // (what is left of the cloud over the castle's bank once she stands before it: a bank of it on either side of the castle,
     // from the moat on, over the waterfall's rocks and the stables' roof)
     beside = mistMap((x, z) => {
@@ -471,10 +484,11 @@ export function castleMist(S, stage, rim) {
     cloud = { map: wide, k: [0, 0, 0, 0], at: S.at([0, 0]), time: 0 },
     k = [-1, -1, -1, -1];
   let drawn = 0,
-    part = -1;
+    part = -1,
+    mill = -1;
   S.shared.castleMist = cloud;
   return {
-    state: () => Object.fromEntries(PARTS.map((n, i) => [n, +k[i].toFixed(2)])),
+    state: () => ({ dal: +mill.toFixed(2), ...Object.fromEntries(PARTS.map((n, i) => [n, +k[i].toFixed(2)])) }),
     step({ dt }) {
       cloud.time += dt;
       // (before the cliff has come up out of the sea the cloud has drawn back behind it, and it rolls out again afterwards)
@@ -489,13 +503,19 @@ export function castleMist(S, stage, rim) {
         // bridge is down)
         front = up && !below && lv < 3 ? 1 : 0,
         aside = part < 0 ? front : part + Math.sign(front - part) * Math.min(Math.abs(front - part), dt / 2.4),
+        // (over the mill: from outside until the arch is open; on foot until she walks up to it)
+        over = (up ? !stage.is.dal() : lv < 1) ? 1 : 0,
+        milled = mill < 0 ? over : mill + Math.sign(over - mill) * Math.min(Math.abs(over - mill), dt / 2.4),
         want = up ? [!stage.is.tuin(), !stage.is.roos(), below, lv < 3] : [lv < 1, lv < 2, lv < 2, lv < 3];
-      if (back !== drawn || aside !== part) {
+      if (back !== drawn || aside !== part || milled !== mill) {
         drawn = back;
         part = aside;
-        const e = part * part * (3 - 2 * part);
+        mill = milled;
+        const e = part * part * (3 - 2 * part),
+          m = mill * mill * (3 - 2 * mill);
         for (let i = 0; i < far.length; i++) {
-          const v = far[i] + (near[i] - far[i]) * drawn;
+          const a = far[i] + (farV[i] - far[i]) * m,
+            v = a + (near[i] + (nearV[i] - near[i]) * m - a) * drawn;
           wide.image.data[i] = i % 4 === 3 ? v + (beside[i] - v) * e : v;
         }
         wide.needsUpdate = true;

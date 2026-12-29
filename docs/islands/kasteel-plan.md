@@ -40,13 +40,13 @@ This is a route sketch. Before building, draw the scaled map with sight lines, h
 
 ## Enchanted mist and flight
 
-Today a landing can use open ground below the rider or nearby. A closed gate alone cannot protect a garden. Keep free flight. Real, soft mist lies over the whole island, its mountains too (not paper: paper clouds showed gaps from every side but one). At first only the castle's towers stand out of it, and a clear opening over the valley invites the rider down. On foot in the valley the mist stands round the open ground, never over it.
+Today a landing can use open ground below the rider or nearby. A closed gate alone cannot protect a garden. Keep free flight. Real, soft mist lies over the whole island, its mountains too (not paper: paper clouds showed gaps from every side but one). At first only the castle's towers stand out of it, and a small clear spot at the landing invites the rider down. The mill and its puzzle lie in the mist until she walks up to the dragon; from then on it stands round the valley's open ground, never over it.
 
 When the player asks to land above a closed part of Castle Island, the unicorn banks gently toward a visible opening on this island and descends there. Show the journey. No teleport, unexplained refusal or jump to the neighbouring island. Never start a landing just because she flew over. Use the same rule for a direct landing and the search for nearby ground. Check an approach from the sea, a takeoff inside the valley and a turn back over a closed wall.
 
 | Story change | Places open for landing | Still protected |
 |---|---|---|
-| First approach | Valley clearing only | Lake, maze, both wings, court and keep |
+| First approach | The landing spot only | The mill, lake, maze, both wings, court and keep |
 | Dragon lights the lantern and arch opens | Valley and swan gardens | Maze shortcuts, upper court and keep |
 | Emerge at the top of the maze stairs | Outer grounds including both wings and court | Far bank, inner court and castle |
 | Either chain tight, or both tight without the ball | Same outer grounds | Bridge stays up and far bank stays closed |

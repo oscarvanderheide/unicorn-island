@@ -14,8 +14,9 @@ of the game, and at the top the stars, mama, the feast and home to bed.
   something opens or she gets somewhere new, and calm in between. The arch: up with the lantern, over the wall, a look at the castle on the
   clouds, and down again. The lake: down at the water beside the swan boat. The maze: low between the hedges, up high while a hedge turns, so
   she sees which way opened. The maze's stairs: from above her to low behind her, and the towers rise.
-- **The mist is real mist, not paper:** soft from every side, over everything but the valley where she lands and the castle's towers. A part of it sinks away
-  when that part of the island opens.
+- **The mist is real mist, not paper:** soft from every side, over everything but the small spot where she lands and the castle's towers. The first
+  puzzle lies in it too: only the dragon stands at its edge, and it gives way at her first steps towards him (`kk-dal`). After that a part of it
+  sinks away when that part of the island opens.
 - Everything earned stays earned: gates stay open, puzzles stay toys.
 
 The waterfall pans and the floating duck keep moving from afar. Their sounds stay within seven steps of their own water and fall quiet in flight.

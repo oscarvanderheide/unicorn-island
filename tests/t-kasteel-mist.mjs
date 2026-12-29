@@ -46,10 +46,17 @@ export default async function (t) {
   if (part === 'dal') {
     await t.sleep(1500);
     await shot('start');
-    await at('molen', -14, 9);
-    await at('weide', -9.5, 12.5);
+    // (her first steps to the dragon: the mist over the mill gives way)
+    await t.ev(`__p.walkTo(${ox - 19.2}, ${oz + 9})`);
+    await t.sleep(1700);
+    await shot('stap');
+    await t.sleep(3500);
+    await shot('molen');
+    console.log(JSON.stringify(await t.ev(`__p.toy('orde').mist`)));
     await up();
-    await over('zee', -6, 27, 12000);
+    await over('zee', -14, 27, 12000);
+    // (FEW=1: only the valley and the first look from the sea)
+    if (process.env.FEW) return;
     await over('meer', 6, 9, 7000);
     await over('hof', 2, -14, 7000);
     await over('burcht', 2, -21, 5000);

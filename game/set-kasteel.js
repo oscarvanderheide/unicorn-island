@@ -601,6 +601,8 @@ export default {
         if (here && !stage.is.hof() && z < -11.4 && z > -19 && x > -1 && x < 5) stage.earn('hof');
         // (out of the castle's door she comes with the bridge down, whatever her save says)
         if (here && !stage.is.brug() && z < -23) stage.earn('brug');
+        // the first steps from where she landed, towards the dragon and his tub: the mist over the mill sinks away
+        if (here && !stage.is.dal() && (x > -19.7 || z < 5.8)) stage.earn('dal');
         // the first steps past the dragon's gate: the mist over the lake sinks away. The maze's goes with its own gate
         if (here && !stage.is.tuin() && z < 5 && x > -11.4) stage.earn('tuin');
         const walks = here && !S.playing() && !S.riding?.();

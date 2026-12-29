@@ -22,6 +22,8 @@ export default async function (t) {
         const over = x > -25 && x < 26 && z > -35 && z < 15;
         if (over && (p[0] < ox - 27 || p[0] > ox + 29)) bad.push(['another island', x, z, p]);
         else if (p[0] > ox - 27 && !allow.includes(q)) bad.push([q, x, z, p]);
+        // (with the arch shut only the spot the cloud leaves free)
+        else if (!${lv} && p[0] > ox - 27 && p[0] - ox > -19.5) bad.push(['under the mist', x, z, p]);
       }
       return { n, where, bad: bad.slice(0, 6), bads: bad.length, level: __p.toy('orde').level };
     })()`);
