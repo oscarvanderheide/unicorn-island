@@ -713,7 +713,8 @@ export default {
         // the mill: the dragon, his ball in the tub, the wheel and she herself in one picture, on both sides of the stream
         ...[
           [-19.5, 5, -17.6, 9.1],
-          [-17.2, 6.9, -11.3, 11.4]
+          // (over the water behind the wheel too: the camera looks ahead of where she walks)
+          [-17.2, 5, -11.3, 11.4]
         ].map(zone =>
           V('molen', zone, {
             ax: -15.2,
@@ -744,7 +745,11 @@ export default {
         }),
         // (seen through the arch, also from the first steps behind it: from over the wall it was mostly the arch's own top)
         V('boog', [-11.3, 6.3, -6.6, 11], BOOG),
-        V('weide', [-17.2, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
+        // (before the mill only from well down in the grass: the way past the wheel keeps the mill's own picture)
+        ...[
+          [-17.2, 11.4, -11.3, 15],
+          [-11.3, 9.6, -6.6, 15]
+        ].map(zone => V('weide', zone, { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 })),
         // the lake, wide, its water in front of her
         V('boog', [-11.4, 1.3, -8.6, 6.3], BOOG),
         V('meer', [-8.6, 1.3, 4.6, 5], {
