@@ -3,6 +3,7 @@
 // (shed.js), the yard's fence with its gate, the cart. All folded card; solid.
 import { THREE, paper, slab, card, edgeMat } from './kit.js';
 import { rng } from './cut.js';
+import { dressBarn } from './barndress.js';
 
 /** a building with its gable to the camera: `profile` is the gable's outline from the left foot over the roof to the right
  *  foot ([x, height]), `d` how deep it goes back. `door` [w, h]: an opening in the front; its walls are then the caller's. The first and last corners above the ground are the eaves */
@@ -77,12 +78,7 @@ const WIDE = 1.9,
 export function barn(S, x, y, z) {
   const D = 3.2,
     F = D / 2;
-  const g = gabled(
-    S,
-    x,
-    y,
-    z,
-    [
+  const GABLE = [
       [-2.5, 0],
       [-2.5, 2.2],
       [-1.75, 3.35],
@@ -91,11 +87,8 @@ export function barn(S, x, y, z) {
       [2.5, 2.2],
       [2.5, 0]
     ],
-    D,
-    '#c4634c',
-    '#8d4636',
-    [WIDE, HIGH]
-  );
+    g = gabled(S, x, y, z, GABLE, D, '#c4634c', '#8d4636', [WIDE, HIGH]);
+  dressBarn(g, GABLE, D, WIDE, HIGH);
   S.wall(x, z, 2.62, F + 0.12);
   const box = (w, h, d, px, py, pz, col, to = g) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(col));
@@ -105,8 +98,8 @@ export function barn(S, x, y, z) {
     return m;
   };
   // the white frame round the way in
-  piece(g, F + 0.06, [-WIDE / 2 - 0.07, HIGH, WIDE + 0.14, 0.09], '#f4ecdc');
-  for (const s of [-1, 1]) piece(g, F + 0.06, [(s * (WIDE + 0.08)) / 2 - 0.04, 0, 0.08, HIGH], '#f4ecdc');
+  piece(g, F + 0.085, [-WIDE / 2 - 0.07, HIGH, WIDE + 0.14, 0.09], '#f4ecdc');
+  for (const s of [-1, 1]) piece(g, F + 0.085, [(s * (WIDE + 0.08)) / 2 - 0.04, 0, 0.08, HIGH], '#f4ecdc');
   // the room: planks at the back and the sides, a straw floor, the bale
   const PLANKS = ['#8a6242', '#7f593b', '#94694a'],
     RW = WIDE + 0.5;
@@ -118,15 +111,12 @@ export function barn(S, x, y, z) {
   const top = 0.42;
   box(1.0, top - 0.04, 0.55, 0, top / 2 + 0.02, F - 0.55, '#cfa652');
   for (const dx of [-0.3, 0.3]) box(0.05, top - 0.03, 0.565, dx, top / 2 + 0.022, F - 0.55, '#b85c45');
-  // the hay loft, its door open on the hay
-  piece(g, 1.66, [-0.45, 2.45, 0.9, 0.7], '#f4ecdc');
-  piece(g, 1.68, [-0.38, 2.51, 0.76, 0.58], '#e8cf7a');
   // the two leaves, each hung on its own side, a white frame and cross on both faces: open, its back is seen
   const leaves = [-1, 1].map(s => {
     const pivot = new THREE.Group(),
       w = WIDE / 2 - 0.01,
       H = HIGH - 0.04;
-    pivot.position.set((s * WIDE) / 2, 0, F + 0.12);
+    pivot.position.set((s * WIDE) / 2, 0, F + 0.16);
     g.add(pivot);
     box(w, H, 0.05, (-s * w) / 2, HIGH / 2, 0, '#7a4f34', pivot);
     for (const f of [-1, 1]) {

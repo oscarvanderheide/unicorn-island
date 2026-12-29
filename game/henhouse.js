@@ -19,7 +19,7 @@ const DOOR = {
   draw(g) {
     const arch = (r, foot) => U(E(110, 252, r, r), CUT([[110 - r, 252], [110 + r, 252], [110 + r, foot], [110 - r, foot]]));
     // the string over its peg, and the hatch: two boards with a heart sawn out
-    line(g, '#7A5A3E', 5, [[110, 24], [110, 70]]);
+    piece(g, '#7A5A3E', C(110, 22, 110, 72, 4), 0.4);
     piece(g, '#E9B64F', E(110, 22, 11, 11), 0.5);
     piece(g, '#B98A56', CUT([[62, 62], [158, 62], [158, 150], [62, 150]]), 0.8);
     line(g, 'rgba(122,90,62,.45)', 3, [[62, 91], [158, 91]]);
