@@ -67,14 +67,47 @@ const FRAMES = [
   }]
 ];
 const on = (g, x, y) => card(g, 80, 80, q => { piece(q, '#B9763A', P([[14, 20], [30, 12], [44, 18], [62, 10], [68, 34], [62, 52], [66, 68], [44, 64], [30, 70], [16, 60], [20, 42]])); piece(q, K.gold2, E(42, 40, 15, 15), 0.6); piece(q, K.gold, E(42, 39, 11, 11), 0.6); }, x - 34, y - 42, { border: 4 });
-function door(g) {
-  g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, DOOR.w, DOOR.h);
-  FRAMES.forEach(([t, draw], i) => {
+const bubble = (g, x, y, r) => { ink(g, 'rgba(205,232,240,.55)', E(x, y, r, r)); g.save(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.6; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = 'rgba(226,150,190,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 0.82, 0.5, 1.7); g.stroke(); g.restore(); ink(g, '#fff', E(x - r * 0.35, y - r * 0.38, r * 0.2, r * 0.15)); };
+/** white all round, and clear for a few steps about (x, y) */
+const only = (g, x, y, seed) => {
+  const m = document.createElement('canvas'); m.width = PW; m.height = PH; const q = m.getContext('2d');
+  q.fillStyle = 'rgba(246,248,249,.97)'; q.fillRect(0, 0, PW, PH); mist(q, -20, 760, -20, 490, 90, seed, 0.5);
+  q.globalCompositeOperation = 'destination-out'; const h = q.createRadialGradient(0, 0, 40, 0, 0, 250); h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.6, 'rgba(0,0,0,.95)'); h.addColorStop(1, 'rgba(0,0,0,0)');
+  q.save(); q.translate(x, y); q.scale(1.42, 0.98); q.fillStyle = h; q.fillRect(-260, -260, 520, 520); q.restore(); g.drawImage(m, 0, 0);
+};
+const lane = (g, pts) => { const c = curve(pts, 12), a = [], b = []; for (const [x, y] of c) { const w = 12 + (y - 200) * 0.17; a.push([x - w, y]); b.unshift([x + w, y]); } piece(g, '#EBDDBB', P([...a, ...b]), 0.4); };
+const SEARCH = [
+  ['Follow the bubbles', g => {
+    ground(g, 60, '#A9D68E', '#A9D68E'); lane(g, [[330, 500], [350, 400], [430, 320], [560, 270], [690, 250]]);
+    // no tree: the lake monster's neck, cut off by the mist
+    piece(g, '#6DB3BE', S([[-20, 392], [80, 366], [190, 372], [246, 398], [214, 428], [90, 440], [-20, 436]]), 0.4);
+    on2(g, 190, 420, 60, 4, q => { piece(q, '#7FC09A', P([[34, -20], [118, -20], [126, 392], [22, 392]])); for (const y of [70, 160, 250, 340]) piece(q, K.gold, E(30, y, 17, 17), 0.5); for (const [x, y] of [[84, 110], [70, 220], [92, 300]]) ink(q, 'rgba(60,120,90,.28)', E(x, y, 11, 8)); });
+    const p = set(g, 104);
+    p('baby', 150, 462, { k: 0.9 }); p('fenna', 246, 446, { pose: 'wijs', flip: true }); p('anna', 346, 446, { pose: 'wijs' }); p('royal', 446, 446, { f: 1 });
+    only(g, 330, 300, 61);
+    for (const [x, y, r] of [[470, 300, 13], [540, 240, 18], [604, 268, 12], [650, 196, 24], [704, 236, 17], [586, 176, 11], [700, 142, 15]]) bubble(g, x, y, r);
+  }],
+  ['Wrong door', g => {
+    ground(g, 60, '#A9D68E', '#A9D68E'); lane(g, [[120, 500], [190, 420], [300, 372], [440, 350]]);
+    on2(g, 190, 210, 432, 196, q => {
+      piece(q, '#E5CFA6', P([[30, 84], [160, 84], [154, 200], [36, 200]])); piece(q, '#9E86D6', P([[8, 92], [95, 14], [182, 92]])); piece(q, K.gold, E(95, 12, 8, 8), 0.5);
+      piece(q, '#4B3D3D', S([[66, 200], [66, 132], [95, 108], [124, 132], [124, 200]]), 0.3); piece(q, '#B9763A', P([[124, 126], [156, 116], [156, 204], [124, 200]]), 0.6); ink(q, K.gold, E(148, 164, 4, 4));
+    });
+    const p = set(g, 104);
+    p('quail', 524, 404, { flip: true, k: 1.0 });
+    p('royal', 400, 436, { f: 1 }); p('anna', 308, 440, { pose: 'wijs' }); p('fenna', 216, 444, { pose: 'wijs' }); p('baby', 108, 446, { k: 0.9 });
+    only(g, 360, 310, 67);
+    for (const [x, y, r] of [[250, 150, 13], [180, 110, 18], [110, 150, 12], [60, 90, 22]]) bubble(g, x, y, r);
+  }]
+];
+const on2 = (g, w, h, x, y, draw) => card(g, w, h, draw, x, y, { border: 4 });
+function sheet(g, list, W, H) {
+  g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, W, H);
+  list.forEach(([t, draw], i) => {
     const x = 20 + (i % 2) * 760, y = 12 + Math.floor(i / 2) * 560;
     g.fillStyle = '#3B2F36'; g.beginPath(); g.arc(x + 30, y + 34, 27, 0, 7); g.fill();
     words(g, String(i + 1), x + 30, y + 35, 30, { a: 'center', b: 'middle', c: '#fff', w: 700 }); words(g, t, x + 70, y + 47, 36, { w: 700 });
-    // (each on a sheet of its own: a card laid down reads the picture under it)
     g.save(); g.beginPath(); g.roundRect(x, y + 72, PW, PH, 14); g.clip(); g.translate(x, y + 72); draw(g); finish(g, PW, PH, 0); g.restore();
   });
 }
-export const SKETCHES5 = { door };
+export const SKETCHES5 = { door: g => sheet(g, FRAMES, DOOR.w, DOOR.h), search: g => sheet(g, SEARCH, 1540, 566) };

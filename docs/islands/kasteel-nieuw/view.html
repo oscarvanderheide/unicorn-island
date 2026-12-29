@@ -2,7 +2,7 @@
 <script type="module">
 // view.html?map, ?strip, or a sketch's name: that one drawing, as large as it is
 const n = location.search.slice(1) || 'map', M = n === 'map' || n === 'strip' ? await import('./map.js') : { ...(await import('./sketches.js')).SKETCHES, ...(await import('./sketches2.js')).SKETCHES2, ...(await import('./sketches3.js')).SKETCHES3, ...(await import('./blowers.js')).SKETCHES4, ...(await import('./door.js')).SKETCHES5 }, f = M[n], c = document.getElementById('c');
-[c.width, c.height] = n === 'map' ? [1700, 1440] : n === 'strip' ? [1700, 560] : n === 'ten' ? [1540, 2260] : n === 'door' ? [1540, 1130] : [1500, 718];
+[c.width, c.height] = n === 'map' ? [1700, 1440] : n === 'strip' ? [1700, 560] : n === 'ten' ? [1540, 2260] : n === 'door' ? [1540, 1130] : n === 'search' ? [1540, 566] : [1500, 718];
 const g = c.getContext('2d');
 g.colour = true;
 f(g, c.width, c.height);
