@@ -96,7 +96,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | cow (koe) | a tap: a long wet lick, and her hair (or the hat on it) stands straight up for a while | own |
 | kittens (hooikatjes) | in the hay in the pasture's shed: only their ears; each tap one more looks out, all three mew, and they dive back in; asleep at night | own |
 | the pasture's sleepers (bedtime.js) | at night cow, calf, sheep, lamb and pigs sleep in one heap in their shed; a tap: it lifts its head and says something; a gift: it comes to the doorstep for it | shared |
-| calf (kalf) | drinks from the bottle; learns to moo: a peep, half a moo, then one so big that it startles itself, and the cow answers | own |
+| calf (kalf) | drinks from the bottle, eats from the pail, jumps for joy when brushed (every animal of the farm has its own answer to the brush and the pail: `glad` and `thanks` in `carebits.js`); learns to moo: a peep, half a moo, then one so big that it startles itself, and the cow answers | own |
 | piglet (big) | rolls over in the mud and walks about brown; the next tap shakes it off | own |
 | piglet (big2) | tears round the mud, its curly tail pulled straight, boing at the end; a round more with every tap, up to three | own |
 | hen (erfkip) | goes to her nest by the hen house and lays an egg; with three she sits on them | own |

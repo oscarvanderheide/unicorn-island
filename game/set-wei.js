@@ -59,6 +59,7 @@ import { fluff, movers, prints } from './walkfx.js';
 import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
+import { brush, pail, together } from './carebits.js';
 import { cobs, bottle, milkTable, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
 import { balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
@@ -1500,7 +1501,12 @@ export default {
     ]);
     // (the little table in the pasture with the calf's bottle on it)
     const MILKTABLE = [30.0, -3.9];
-    const calfBottle = bottle(S, [...MILKTABLE, milkTable(S, root, MILKTABLE, G(...MILKTABLE))], field.kalf);
+    const tableTop = milkTable(S, root, MILKTABLE, G(...MILKTABLE)),
+      PAILSPOT = [MILKTABLE[0] + 0.92, MILKTABLE[1] + 0.06];
+    // (the bottle and the brush on it, the pail with food beside it: carebits.js)
+    const theBrush = brush(S, [MILKTABLE[0] + 0.24, MILKTABLE[1] + 0.06, tableTop]),
+      thePail = pail(S, [...PAILSPOT, G(...PAILSPOT)]),
+      calfBottle = together(bottle(S, [MILKTABLE[0] - 0.34, MILKTABLE[1], tableTop], field.kalf), theBrush, thePail);
     // (the bale: straw for under the strawberries, at the back of the field)
     const rollBale = bale(S, [22.3, -14.2]);
     // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
@@ -2496,6 +2502,8 @@ export default {
         raap: stepFieldFolk.turnip,
         grap: { state: () => Object.fromEntries(Object.entries(field).map(([k, q]) => [k, q.joke?.state()])) },
         fles: calfBottle,
+        borstel: theBrush,
+        voeremmer: thePail,
         rolbaal: rollBale,
         kippen: hens,
         steun: prop,

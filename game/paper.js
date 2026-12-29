@@ -3387,6 +3387,10 @@ const sfx = {
   hop() {
     tone(440, 0.1, 'sine', 0.07, 1.6);
   },
+  // (carebits.js: one long stroke of a brush down a coat)
+  brush() {
+    handwork(0.6, 0.16, 2100, k => Math.sin(k * Math.PI) ** 0.8, 0.7);
+  },
   swish(v = 2) {
     noise(0.22, Math.min(0.07, 0.02 * v), 1800);
   },
@@ -4250,6 +4254,8 @@ function give(f) {
   if (holds && f !== uni && taste.refuse(f, holds)) return 'nee';
   for (const o of offers) {
     const kind = o(f);
+    // (`quiet`: the thing has its own answers for everybody it is for, carebits.js)
+    if (kind && o.quiet) return kind;
     if (kind) {
       // one answer to a gift: their very own (onGift: grandma's hair, the dog's sock ...), else a favourite's, else the
       // way they take that kind of thing (likes.js)
@@ -4277,10 +4283,11 @@ function approachGift(gift) {
   // A bottle needs space between the two profiles, even on a head-on approach.
   const feed = f.feedAt?.();
   if (feed) {
-    const [x, z] = feed;
-    const [px, pz] = besideSpot(x, z, 0.89, 0.08);
+    // (the third: how far off, for a long one with a pail before its nose)
+    const [x, z, gap = 0.89] = feed;
+    const [px, pz] = besideSpot(x, z, gap, 0.08);
     // (a fence or a wall may keep her from the very spot: where her walk ends, near enough, will do)
-    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13 && !(gift.there && Math.hypot(x - girl.x, z - girl.z) < 1.15)) {
+    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13 && !(gift.there && Math.hypot(x - girl.x, z - girl.z) < gap + 0.26)) {
       const then = () => {
         gift.there = true;
         approachGift(gift);
@@ -6518,6 +6525,12 @@ function routeVia(gx, gz, me) {
   return Math.hypot(via[0] - me.x, via[1] - me.z) > 0.5 ? via : null;
 }
 function wayNear(gx, gz, me) {
+  graze = 0.03;
+  const way = findWay(gx, gz, me);
+  graze = 0;
+  return way;
+}
+function findWay(gx, gz, me) {
   const t0 = performance.now(),
     step = 0.25,
     x0 = me.x,
@@ -7214,6 +7227,8 @@ function banked(x, z, h, r) {
     b = side(-1);
   return a && b ? 2 : a ? 1 : b ? -1 : 0;
 }
+// (a way is found a finger's breadth clear of every wall: right along the corner of the farm's table her next step was blocked, and she stood there)
+let graze = 0;
 function free(x, z, fromH, me = girl, half = 0, was = 0) {
   const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
@@ -7226,7 +7241,7 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
       if (f.skirt && !f.off && f.h - fromH > 0.34 && edgeDist(f.pts, x, z) < f.skirt) return false;
     // (on a way round whoever stands about, the walls by a hand's width too: running round the end of the village's
     //  slide she cut its corner)
-    const m = around ? 0.15 : 0;
+    const m = around ? 0.15 : graze;
     for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
   }
   // (on the bouncy ball she is as wide as the ball; out of a bank she was in already she may always go)
@@ -11492,6 +11507,13 @@ window.__p = {
       rain: rains.rain,
       screen: [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]
     };
+  },
+  /** (for tests) where she is on the screen */
+  herScreen: () => herOnScreen(),
+  /** (for tests) where a figure is */
+  where(name) {
+    const f = figures.find(f => f.name === name);
+    return f && [f.x, f.z, f.face];
   },
   screen(name) {
     const f = figures.find(f => f.name === name);

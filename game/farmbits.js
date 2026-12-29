@@ -243,6 +243,11 @@ const VOICE = {
   pauw: 'peep',
   konijn: 'squeak'
 };
+/** where who is fed stands, while she holds the bottle or the bucket (carebits.js): she keeps a step from them, room for it between */
+export const fed = (S, w) => {
+  const by = [...(S.feeds || [])].map(h => h(w)).find(Boolean);
+  return !!by && (by === true ? [w.x, w.z] : [w.x, w.z, by]);
+};
 /** The bottle on its table in the pasture. Whoever she taps with it in her hands drinks from it in three gulps (and most
  *  burp after); she still has it then, for the next one. It is always full. A tap on
  *  herself puts it back on the table.
@@ -311,7 +316,8 @@ export function bottle(S, [px, pz, py], calf) {
   f.onTap = take;
   const had = c.onGift;
   // (she stands a step from them, room for the bottle between)
-  c.feedAt = () => held && [c.x, c.z];
+  (S.feeds ??= new Set()).add(() => held);
+  c.feedAt = () => fed(S, c);
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
@@ -339,7 +345,7 @@ export function bottle(S, [px, pz, py], calf) {
         wanted = who;
         wait = 8;
         pin = { x: who.x, z: who.z, y: who.y, floatY: who.floatY, face: who.face };
-        if (!who.feedAt) who.feedAt = () => held && [who.x, who.z];
+        if (!who.feedAt) who.feedAt = () => fed(S, who);
       }
       return 'melkfles';
     }

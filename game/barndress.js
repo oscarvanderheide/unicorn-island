@@ -98,24 +98,6 @@ const PEGS = {
   }
 };
 
-/** the brush on its peg, and under it a pail with apples and a carrot in it */
-const CARE = {
-  w: 110,
-  h: 420,
-  draw(g) {
-    piece(g, '#A97A4E', CUT([[8, 22], [102, 22], [102, 48], [8, 48]]), 0.6);
-    line(g, '#8A6A48', 5, [[55, 40], [55, 92]]);
-    piece(g, '#E9D3A4', CUT([[24, 104], [36, 104], [36, 196], [24, 196]]), 0.4);
-    piece(g, '#B98A56', E(60, 150, 27, 60), 0.7);
-    piece(g, '#C4574F', E(62, 150, 10, 40), 0.4);
-    piece(g, '#7FA676', U(C(76, 286, 90, 262, 5), C(76, 286, 74, 256, 5)), 0.4);
-    piece(g, '#E2803E', C(76, 292, 66, 330, 10), 0.5);
-    piece(g, '#C9483F', U(E(34, 312, 17, 17), E(56, 304, 16, 16)), 0.6);
-    piece(g, '#5F8F9B', CUT([[8, 322], [102, 322], [92, 410], [18, 410]]), 0.8);
-    piece(g, '#FCF3E0', CUT([[10, 340], [100, 340], [98, 354], [12, 354]]), 0.3);
-  }
-};
-
 /** `g` the barn's group; `profile` its gable, `d` how deep it is, the way in `wide` and `high` */
 export function dressBarn(g, profile, d, wide, high) {
   const { F, put, box } = cladding(g, profile, d, wide, high, [[2.76, 2.18], [1.86, 3.56], [0, 4.26]], [[0, 3.92], [1.67, 3.3], [2.49, 2.02]]);
@@ -126,12 +108,9 @@ export function dressBarn(g, profile, d, wide, high) {
   put(QUILT, 1.02, 1.73, 0.62, F + 0.09);
   put(PEGS, 1.35, -1.73, 0.42, F + 0.09);
 }
-/** the animals' shed in the pasture (shed.js): the barn's boards and shakes, and on the right of its
- *  doors a brush and a pail. The narrow strip on the left stays bare: bells there were too much */
+/** the animals' shed in the pasture (shed.js): the barn's boards and shakes, and nothing on the strips beside its doors: they are too narrow */
 export function dressShed(g, profile, d, wide, high) {
-  const { F, put } = cladding(g, profile, d, wide, high, [[2.12, 2.1], [0, 3.4]], [[0, 3.07], [1.87, 1.93]], true);
-  const x = (wide / 2 + 0.12 + profile[profile.length - 1][0] - 0.09) / 2;
-  put(CARE, 1.3, x, 0.42, F + 0.09);
+  cladding(g, profile, d, wide, high, [[2.12, 2.1], [0, 3.4]], [[0, 3.07], [1.87, 1.93]], true);
 }
 /** what both have: boards, corners, a band, rows of shakes and a cream edge along the gable (`edge` its outside, `under` its
  *  inside, both on the right half). `fit`: boards cut to end where the way in begins */

@@ -1639,6 +1639,9 @@ function drawFles(g) {
 // no horns, no bell). 0 stands, 1-2 walk, 3 the cow moos (head up, mouth open, eyes shut happily) / the calf jumps for joy
 const COW = { c: WHITE, c2: '#E6DED2', spot: '#5E4A42', pink: '#F4B8C4', horn: '#F2E3B8' };
 function bovine(g, f, calf) {
+  // (20, 21: chewing, her head down in the bucket, carebits.js)
+  const eat = f >= EATS ? f - EATS + 1 : 0;
+  if (eat) f = 0;
   // the last two: lying down, asleep, and lying with her head up and her eyes open
   const first = calf ? 8 : 7,
     lie = f >= first,
@@ -1719,10 +1722,16 @@ function bovine(g, f, calf) {
     ])
       leg(x, s, k.c);
   // the head, on the right; up when she moos
-  const hx = calf ? 198 : 204,
-    hy = doze ? 112 : moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
+  const hx = eat ? (calf ? 204 : 210) : calf ? 198 : 204,
+    hy = eat ? (calf ? 126 : 138) + eat * 4 : doze ? 112 : moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
   // (the neck slim and high, into the body's shoulder: a thick one hung under the head like a white bib)
-  piece(g, k.c, C(162, 106, hx - 10, hy + 6, 22, 18));
+  piece(g, k.c, C(162, 106, hx - 10, hy + (eat ? -6 : 6), 22, 18));
+  g.save();
+  if (eat) {
+    g.translate(hx, hy);
+    g.rotate(0.62 + eat * 0.05);
+    g.translate(-hx, -hy);
+  }
   if (!calf)
     for (const [x0, y0, x1, y1] of [
       [hx - 16, hy - 24, hx - 26, hy - 42],
@@ -1802,7 +1811,10 @@ function bovine(g, f, calf) {
     );
   } // the bell on its strap
   g.restore();
+  g.restore();
 }
+/** from this drawing on: eating, the head down (two of them; not counted in `frames`: they are drawn when they are first needed) */
+export const EATS = 20;
 function drawKoe(g, f) {
   bovine(g, f, false);
 }
@@ -1816,6 +1828,8 @@ function drawKalf(g, f) {
 
 // the goat: small and cream, little curved horns, a beard, perky ears. 0 stands, 1-2 walk, 3 rears up on its hind legs
 function drawGeit(g, f) {
+  const eat = f >= EATS ? f - EATS + 1 : 0;
+  if (eat) f = 0;
   const c = '#F6EEDD',
     c2 = '#E4D8C2',
     hoof = '#7A6250',
@@ -1847,9 +1861,15 @@ function drawGeit(g, f) {
   ])
     leg(x, s, c, rear && x > 100);
   // the head
-  const hx = 150,
-    hy = 74;
-  piece(g, c, C(122, 112, hx - 6, hy + 8, 18, 14));
+  const hx = eat ? 152 : 150,
+    hy = eat ? 130 + eat * 4 : 74;
+  piece(g, c, C(122, 112, hx - 6, hy + (eat ? -4 : 8), 18, 14));
+  g.save();
+  if (eat) {
+    g.translate(hx, hy);
+    g.rotate(0.7 + eat * 0.05);
+    g.translate(-hx, -hy);
+  }
   piece(
     g,
     '#C9A46A',
@@ -1884,6 +1904,7 @@ function drawGeit(g, f) {
   cheek(g, hx + 2, hy + 8, 6, 4);
   ink(g, '#B08A7A', E(hx + 26, hy + 8, 2.4, 2));
   line(g, MOUTH, 2, arc(hx + 20, hy + 14, 4, 0.2 * PI, 0.8 * PI));
+  g.restore();
   g.restore();
 }
 

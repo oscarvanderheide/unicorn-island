@@ -70,6 +70,9 @@ function sheepHead(g, x, y, s = 1, look = '', ear = 0) {
   g.restore();
 }
 function drawSchaap(g, f) {
+  // (20, 21: chewing, its head down in the bucket, carebits.js)
+  const eat = f >= 20 ? f - 19 : 0;
+  if (eat) f = 0;
   const k = SHEEP,
     sw = step(f) * 4;
   const leg = (x, s, col, y0) => piece(g, col, C(x, y0, x + s, 173, 4.8));
@@ -147,12 +150,15 @@ function drawSchaap(g, f) {
   ])
     piece(g, k.wool, E(x, y, r, r), 0.5);
   if (lie) for (const x of [64, 116]) piece(g, k.face, C(x, 159, x + 24, 161, 5.5, 4.5));
-  sheepHead(g, 146, f === 5 ? 136 : 118, 1, f === 5 ? 'sleep' : '', 0);
+  if (eat) rot(g, 150, 134 + eat * 4, 0.55, () => sheepHead(g, 0, 0, 1, '', 0));
+  else sheepHead(g, 146, f === 5 ? 136 : 118, 1, f === 5 ? 'sleep' : '', 0);
   g.restore();
 }
 
 // the lamb: a small cloud on long legs, a big head. 0 stands, 1-2 walk, 3 is in the middle of a leap: all four legs out, ears flying
 function drawLam(g, f) {
+  const eat = f >= 20 ? f - 19 : 0;
+  if (eat) f = 0;
   const k = SHEEP,
     sw = step(f) * 4,
     leap = f === 3,
@@ -212,6 +218,7 @@ function drawLam(g, f) {
     piece(g, k.wool, E(x, y, r, r), 0.5);
   if (lie) for (const x of [48, 84]) leg(x, 118, x + 18, 119, k.face);
   if (held) rot(g, 104, 84, 0.55, () => sheepHead(g, 0, 0, 0.8, 'sleep', 0));
+  else if (eat) rot(g, 110, 92 + eat * 3, 0.5, () => sheepHead(g, 0, 0, 0.8, '', 0));
   else sheepHead(g, 108, f === 4 ? 95 : 80, 0.8, leap ? 'glad' : f === 4 ? 'sleep' : '', leap ? 1 : 0);
   g.restore();
 }

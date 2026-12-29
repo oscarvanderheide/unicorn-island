@@ -68,7 +68,7 @@ Bubble = what is in the thought bubble.
   the can reaches three holes side by side, a full can gives six pours. Pulled, a hole comes back by itself. Nothing in it is decoration.
   Every point of a hole's drawing takes the height of the drawn soil under it (`soil` in `turnipfield.js`), and the plants stand on it too: nothing flat on a hill.
 - **The big barn and the pasture's shed are one farm's** (`barndress.js`): upright boards in three reds, rows of shakes, a cream edge. Beside its doors each wears
-  what is used there: the farmer's hat and fork at the barn, a brush and a pail of apples at the shed. The strip left of the shed's doors stays bare: it is too narrow for more.
+  what is used there: the farmer's hat and fork at the barn. The strips beside the shed's doors stay bare: they are too narrow for anything.
 - **The hen house** (`henhouse.js`, inside `set-kippenhok.js`): a tap, or walking up its steps, and she crawls in on hands and knees, sticks at
   her middle, wriggles, pops through, two feet kicking. Inside: a low room of old boards with straw that flies up round her feet, three nests with coins
   in them, a hen who gets up from one more, and three chicks on their perches who learn to fly: head first into the straw, then with a somersault, the
@@ -78,7 +78,7 @@ Bubble = what is in the thought bubble.
   barn puts it back.
 - **The vegetables:** water, pull, give to anybody, make soup of them in the blue pan before the rows, or throw them over the
   fence with the catapult (`catapult.js`): four lie in it from the start, five fit, and each lands somewhere else, where the nearest animal walks to it.
-- The calf's bottle (on its table in the pasture, always full; people and animals drink from it with the teat at their mouth, which every drawing that can be fed needs in `LIPS`, farmbits.js), the enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the
+- The calf's bottle (on its table in the pasture, always full; people and animals drink from it with the teat at their mouth, which every drawing that can be fed needs in `LIPS`, farmbits.js). Beside it on the table a brush, and on the ground a pail of apples and carrots, always full (`carebits.js`). With the brush in her hand a tap on an animal: she goes and stands at its side, and three strokes go down its coat; then it answers its own way (the sheep puffs up, the pig is clean for a moment, the foal has to sit down). With the pail: set down before its nose, and it eats, head down. She keeps either for the next one; a tap on her puts it back. The brush lies on the coat, never beside it or in it: whoever can be brushed needs a line in `COAT`, whoever eats one in `MUZZLE`. The enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the
   trampoline. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
 - **The tumble bar** (`tumblebar.js`) at the back of the play lawn: a low bar for the smaller sister, a high one for the taller, each always on
   her own, facing each other. A tap: she jumps up and rolls round it; every next tap a trick, in turn: the roll, the bat (she sits up, falls back and hangs by her knees). All of it by tapping, anywhere on the picture: while

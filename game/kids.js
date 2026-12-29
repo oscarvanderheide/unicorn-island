@@ -439,13 +439,24 @@ const SANDY = {
   zand1: [0.22, [50, 62], [44, 58]],
   zand2: [-0.04, [66, 122], [56, 130]],
   kietel0: [0.42, [66, 44], [58, 30]],
-  kietel1: [0.42, [60, 28], [66, 46]]
+  kietel1: [0.42, [60, 28], [66, 46]],
+  borstel1: [0.12, [50, 40], [26, 26]],
+  borstel2: [0.42, [50, 30], [34, 14]]
 };
 /** two sisters in each other's arms, standing (fair-fairy.js): how far the smaller one leans to her, how far her arm goes, in her own arm's length (no
  *  longer than it is: they stand closer instead), and how far the taller one leans: a little back, or her face is behind her sister's hair. 'omA': arms open */
 export const ARMS = { omA: [0.05, 0, 0.05], om1: [0.03, 1, -0.05], om2: [0.06, 1.04, -0.035] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
+/** grooming (carebits.js): 'borstel' standing and 'borstel1', 'borstel2' on her knees, without her near arm. That is a card of its own that
+ *  turns at her shoulder, 'borstelarm' drawn BRUSH_BENDS times, straight to well bent, the brush in her hand */
+export const BRUSH_BENDS = 5;
+export const brushArm = (who, i) => {
+  const A = KID[who].arm;
+  return { shoulder: [40, 120], reach: A * (1 - 0.09 * i) + BRUSH_HEAD, arm: A };
+};
+/** from her hand to the middle of the brush's head */
+export const BRUSH_HEAD = 44;
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 /** how many drawings she lies back in ('lig'), and how many her blanket comes up in ('bedL0' .. 'bedL19', then 'bedL') */
 export const LIG = 20,
@@ -499,7 +510,7 @@ function rig(o, view, pose, f) {
   const ears = pose === 'bal';
   if (ears) pose = view === 'side' ? 'ride' : 'hold';
   const s =
-      f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
+      f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up' || pose === 'borstel') ? swing(f) : 0,
     sh = o.neck + 12,
     thigh = o.hem - 10,
     L = o.foot - 2 - thigh,
@@ -886,7 +897,9 @@ function rig(o, view, pose, f) {
       r.handN = from(near);
       r.handF = from(far);
       r.at = { near: to(r.handN), far: to(r.handF) };
+      if (pose.startsWith('borstel')) r.armless = true;
     }
+    if (pose === 'borstel') r.armless = true;
     // waiting for her turn: her two hands together before her tummy
     if (pose === 'wacht') {
       r.handN = [cx + 19, sh + A * 0.74];
@@ -1280,11 +1293,11 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
   }
-  if (r.hinge) return { hand: r.at.near, hold: r.at.far, top: r.hinge.to(top), seat };
+  if (r.hinge) return { hand: r.at.near, hold: r.at.far, top: r.hinge.to(top), seat, shoulder: r.shN && r.hinge.to(r.shN) };
   if (r.head) top.splice(0, 2, ...r.head.to(top));
   if (view === 'side' && spadeAngle[pose]) return { hand: r.handN, hold: r.handF, top, seat };
   if (view === 'side')
-    return { hand: r.handN, hold: [(r.handN[0] + r.handF[0]) / 2 + 6, (r.handN[1] + r.handF[1]) / 2], top, seat };
+    return { hand: r.handN, hold: [(r.handN[0] + r.handF[0]) / 2 + 6, (r.handN[1] + r.handF[1]) / 2], top, seat, shoulder: r.shN };
   const hand = view === 'front' ? r.handR : r.handL;
   return { hand, hold: [r.cx, (r.handL[1] + r.handR[1]) / 2], top, seat };
 }
@@ -2993,6 +3006,19 @@ function kidSide(g, o, R, wear, eyes) {
   }
   onHead(g, R, () => headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }));
 }
+/** the animals' brush seen on its back, held at (x, y) by the end of its handle, pointing to the right */
+export function groomBrush(g, x, y) {
+  const hx = x + BRUSH_HEAD,
+    round = (rx, ry, r) => c => c.roundRect(hx - rx, y - ry, rx * 2, ry * 2, r);
+  // (the bristles stick out past its back on both long sides)
+  const tips = [];
+  for (const s of [-1, 1])
+    for (let i = 0; i <= 12; i++) tips.push([hx + s * (-20 + i * 3.35), y + s * (i % 2 ? 13 : 18)]);
+  piece(g, '#E8C98C', P(tips), 0.5);
+  piece(g, '#B0713F', C(x - 8, y, hx - 14, y, 4.6, 5.4), 0.6);
+  piece(g, '#3F93A6', round(22, 12.5, 9), 0.8);
+  ink(g, '#8FD0D6', round(15, 6.5, 6));
+}
 /** nothing but her near arm, as kidSide draws it */
 function armAlone(g, o, R, wear) {
   if (wear.dress === 'verband') return wrapped(g, C(...R.shN, ...R.handN, 8, 9), 8);
@@ -4057,6 +4083,24 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   if (pose === 'suparm') {
     const o = dollOf(who, look);
     if (view === 'side') armAlone(g, o, rig(o, 'side', 'sup', f), wear || NONE);
+    return;
+  }
+  // (grooming: her near arm alone, pointing to the right from `brushArm`'s shoulder, the brush in her hand)
+  if (pose === 'borstelarm') {
+    if (view !== 'side') return;
+    const o = dollOf(who, look),
+      { shoulder: at, arm: A } = brushArm(who, f),
+      r = A * (1 - 0.09 * f),
+      hand = [at[0] + r, at[1]],
+      // (two halves, the elbow below the line between them)
+      elbow = [at[0] + r * 0.5, at[1] + Math.sqrt(Math.max(0, A * A - r * r)) * 0.5];
+    groomBrush(g, ...hand);
+    const w = wear || NONE,
+      on = ones(w);
+    if (w.dress === 'verband') return wrapped(g, C(...at, ...hand, 8, 9), 8);
+    piece(g, on ? on.c : o.skin, U(C(...at, ...elbow, 6.5, 7), C(...elbow, ...hand, 7, 8)));
+    if (on) piece(g, o.skin, E(...hand, 6, 6), 0.4);
+    else if (o.boy) sleeve(g, shirtCol(o, w), at, elbow);
     return;
   }
   const doll = dollOf(who, look),
