@@ -3,6 +3,7 @@ import { islets } from './islets.js';
 import { ORIGIN, regenboogLand } from './lands.js';
 import { come, home, mine, run, seen as inPicture } from './sister.js';
 import { waterway } from './afloat.js';
+import { seaMap } from './seamap.js';
 import { ding } from './giant.js';
 import { partCard } from './cardfield.js';
 import { S as SM, E, C, piece, ink } from './cut.js';
@@ -393,6 +394,7 @@ export function ferry(S, ends0) {
     if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more];
     return ends;
   };
+  const chart = seaMap(S);
   const isles = regenboogLand().isles,
     discoveries = islets(S, [ORIGIN.regenboog[0] + isles[0], ORIGIN.regenboog[1] + isles[1]]);
   // (looked up once a step)
@@ -1331,6 +1333,7 @@ export function ferry(S, ends0) {
     step({ dt, time }) {
       water.visible = false;
       discoveries.step(dt, time, boat, mode === 'sail');
+      chart.step(boat, mode === 'sail' && !cine && !auto);
       allEnds();
       think.step(dt);
       thinkOar.step(dt);
