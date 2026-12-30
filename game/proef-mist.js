@@ -95,7 +95,8 @@ export function throughMist(S, K, L, I) {
       g.globalCompositeOperation = 'source-over';
       return soften(c);
     };
-  let veil = null,
+  let trod = [0, 0], // where she was a moment ago
+    veil = null,
     puffs = null,
     flown = -1, // since when it has been flying off her
     sway = 0;
@@ -522,7 +523,7 @@ export function throughMist(S, K, L, I) {
   man.onTap = clank;
   /** what stands between her and us, further off than she can see, is in the mist like all the rest: not a white shape before her feet */
   const stepBehind = () => {
-    const far = (x, z) => I.stage === 'mist' && z > girl.z + 1.4 && Math.hypot(x - girl.x, (z - girl.z) * 1.12) > cloud.clear * 1.04;
+    const far = (x, z) => I.stage === 'mist' && z > girl.z + 1.4 && Math.hypot(x - girl.x, (z - girl.z) * 1.12) > cloud.clear * 0.94;
     for (const t of L.trees) t.m.g.visible = !far(t.x, t.z);
     hut.g.visible = !far(hut.x, hut.z);
     man.g.visible = !far(man.x, man.z);
@@ -684,6 +685,8 @@ export function throughMist(S, K, L, I) {
     info: () => ({ tries, way, seenGreen, seenHut, knocked, idle: +idle.toFixed(1), notes: notes.filter(n => n.on).length, up: rabbits.filter(f => f.up >= 0).length }),
     /** also while a film goes on */
     always(dt) {
+      // (from the landing on the island's own tune is still, or nobody hears where the music comes from)
+      window.musicSoft = I.P.at === 'vlieg' ? 1 : 0;
       stepVeil(dt);
       stepNotes(dt);
       stepRabbits(dt);
@@ -694,6 +697,7 @@ export function throughMist(S, K, L, I) {
     /** the clapped-shut part of the island: nothing of this is left */
     settle() {
       hushed();
+      window.musicSoft = 1;
       for (const f of [...rabbits, man]) f.g.visible = false;
     },
     step(dt) {
@@ -741,7 +745,11 @@ export function throughMist(S, K, L, I) {
       cloud.her = opened < 1 ? [mix(m[0], wx, k), 0.6, mix(m[2], wz, k)] : null;
       // (what is near her is clear anyway, so here it need not part before the camera as well)
       cloud.win = WINDOW.map(v => v ** (1 - k) * 9 ** k);
-      cloud.clear += (4.8 - cloud.clear) * Math.min(1, dt * 1.2);
+      // (it opens by itself, but it closes only behind her own steps: mist that comes nearer while she stands still is creepy)
+      const gone = Math.hypot(girl.x - trod[0], girl.z - trod[1]);
+      trod = [girl.x, girl.z];
+      if (cloud.clear < 4.8) cloud.clear += (4.8 - cloud.clear) * Math.min(1, dt * 1.2);
+      else cloud.clear = Math.max(4.8, cloud.clear - Math.min(gone, 1) * 0.6);
       // along the music's way: the next bit as soon as she is near, or nearer to the one after it
       while (way < WAY.length - 1) {
         const [ax, az] = WAY[way],
