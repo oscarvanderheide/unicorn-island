@@ -10,7 +10,7 @@ stands where now. **Read it before you change anything there, and keep it as it 
 | `wei` | the meadow | [wei.md](wei.md) | the bridge with the giant pumpkin |
 | `strand` | the beach | [strand.md](strand.md) | the bridge with the gap, with the baby unicorn |
 | `regenboog` | the fair | [regenboog.md](regenboog.md) | the boat and the seven rings |
-| `kasteel` | the castle | [kasteel.md](kasteel.md) | only by air |
+| `kasteel` | the castle | [kasteel.md](kasteel.md); its successor, a try-out: [kasteel-nieuw.md](kasteel-nieuw.md) | only by air |
 | `sneeuw` | the snow island, a bonus | [sneeuw.md](sneeuw.md) | only by air |
 | `palm` | the palm island, a bonus | [palm.md](palm.md) | the boat, after the fair |
 | `duikboot` | the submarine, a bonus | [duikboot.md](duikboot.md) | only by air |

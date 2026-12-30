@@ -1,0 +1,65 @@
+# The new castle island, as it is built
+
+A try-out of the whole last island, from the landing to the new dream. It is only at https://castle.unicorn-island.pages.dev/ and is a world of its own (`?set=proef`): the game itself never comes here, and it keeps its own save (`eh-proef`). The round button at the top right jumps to any part. The longer plan it was made from is [kasteel-nieuw-plan.md](kasteel-nieuw-plan.md); **where the two differ, this page says what is there.**
+
+**What she remembers:** *we pushed the castle over by accident, and then everybody pulled it up again by the king's beard.* It is happy from the first minute: no evil king, no hiding, no sneaking, nothing that chases her, no timers, no scores.
+
+## The story, part by part
+
+| Part | What happens | Against the plan |
+| --- | --- | --- |
+| **Landing** | A bowl of mountains full of mist, one side open. Nothing starts by itself. Who walks into the white comes out behind her sister. Then all go in together, and there is one more in the row: the princess, in a blue gown and rabbit slippers | As agreed. The princess has curls (own choice) |
+| **Through the mist** | Soap bubbles and singing lead to the door. On the way: a tree to lean on that hums and walks off, a horn and a mane that turn out to be a clipped tree, a small wrong door with a quail | The clipped tree is new |
+| **The front door** | Every tap is one push of all four. The castle swings further, stands on its edge, and falls flat on its back; the thump blows the mist off. Out fly queen, king, jester, knights, mattresses and washing | As agreed, no machine |
+| **The castle lies flat** | One can walk over it. A bubble of air slides away under it; trapped, it shoots off and tosses her up. It blows open eight windows with somebody or something behind them. The king's beard lies from the door to his tree | The bubble works at windows only: no turret, bell or chimney. The baby at the tower's tip became a thought bubble |
+| **Everybody pulls** | The king's beard is the rope. With each friend it comes up a little further and flops; with all of them it hangs in the air, until the dormouse takes hold | As planned. She can try before everybody is there; that is funny, not wrong |
+| **Inside** | Five rooms, see below | Seven were planned |
+| **The tower** | Three rooms with a puzzle, stairs with windows between them, from gold to pink to night | As planned |
+| **Mama** | The baby calls and stars light up, until a mare stands in the sky, all but the tip of her horn. That star hangs at the baby's neck. Then mama steps out of the picture. Nothing is in a hurry | As planned |
+| **The ride** | On their backs by night. Forest, village, farm and mountain with a stop at the nest, beach, fair, castle. A finger steers, stars ring, a ribbon of light stays. Friends wave and come along | **The islands are a pop-up book of paper models, not the real islands**, because the phone cannot hold them all |
+| **The dance** | She taps a group: it lights its lantern, dances its own way and adds its part of the music. Cake, silence, *pik*, and all of it at once with the castle jumping on the beat. She ends it by sitting down with mama | The music comes from the game's own small band, no recorded song yet |
+| **Home** | Asleep over the sea, to bed, the dream of an egg and a foal of another colour, and the morning with the old baby in the pen. She can play on there | The foal is blue (own choice) |
+
+## The gardens
+
+Any order after the king. Each has ground and plants of its own.
+
+| Garden | The one there, and how she helps | Just to play | Against the plan |
+| --- | --- | --- | --- |
+| **The king's tree** (east) | Every tap she runs once round the trunk with his beard, and he turns down | Things that fall out of the beard; five puppies asleep in his crown | No skipping with the beard |
+| **The queen's lake** (west) | The lake monster comes up where she taps, and its wave pushes the tub. On land the tub trots home on its lion's feet | A frog who turns into something else every tap | The wave does it, not a puffer. No foam to wear, no humps with notes |
+| **The snails' hill** (north-west) | Two knights have been racing since this morning. She rides the third snail straight up the cliff, and then the hill goes down, very fast | Hopping, coins, the heap of pillows; again as often as she likes | **A ride, not a track she draws.** No armour rack, no spoon in the pudding |
+| **The mattress hill** (north-east) | Every jump squeezes the jester a bit further out, until he flies into the hay and the dormouse can sleep | Jumping | No drawers to pull, no winter of feathers |
+| **The washing** (south-east) | The smallest ghost has lost his sheet. Cloths fly over him, until the one with two round holes | Dressing him | No dens. No flag to paint |
+| **High grass** (south-west) | nobody | Grass that moves, four quails that play hide and seek and in the end walk behind her | New |
+
+## The rooms
+
+None is needed; the stairs to the tower are free once the clock stands.
+
+| Room | What there is | Against the plan |
+| --- | --- | --- |
+| **Hall** | Pitch dark. Each candle she wakes lights its own corner, and at the end the great chandelier. A tall clock leans before the stairs: a push | No sledging down the stairs, no wardrobe with snow |
+| **Gold** | One jump into the sea of coins after the other. The money pig swims in it like a shark and is fed | As planned, without the little dragon |
+| **Gallery** | Five portraits that sing; tap one and it joins, always in time. A polished floor to slide on, all the way to the suit of armour | **This is the music room as well.** No painting on portraits |
+| **Kitchen** | Upside down. The cook works on the ceiling; what she nudges falls up into his pan, and what he makes falls down | She does not walk on the ceiling herself |
+| **Ballroom** | Every tap is one twirl, and with every twirl a skirt leaps off the rail and slips under the others. When there are no more, the small dragon of the hearth blows warm air under the hems, and up they float to the bells | No bouncy balls: the growing gown is the whole toy. This is the small friendly dragon |
+
+## What holds for all of it
+
+- **Everything starts with her:** walking up to it or a tap. No film on arrival, nobody who points at once. If she does nothing for a while, her sister does the first bit.
+- **The clearing stays clear:** the court is bare, for the pulling and the dance. Whoever has been helped waits there, clear of the door and the way.
+- **One chapter at a time.** Island, rooms, tower, ride and home are five sets; only one is built, or the phone runs out of memory. Nothing of one may be kept while another is on.
+- **The tower cannot be flown to:** it stands in the clouds. The stairs are the way.
+- **The fold and the plate** are worked out by computer (`kasteel-nieuw/check.py`): nobody can get stuck. After a change, run it again.
+
+## Not there yet
+
+- One played run from beginning to end: it was tried in parts, with every step from one part to the next.
+- Listening to it: all tries were without sound.
+- The ways between rooms that surprise, the money pig and sixty coins out in the gardens, the birdwatcher and the rose keeper.
+- The way there (boat, parrot, feather, wings) and the place in the world. The old island is still in the game: [kasteel.md](kasteel.md).
+
+## Which file is what
+
+`game/set-proef.js` (the island) names its parts in its first lines; `set-proefzaal.js` the rooms, `set-proeftoren.js` the tower, `set-proefvlucht.js` the ride, `set-proefthuis.js` home, `proef-kit.js` what they share. Drawings: `proef-cards.js` to `proef-cards7.js`. Test: `tests/t-proef.mjs`, one part at a time with `ONLY=<part>`.

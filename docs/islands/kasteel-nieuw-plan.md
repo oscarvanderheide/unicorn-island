@@ -1,20 +1,10 @@
 # The new castle island: the plan
 
-The last island before the dream begins again. This is a plan: nothing of it is in the game yet. It replaces the island that is described in [kasteel.md](kasteel.md) when it is built. Times are first guesses, to be set by playing. Sizes are measured from the drawn outline (`kasteel-nieuw/land.js`).
+The last island before the dream begins again. **A try-out of all of it is built; [kasteel-nieuw.md](kasteel-nieuw.md) says what is there, and where the two differ that page holds.** This page is what it was made from: read it for the reasons and for ideas that are not built yet. Times are first guesses, to be set by playing. Sizes are measured from the drawn outline (`kasteel-nieuw/land.js`).
 
-**Refined step by step, from the start.** Where a chapter further on says something else, this table holds.
+**Out, wherever a chapter below still speaks of it:** the wind machine and the hand puffer (also turned down: a cushion, a horn, [ten others](kasteel-nieuw/pictures/blowers.jpg)). The front door that sticks and the king's beard took their place.
 
-| Step | State |
-| --- | --- |
-| 1. Landing to meeting the princess | agreed: no flying through the mist, one open side, blue gown and rabbit slippers. Her hair is to be chosen |
-| 2. Looking for the front door | proposed: soap bubbles and singing lead there |
-| 3. Pushing the door, the castle over, the mist off | agreed: no machine (turned down: a cushion, a horn, [ten others](kasteel-nieuw/pictures/blowers.jpg)). **Where a chapter below still speaks of the wind machine or the hand puffer, that is out and is thought out again when its turn comes** |
-| 4. The flat castle to the king | the king's beard leads to his tree (Act 2) |
-| 5. The gardens | the queen in her tub, the lake monster and the king in the tree stay; the snail race stays as an idea, how it is played has to be thought out again |
-| 6. The castle comes up | everybody pulls on the king's beard (Act 4) |
-| Everything after | not looked at yet |
-
-**Mountains stand all round the castle.** They are why the boat cannot get in and why the unicorn had to learn to fly, and they hold the mist like a bowl of milk. The map does not show them yet.
+**Mountains stand all round the castle.** They are why the boat cannot get in and why the unicorn had to learn to fly, and they hold the mist like a bowl of milk. The map below does not show them.
 
 **The one thing she remembers:** *we pushed the castle over by accident, and then everybody pulled it up again by the king's beard.*
 
