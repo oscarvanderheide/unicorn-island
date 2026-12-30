@@ -17,9 +17,13 @@ export default async function (t) {
       const c = () => g.renderer.info.render.calls, tr = () => g.renderer.info.render.triangles;
       g.cull.on = true; const a0 = grab(), a = grab(), calls = c(), tris = tr();
       const off = [], uc = []; g.scene.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey?.() === 'tallgrass') { uc.push(o); } });
-      g.cull.on = false; for (const o of uc) o.frustumCulled = false; const plain = g.scene.updateMatrixWorld; g.scene.updateMatrixWorld = T.Object3D.prototype.updateMatrixWorld;
-      const b = grab(), calls2 = c(), tris2 = tr(); g.cull.on = true; for (const o of uc) o.frustumCulled = true; g.scene.updateMatrixWorld = plain;
-      return name + ': draws ' + calls2 + ' -> ' + calls + ', triangles ' + Math.round(tris2/1000) + 'k -> ' + Math.round(tris/1000) + 'k; dots that differ ' + diff(a,b).join(' most ') + ' (twice the same way: ' + diff(a0,a).join(' most ') + ')';
+      g.cull.on = false; g.aside.on = false; for (const o of uc) o.frustumCulled = false; const plain = g.scene.updateMatrixWorld; g.scene.updateMatrixWorld = T.Object3D.prototype.updateMatrixWorld;
+      const b = grab(), calls2 = c(), tris2 = tr(); g.cull.on = g.aside.on = true; for (const o of uc) o.frustumCulled = true; g.scene.updateMatrixWorld = plain;
+      // (and every piece, the glued ones a tap looks for too, stands where it would have been worked out to stand)
+      let off2 = 0, seen = 0; const vain = new Set(); const m = new T.Matrix4(), look = o => { for (const c of o.children) { if (!c.matrixWorldAutoUpdate) continue; if (c.matrixAutoUpdate) m.compose(c.position, c.quaternion, c.scale); else m.copy(c.matrix); m.premultiply(o.matrixWorld); seen++; if (m.elements.some((v, i) => Math.abs(v - c.matrixWorld.elements[i]) > 1e-4)) { if (g.aside.has(c)) vain.add(c); else off2++; } if (!vain.has(c)) look(c); } };
+      g.draw(); look(g.scene);
+      if (off2) return name + ': FAIL, ' + off2 + ' of ' + seen + ' pieces are not where they should be';
+      return name + ': ' + seen + ' pieces in place' + (vain.size ? ' (glued, but its code moves it, which nobody sees: ' + vain.size + ')' : '') + ', draws ' + calls2 + ' -> ' + calls + ', triangles ' + Math.round(tris2/1000) + 'k -> ' + Math.round(tris/1000) + 'k; dots that differ ' + diff(a,b).join(' most ') + ' (twice the same way: ' + diff(a0,a).join(' most ') + ')';
     })()`);
     console.log(/differ 0 /.test(r) ? 'ok  ' : 'FAIL', set, r);
   }

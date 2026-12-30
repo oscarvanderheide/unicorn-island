@@ -132,7 +132,7 @@ import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
-import { movedOnly, shadowsInView } from './still.js';
+import { glueAside, movedOnly, shadowsInView } from './still.js';
 import { makePeaks, peakOf } from './peaks.js';
 const SETS = {
   eiland,
@@ -219,6 +219,8 @@ const scene = new THREE.Scene();
 // hidden ones too. Now a set's root decides for its own pieces: see `wake` in the frame loop)
 scene.matrixAutoUpdate = false;
 if (CULL) movedOnly(scene);
+const aside = glueAside(scene);
+aside.on = CULL;
 const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 140);
 // (the game's own field of view: the camera's may be widened a while, looking through her eyes: camera.js makeEye)
 let camFov = 26;
@@ -8237,6 +8239,7 @@ function bake(root, still = false) {
     baked.meshes++;
   }
   root.add(out);
+  aside.glued(root);
   baked.ms = performance.now() - t0;
   return out;
 }
@@ -11076,12 +11079,12 @@ function drawStage() {
       eve
     });
     renderer.setRenderTarget(rt);
-    renderer.render(scene, eye);
+    aside.draw(() => renderer.render(scene, eye));
     renderer.setRenderTarget(null);
     renderer.render(postScene, postCam);
   } else {
     renderer.setRenderTarget(null);
-    renderer.render(scene, eye);
+    aside.draw(() => renderer.render(scene, eye));
   }
 }
 // (what throws no shadow into the picture is left off the sun's sheet; the camera never sees ground lower than this)
@@ -11195,7 +11198,7 @@ function toyName(toy) {
 // for tests and screenshots
 window.__p = {
   /** (for measuring what costs what, while it runs: tests/tools/safari/heat.sh) */
-  gfx: () => ({ THREE, renderer, scene, camera, key, post, rt, cull, sets, draw: drawStage }),
+  gfx: () => ({ THREE, renderer, scene, camera, key, post, rt, cull, aside, sets, draw: drawStage }),
   /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
   storyPoint: name => {
     for (const [, pts] of STORY_POINTS)

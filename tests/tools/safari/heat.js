@@ -44,6 +44,10 @@
       coarse: [() => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 1.5 }); dispatchEvent(new Event('resize')); }, () => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 }); dispatchEvent(new Event('resize')); }],
       // (the islands out of sight stand still altogether)
       nofar: [() => { for (const q of __p.gfx().sets) if (q.dozing && q.step) { q.step0 = q.step; q.step = null; } }, () => { for (const q of __p.gfx().sets) if (q.step0) { q.step = q.step0; q.step0 = null; } }],
+      // (the most that gluing loose pieces could save: none of them is drawn at all)
+      noloose: [() => { const R = __p.gfx().renderer, o0 = (R.rbd0 = R.renderBufferDirect); R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!o.isInstancedMesh && !m.transparent && (m.isMeshStandardMaterial || m.isMeshDepthMaterial) && !o.isSkinnedMesh && g.attributes.position.count < 1500) return; return o0.call(this, c, sc, g, m, o, gr); }; }, () => { const R = __p.gfx().renderer; R.renderBufferDirect = R.rbd0; }],
+      // (glued pieces gone past one by one again: still.js, glueAside)
+      noaside: [() => (__p.gfx().aside.on = false), () => (__p.gfx().aside.on = true)],
       noscene: [() => { for (const c of g.scene.children) c.layers && c.isGroup; g.scene.visible = false; }, () => (g.scene.visible = true)]
     };
     for (const name of list) {
