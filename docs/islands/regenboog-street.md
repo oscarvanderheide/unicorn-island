@@ -145,7 +145,7 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **The shapes** (`fair-stamps.js`): five blocks in a bow along the front of the sheet: heart, fish, flower, star, moon. The one the pogo stick lands on is what it stamps from then
   on. A tap on one while nobody rides: it goes there by itself, and home again. **Buckets give the colour, blocks the shape: both are things that stand there, never a menu.**
   They must be in the picture wherever she is on the sheet, and on no way from the puddle to the sheet.
-- **The pogo stick prints one colour at a time**, and wears it on its foot: orange to begin with, and after the puddle that colour. Nothing else changes it. When she steps off, it hops back to its
+- **The pogo stick prints one colour at a time**, and wears it on its foot (folded card, `fair-pogo.js`: a plank she stands on, a spring that gives, a bar that turns to her hand): orange to begin with, and after the puddle that colour. Nothing else changes it. When she steps off, it hops back to its
   own place.
 - **The pogo stick shows it all once by itself**, a little after she has come in: the blue bucket pours, and it hops through the puddle, over the paper, onto the heart, and hearts on the paper.
 - **The glitter** (`fair-glitter.js`): a finger takes the jar along, and where it is let go it pours out a heap; a tap on it, and she carries it over the sheet and shakes out a heap before her feet. What falls, falls straight down out of its mouth, and it stays tipped until it is empty. Walking,

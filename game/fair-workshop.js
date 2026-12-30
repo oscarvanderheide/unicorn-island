@@ -5,7 +5,7 @@
 //                  has its colour from then on. She walks through, and it is on her shoes. Nothing mixes
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square, in the
 //                  colour of the puddle
-//   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
+//   the pogo stick fair-pogo.js. Its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
 //                  stamp under it each time: that is what it does. Once, soon after she has come in, a bucket pours, and it goes through the puddle, over the paper, onto
 //                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, all in the one colour that is on its foot: orange, until
 //                  it lands in the puddle, and then that colour. A finger steers; a tap on it and she is off, and it hops back to its place by itself
@@ -28,6 +28,8 @@ import { SPOTS, LINES, PAPERS, BARNDOOR, ARCH } from './fair.js';
 import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
+import { pogoStick, STEP, NEAR } from './fair-pogo.js';
+import { kidPoints } from './kids.js';
 import { puddles, PUDDLE } from './fair-puddles.js';
 import { stamps as blocks } from './fair-stamps.js';
 import { glitterJar, GLITS } from './fair-glitter.js';
@@ -68,38 +70,7 @@ const starPts = (r, n = 5) =>
     return [Math.cos(a) * q, Math.sin(a) * q];
   });
 
-/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp, with what it stamps on it (`foot`: stampPts), in the colour `dye` it prints in. Frame 1: the spring pushed in */
-const pogoOn = (foot, dye) => ({
-  w: 150,
-  h: 276,
-  size: 1.66,
-  frames: 2,
-  thing: true,
-  draw(g, f) {
-    const d = f ? 26 : 0,
-      peg = 142 + d,
-      cx = 75;
-    // (the spring, between the pegs and the stamp: one wire, round and round)
-    piece(g, '#b9862a', C(cx, peg, cx, 214, 4));
-    for (let i = 0; i < 5; i++) {
-      const y = peg + 10 + ((208 - peg - 10) * (i + 0.5)) / 5;
-      piece(g, i % 2 ? '#dba22f' : '#f2c65c', C(cx - 21, y + 4, cx + 21, y - 4, 5), 0.6);
-    }
-    piece(g, '#3fa79f', C(cx - 42, peg, cx + 42, peg, 7));
-    piece(g, '#d9584f', C(cx, 44 + d, cx, peg, 8));
-    for (let i = 0; i < 4; i++) ink(g, '#fbf0e0', P([[cx - 8, 66 + d + i * 19], [cx + 8, 59 + d + i * 19], [cx + 8, 67 + d + i * 19], [cx - 8, 74 + d + i * 19]]));
-    piece(g, '#3fa79f', C(cx - 32, 42 + d, cx + 32, 42 + d, 6));
-    piece(g, '#8a5fc4', U(C(cx - 42, 42 + d, cx - 26, 42 + d, 9), C(cx + 26, 42 + d, cx + 42, 42 + d, 9)));
-    // the stamp
-    piece(g, '#c9975f', SM([[cx - 27, 212], [cx + 27, 212], [cx + 37, 228], [cx + 38, 254], [cx - 38, 254], [cx - 37, 228]]));
-    piece(g, '#e8786e', C(cx - 34, 258, cx + 34, 258, 7));
-    piece(g, dye, P(stampPts(foot, 17).map(([x, y]) => [x + cx, y + 234])), 0.4);
-  }
-});
-const HAND = 0.3, // how far before her the stick is
-  PEGS = 0.74, // how high she stands on it, and what the spring gives
-  GIVE = 0.16,
-  HOME = [SX - 3.35, 18.3], // where it stands: at the near corner of the sheet, on her way in
+const HOME = [SX - 3.35, 18.3], // where it stands: at the near corner of the sheet, on her way in
   BESIDE = [SX - 3.5, 17.2], // and where it hops to and back
   POT = [SX - 1.6, 18.25], // the glitter, beside it; right of that the shapes (fair-stamps.js)
   STARRY = 5; // so many stamps on the sheet, and it is ready to be rolled up
@@ -525,7 +496,12 @@ export function workshop(S, fair) {
   };
 
   /* ---------------- the horse ---------------- */
-  const pogo = S.figure('pogo', pogoOn(2, ORANGE));
+  const pogo = pogoStick(S, 2, ORANGE);
+  /** her near hand as she holds on: how far before her it is, and how high over her soles */
+  const hand = () => {
+    const [px, py] = kidPoints(girl.kid, 'side', 'hold', 0).hand;
+    return [(px / girl.w - 0.5) * girl.W, (1 - py / girl.h) * girl.H];
+  };
   let ride = null, // { ph, t, from, air, go }
     ridden = 0,
     stamps = 0,
@@ -558,7 +534,7 @@ export function workshop(S, fair) {
     if (shape === foot && col === dye) return;
     foot = shape;
     dye = col;
-    pogo.become(pogoOn(foot, dye));
+    pogo.become(foot, dye);
   };
   const takeShape = p => {
     shapes5.press(p);
@@ -605,16 +581,18 @@ export function workshop(S, fair) {
   };
   /** on its pegs, both hands on the grips; `up`: how high its foot is, `down`: how far the spring is pushed in (0 .. 1) */
   const saddle = (up, down = 0) => {
+    const [far, high] = hand();
     pogo.lift = up;
-    pogo.setFrame(down > 0.5 ? 1 : 0);
+    pogo.ridden = { grip: high, down };
     // (she turns round on it, not from one side to the other in one go)
-    ride.off = lerp(ride.off, pogo.face * HAND, 0.22);
+    ride.off = lerp(ride.off, pogo.face * far, 0.22);
     girl.x = pogo.x - ride.off;
-    girl.z = pogo.z + 0.05;
-    girl.lift = up + PEGS - (down > 0.5 ? GIVE : 0);
+    girl.z = pogo.z + NEAR;
+    girl.lift = up + STEP - pogo.sunk;
     girl.face = pogo.face;
     girl.view = 'side';
     girl.poseName = 'hold';
+    pogo.place();
   };
   const riding = {
     steer: true,
@@ -625,10 +603,11 @@ export function workshop(S, fair) {
       ride.t += dt;
       if (ride.ph === 'up') {
         const k = Math.min(1, ride.t / 0.4);
-        girl.x = lerp(ride.from[0], pogo.x - pogo.face * HAND, k);
-        girl.z = lerp(ride.from[1], pogo.z + 0.05, k);
-        girl.lift = PEGS * k + Math.sin(k * Math.PI) * 0.35;
+        girl.x = lerp(ride.from[0], pogo.x - ride.off, k);
+        girl.z = lerp(ride.from[1], pogo.z + NEAR, k);
+        girl.lift = STEP * k + Math.sin(k * Math.PI) * 0.35;
         if (k < 1) return;
+        pogo.ridden = { grip: hand()[1], down: 1 };
         ride.ph = 'go';
         sfx.boing();
         return;
@@ -642,7 +621,7 @@ export function workshop(S, fair) {
           ride.dir = inp.move;
           sfx.boing();
         }
-        saddle(0, ride.rest < 0.09 ? 1 : Math.sin(ride.t * 9) > 0.2 ? 1 : 0);
+        saddle(0, ride.rest < 0.12 ? 1 : 0.45 - 0.45 * Math.cos((ride.rest - 0.12) * 9));
         return;
       }
       ride.air += dt / HOP;
@@ -654,7 +633,7 @@ export function workshop(S, fair) {
       girl.x = pogo.x;
       if (girl.z - oz + dz * far > BARNDOOR.z + 0.9 || dz > 0) S.move(girl, dx * far, dz * far);
       pogo.x = girl.x;
-      pogo.z = girl.z - 0.05;
+      pogo.z = girl.z - NEAR;
       const up = Math.max(0, 4 * HIGH * ride.air * (1 - ride.air));
       saddle(up);
       if (ride.air < 1) return;
@@ -667,7 +646,7 @@ export function workshop(S, fair) {
     if (!ride) return;
     ride = null;
     pogo.lift = 0;
-    pogo.setFrame(0);
+    pogo.ridden = null;
     girl.poseName = null;
     const x = girl.x,
       z = girl.z,
@@ -688,7 +667,7 @@ export function workshop(S, fair) {
         const k = Math.min(1, (this.t += dt / 0.35));
         girl.x = lerp(x, to[0], k);
         girl.z = lerp(z, to[1], k);
-        girl.lift = PEGS * (1 - k) + Math.sin(k * Math.PI) * 0.3;
+        girl.lift = STEP * (1 - k) + Math.sin(k * Math.PI) * 0.3;
         if (k < 1) return;
         S.stopPlay();
         was = null;
@@ -699,7 +678,7 @@ export function workshop(S, fair) {
       }
     });
     // (still up on it, till the hop begins: a stopped toy puts her on the ground)
-    girl.lift = PEGS;
+    girl.lift = STEP;
   };
   // (what she does once she is off it: begun from `step`, for the stage forgets where she was sent from inside a toy)
   let then = null;
@@ -718,8 +697,10 @@ export function workshop(S, fair) {
       () => {
         if (S.playing()) return;
         if (home) landed();
-        ride = { ph: 'up', off: pogo.face * HAND, t: 0, from: [girl.x, girl.z], air: -1 };
+        ride = { ph: 'up', off: pogo.face * hand()[0], t: 0, from: [girl.x, girl.z], air: -1 };
         girl.view = 'side';
+        // (its bar turns to her as she hops on)
+        pogo.ridden = { grip: hand()[1], down: 0 };
         S.play(riding);
         sfx.boing();
       },
@@ -746,6 +727,7 @@ export function workshop(S, fair) {
   const landed = () => {
     [pogo.x, pogo.z] = home.to;
     pogo.lift = 0;
+    pogo.thump();
     const m = home.mark,
       x = pogo.x - ox,
       z = pogo.z - oz;
@@ -1253,6 +1235,7 @@ export function workshop(S, fair) {
     seen = stage();
     film = ride = home = then = null;
     way = [];
+    pogo.ridden = null;
     pogo.x = ox + HOME[0];
     pogo.z = oz + HOME[1];
     pogo.lift = 0;
@@ -1420,6 +1403,7 @@ export function workshop(S, fair) {
       stepSparks(dt, time);
 
       /* the horse */
+      pogo.step(dt, hut.blank());
       if (home) {
         home.t += dt / (0.5 * home.n);
         const k = Math.min(1, home.t);
