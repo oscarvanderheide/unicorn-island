@@ -1,6 +1,6 @@
 // Grass to walk through: cut-paper tufts that stay where they stand. The blades somebody brushes past swing aside, flowers and all, and swing back
 // once they are free. No prints and no flat trail. No wind.
-//   tallGrass(S, { box, high, hues, daisies })   one drawing on the screen for every six steps square, however many tufts
+//   tallGrass(S, { box, high, hues, daisies })   one drawing on the screen for every twelve steps square, however many tufts
 //     box    [x0, z0, x1, z1], the set's measure: where there may be grass
 //     high   (x, z) => how high it stands there, 0 none .. 1 up to her knees (more is longer grass)
 //     ground (x, z) => how high the land lies there (0)
@@ -31,7 +31,7 @@ const KINDS = 5,
   SPROUT = 1.5,
   SHORT = 12,
   GROW = 4,
-  CELL = 6;
+  CELL = 12;
 
 /** the two flowers that stand in the last kind of tuft */
 function flowers(g, daisies) {

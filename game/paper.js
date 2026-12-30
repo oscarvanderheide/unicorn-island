@@ -11184,7 +11184,7 @@ function toyName(toy) {
 // for tests and screenshots
 window.__p = {
   /** (for measuring what costs what, while it runs: tests/tools/safari/heat.sh) */
-  gfx: () => ({ THREE, renderer, scene, camera, key, post, rt, cull, draw: drawStage }),
+  gfx: () => ({ THREE, renderer, scene, camera, key, post, rt, cull, sets, draw: drawStage }),
   /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
   storyPoint: name => {
     for (const [, pts] of STORY_POINTS)

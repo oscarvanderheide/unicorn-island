@@ -40,6 +40,10 @@
       nomip: [() => { const { rt } = __p.gfx(); rt.dispose(); rt.texture.generateMipmaps = false; rt.texture.minFilter = T.LinearFilter; }, () => { const { rt } = __p.gfx(); rt.dispose(); rt.texture.generateMipmaps = true; rt.texture.minFilter = T.LinearMipmapLinearFilter; }],
       nodof: [() => { g.post.defines.TAPS = 1; g.post.needsUpdate = true; }, () => { g.post.defines.TAPS = taps; g.post.needsUpdate = true; }],
       nopost: [() => { g.post.visible = false; }, () => { g.post.visible = true; }],
+      // (a coarser picture: 1.5 dots to a point instead of 2, a bit more than half as many)
+      coarse: [() => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 1.5 }); dispatchEvent(new Event('resize')); }, () => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 }); dispatchEvent(new Event('resize')); }],
+      // (the islands out of sight stand still altogether)
+      nofar: [() => { for (const q of __p.gfx().sets) if (q.dozing && q.step) { q.step0 = q.step; q.step = null; } }, () => { for (const q of __p.gfx().sets) if (q.step0) { q.step = q.step0; q.step0 = null; } }],
       noscene: [() => { for (const c of g.scene.children) c.layers && c.isGroup; g.scene.visible = false; }, () => (g.scene.visible = true)]
     };
     for (const name of list) {
