@@ -2,23 +2,28 @@
 
 ![the house on the street](regenboog-icecream.jpg)
 
+![behind the counter](regenboog-icecream-bar.jpg)
+
 The mint house with the cone on its sign, first on the right of the street (`HOUSES[5]`, `fair-street.js`). There the girls make an ice cream of their
-own, a bit like the flower table in the village's greenhouse (`flowertable.js`): a sheet over the game, no words, nothing to get right.
-`game/icetable.js` is the sheet and how an ice cream is drawn, `game/fair-ice.js` the shop front, her hand, eating and giving.
+own, behind the counter: one paper scene over the whole screen, no words, nothing to get right. `game/icebar.js` is the scene, `game/icetable.js`
+what an ice cream is and how it is drawn, `game/fair-ice.js` the shop front, her hand, eating and giving.
 Test: `ONLY=white|make|hands|give node cdp.mjs tests/t-fair-ice.mjs` (`WHO=` for some of the guests).
 
 **Not scoops:** a tower of scoops that topples is the beach's joke (`beach2.js`). This is soft ice out of a machine.
 
-| | |
-| --- | --- |
-| What she sees | the machine in the open window, under the round sign with the cone that hangs there already |
-| The one action | a finger on the sheet: ice runs out for as long as it is held, winding round by itself |
-| What answers | the ice, at once, and a tone that climbs with it. The finger slides: the cone goes along, and the ice leans or grows a ledge |
-| What if | another flavour halfway: stripes. Beside the cone: it runs past and melts away. Sprinkles stick where she shakes |
-| For the youngest | hold, and it is a lovely swirl. For the eldest: stripes, slanting towers, ledges |
-| The third visit | another shape, and who gets it |
+**One rule: she carries the cone with one finger, and where she brings it something happens.** No trays of buttons round an empty board: that looked poor.
 
-- **Parts:** six flavours, the shaker, a fresh cone or cup (the old one tumbles off), the hand: ready. Any order, stop at any moment.
+| Where | What happens |
+| --- | --- |
+| under a tap | ice runs out as long as she holds it there, winding round by itself; its knob goes down, and a tone climbs with the ice. Every flavour has its fruit on the knob |
+| between two taps | both run, wound together |
+| a finger on the machine | the cone comes to that tap by itself: that is enough for the youngest |
+| over the pot | it turns over and goes head down into the chocolate, as deep as she pushes it, and comes up in a shell with drips. More ice fits on top |
+| her hand | ready |
+
+- **The shelf:** sprinkles, cherries, wafers. Dragged, they land where she lets go; a tap, and they come by themselves. On the other shelf a fresh cone or cup; the old one tumbles off.
+- **What is spilt**, or runs over because it cannot get any higher: the baby unicorn comes up from below the counter and licks it away, its tongue in that colour.
+- **It swings** behind her finger. Let go, the cone goes back to its stand.
 - **Afterwards** it is in her fist: she eats it, or gives it to whoever she taps, sister and unicorn too. Whoever eats it sticks out a tongue in the
   very stripes she made. No coloured coat for the zebra: its stripes change colour already.
 - **In her hand** it leans away from her face, her fingers round the cone, with both girls and every way round. Three licks (a tap on her) and it is gone.
@@ -28,5 +33,5 @@ Test: `ONLY=white|make|hands|give node cdp.mjs tests/t-fair-ice.mjs` (`WHO=` for
 - **Her sister waits a step to the left of the mat** (`fair.parts.waits`), or she stands before the ice cream just as it is ready.
 - **The house keeps the size and the sign of its neighbours.** No big ice cream on the front: it is oversized beside the other shops, and the sign says it already.
 - **Nobody stands in the window:** she makes it herself, and the street has enough animals. Nothing is added on the paving.
-- **Light on the phone:** the sheet is one canvas, only there while it is open. An ice cream is one card, drawn once.
-- **Closed halfway,** the ice is still under the spout the next time, as long as the game is loaded. One in her hand is not kept in the save.
+- **Light on the phone:** the scene is one canvas, only there while it is open; its room is drawn once. An ice cream is one card, drawn again only when it changes.
+- **Closed halfway,** the ice stands there the next time, as long as the game is loaded. One in her hand is not kept in the save.

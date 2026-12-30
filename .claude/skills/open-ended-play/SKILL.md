@@ -18,6 +18,8 @@ This is half the game, not decoration. Nothing here is needed for the story, not
 - **A mud kitchen with a basket, a bowl and an order to do things in:** too arranged, and hard for the girls to understand. *A chain of steps is a recipe, not play.*
 - **A juice machine full of moving parts:** far too busy; nobody could see what was going on.
 - **Three things to tap that each hop:** filler.
+- **A sheet with trays of swatches round an empty board** (the first ice cream table): low effort. A place to make something is a place: the tools are things that
+  stand there, she works them by carrying one thing to them, and what goes wrong is funny too.
 
 ## What makes it good
 

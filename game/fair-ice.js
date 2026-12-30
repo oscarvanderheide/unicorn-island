@@ -1,6 +1,6 @@
 // The ice cream house on the fair's street, the mint one with the cone on its sign (docs/islands/regenboog-icecream.md). The machine in its window
 // is built with the house (fair-street.js); here is what happens there, once the street is in colour:
-//   the shop front  a tap: she walks up and makes an ice cream of her own (icetable.js)
+//   the shop front  a tap: she walks up and makes an ice cream of her own (icebar.js)
 //   in her fist     it goes along with every step, turned away from her face. A tap on her: a lick off the top, three and it is gone
 //   given away      whoever she taps eats it, and then sticks out a tongue in the very colours she made
 import { THREE, PAPER, paperBump } from './kit.js';
@@ -8,9 +8,10 @@ import { cutout } from './cut.js';
 import { kidPoints } from './kids.js';
 import { babyHeadPoint } from './figures.js';
 import { HOUSES } from './fair-street.js';
-import { openIceTable, drawIce, made as pour, lick, heightOf, coloursOf } from './icetable.js';
+import { drawIce, made as pour, lick, heightOf, coloursOf } from './icetable.js';
+import { openIceBar } from './icebar.js';
 
-const ICE = { w: 340, h: 440, x: 170, y: 292 }, // (its card, and where on it the middle of the cone's mouth is)
+const ICE = { w: 340, h: 480, x: 170, y: 332 }, // (its card, and where on it the middle of the cone's mouth is)
   SMALL = 0.25, // of her own drawing's measure
   LEAN = { side: 0.62, front: 0.86, back: -0.5 },
   PALM = 7.5,
@@ -101,7 +102,8 @@ export function iceHouse(S, fair) {
       () => {
         if (open || S.playing()) return;
         S.faceTo(...S.at([hx, hz]));
-        open = openIceTable({
+        open = openIceBar({
+          kid: girl.kid,
           sfx,
           done(ice) {
             made++;

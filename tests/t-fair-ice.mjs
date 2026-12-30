@@ -28,15 +28,53 @@ export default async function (t) {
     await shot('street');
     await t.click(...(await js(`__p.point(${at[0] + 3.7}, 1.1, ${at[1] + 24.25})`)));
     console.log('open', await until(`!!document.getElementById('icetable')`), JSON.stringify(await state()));
-    const touch = (type, p) => t.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }),
-      B = await js(`[...document.querySelectorAll('.ic-f,.ic-board,.ic-b')].map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })`),
-      tap = async i => { await touch('touchStart', B[i]); await touch('touchEnd'); await t.sleep(200); };
-    for (const i of [0, 2, 3]) { await tap(i); await touch('touchStart', B[6]); await t.sleep(2400); await touch('touchEnd'); }
-    await tap(7);
-    await t.sleep(3000);
-    await shot('sheet');
-    await tap(9);
-    await t.sleep(1500);
+    const bar = "__p.call('ijshuis', 'table')",
+      touch = (type, p) => t.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }),
+      // (a finger along points of the scene: [x, y, how long it stays there])
+      drag = async (list, pic) => {
+        const pts = [];
+        for (const [x, y, ms] of list) pts.push([await js(`${bar}.at(${x}, ${y})`), ms || 0]);
+        await touch('touchStart', pts[0][0]);
+        await t.sleep(pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          const [a, b] = [pts[i - 1][0], pts[i][0]];
+          for (let n = 1; n <= 8; n++) (await touch('touchMove', [a[0] + ((b[0] - a[0]) * n) / 8, a[1] + ((b[1] - a[1]) * n) / 8]), await t.sleep(25));
+          await t.sleep(pts[i][1]);
+          if (pic && pic[i]) await shot(pic[i]);
+        }
+        await touch('touchEnd');
+        console.log(JSON.stringify(await js(`${bar}.state()`)));
+      };
+    await t.sleep(700);
+    await shot('bar0');
+    // the machine, pressed at the first tap; then the cone carried between two taps, and to a third
+    await drag([[-225, 60, 1100], [-225, 60], [-225, 60, 100]], { 1: 'bar1', 2: 'bar1b' });
+    await t.sleep(400);
+    const c = await js(`${bar}.state()`);
+    await drag([[c.cx, c.cy + 40], [-108, 150, 1300], [87, 200, 900], [126, 190, 200]], { 1: 'bar2' });
+    await t.sleep(300);
+    // into the chocolate
+    const d = await js(`${bar}.state()`);
+    await drag([[d.cx, d.cy + 40], [-300, 200], [-385, 180, 500], [-385, 235, 500], [-385, 120, 400], [-150, 200, 200]], { 3: 'bar3', 5: 'bar4' });
+    await t.sleep(700);
+    await drag([[292, 140, 60]]);
+    await t.sleep(1000);
+    await drag([[362, 140, 60]]);
+    await t.sleep(900);
+    const e = await js(`${bar}.state()`);
+    await drag([[428, 140], [e.cx + 14, e.cy - e.top * 0.6 + 20, 100]]);
+    await t.sleep(900);
+    await shot('bar5');
+    // held on when it is as high as it can be: it runs down along the side, and the unicorn comes for it
+    await drag([[165, 60, 2600], [165, 60]]);
+    await t.sleep(900);
+    await shot('bar6');
+    console.log(JSON.stringify(await js(`${bar}.state()`)));
+    const h = await js(`${bar}.state()`);
+    await drag([[h.cx, h.cy + 40], [338, 280, 100]]);
+    await t.sleep(300);
+    await shot('bar7');
+    await t.sleep(1700);
     console.log('made', JSON.stringify(await state()));
     await shot('held');
   }
