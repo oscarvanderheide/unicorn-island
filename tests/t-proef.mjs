@@ -3,7 +3,7 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
+  const deel = { map: 'tuin', rond: 'tuin', gras: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
   const from = part.split('-')[1] || '';
   await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
@@ -21,7 +21,7 @@ export default async function (t) {
     await t.sleep(1500); await shot('a'); await t.ev('__p.walkTo(1.4, 14)'); await t.sleep(3500); await series('c', 14, 2);
     await t.sleep(1500); await t.ev('__p.walkTo(1.4, 14)'); await t.sleep(5000); await series('d', 32, 2.6);
   } else if (part === 'walk') {
-    await t.sleep(2500); await shot('a'); await walk(-5, 9); await shot('b'); await walk(-11.4, 1.4); await shot('c');
+    await t.sleep(2500); await shot('a'); await walk(-5, 9); await series('b', 15, 1.8); await walk(-11.4, 1.4); await shot('c');
     await series('d', 13, 2.4); await t.sleep(800); await walk(-2, 1.6); await shot('e'); await walk(5.4, 2.6); await series('g', 11, 2);
   } else if (part === 'door') {
     await t.sleep(1500); await shot('a'); await t.ev(`__p.walkTo(0.4, -6)`); await t.sleep(3500); await series('b', 8, 2);
@@ -40,6 +40,18 @@ const over = async (q, max = 30) => { for (let i = 0; i < max * 2; i++) { if (!(
 const at = async q => JSON.parse(await q.t.ev('(i => JSON.stringify({ set: i.set, at: i.at || (i.info || {}).at, part: i.part, stage: i.stage, film: i.film, playing: i.playing, room: i.room }))(__p.info())'));
 const till = async (q, name, ok, max, every = 1.5, each = null) => { const t0 = Date.now(); let i = 0; for (; (Date.now() - t0) / 1000 < max; i++) { const a = await at(q); if (ok(a)) { console.log(name, 'reached after', ((Date.now() - t0) / 1000).toFixed(1), JSON.stringify(a).slice(0, 260)); return true; } if (each) await each(a, i); if (i % 2 === 0) await q.shot(name + String(i).padStart(2, '0')); await q.t.sleep(every * 1000); } console.log(name, 'NOT reached', JSON.stringify(await at(q)).slice(0, 300)); return false; };
 const parts = {
+  // every garden, as she sees it when she comes there
+  rond: async q => {
+    for (const [n, x, z] of [['a-landing', 1, 20], ['b-laan', 0.4, 9], ['c-hof', 2, -2], ['d-meer', -22, 6.6], ['e-slakken', -26, -20.6], ['f-bos', 13, -16], ['g-matras', 22.6, -25.8], ['h-koning', 24.4, -10.6], ['i-huisje', 10, 6.6], ['j-was', 21, 17.4], ['k-naar-gras', -10, 15], ['l-gras', -22, 18.4]]) {
+      await q.put(x, z); await q.t.sleep(2300); await q.shot(n);
+    }
+  },
+  // the high grass: a quail found, then all four behind her
+  gras: async q => {
+    await q.put(-17, 17); await q.t.sleep(1500); await q.shot('a');
+    for (const [n, x, z] of [['b', -20.6, 14.7], ['c', -23.8, 22.4], ['d', -33.4, 16.4], ['e', -30, 21.4], ['f', -24, 15.6], ['g', -19.6, 20.2]]) { await q.walk(x, z); await q.t.sleep(500); await q.shot(n); console.log(n, JSON.stringify((await q.info()).gardens)); }
+    await q.walk(-33.8, 19.6); await q.shot('g2'); await q.t.sleep(1500); await q.shot('g3'); console.log('g', JSON.stringify((await q.info()).gardens)); await q.put(22.6, -26); await q.t.sleep(2000); await q.shot('h-matras'); await q.put(1, 23); await q.t.sleep(2200); await q.shot('i-land');
+  },
   s1: async q => {
     await q.t.sleep(1500); await q.t.ev('__p.walkTo(1.4, 14)'); await q.t.sleep(4000);
     await till(q, 'a', a => !a.film && !a.playing, 40); await q.t.ev('__p.walkTo(1.4, 14)'); await q.t.sleep(3000);

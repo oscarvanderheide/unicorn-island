@@ -15,7 +15,7 @@ export const EDGE = 15.6,
   TALL = 20,
   WIDE = (TALL * CASTLE.w) / CASTLE.h;
 /** where things are: the lake (middle, half its width and depth), the king's tree, the hill of mattresses, the washing, the
- *  snails' hill (its foot), the quails' house, and the green "tree" they lean on */
+ *  snails' hill (its foot), the quails' house, the green "tree" they lean on, and the tree that is clipped into a unicorn */
 export const AT = {
   lake: [-26.6, -3.6, 12, 7.6],
   tree: [27, -13],
@@ -24,6 +24,7 @@ export const AT = {
   snails: [-29, -24],
   hut: [11.4, 4.4],
   neck: [-14.3, -1.6],
+  green: [-5.6, 8.4],
   grass: [-25, 18]
 };
 
@@ -60,45 +61,10 @@ const mountain = (w, h, seed, near) => ({ w, h, draw: g => {
   if (near) piece(g, '#93ad82', Po([[0, h], [w * 0.1, h * 0.82], [w * 0.3, h * 0.88], [w * 0.5, h * 0.8], [w * 0.72, h * 0.89], [w * 0.9, h * 0.81], [w, h]]), 0.5);
 } });
 const D = {
-  bush: { w: 200, h: 150, size: 0.95, draw: g => {
-    piece(g, '#6f9a63', U(El(60, 96, 54, 46), El(140, 96, 54, 46), El(100, 66, 58, 50)));
-    piece(g, '#86ad74', El(92, 62, 36, 28), 0.4);
-  } },
-  reed: { w: 170, h: 240, n: 2, size: 1.3, draw: (g, v) => {
-    // (broad leaves and fat cigars: thin ones turn black from afar)
-    for (const [x, t, l] of v ? [[44, 96, -26], [92, 70, 10], [128, 110, 28]] : [[40, 110, -24], [80, 66, -6], [126, 90, 24]])
-      piece(g, v ? '#7fa66a' : '#8db577', Sm([[x - 10, 236], [x - 11 + l * 0.4, 160], [x + l, t], [x + 12 + l * 0.4, 164], [x + 10, 236]]), 0.6);
-    for (const [x, t] of v ? [[66, 30], [112, 52]] : [[60, 44], [104, 22]]) {
-      piece(g, '#8db577', Cp(x, 200, x, t + 40, 5, 5), 0.3);
-      piece(g, '#a8744c', Cp(x, t + 58, x, t + 16, 13, 12), 0.6);
-    }
-  } },
   daisy: { w: 90, h: 100, n: 2, size: 0.34, sway: true, draw: (g, v) => {
     line(g, '#6f9a63', 4, [[45, 96], [45, 44]]);
     for (let i = 0; i < 8; i++) piece(g, '#fcf8f1', El(45 + Math.cos(i * 0.785) * 20, 34 + Math.sin(i * 0.785) * 18, 10, 9), 0.2);
     piece(g, v ? '#e6b748' : '#ecc45c', El(45, 34, 11, 10), 0.3);
-  } },
-  butter: { w: 90, h: 120, n: 2, size: 0.44, draw: (g, v) => {
-    line(g, '#6f9a63', 4, [[45, 116], [44 + v * 4, 46]]);
-    piece(g, '#edbd45', Sm([[24, 24], [34, 40], [45, 24], [56, 40], [66, 24], [62, 54], [45, 62], [28, 54]]), 0.4);
-  } },
-  bell: { w: 130, h: 160, n: 2, size: 0.6, draw: (g, v) => {
-    piece(g, '#86ad74', Sm([[54, 156], [22, 116], [16, 84], [48, 108], [66, 156]]), 0.5);
-    piece(g, '#78a368', Sm([[66, 156], [104, 118], [112, 88], [78, 108], [56, 156]]), 0.5);
-    piece(g, '#86ad74', Cp(64, 150, 64, 44, 6, 5), 0.3);
-    for (const [x, y] of v ? [[42, 34], [86, 44], [64, 78]] : [[42, 48], [88, 32], [60, 82]]) piece(g, '#b59fe0', Sm([[x - 14, y - 14], [x + 14, y - 14], [x + 21, y + 20], [x, y + 12], [x - 21, y + 20]]), 0.6);
-  } },
-  fern: { w: 170, h: 120, n: 2, size: 0.62, draw: (g, v) => {
-    for (const a of v ? [-1.1, -0.6, -0.1, 0.45, 1] : [-0.95, -0.4, 0.15, 0.65, 1.15]) {
-      const x = 85 + Math.sin(a) * 76,
-        y = 112 - Math.cos(a) * 92;
-      piece(g, a < 0 ? '#5f8a5c' : '#78a368', Sm([[81, 114], [(85 + x) / 2 - 11, (112 + y) / 2 - 8], [x, y], [(85 + x) / 2 + 11, (112 + y) / 2 + 4], [89, 114]]), 0.4);
-    }
-  } },
-  shroom: { w: 100, h: 100, n: 2, size: 0.42, draw: (g, v) => {
-    piece(g, '#fcf4e4', Cp(50, 94, 50, 50, 10, 9));
-    piece(g, v ? '#d9705e' : '#e0964f', Sm([[10, 56], [22, 22], [50, 10], [78, 22], [90, 56], [50, 62]]), 0.6);
-    for (const [x, y] of [[34, 34], [58, 24], [68, 44]]) ink(g, '#fcf8f1', El(x, y, 6, 5));
   } },
   tuft: { w: 130, h: 84, n: 2, size: 0.34, draw: (g, v) => {
     piece(g, v ? '#86a466' : '#94b372', Po([[8, 80], [16, 26], [36, 66], [46, 10], [64, 62], [82, 16], [92, 66], [116, 28], [122, 80]]), 0.4);
@@ -141,7 +107,7 @@ export function land(S, K) {
   later.userData.live = later.userData.walkIn = true;
   scene.add(later);
   const gravel = paper('#e7d6b4', { map: sandMap, bump: sandBump }),
-    way = (pts, w, seed, y) => later.add(slab(ribbon(curve(pts, 6), w, seed), y, 0.012, gravel, whiteEdge));
+    way = (pts, w, seed, y) => later.add(slab(ribbon(pts, w, seed, 0.05), y, 0.012, gravel, whiteEdge));
   later.add(slab(blob(0, -4.4, 12.4, 4.4, 36, 60, 0.05), 0.02, 0.012, gravel, whiteEdge));
   way([[0.4, 21], [-0.5, 15], [0.8, 8], [0.2, 2], [0, -3]], 2.7, 41, 0.018);
   way([[-9, -5], [-13, -12], [-17, -18.5], [-22, -21.4]], 1.9, 42, 0.016);
@@ -220,12 +186,10 @@ export function land(S, K) {
   // poplars at the lake's far end (none before the snails' hill: they would hide the race)
   for (const [x, z, h] of [[-42.4, 3.6, 6.2], [-43.6, -1.6, 6.8], [-43, -7, 6.4]]) tree('proef-poplar', poplar, x, z, h);
   // clipped lime trees along the way to the castle
-  for (const [x, z] of [[-6.4, 17.6], [6.6, 17.2]]) tree('proef-lime', lime, x, z, 3.1);
+  for (const [x, z] of [[-8.3, 18.4], [8.6, 18]]) tree('proef-lime', lime, x, z, 3.1);
   // round the landing meadow
-  for (const [x, z] of [[-12.4, 24.6], [12.6, 25.2]]) tree('proef-lime', lime, x, z, 3.4);
-  // dark old wood behind the king's tree
-  for (const [x, z, h] of [[34.6, -18.4, 6.6], [37.4, -12, 6.2], [36.6, -6, 5.8]]) tree('proef-poplar', poplar, x, z, h);
-  const F = cardField(S, D, null, { sway: ['reed', 'daisy', 'butter', 'bell', 'fern'] }),
+  for (const [x, z] of [[-13.4, 27.4], [13.8, 27.2]]) tree('proef-lime', lime, x, z, 2.9);
+  const F = cardField(S, D, null, { sway: ['daisy', 'tuft'] }),
     onLake = (x, z) => inPoly(LAKE, x, z),
     ok = (x, z) => edgeDist(GRASS, x, z) > 0.6 && inPoly(GRASS, x, z) && !onLake(x, z) && !(Math.abs(x) < WIDE * 0.46 && z < DOORZ + 1),
     patch = (kind, cx, cz, rx, rz, n) => {
@@ -237,33 +201,14 @@ export function land(S, K) {
         if (ok(x, z)) F.add(kind, x, 0, z, { scale: 0.85 + R() * 0.35 });
       }
     };
-  // reeds along the lake's far bank and at its ends, none where one stands to look at the water
-  for (let i = 0; i < LAKE.length; i++) {
-    const [x, z] = LAKE[i];
-    if (z > lz + 1.5 || (x > lx + lw - 3.4 && z > lz - 2)) continue;
-    const dx = x - lx,
-      dz = z - lz,
-      l = Math.hypot(dx, dz);
-    if (i % 2) F.add('reed', x + (dx / l) * 0.45, 0, z + (dz / l) * 0.45, { scale: 0.85 + R() * 0.4 });
-  }
   patch('daisy', -6.8, 21.6, 2.6, 1.5, 15);
   patch('daisy', 7.4, 19.4, 2.4, 1.4, 13);
   patch('daisy', -2.8, 27, 2, 1, 9);
   // (in the mist: something underfoot, in patches)
-  patch('tuft', -2.6, 9, 1.8, 1, 7);
-  patch('tuft', 3, 2.2, 1.7, 1, 7);
-  patch('tuft', -7, 6, 1.6, 1, 6);
-  patch('daisy', 5.6, -2.8, 1.6, 0.9, 8);
-  patch('daisy', -6.4, 1.6, 1.6, 0.9, 8);
-  patch('fern', 32, -16.4, 3.4, 1.3, 12);
-  patch('fern', 21.4, -17, 2.2, 1, 7);
-  patch('shroom', 33.8, -8.8, 1.6, 0.9, 6);
-  patch('butter', 27.4, -29.4, 2, 1.6, 13);
-  patch('butter', 11.6, -34.6, 1.6, 1.2, 9);
-  patch('bell', 16.6, 18.6, 1.7, 1.1, 10);
-  patch('bell', 32.4, 13.4, 1.8, 1.2, 10);
-  patch('tuft', -20, -19.2, 2, 0.8, 7);
-  patch('daisy', -36.8, 8.6, 2, 1, 9);
+  patch('tuft', -6.2, 11.4, 1.8, 1, 8);
+  patch('tuft', 8.6, 8, 1.7, 0.8, 8);
+  patch('daisy', -9.6, 2.2, 1.6, 0.8, 10);
+  patch('daisy', 9.4, 1.4, 1.5, 0.7, 9);
   F.build();
   /* the great tower, grown high: storey upon storey behind the castle, its top above the clouds; and the open front door */
   const high = new THREE.Group();

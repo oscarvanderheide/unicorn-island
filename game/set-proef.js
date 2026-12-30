@@ -20,6 +20,7 @@ import { snails } from './proef-snails.js';
 import { mattresses } from './proef-mattress.js';
 import { washing } from './proef-washing.js';
 import { pulling } from './proef-pull.js';
+import { gardens, inWood } from './proef-gardens.js';
 import { dance } from './proef-dance.js';
 
 export default {
@@ -137,6 +138,7 @@ export default {
     M.pull = pulling(S, K, L, I);
     M.dance = dance(S, K, L, I);
     M.begin = beginning(S, K, L, I);
+    M.gardens = gardens(S, K, L, I);
     L.later.visible = false;
 
     /* ---------------- taps ---------------- */
@@ -200,7 +202,8 @@ export default {
       if (!z.out || S.playing() || z.held) return;
       const side = girl.x > z.x ? -1.15 : 1.15,
         x = girl.x + side,
-        zz = girl.z + 0.25,
+        // (a little before her: behind her walks the unicorn)
+        zz = girl.z + 0.6,
         d = Math.hypot(z.x - x, z.z - zz);
       if (S.flying()) {
         z.g.visible = d < 14;
@@ -232,8 +235,8 @@ export default {
         { name: 'open', zone: [-60, -60, 60, 40], span: 19, tall: 11, rise: 0.29, ly: 0.7, haze: 0.6, dof: 0.4, range: 2, when: flatNow },
         { name: 'wit', span: 12, tall: 9, rise: 0.27, ly: 0.3, dof: 0.4, range: 2, ahead: 0.4 }
       ],
-      places: { rand: [1, EDGE + 1.6], boom: [AT.neck[0] + 2.6, AT.neck[1] + 1], huisje: [AT.hut[0] - 2.8, AT.hut[1] + 1.8], deur: [0.4, DOORZ + 4.6], hof: [2, -2], meer: [-22, 6.6], koning: [24.4, -10.6], slakken: [-26, -20.6], matras: [25.6, -25.6], was: [21, 17.4], gras: [-19, 18.4] },
-      mayLand: (x, z) => !S.waterAt(x, z),
+      places: { rand: [1, EDGE + 1.6], boom: [AT.neck[0] + 2.6, AT.neck[1] + 1], huisje: [AT.hut[0] - 2.8, AT.hut[1] + 1.8], deur: [0.4, DOORZ + 4.6], hof: [2, -2], meer: [-22, 6.6], koning: [24.4, -10.6], slakken: [-26, -20.6], matras: [22, -25.8], was: [21, 17.4], gras: [-19, 18.4] },
+      mayLand: (x, z) => !S.waterAt(x, z) && !inWood(x, z),
       info: () => Object.assign({ stage: I.stage, at: P.at, had: Object.keys(P.had).join(), lean: +L.house.lean.toFixed(3), blown: +blown.toFixed(1), clear: +cloud.clear.toFixed(1), soaps: K.soaps(), film: !!K.film(), playing: !!S.playing() }, ...Object.entries(M).map(([n, m]) => (m.info ? { [n]: m.info() } : {}))),
       step({ dt }) {
         dt = Math.min(dt, 0.05);

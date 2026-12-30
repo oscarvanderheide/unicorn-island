@@ -18,6 +18,7 @@ export function beginning(S, K, L, I) {
       tries = 0,
       seenTree = false,
       seenHut = false,
+      seenGreen = false,
       soapT = 0,
       leads = 0;
     const to = I.to;
@@ -241,6 +242,72 @@ export function beginning(S, K, L, I) {
           if (t > 0.6 && t < 0.6 + dt) sfx.giggle();
         }]
       ], () => {
+        K.lineUp([princess, K.sis(), uni]);
+        I.to('mist');
+      });
+    };
+
+    /** a horn in the white, and a mane: the baby thinks it is mama. It is a tree in a pot */
+    const greenOne = () => {
+      const z = K.sis(),
+        [x, y] = AT.green;
+      I.to('film');
+      seenGreen = true;
+      K.play({}, [
+        [null, (dt, t, first) => {
+          if (first) K.look(x + 1.9, y + 1, { span: 10.5, tall: 8.5, rise: 0.15, ly: 1 });
+          cloud.clear += (3.9 - cloud.clear) * Math.min(1, dt * 1.4);
+          const all = [K.go(girl, x + 3.7, y + 1.3, dt), K.go(z, x + 4.7, y + 1.1, dt, 2.8), K.go(princess, x + 5.8, y + 1.2, dt, 2.8), K.go(uni, x + 2.9, y + 1.9, dt, 2.8)];
+          return all.every(Boolean);
+        }],
+        // she sees it before the others do
+        [1.9, (dt, t, first) => {
+          if (first) {
+            K.stand(girl, 'side', -1);
+            K.stand(z, 'side', -1);
+            K.stand(princess, 'side', -1);
+            K.stand(uni, null, -1);
+          }
+          if (K.at(0.5, t, dt)) {
+            uni.hopV = 3.2;
+            sfx.squeak?.();
+            confetti(uni.x - 0.2, 1.4, uni.z + 0.1, ['#f4a6c4', '#f8dde4'], 4, S.heartGeo, 0.8);
+          }
+          if (K.at(1.2, t, dt)) uni.hopV = 2.6;
+        }],
+        // and runs to it, and the white gives way
+        [null, dt => {
+          cloud.clear += (5.6 - cloud.clear) * Math.min(1, dt * 2);
+          if (uni.hop < 0.02 && uni.x > x + 2) uni.hopV = 1.7;
+          return K.go(uni, x + 1.35, y + 0.45, dt, 3.6);
+        }],
+        [2.4, (dt, t, first) => {
+          if (first) K.stand(uni, null, -1);
+          // (nose against it: it smells of leaves)
+          uni.lean = 0.12 * soft(0.3, 0.8, t) - 0.12 * soft(1.4, 1.7, t);
+          if (K.at(0.9, t, dt)) sfx.rustle();
+          if (K.at(1.6, t, dt)) K.stand(uni, null, 1);
+        }],
+        [null, (dt, t, first) => {
+          if (first) sfx.sigh?.();
+          uni.lean = -0.08 * soft(0, 0.5, t);
+          return t > 0.5 && K.go(girl, x + 2.35, y + 0.5, dt, 2);
+        }],
+        // a cheek against the baby's; and then it is funny
+        [2.6, (dt, t, first) => {
+          if (first) K.stand(girl, 'side', -1);
+          girl.lean = 0.12 * soft(0, 0.5, t) - 0.12 * soft(1.5, 1.9, t);
+          uni.lean = -0.08 * soft(1.4, 0.9, t);
+          if (K.at(0.7, t, dt)) confetti(uni.x + 0.4, 1.3, uni.z + 0.1, ['#f4a6c4', '#f8dde4'], 4, S.heartGeo, 0.8);
+          if (K.at(1.8, t, dt)) {
+            sfx.giggle();
+            uni.hopV = 2.6;
+            girl.hopV = 1.6;
+            z.hopV = 1.8;
+          }
+        }]
+      ], () => {
+        girl.lean = uni.lean = 0;
         K.lineUp([princess, K.sis(), uni]);
         I.to('mist');
       });
@@ -592,8 +659,8 @@ export function beginning(S, K, L, I) {
       arrive,
       begin,
       /** a start in the middle: what has been done already */
-      seen: () => (seenTree = seenHut = true),
-      info: () => ({ tries, seenTree, seenHut, idle: +idle.toFixed(1) }),
+      seen: () => (seenTree = seenHut = seenGreen = true),
+      info: () => ({ tries, seenGreen, seenTree, seenHut, idle: +idle.toFixed(1) }),
       step(dt) {
         const z = K.sis();
         if (S.playing()) return;
@@ -655,7 +722,8 @@ export function beginning(S, K, L, I) {
             far = Math.min(d + 0.6, 4.1);
           K.soap(girl.x + Math.cos(a) * far, 0.7 + R() * 0.9, girl.z + Math.sin(a) * far, -Math.cos(a) * 0.42, -Math.sin(a) * 0.42, (more ? 0.2 : 0.14) + R() * 0.12);
         }
-        if (!seenTree && !past('deur') && Math.hypot(girl.x - AT.neck[0], girl.z - AT.neck[1]) < 5) leanOn();
+        if (!seenGreen && !past('deur') && Math.hypot(girl.x - AT.green[0], girl.z - AT.green[1]) < 5.4) greenOne();
+        else if (!seenTree && !past('deur') && Math.hypot(girl.x - AT.neck[0], girl.z - AT.neck[1]) < 5) leanOn();
         else if (!seenHut && Math.hypot(girl.x - AT.hut[0], girl.z - AT.hut[1]) < 3.4) wrongDoor();
         else if (girl.z < DOORZ + 3.8 && Math.abs(girl.x) < 7) atDoor();
       }
