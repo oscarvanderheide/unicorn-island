@@ -2606,6 +2606,8 @@ export default {
           when: () => !byGiant(),
           ...BASIN
         },
+        // the lawn south-west of the basin, where the outfit shop stands
+        { name: 'winkelwei', ahead: 0.8, zone: [43.5, 4.6, 52.6, 13.5], ...BASIN, dist: 11.5, ly: 2.3 },
         // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the
         // camera stays low, close and turned, so the field feels big; only near its east way out does it swing back
         // (Oscar, 2026-12-24, a try: before, `maisbrug` ended at x -8.8 and a second lens `mais` took over to 4.3:

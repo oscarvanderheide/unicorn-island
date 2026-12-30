@@ -281,7 +281,7 @@ const KEEPERS = {
   }
 };
 const SHOPS = {
-  meadow: { at: [100.1, 3.5], turn: 0.18, girl: [99.9, 6.1], keeper: [101.75, 5.35], keeperSize: 1.15, clothes: ['sheep', 'bee', 'farm'] },
+  meadow: { at: [92.7, 10.0], turn: 0.35, girl: [96.4, 11.9], keeper: [95.0, 11.1], keeperSize: 1.15, clothes: ['sheep', 'bee', 'farm'] },
   beach: { at: [67.5, 26.3], turn: 0, girl: [66.7, 30.4], keeper: [68.45, 28.7], keeperSize: 0.72, clothes: ['shark', 'swim', 'jelly'] },
   forest: {
     at: [-22.7, -53.3], turn: 0.62, girl: [-19.3, -50.5], keeper: [-20.7, -51.4], keeperSize: 0.75, clothes: ['fox', 'hog', 'leaf'],

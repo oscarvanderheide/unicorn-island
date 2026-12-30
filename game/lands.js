@@ -383,12 +383,14 @@ export function weiLand() {
       [68.2, 1.6],
       [66.2, 7.0],
       [62.0, 9.6],
-      [57.4, 10.2],
-      [54.8, 7.8],
-      // (a bay under the gorge's south wall: the camera looks up at the mountain from over it)
-      [53.3, 4.0],
-      [49.4, 3.7],
-      [45.4, 5.0],
+      [57.4, 10.9],
+      // (a lawn under the gorge's south wall, south-west of where she comes out of the waterfall: the outfit shop stands
+      // here, clear of the view up at the mountain)
+      [53.4, 12.2],
+      [48.8, 12.4],
+      [45.2, 10.6],
+      [44.0, 7.2],
+      [43.4, 5.6],
       [41.8, 6.0],
       // (a little cove against the rock's foot, where the gorge's stream runs out into the sea)
       [40.0, 6.2],

@@ -1,6 +1,5 @@
 // Sketches of an outfit shop on every island, on its real spot: the shop is a card stood in the running game, the clothes are
 // drawn on the real dolls. Nothing of it is in the game.   ROOD=0 ONLY=meadow node cdp.mjs tests/shops/look.mjs -> tmp-shots/shop-<name>.png
-// (forest: the wood is cleared for the sketch by leaving out, in set-bos.js's deepWood loop, x within 2.2 of bx - 3 and z from bz - 1.4 to bz + 3)
 // AT=x,z stands her elsewhere; BARE=1 leaves the shop out
 export default async function (t) {
   const base = `http://127.0.0.1:${process.env.SERVE || 8765}`,
