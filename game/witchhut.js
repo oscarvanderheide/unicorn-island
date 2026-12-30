@@ -3,6 +3,7 @@
 // puddle, and on the roof hangs what came of it: a pumpkin that went right through the shingles. (There is a bigger one on
 // the village's bridge.)
 //   a tap         she walks up; the chimney hiccups and coughs out a cloud in the wrong shape: a fish, a duck, a boot
+//   the door      in to her room, with the wand (set-heksenkamer.js), once she has met the witch
 //   the light     among her pines it is a little green and dim; the crooked windows are always lit
 // Where she, her pot and the films are (west and south of the door: folk.js) nothing of the hut may stand.
 import { THREE, paper, card, slab, blob, circlePts } from './kit.js';
@@ -310,8 +311,8 @@ export function witchHut(S, x, y, z) {
   });
 
   /* the door: hung askew, of green boards, a mending plank nailed across it */
+  const door = new THREE.Group();
   {
-    const door = new THREE.Group();
     door.position.set(-0.22, 0.1, D / 2 + 0.06);
     door.rotation.z = -0.05;
     g.add(door);
@@ -414,6 +415,20 @@ export function witchHut(S, x, y, z) {
       else S.walkThen(sx, sz, cough, 0.6);
     },
     'heksenhut'
+  );
+  // her door: open to who has met her (set-heksenkamer.js); before that, and on the rest of the hut, the chimney coughs
+  const may = () => !!S.gear.metWitch,
+    DOOR = [x - 0.22, z + 1.6];
+  S.door('heksenkamer', [x - 0.55, z + 0.95, x + 0.11, z + 1.35], DOOR, [0, -1], false, null, null, may).byTap = 0.36;
+  S.tap(
+    door,
+    () => {
+      if (S.playing()) return;
+      if (may()) S.walkThen(...S.at(DOOR), () => S.through('heksenkamer'), 0.5);
+      else if (Math.hypot(S.girl.x - wx, S.girl.z - wz) < 3.6) cough();
+      else S.walkThen(...S.at([x + 0.35, z + 2.0]), cough, 0.6);
+    },
+    'heksendeur'
   );
   S.solid({ x, z, r: 1.05 });
   const white = puffMat.color.clone(),

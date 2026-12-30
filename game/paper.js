@@ -107,6 +107,7 @@ import ziekenhuis from './set-ziekenhuis.js';
 import mri from './set-mri.js';
 import schouwburg from './set-schouwburg.js';
 import kippenhok from './set-kippenhok.js';
+import heksenkamer from './set-heksenkamer.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -167,6 +168,7 @@ const SETS = {
   mri,
   schouwburg,
   kippenhok,
+  heksenkamer,
   diepzee
 };
 
@@ -5928,6 +5930,7 @@ const flight = {
     'kersthuis',
     'schouwburg',
     'kippenhok',
+    'heksenkamer',
     'maan',
     'diepzee'
   ]);

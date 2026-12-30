@@ -21,6 +21,7 @@ const ROOMS = {
   hol: 'bos',
   boomhut: 'bos',
   blokhut: 'bos',
+  heksenkamer: 'bos',
   grot: 'wei',
   duik: 'strand',
   kersthuis: 'sneeuw',

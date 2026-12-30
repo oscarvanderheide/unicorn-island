@@ -449,7 +449,7 @@ export function drawbridge(S, o) {
   /** she is over the water or on the forest's side: nobody may be shut out there */
   const beyond = () => {
     const [bx, bz] = S.at([x, hinge]);
-    return ['bos', 'hol', 'boomhut', 'blokhut'].includes(S.where()) || (Math.abs(girl.x - bx) < 1 && girl.z < bz - 0.1);
+    return ['bos', 'hol', 'boomhut', 'blokhut', 'heksenkamer'].includes(S.where()) || (Math.abs(girl.x - bx) < 1 && girl.z < bz - 0.1);
   };
   let click = 0;
   const stepCrank = (dt, p) => {
@@ -566,7 +566,7 @@ export function drawbridge(S, o) {
     }),
     step({ dt }) {
       // (she is over there already: an older save in the forest, a story point. Then it lies down, unseen)
-      if (shut() && ['bos', 'hol', 'boomhut', 'blokhut'].includes(S.where())) gear.bridgeDown = true;
+      if (shut() && ['bos', 'hol', 'boomhut', 'blokhut', 'heksenkamer'].includes(S.where())) gear.bridgeDown = true;
       const k = shut() ? 0 : 1;
       if (!k) raised = false;
       if (raised && !mode && !S.flying() && beyond()) {

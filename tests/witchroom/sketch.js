@@ -4,6 +4,7 @@ import { cutout, paperCanvas, drawKid, FIGS } from '/game/figures.js';
 import { E, C, S, U, P, piece, ink, line, eye } from '/game/cut.js';
 import { STORY } from '/game/story.js';
 import { BITS } from '/game/potion.js';
+import * as CARDS from '/game/wandcards.js';
 
 const grain = paperCanvas(256, 7, 400);
 const big = paperCanvas(512, 3, 1200, 1.2);
@@ -326,6 +327,72 @@ export const PICS = {
       (x, y) => { arrow(g, x - 80, y - 40); put(g, SOOT, x + 8, y + 2, 38); put(g, kid('anna', { view: 'front', pose: 'sit' }), x - 26, y, 88); put(g, kid('fenna', { view: 'front', pose: 'sit' }), x + 40, y, 100); }
     ]);
   }
+};
+
+/* ---------- mixing: the wand's animals, and what one gets from another ---------- */
+/** where on a body the others' parts go: its back, its eye, its nose, its tail, and how large they are there */
+const BODY = {
+  ELEPHANT: { back: [84, 66], eye: [142, 80], nose: null, tail: [38, 96], shell: [84, 98, 1.0] },
+  TORTOISE: { back: [74, 26], eye: [152, 58], nose: [164, 66], tail: [20, 92], shell: null }
+};
+const mixed = (name, got) => {
+  const D = CARDS[name], b = BODY[name], X = 40, Y = 90;
+  return {
+    w: D.w + 80, h: D.h + Y,
+    draw(g) {
+      g.save(); g.translate(X, Y);
+      const wing = (dx, k) => {
+        const [x, y] = b.back;
+        piece(g, '#4F7F86', P([[x + dx - 14, y + 12], [x + dx - 62 * k, y - 62], [x + dx - 24 * k, y - 84], [x + dx + 14, y + 6]]), 0.6);
+        piece(g, '#FCF8F1', P([[x + dx - 9, y + 8], [x + dx - 52 * k, y - 57], [x + dx - 26 * k, y - 72], [x + dx + 8, y + 4]]), 0.4);
+      };
+      if (got.includes('wings')) wing(26, 0.4);
+      if (got.includes('tail')) {
+        const [x, y] = b.tail;
+        piece(g, '#6F9057', U(C(x + 6, y, x - 12, y + 4, 5), C(x - 12, y + 4, x - 18, y - 10, 5), C(x - 18, y - 10, x - 6, y - 14, 4.5)), 0.4);
+      }
+      D.draw(g, 0);
+      if (got.includes('stripes') && name === 'ELEPHANT') for (const dx of [-26, -8, 10]) ink(g, 'rgba(232,137,58,.75)', E(80 + dx, 104, 6, 27));
+      if (got.includes('shell') && b.shell) {
+        const [x, y] = b.shell;
+        piece(g, '#A9825C', S([[x - 54, y + 16], [x - 46, y - 24], [x - 4, y - 48], [x + 28, y - 26], [x + 30, y + 16]]), 0.8);
+        for (const [dx, dy] of [[-30, -4], [-8, -24], [10, -4], [-14, 4]]) ink(g, '#8D6A48', E(x + dx, y + dy, 9, 6));
+      }
+      if (got.includes('wings')) wing(-6, 1);
+      if (got.includes('trunk') && b.nose) {
+        const [x, y] = b.nose;
+        piece(g, '#E09AB6', U(C(x - 4, y, x + 16, y + 14, 9, 7), C(x + 16, y + 14, x + 26, y - 2, 7, 6)), 0.5);
+      }
+      if (got.includes('eyes')) {
+        const [x, y] = b.eye;
+        for (const q of [-1, 1]) piece(g, '#7D624D', P([[x + q * 6, y - 14], [x + q * 25, y - 36], [x + q * 25, y - 10]]), 0.4);
+        for (const q of [-1, 1]) { piece(g, '#FCF8F1', E(x + q * 14, y, 15, 15), 0.4); eye(g, x + q * 14, y, 5); }
+      }
+      g.restore();
+    }
+  };
+};
+const plus = (g, x, y) => { g.save(); g.strokeStyle = '#a08a6a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x + 6, y); g.moveTo(x, y - 6); g.lineTo(x, y + 6); g.stroke(); g.restore(); };
+PICS.mix = g => {
+  room(g, {});
+  shelf(g, 380, 520, 128);
+  flat(g, '#C9993A', E(148, 128, 30, 48), 7); flat(g, '#cfe3e6', E(148, 128, 23, 41), 0); flat(g, 'rgba(255,255,255,.5)', E(141, 112, 5, 18, 0.3), 0);
+  put(g, CARDS.CLOCKOWL, 220, 146, 78);
+  put(g, kid('fenna', { view: 'side', pose: 'hold', wear: { hand: 'toverstaf' } }), 232, 284, FENNA);
+  put(g, kid('anna', { view: 'side', pose: 'stand' }), 606, 282, ANNA, { flip: -1 });
+  // the bird on its way to the elephant, under a finger
+  put(g, CARDS.TORTOISE, 520, 262, 50);
+  put(g, CARDS.ELEPHANT, 400, 282, 84);
+  dots(g, curve([452, 92], [440, 130], [398, 196], 8));
+  put(g, { ...CARDS.BOOKBIRD, f: 1 }, 456, 84, 62, { mid: true });
+  g.save(); g.fillStyle = 'rgba(255,255,255,.28)'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5; g.beginPath(); g.arc(456, 84, 23, 0, TAU); g.fill(); g.stroke(); g.restore();
+  star(g, 372, 196, 8, '#FFE98A'); star(g, 424, 200, 7, '#F4A6C4'); star(g, 350, 224, 6, '#9ED9CF');
+  light(g, 300, 84, 110, 'rgba(180,230,170,.2)');
+  strip(g, [
+    (x, y) => { put(g, CARDS.ELEPHANT, x - 78, y, 52); plus(g, x - 40, y - 28); put(g, { ...CARDS.BOOKBIRD, f: 1 }, x - 8, y - 4, 48); arrow(g, x + 28, y - 28); put(g, mixed('ELEPHANT', ['wings']), x + 76, y, 82); },
+    (x, y) => { put(g, CARDS.TORTOISE, x - 78, y, 40); plus(g, x - 40, y - 28); put(g, CARDS.CLOCKOWL, x - 12, y, 58); arrow(g, x + 22, y - 28); put(g, mixed('TORTOISE', ['eyes']), x + 74, y, 74); },
+    (x, y) => put(g, mixed('ELEPHANT', ['wings', 'shell', 'eyes', 'tail']), x - 48, y, 98) || put(g, mixed('TORTOISE', ['wings', 'trunk', 'eyes', 'tail']), x + 58, y, 86)
+  ]);
 };
 export function draw(name) {
   const c = document.createElement('canvas'), h = 313 + STRIP;

@@ -1,4 +1,4 @@
-// The sketches of a game inside the witch's hut (tests/witchroom/sketch.js): ONLY=pot|wand|broom -> tmp-shots/witch-<name>.png
+// The sketches of a game inside the witch's hut (tests/witchroom/sketch.js): ONLY=pot|wand|broom|mix -> tmp-shots/witch-<name>.png
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 431, deviceScaleFactor: 2, mobile: false });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/bubbles-none.html`);

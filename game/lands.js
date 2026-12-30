@@ -94,7 +94,8 @@ export const WORLDS = [
     'ziekenhuis',
     'mri',
     'schouwburg',
-    'kippenhok'
+    'kippenhok',
+    'heksenkamer'
   ]
 ];
 
@@ -799,3 +800,5 @@ ORIGIN.mri = [-200, 300];
 ORIGIN.schouwburg = [-200, 390];
 /** inside the farm's hen house: a small room far beside the world (set-kippenhok.js), she crawls in through the hens' door */
 ORIGIN.kippenhok = [-200, 450];
+/** inside the witch's hut in the forest: a small room far beside the world (set-heksenkamer.js) */
+ORIGIN.heksenkamer = [-200, 510];
