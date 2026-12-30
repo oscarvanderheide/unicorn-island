@@ -180,6 +180,7 @@ export function beginning(S, K, L, I) {
     };
     const begin = () => {
       I.met = true;
+      if (!past('mist')) reach('mist');
       princess.show = 0;
       cloud.her = null;
       K.lineUp([princess, K.sis(), uni]);
@@ -252,6 +253,7 @@ export function beginning(S, K, L, I) {
         [x, y] = AT.hut;
       I.to('film');
       seenHut = true;
+      if (seenTree && !past('deur')) reach('deur');
       K.play({}, [
         [null, (dt, t, first) => {
           if (first) {
@@ -653,7 +655,7 @@ export function beginning(S, K, L, I) {
             far = Math.min(d + 0.6, 4.1);
           K.soap(girl.x + Math.cos(a) * far, 0.7 + R() * 0.9, girl.z + Math.sin(a) * far, -Math.cos(a) * 0.42, -Math.sin(a) * 0.42, (more ? 0.2 : 0.14) + R() * 0.12);
         }
-        if (!seenTree && Math.hypot(girl.x - AT.neck[0], girl.z - AT.neck[1]) < 5) leanOn();
+        if (!seenTree && !past('deur') && Math.hypot(girl.x - AT.neck[0], girl.z - AT.neck[1]) < 5) leanOn();
         else if (!seenHut && Math.hypot(girl.x - AT.hut[0], girl.z - AT.hut[1]) < 3.4) wrongDoor();
         else if (girl.z < DOORZ + 3.8 && Math.abs(girl.x) < 7) atDoor();
       }

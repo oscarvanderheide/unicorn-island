@@ -669,7 +669,7 @@ export default {
           first = false;
           K.sister(X, 0);
           const from = new URLSearchParams(location.search).get('vanaf');
-          if (from) X = AT[from] - 17;
+          if (from in AT) X = AT[from] - 17;
           B.start();
           B.on('lucht', 1);
           S.play(toy);

@@ -372,6 +372,23 @@ export function pulling(S, K, L, I) {
     }
   };
 
+  /** once the castle stands: who waits where, clear of the door; null: goes in */
+  const posts = () => [
+      [I.up, 4.3, -5.3],
+      [queen, 7.6, -4.0],
+      [I.M.snails.knights[0], -2.7, DOORZ + 1.5],
+      [I.M.snails.knights[1], 2.7, DOORZ + 1.5],
+      [I.M.washing.ghost, -6.8, -5.8],
+      [princess, null],
+      [I.M.mattress.jester, null]
+    ],
+    enter = () => {
+      if (busy) return;
+      busy = true;
+      sfx.door(true);
+      chapter(S, 'zaal');
+    };
+  S.tap(L.doorway, () => I.stage === 'staat' && S.walkThen(0, DOORZ + 1.5, enter));
   const me = {
     tied: false,
     runner: null,
@@ -387,6 +404,7 @@ export function pulling(S, K, L, I) {
     miss,
     settle() {
       for (const [f, x, zz] of spots()) if (f !== I.up || P.had.koning) K.put(f, x, zz);
+      if (I.P.at === 'staat') for (const [f, x, z] of posts()) x === null ? (f.g.visible = false) : K.put(f, x, z);
       if (I.P.at === 'staat' || I.P.at === 'feest') {
         me.tied = false;
         L.grow(1);
@@ -399,10 +417,16 @@ export function pulling(S, K, L, I) {
       if (I.stage === 'staat') {
         if (S.playing()) return;
         // (up the steps and in at the door)
-        if (girl.z < DOORZ + 1.25 && Math.abs(girl.x) < 1.5 && !busy) {
-          busy = true;
-          sfx.door(true);
-          chapter(S, 'zaal');
+        if (girl.z < DOORZ + 2 && Math.abs(girl.x) < 1.3) enter();
+        // the others step aside, out of the way of the door; the princess and the jester go in, ahead of her
+        for (const [f, x, z] of posts()) {
+          if (!f.g.visible) continue;
+          if (x === null) {
+            f.way ??= [[0.5, DOORZ + 1.9], [0.1, DOORZ + 0.5]];
+            if (!f.way.length) f.g.visible = false;
+            else if (K.go(f, ...f.way[0], dt, 2.6)) f.way.shift();
+          } else if (Math.hypot(f.x - x, f.z - z) > 0.1) K.go(f, x, z, dt, 2.4);
+          else K.stand(f, null, x < 0 ? 1 : -1);
         }
         return;
       }

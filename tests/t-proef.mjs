@@ -3,9 +3,9 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis' }[part.split('-')[0]];
+  const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
   const from = part.split('-')[1] || '';
-  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : ''}${from ? '&vanaf=' + from : ''}`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(400);
   const info = () => t.ev('JSON.stringify(__p.info())').then(s => { const q = JSON.parse(s || '{}'); return q.stage ? q : q.info || q; });
@@ -36,7 +36,56 @@ export default async function (t) {
 }
 const film = async ({ info }) => !!(await info()).film;
 const over = async (q, max = 30) => { for (let i = 0; i < max * 2; i++) { if (!(await film(q))) return; await q.t.sleep(500); } };
+// the steps from one part into the next (ONLY=s1 .. s10): each begins where the part before really ends
+const at = async q => JSON.parse(await q.t.ev('(i => JSON.stringify({ set: i.set, at: i.at || (i.info || {}).at, part: i.part, stage: i.stage, film: i.film, playing: i.playing, room: i.room }))(__p.info())'));
+const till = async (q, name, ok, max, every = 1.5, each = null) => { const t0 = Date.now(); let i = 0; for (; (Date.now() - t0) / 1000 < max; i++) { const a = await at(q); if (ok(a)) { console.log(name, 'reached after', ((Date.now() - t0) / 1000).toFixed(1), JSON.stringify(a).slice(0, 260)); return true; } if (each) await each(a, i); if (i % 2 === 0) await q.shot(name + String(i).padStart(2, '0')); await q.t.sleep(every * 1000); } console.log(name, 'NOT reached', JSON.stringify(await at(q)).slice(0, 300)); return false; };
 const parts = {
+  s1: async q => {
+    await q.t.sleep(1500); await q.t.ev('__p.walkTo(1.4, 14)'); await q.t.sleep(4000);
+    await till(q, 'a', a => !a.film && !a.playing, 40); await q.t.ev('__p.walkTo(1.4, 14)'); await q.t.sleep(3000);
+    await till(q, 'b', a => a.at === 'mist' && !a.film, 50); await q.shot('c'); await q.walk(5.4, 2.6); await q.shot('d'); await q.walk(-2, 1.6); await q.shot('e'); await q.walk(0.4, -5); await q.t.sleep(1500); await q.shot('f');
+  },
+  s2: async q => {
+    await q.t.sleep(1500); await q.shot('a'); await q.t.ev('__p.walkTo(0.4, -6)'); await till(q, 'b', a => a.stage === 'duw', 40);
+    await till(q, 'c', a => a.at === 'om' && !a.film && !a.playing, 75, 0.7, async a => { if (a.stage === 'duw') await q.t.click(400, 150); });
+    await q.shot('d'); await q.walk(6, -4); await q.shot('e');
+  },
+  s3: async q => {
+    await q.t.sleep(1500); await q.put(18, -8.6); await q.t.sleep(1500); await q.walk(23.6, -10.6);
+    await till(q, 'a', a => a.at === 'tuin' && !a.film && !a.playing, 80, 1.4, async a => { if (!a.film) await q.t.ev(`__p.tap('koningsboom')`); });
+    await q.shot('b'); await q.walk(10, -4); await q.shot('c'); await q.walk(-4, 2); await q.shot('d'); await q.put(-24, 6.6); await q.t.sleep(1500); await q.shot('e');
+  },
+  s4: async q => {
+    await q.t.sleep(1200); await q.put(24, 18.6); await q.t.sleep(2000);
+    for (const n of ['was1', 'was2', 'was3', 'was0']) { await q.t.ev(`__p.tap('${n}')`); await q.t.sleep(2400); }
+    await till(q, 'a', a => a.at === 'trek' && !a.film, 45); await q.shot('b'); await till(q, 'c', a => a.playing || a.film, 12, 1, async () => q.t.ev('__p.walkTo(0, 2)')); await q.t.sleep(3000); await q.shot('d'); console.log(JSON.stringify(await at(q)));
+  },
+  s5: async q => {
+    await q.t.sleep(1500); await till(q, 'a', a => a.at === 'staat' && !a.film, 85, 0.8, async a => { if (!a.film) await q.t.click(400, 160); });
+    await q.shot('b'); await q.t.sleep(2500); await q.shot('b2'); await q.t.sleep(2500); await q.shot('b3'); { const p = await q.t.ev('__p.screenOf(0, 1.6, -8.9)'); await q.t.click(...p); } await till(q, 'c', a => a.set === 'proefzaal', 20); await q.t.sleep(2500); await q.shot('d');
+  },
+  s6: async q => {
+    await q.t.sleep(2000); for (const [i, p] of [[-3.4, -1.6], [-8.6, -1.2], [5.2, -1.4], [8.6, -1.2]].entries()) { await q.put(...p); await q.t.sleep(700); await q.name('kaars' + (i + 1)); await q.t.sleep(500); }
+    await till(q, 'a', a => !a.film && !a.playing, 40); await q.shot('b'); await q.name('trap'); await q.t.sleep(1500); await till(q, 'c', a => a.set === 'proeftoren' || (!a.film && !a.playing), 25);
+    for (let i = 0; i < 4; i++) { await q.name('kroon'); await q.t.sleep(700); } await q.name('trap'); await q.t.sleep(1500); await till(q, 'd', a => a.stage === 'vrij' && !a.film, 14); await q.shot('d9'); await q.name('trap'); await till(q, 'e', a => a.set === 'proeftoren', 14); await q.t.sleep(2500); await q.shot('e');
+  },
+  s7: async q => {
+    await q.t.sleep(1500); const at2 = async (x, y, z = -1.8) => { const p = await q.t.ev(`__p.screenOf(${x}, ${y}, ${z})`); if (p) await q.t.click(p[0], p[1]); };
+    for (const [x, y] of [[0.9, 1.5], [-5.6, 3.7], [-7.35, 3.7], [-5.0, 5.9], [5.9, 6.9]]) { await at2(x, y); await q.t.sleep(900); for (let i = 0; i < 36; i++) { if (!(((await q.info()).room || {}).walks)) break; await q.t.sleep(300); } await q.t.sleep(1900); console.log(JSON.stringify((await q.info()).room)); }
+    await till(q, 'a', a => a.at === 'kantel' && !a.film, 45); await q.t.sleep(1500); await q.shot('b'); console.log(JSON.stringify((await q.info()).room));
+  },
+  s8: async q => {
+    await q.t.sleep(900); await over(q, 8); await q.t.ev('__p.toren && __p.toren()'); const X = [-5.5, -2.75, 2.75, 5.5], hit = async (x, y, z = -0.3) => { const p = await q.t.ev(`__p.screenOf(${x}, ${y}, ${z})`); if (p) await q.t.click(p[0], p[1]); };
+    for (let i = 0; i < 12; i++) { const r = (await q.info()).room; if (!r || r.done || r.mats === undefined) break; const m = r.mats.split(',').map(Number); if (m[1] !== 2) await hit(X[m[1]] + (m[1] === m[2] || m[1] === m[0] ? 0.3 : 0), 16.26 + Math.sin(r.a) * X[m[1]]); else if (m[2] !== 3) await hit(X[m[2]] + (m[1] === m[2] || m[0] === m[2] ? 0.36 : 0), 15.76 + Math.sin(r.a) * X[m[2]]); else if (m[0] !== 0) await hit(X[0], 15.4 + Math.sin(r.a) * X[0]); console.log(JSON.stringify(r)); await q.t.sleep(1300); }
+    await till(q, 'a', a => a.at === 'schaduw' && !a.film, 55); await q.t.sleep(1500); await q.shot('b'); console.log(JSON.stringify((await q.info()).room));
+  },
+  s9: async q => {
+    await q.t.sleep(2200); await q.shot('0'); for (const [n, k] of [['0', 2], ['1', 1], ['2', 2], ['3', 3], ['4', 1]]) for (let j = 0; j < k; j++) { await q.t.ev(`__p.tap('rommel${n}')`); await q.t.sleep(800); } console.log(JSON.stringify((await q.info()).room));
+    await till(q, 'a', a => a.at === 'top', 70); await q.t.sleep(3000); await q.series('b', 9, 1.5);
+  },
+  s10: async q => {
+    await q.t.sleep(1500); if (q.from !== 'samen') { await till(q, 'a', a => (a.room || {}).mode === 'vraag', 50); await q.t.click(380, 230); } await till(q, 'b', a => a.set === 'proefvlucht', 60); await q.t.sleep(2500); await q.series('c', 8, 1.5);
+  },
   zaal: async q => {
     await q.t.sleep(1500); await q.shot('a'); await q.t.sleep(1200); await q.shot('b');
     for (const [i, n] of ['kaars1', 'kaars2', 'kaars3', 'kaars4'].entries()) {  const p = [[-3.4, -1.6], [-8.6, -1.2], [5.2, -1.4], [8.6, -1.2]][i]; await q.put(...p); await q.t.sleep(700); await q.shot('c' + i); }

@@ -481,7 +481,7 @@ export function roof(S, K, H) {
       [null, (dt, t, a) => {
         there(dt);
         if (a) {
-          K.look(1.2, 0, H.shot(Y, { span: 13, ly: Y + 2.3 }));
+          K.look(1.2, 0, H.shot(Y, { span: 14, ly: Y + 1.9 }));
           mama.flapping = false;
         }
         mama.face = -1;
@@ -534,6 +534,16 @@ export function roof(S, K, H) {
       uni.floatY = undefined;
       mode = 'zoek';
       since = 0;
+      // (for tests: ?vanaf=samen, she is there already)
+      if (new URLSearchParams(location.search).get('vanaf') === 'samen') {
+        mama.g.visible = mama.keep = true;
+        K.put(mama, ...STAND);
+        mama.floatY = Y;
+        mode = 'samen';
+        since = 9;
+        toy.shot = H.shot(Y, { span: 15.4, ly: Y + 2.35 });
+        toy.look = [1.2, 0];
+      }
       S.play(toy);
     },
     step(dt) {

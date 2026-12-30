@@ -700,7 +700,7 @@ export default {
             idle = -4;
           }
           if (Math.hypot(girl.x - 0.6, girl.z - (BACK + 1.2)) < 0.8) heave();
-        } else if (stage === 'vrij' && girl.z < BACK + 0.85 && Math.abs(girl.x) < 1) up();
+        } else if (stage === 'vrij' && girl.z < BACK + 1.05 && Math.abs(girl.x) < 0.95) up();
         if (girl.z < 2) left = true;
         if (left && girl.z > FRONT - 0.42 && Math.abs(girl.x) < 1.1) out();
         void circlePts;
