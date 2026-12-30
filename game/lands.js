@@ -44,15 +44,16 @@ export const bosGrow = ([x, z]) => [
 ];
 /** the west and north-west pushed further out, so that the clearing in the middle has room to be large (a place in the
  *  forest's measure, grown already, to where it is now): up to 5 steps west, 3 north. The south shore, the bridge, the
- *  jetty and everything east of the cave stay */
+ *  jetty and everything east of the cave stay. The north-west corner another 4 west and 3 north, for the outfit shop in
+ *  the boars' glade (forestshop.js) */
 const eased = t => ((t = Math.max(0, Math.min(1, t))), t * t * (3 - 2 * t));
 const BOS_NORTH = 3.2;
 export const bosPush = ([x, z]) => {
   const X = x + ORIGIN.bos[0],
     Z = z + ORIGIN.bos[1];
   return [
-    x - 5 * eased((-13 - X) / 12) * eased((-27 - Z) / 8),
-    z - BOS_NORTH * eased((9 - X) / 20) * eased((X + 40) / 12) * eased((-44 - Z) / 6)
+    x - 5 * eased((-13 - X) / 12) * eased((-27 - Z) / 8) - 4 * eased((-17 - X) / 8) * eased((-41 - Z) / 8),
+    z - BOS_NORTH * eased((9 - X) / 20) * eased((X + 40) / 12) * eased((-44 - Z) / 6) - 3 * eased((-8 - X) / 10) * eased((-46 - Z) / 6)
   ];
 };
 export const BACK = ORIGIN.bos[1] + bosGrow([0, -8.2 * K])[1] - BOS_NORTH - 5 + 16;
@@ -97,7 +98,8 @@ export const WORLDS = [
     'kippenhok',
     'heksenkamer',
     'breiwinkel',
-    'feestwinkel'
+    'feestwinkel',
+    'bladwinkel'
   ]
 ];
 
@@ -810,3 +812,5 @@ ORIGIN.heksenkamer = [-200, 510];
 ORIGIN.breiwinkel = [-200, 570];
 /** inside the fair's outfit shop (set-feestwinkel.js) */
 ORIGIN.feestwinkel = [-200, 630];
+/** inside the forest's (set-bladwinkel.js) */
+ORIGIN.bladwinkel = [-200, 690];

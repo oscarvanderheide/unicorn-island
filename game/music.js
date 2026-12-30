@@ -25,6 +25,7 @@ const ROOMS = {
   grot: 'wei',
   breiwinkel: 'wei',
   feestwinkel: 'regenboog',
+  bladwinkel: 'bos',
   duik: 'strand',
   kersthuis: 'sneeuw',
   schouwburg: 'regenboog'

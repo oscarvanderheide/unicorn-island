@@ -46,6 +46,7 @@ import { ladybug } from './ladybug.js';
 import { bosBugs } from './bosbugs.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
+import { forestShop } from './forestshop.js';
 import { bosLand, BACK, SPREAD, bosGrow, ORIGIN } from './lands.js';
 import { leafPiles } from './leafpile.js';
 import { puffballs, fireflies } from './walkfx.js';
@@ -365,12 +366,14 @@ export default {
       witch: camOf(10.5, 0.45, -0.4),
       nook: camOf(8, 0.45, 0, 3),
       bluebells: camOf(7.6, 0.85),
-      boars: camOf(7.5, 0.5, 0.2, 3),
+      boars: camOf(12.5, 0.5, 0.2, 3),
       nest: camOf(7, 0.6, 0.2, 3)
     };
     const ROOMS = Object.entries(ROOM0).map(([name, [x0, z0, w0, d0]], i) => {
-      const [x, z] = M([x0, z0]),
+      let [x, z] = M([x0, z0]),
         [w, d] = SIZE[name] ?? [w0, d0];
+      // (twice as wide to the west, for the outfit shop: forestshop.js. The boars stay where they were)
+      if (name === 'boars') [x, z, w, d] = [x - 2.5, z - 0.5, 5.0, 2.9];
       return { name, x, z, w, d, cam: CAMS[name], pts: blob(x, z, w, d, 250 + i, 40, 0.06) };
     });
     const room = name => ROOMS.find(r => r.name === name);
@@ -781,6 +784,9 @@ export default {
         n = dx > 0 ? [dz, -dx] : [-dz, dx]; // (the side away from the camera: north)
       return [a[0] + dx * t + n[0] * side, a[1] + dz * t + n[1] * side];
     };
+    // the outfit shop (forestshop.js), its front turned towards the piglets and the way she comes by. Laid before the wood: no pine stands near it
+    const SHOP = W([-22.7, -53.3]),
+      outfits = forestShop(S, ...SHOP, H_GRASS, 0.62);
     const OWL_HIDES = [
       // (up in a pine behind the way east, a step off it; none by the lane of sleeping pines, whose camera looks along it)
       [...W([9.0, -42.3]), 'pine'],
@@ -898,74 +904,82 @@ export default {
         (b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)],
         [9e9, 9e9, -9e9, -9e9]
       );
-    for (let gz2 = BOX[1]; gz2 < BOX[3]; gz2 += GAP * 0.87)
-      for (let gx2 = BOX[0] + ((Math.round(gz2 / GAP) % 2) * GAP) / 2; gx2 < BOX[2]; gx2 += GAP) {
-        const x = gx2 + (R() - 0.5) * 0.3,
-          z = gz2 + (R() - 0.5) * 0.3,
-          r1 = R(),
-          r2 = R();
-        if (!onLand(x, z)) continue;
-        const d = near(x, z);
-        // (a step off every floor, so a card never stands over where she walks; far from every floor, where only a glimpse
-        // of it is ever seen, every other spot. Nearer, every spot: Oscar, 2026-12-19, on a thin stretch behind the glade
-        // where she stopped on open grass: "i dont like invisible walls in my game. just put more trees")
-        if (d < 0.55 || (d > 5 && r1 < 0.5)) continue;
-        // The meeting looks back at the cauldron from the south-west (meetToy, yaw -0.4).
-        const ahead = z - (hwz + 1.46);
-        if (ahead > 1.8 && ahead < 5.6 && Math.abs(x - (hwx - 1.55 - Math.tan(0.4) * ahead)) < 1.3) continue;
-        if (z > az + 2.4 && z < az + 5.2 && Math.abs(x - ax + 0.42 * (z - az - 1.6)) < 1.2) continue;
-        if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0) || owlClear(x, z)) continue;
-        if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.0)) continue;
-        // (nor right under a room's camera, where a trunk is only a big blur across the picture; round its foot, kept well
-        // below it. It used to clear a ring 3.6 wide, and on the grown island those rings made holes in the wood)
-        let underCam = 9;
-        for (const r of ROOMS) {
-          const e = Math.hypot(x - r.x - r.cam.u[0] * r.cam.D, z - r.z - r.cam.u[1] * r.cam.D);
-          if (e < 3.6) underCam = Math.min(underCam, e < 1.2 ? 0 : Math.max(0.9, r.cam.H * 0.55));
-        }
-        if (underCam === 0) continue;
-        // tall at the back, where the island rises; never taller than a camera's line to her allows
-        const back = Math.max(0, Math.min(1, (6 - z) / 16)),
-          cap = Math.min(tallest(x, z), underCam / 0.95),
-          h = Math.min(2.2 + back * 0.9 + r2 * 0.6, cap * 0.95);
-        if (h < 0.95) {
-          LOW.push([x, z]);
-          continue;
-        }
-        n++;
-        // (where the rock has grown since the wood was laid: no pine, and the ones after it keep their looks; and between
-        // the cave's camera and the rock's north end, no higher than the camera's line to the rock's middle)
-        if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
-        // (nor where the gnomes' trees stand)
-        if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 0.89)) continue;
-        // (nor where a bank or a rock would cut into its branches: tests/t-paper-feet.mjs, `side`)
-        if (CUT.some(([hx4, hz4]) => Math.hypot(x - hx4, z - hz4) < 0.05)) continue;
-        const hh = Math.min(h, rockCap(x, z));
-        if (hh < 0.95) continue;
-        TREEPTS.push([x, z]);
-        TALL.push([x, z, hh]);
-        // a pine on a room's back or sides, a step from where she walks, is a tree of its own: a tap shakes it. All the
-        // others are plain cards in one piece (one draw, for the phone)
-        if (
-          // (the owl's pines: trees of their own, so that she can shake it and a tap can find her)
-          OWL_HIDES.some(q => q[2] === 'pine' && Math.hypot(x - q[0], z - q[1]) < 0.75) ||
-          // (and those her sister hides behind)
-          HIDE_PINES.some(([hx2, hz2]) => Math.hypot(x - hx2, z - hz2) < 0.75) ||
-          (d < 1.25 &&
-            hh > 1.6 &&
-            ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z)))
-        )
-          loosePines.push(S.pine(x, z, riseAt(x, z), hh, PINES[n % 4]));
-        else {
-          deepWood.add('pine', x, riseAt(x, z), z, {
-            v: (n % 4) * 3 + (Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453)) % 3),
-            scale: hh,
-            flip: false
-          });
-          DEEP.push([x, z]);
-          nDeep++;
-        }
+    const OLD = [-40.201766521525876, -24.62031527506319, BOX[2], BOX[3]];
+    const pineAt = (gx2, gz2, dice) => {
+      const x = gx2 + (dice() - 0.5) * 0.3,
+        z = gz2 + (dice() - 0.5) * 0.3,
+        r1 = dice(),
+        r2 = dice();
+      if (!onLand(x, z)) return;
+      const d = near(x, z);
+      // (a step off every floor, so a card never stands over where she walks; far from every floor, where only a glimpse
+      // of it is ever seen, every other spot. Nearer, every spot: Oscar, 2026-12-19, on a thin stretch behind the glade
+      // where she stopped on open grass: "i dont like invisible walls in my game. just put more trees")
+      if (d < 0.55 || (d > 5 && r1 < 0.5)) return;
+      // The meeting looks back at the cauldron from the south-west (meetToy, yaw -0.4).
+      const ahead = z - (hwz + 1.46);
+      if (ahead > 1.8 && ahead < 5.6 && Math.abs(x - (hwx - 1.55 - Math.tan(0.4) * ahead)) < 1.3) return;
+      if (z > az + 2.4 && z < az + 5.2 && Math.abs(x - ax + 0.42 * (z - az - 1.6)) < 1.2) return;
+      if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0) || owlClear(x, z)) return;
+      if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.0)) return;
+      if (Math.hypot(x - SHOP[0], z - SHOP[1]) < 2.7) return;
+      // (nor right under a room's camera, where a trunk is only a big blur across the picture; round its foot, kept well
+      // below it. It used to clear a ring 3.6 wide, and on the grown island those rings made holes in the wood)
+      let underCam = 9;
+      for (const r of ROOMS) {
+        const e = Math.hypot(x - r.x - r.cam.u[0] * r.cam.D, z - r.z - r.cam.u[1] * r.cam.D);
+        if (e < 3.6) underCam = Math.min(underCam, e < 1.2 ? 0 : Math.max(0.9, r.cam.H * 0.55));
       }
+      if (underCam === 0) return;
+      // tall at the back, where the island rises; never taller than a camera's line to her allows
+      const back = Math.max(0, Math.min(1, (6 - z) / 16)),
+        cap = Math.min(tallest(x, z), underCam / 0.95),
+        h = Math.min(2.2 + back * 0.9 + r2 * 0.6, cap * 0.95);
+      if (h < 0.95) {
+        LOW.push([x, z]);
+        return;
+      }
+      n++;
+      // (where the rock has grown since the wood was laid: no pine, and the ones after it keep their looks; and between
+      // the cave's camera and the rock's north end, no higher than the camera's line to the rock's middle)
+      if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) return;
+      // (nor where the gnomes' trees stand)
+      if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 0.89)) return;
+      // (nor where a bank or a rock would cut into its branches: tests/t-paper-feet.mjs, `side`)
+      if (CUT.some(([hx4, hz4]) => Math.hypot(x - hx4, z - hz4) < 0.05)) return;
+      const hh = Math.min(h, rockCap(x, z));
+      if (hh < 0.95) return;
+      TREEPTS.push([x, z]);
+      TALL.push([x, z, hh]);
+      // a pine on a room's back or sides, a step from where she walks, is a tree of its own: a tap shakes it. All the
+      // others are plain cards in one piece (one draw, for the phone)
+      if (
+        // (the owl's pines: trees of their own, so that she can shake it and a tap can find her)
+        OWL_HIDES.some(q => q[2] === 'pine' && Math.hypot(x - q[0], z - q[1]) < 0.75) ||
+        // (and those her sister hides behind)
+        HIDE_PINES.some(([hx2, hz2]) => Math.hypot(x - hx2, z - hz2) < 0.75) ||
+        (d < 1.25 &&
+          hh > 1.6 &&
+          ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z)))
+      )
+        loosePines.push(S.pine(x, z, riseAt(x, z), hh, PINES[n % 4]));
+      else {
+        deepWood.add('pine', x, riseAt(x, z), z, {
+          v: (n % 4) * 3 + (Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453)) % 3),
+          scale: hh,
+          flip: false
+        });
+        DEEP.push([x, z]);
+        nDeep++;
+      }
+    };
+    // (the wood is laid from the corner the island had before its north-west grew: from the new one every tree on it would stand somewhere else.
+    // What grew is planted after it, by its own dice)
+    const row = gz2 => ((Math.round(gz2 / GAP) % 2) * GAP) / 2;
+    for (let gz2 = OLD[1]; gz2 < OLD[3]; gz2 += GAP * 0.87) for (let gx2 = OLD[0] + row(gz2); gx2 < OLD[2]; gx2 += GAP) pineAt(gx2, gz2, R);
+    const R2 = rng(277);
+    for (let gz2 = OLD[1] - 2 * GAP * 0.87; gz2 < -5; gz2 += GAP * 0.87)
+      for (let gx2 = OLD[0] + row(gz2) - 2 * GAP; gx2 < (gz2 < OLD[1] - 0.01 ? 0 : OLD[0] + row(gz2) - 0.01); gx2 += GAP) pineAt(gx2, gz2, R2);
     // Fill gaps at the near corners only where the forest grid left room. Keep both
     // approaches open and use the same camera clearance as the rest of the wood.
     for (const [dx, dz, v] of [[-2.95, 2.45, 1], [2.85, 2.65, 7]]) {
@@ -1506,6 +1520,7 @@ export default {
     // Not over what hides or lives in the wood's edge, nor where the red toadstool comes up
     const KEEP_SHORT = [
       [bx + 1.35, bz + 0.45, 0.9],
+      [...SHOP, 2.5],
       ...GNOMES.map(([x, z]) => [x, z, 0.65]),
       ...OWL_HIDES.filter(q => q[2] !== 'pine').map(([x, z]) => [x, z, 1.1]),
       ...BLUES.map(([x, z]) => [x, z, 0.3]),
@@ -1552,6 +1567,7 @@ export default {
         bugs.step(e.dt);
         firstBeetle(e.dt);
         theShroom.step(e);
+        outfits.step(e);
         for (const c of Object.values(live)) {
           if (c.f.perched && S.playing()) table.releaseGuest(c.f);
           if (!c.f.perched || c === live.eekhoorn2) c.step(e);
@@ -1573,6 +1589,7 @@ export default {
         glow.step(e);
       },
       toys: {
+        bladhut: outfits.toy,
         stuifzwammen: puffs,
         // (for tests: where the ferns are that bend as she walks through, the world's measure, and how many bend now)
         varens: {
@@ -1768,20 +1785,20 @@ export default {
           tall: 6,
           rise: 0.85
         },
-        // the boar piglets, at the end of their own way
+        // the boar piglets, at the end of their own way, and the outfit shop on the west side of their glade
         {
           name: 'zwijnen',
-          zone: [bx - 2.2, bz - 1.7, bx + 2.2, bz + 1.7],
-          ax: bx,
+          zone: [bx - 7.4, bz - 3.4, bx + 2.4, bz + 2.4],
+          ax: bx - 1.5,
           az: bz + 0.3,
           fx: 0.3,
           fz: 0.3,
-          span: 7.5,
+          span: 12.5,
           tall: 5.5,
           rise: 0.5,
           riseTall: 0.65,
           yaw: 0.2,
-          ly: 0.2,
+          ly: 1.7,
           min: 3
         },
         // the cabin's clearing, turned from the south-east
@@ -1825,6 +1842,7 @@ export default {
         start: [BR[0] - 0.3, BR[1] - 2.2],
         hert: [ox - 0.4, oz + 1.2],
         zwijn: [bx, bz + 1.2],
+        outfits: outfits.front,
         picnic: [gx - 0.2, gz + 1.3],
         witch: [hwx - 2.3, hwz + 2.85],
         harp: [HARPIST[0] + 0.6, HARPIST[1] + 1.3],

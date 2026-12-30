@@ -2,7 +2,7 @@
 import { film } from '../film.mjs';
 const SHOPS = {
   fair: { set: 'regenboog', room: 'feestwinkel', toy: 'strikjesdoos', wear: 'papierjurk', count: 3, story: 'The fair: together again', white: 'The fair: ', out: 'feesthuis', views: [['square', 150.6, 76.6], ['far', 152, 71], ['door', 147.6, 77.9]], tap: [145.9, 1.4, 78.0], walk: [146.0, 77.4] },
-  forest: { set: 'bos', room: 'bladwinkel', toy: 'meetlat', wear: 'bladerjurk', count: 5 },
+  forest: { set: 'bos', room: 'bladwinkel', toy: 'meetrups', wear: 'bladerjurk', count: 5, out: 'bladhut', views: [['boars0', -16.6, -51.6], ['glade', -19.3, -50.5], ['way', -18.4, -48.6], ['boars', -16.6, -51.6], ['west', -21.6, -50.2]], tap: [-22.0, 1.2, -52.2] },
   beach: { set: 'strand', room: 'badwinkel', toy: 'krabbenhuizen', wear: 'kwaljurk', count: 5 }
 };
 export default async function (t) {

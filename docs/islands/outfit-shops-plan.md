@@ -1,4 +1,4 @@
-# An outfit shop on every island (the meadow's and the fair's are built)
+# An outfit shop on every island (the beach's is still a sketch)
 
 Every island gets a shop of its own where the girls change and buy clothes that belong there. The castle comes later. The pictures are in
 `shops/`; they are made by `tests/shops/look.mjs` (the buildings in `build.js`, clothes and keepers in `sketch.js`).
@@ -14,10 +14,7 @@ understood. Everything she owns, from whichever shop, can be put on in every sho
 | Meadow | **built**: `wei.md`, "Areas now" | the ewe | sheep, bumblebee, dungarees with a straw hat |
 | Beach | a tall bathing house against the east end of the bar (67.5, 26.3). Tight beside Ko's ship: the ship moves a little east | a hermit crab in a teacup | shark, striped swimsuit with a duck ring, jellyfish |
 | The fair | **built**: `regenboog-street.md`, "The outfit shop" | an ostrich who cannot choose between his bow ties | lion, a dress of the girls' own wrapping paper, a cake for a hat |
-| Forest | a log cabin under a roof of fallen leaves, west in the boars' glade (-22.7, -53.3), turned towards the piglets (.62). The shore there lies further out (`bosPush`) and the glade is twice as wide, so the cabin has air on every side; the glade's picture is wider (`zwijnen`: span 12.5, ly 1.7). The boars, their golden tree and the way to the owl stay | an inchworm whose back is the measuring tape | fox, hedgehog, acorn and leaves |
-
-The forest's larger glade is not in the game yet. For it: in `bosPush` (`lands.js`) x gets `- 4 * eased((-17 - X) / 8) * eased((-41 - Z) / 8)` and z `- 3 * eased((-8 - X) / 10) * eased((-46 - Z) / 6)`;
-in `set-bos.js` the room `boars` becomes `[x - 2.5, z - 0.5, 5.0, 2.9]` and `zwijnen` gets zone `[bx - 7.4, bz - 3.4, bx + 2.4, bz + 2.4]`, ax `bx - 1.5`, span 12.5, ly 1.7.
+| Forest | **built**: `bos.md`, "The boars' glade" | an inchworm who is his own measuring tape | fox, hedgehog, a dress of leaves with an acorn hat |
 
 **What the meadow's taught:** the front turned well towards where she comes from; one bright door; stones to it; a shop's own page in the sheet (`ISLANDS` in `shopui.js`);
 flat cards on a front in the shade need light of their own; check the camera's swing past the shop as a strip.
