@@ -131,6 +131,13 @@ export function along(S, fair) {
         else z.walking = false;
         return;
       }
+      // at the ice cream house a step aside, so that she hides nothing of it (fair-ice.js)
+      const aside = fair.parts.waits?.()?.find(q => S.room(...q) && fromUni(...q) > 0.9);
+      if (aside) {
+        if (trots || Math.hypot(z.x - aside[0], z.z - aside[1]) > 0.3) go(...aside);
+        else z.walking = false;
+        return;
+      }
       const [wx] = S.at([LINES.canal.x, 0]);
       if (!fits(slot)) {
         // the nearest other spot she can get to without running through anybody

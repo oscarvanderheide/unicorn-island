@@ -49,7 +49,7 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 
 - **A tap brings her there** (`comes: 'level'` in `set-regenboog.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
 - **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap.
-- **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
+- **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, [the ice cream house](regenboog-icecream.md) where she makes her own, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **From the air:** she rises over the tent, the wheel, the houses, the barn and the doors (`S.peak` in `set-regenboog.js`). The roller coaster is far too
   high for that: it slides into the sea before she reaches it, as it does for the rowing boat, and comes up again behind her (`fair-ride.js`).

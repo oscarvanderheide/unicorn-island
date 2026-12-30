@@ -7,6 +7,7 @@
 //            each; between them a sheet with prints hangs in the light. Behind the garden's a short alley, behind the workshop's one wall. They read fair.gate() every frame
 //   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
 // One half is the mirror of the other, about the middle of the street (x = -3).
+import { FLAVOURS } from './icetable.js';
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { ARCH, LINES, SPOTS, BARNDOOR, LANE } from './fair.js';
 import { sweep } from './fair-dark.js';
@@ -350,19 +351,40 @@ export function street(S, fair) {
     put(a, box(-WIDE / 2, 0, WIDE / 2, SHOP), wall, -DEEP / 2, 0, 0, DEEP, null, WALL);
     // the shop: a counter under a striped awning, shelves behind it
     as('win', put(b, box(-cw / 2, 0.72, cw / 2, 1.62), '', 0.03, 0, 0, 0.05, lit('#e6a55c', '#d9883e', 0.5)));
-    for (let k = 0; k < 6; k++)
-      as(
-        'ware',
-        put(
-          b,
-          circlePts(0.1 + (k % 3) * 0.02, 3 + k, 12),
-          BALLS[(k + i) % 6],
-          0.07,
-          1.4,
-          -cw / 2 + (cw * (k + 0.5)) / 6,
-          0.03
-        )
+    // (in the ice cream house the machine: a red head with a dot for every flavour, low enough to show under the awning, and its spout. What hangs under it, and what
+    // happens there: fair-ice.js)
+    if (sells === 'ice') {
+      const part = (...a) => as('ware', put(b, ...a));
+      part(box(-0.95, 0.74, 0.95, 1.62), '#cfe9e2', 0.12, 0, 0, 0.04);
+      part(box(-0.95, 1.17, 0.95, 1.62), RED, 0.24, 0, 0, 0.18);
+      FLAVOURS.forEach((c, k) => part(circlePts(0.07, 3 + k, 12), c, 0.35, 1.245, -0.65 + k * 0.26, 0.03));
+      part(
+        [
+          [-0.12, 0],
+          [-0.07, -0.1],
+          [0.07, -0.1],
+          [0.12, 0]
+        ],
+        CREAM,
+        0.26,
+        1.18,
+        0,
+        0.12
       );
+    } else
+      for (let k = 0; k < 6; k++)
+        as(
+          'ware',
+          put(
+            b,
+            circlePts(0.1 + (k % 3) * 0.02, 3 + k, 12),
+            BALLS[(k + i) % 6],
+            0.07,
+            1.4,
+            -cw / 2 + (cw * (k + 0.5)) / 6,
+            0.03
+          )
+        );
     put(a, box(-cw / 2 - 0.02, 0, cw / 2 + 0.02, 0.56), trim, 0.1, 0, 0, 0.2, null, paper(trim));
     put(a, box(-cw / 2 - 0.12, 0.55, cw / 2 + 0.12, 0.74), CREAM, 0.18, 0, 0, 0.36);
     for (let n = 7, S1 = (cw + 0.34) / n, k = 0; k < n; k++) {
@@ -1119,11 +1141,7 @@ export function street(S, fair) {
     // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
     const way = street
       ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far]
-      : [
-          ...(a < -1.1 ? [at(-0.95)] : []),
-          at(0.95),
-          at(2.1)
-        ];
+      : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
     const next = () => {
       const p = way.shift();
       if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
@@ -1448,7 +1466,9 @@ export function street(S, fair) {
             if (!m.material.emissive?.getHex()) continue;
             const p = m.geometry.attributes.position;
             for (let i = 0; i < p.count; i += 3) {
-              const at = [0, 1, 2].map(c => (p.getComponent(i, c) + p.getComponent(i + 1, c) + p.getComponent(i + 2, c)) / 3);
+              const at = [0, 1, 2].map(
+                c => (p.getComponent(i, c) + p.getComponent(i + 1, c) + p.getComponent(i + 2, c)) / 3
+              );
               if (LANTERNS.some(([a, b]) => Math.hypot(a - at[0], b - at[2]) < 0.5)) continue;
               const w = all.find(q => Math.hypot(q[0] - at[0], q[1] - at[1], q[2] - at[2]) < 0.6);
               if (w) w[3]++;
@@ -1456,9 +1476,12 @@ export function street(S, fair) {
             }
           }
       const row = w => ROWS.indexOf(whose(w[0], w[2])?.[1]),
-        sides = [-1, 1].map(s => all.filter(w => Math.sign(w[0] + 3) === s).sort((a, b) => row(a) - row(b) || a[1] - b[1] || b[2] - a[2]));
+        sides = [-1, 1].map(s =>
+          all.filter(w => Math.sign(w[0] + 3) === s).sort((a, b) => row(a) - row(b) || a[1] - b[1] || b[2] - a[2])
+        );
       windows = [];
-      for (let i = 0; i < Math.max(...sides.map(q => q.length)); i++) for (const q of sides) if (q[i]) windows.push(q[i].slice(0, 3));
+      for (let i = 0; i < Math.max(...sides.map(q => q.length)); i++)
+        for (const q of sides) if (q[i]) windows.push(q[i].slice(0, 3));
       return windows;
     },
     /** `lamps`: up to which lantern (0 .. 3) or row of windows (10 .. 15) there is light; `string`: how many lamps of the string;

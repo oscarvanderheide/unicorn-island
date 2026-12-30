@@ -1,5 +1,13 @@
-// Sketch: soft ice she makes herself (docs/islands/regenboog-icecream-plan.md). What an ice cream is, how it flows, how it is
-// drawn, and the sheet to make it on. Nothing in game/ uses it. Measure: the middle of the cone's mouth is (0, 0), up is minus.
+// Soft ice she makes herself, at the ice cream house of the fair (fair-ice.js; docs/islands/regenboog-icecream.md): what an
+// ice cream is, how it flows, how it is drawn, and the sheet over the game to make it on (as the flower table, flowertable.js).
+// No words, no order, nothing to get right.
+//   the board     as long as a finger is on it ice runs out of the spout, winding round by itself. The cone goes along with the
+//                 finger: the ice leans, or grows a ledge; beside the cone it runs past and melts away
+//   the flavours  down the left. Another one halfway gives stripes
+//   the shaker    a tap: sprinkles rain down; dragged over the ice they stick where she shakes
+//   cone and cup  a fresh one, and the old one tumbles off
+//   the hand      ready: o.done(ice). Closing (the round x, a tap beside the sheet, Escape): it is there the next time
+// The measure of an ice cream: the middle of the cone's mouth is (0, 0), up is minus.
 //   ice = { cone, runs: [{ c, pts: [[x, y], ...] }], bits: [[x, y, colour, turn]] }
 export const FLAVOURS = ['#f4a6c4', '#fbeecb', '#9ed9cf', '#8d6248', '#bba6ea', '#f2b65c'];
 const SHADE = ['#dd84a9', '#e6d3a4', '#7cc0b4', '#6f4a35', '#a08ad6', '#dc9a3c'],
@@ -142,8 +150,8 @@ export function drawIce(g, ice, { tip = true, rim = 0, cone = true } = {}) {
       g.stroke();
     }
     g.lineWidth = R * 2 + rim * 2;
-    for (const r of ice.runs) path(g, r.pts), g.stroke();
-    if (end && tip) (g.lineWidth = rim * 2), curl(), g.stroke();
+    for (const r of ice.runs) (path(g, r.pts), g.stroke());
+    if (end && tip) ((g.lineWidth = rim * 2), curl(), g.stroke());
   }
   if (cone) drawCone(g, ice.cone);
   for (const r of ice.runs) {
@@ -177,7 +185,19 @@ function bit(g, x, y, c, a) {
   g.stroke();
   g.restore();
 }
-/** one made ahead, for the pictures: a list of [flavour, seconds, where the spout goes from, to] */
+/** a lick off the top of it: a third of what there was at first (`whole`: how high). False when nothing is left */
+export function lick(ice, whole) {
+  const top = heightOf(ice) - whole / 3 - 1;
+  for (const r of ice.runs) r.pts = r.pts.filter(p => -p[1] <= top);
+  ice.runs = ice.runs.filter(r => r.pts.length);
+  ice.bits = ice.bits.filter(b => -b[1] <= top + 8);
+  return ice.runs.length > 0;
+}
+export const heightOf = ice => ice.runs.reduce((h, r) => r.pts.reduce((m, p) => Math.max(m, -p[1]), h), 0);
+/** its flavours, from the top down, each once */
+export const coloursOf = ice => [...new Set(ice.runs.map(r => FLAVOURS[r.c]).reverse())];
+
+/** one made ahead, for the machine in the window and the buttons: a list of [flavour, seconds, where the spout goes from, to] */
 export function made(cone, plan, bits = 0) {
   const ice = fresh(cone),
     f = flow(ice);
@@ -218,14 +238,22 @@ function shaker(g) {
   g.fill();
   g.fillStyle = '#fcf8f1';
   g.fillRect(12, 48, 44, 26);
-  [[22, 56, 0, 0.6], [35, 66, 1, 2], [46, 56, 4, 1.2]].forEach(b => bit(g, ...b));
+  [
+    [22, 56, 0, 0.6],
+    [35, 66, 1, 2],
+    [46, 56, 4, 1.2]
+  ].forEach(b => bit(g, ...b));
   g.fillStyle = '#e2736f';
   g.beginPath();
   g.moveTo(10, 36);
   g.quadraticCurveTo(34, -8, 58, 36);
   g.fill();
   g.fillStyle = '#f7f1e5';
-  for (const [x, y] of [[26, 27], [34, 21], [42, 27]]) {
+  for (const [x, y] of [
+    [26, 27],
+    [34, 21],
+    [42, 27]
+  ]) {
     g.beginPath();
     g.arc(x, y, 3, 0, TAU);
     g.fill();
@@ -241,11 +269,19 @@ const pic = (w, h, draw, k = 3) => {
   return c;
 };
 
-/** o: { sfx, done(ice), closed() } */
+/** what stood under the spout when she left it, while the game is loaded */
+let left = null,
+  styled = false;
+
+/** o: { sfx, done(ice), closed() }. Gives back { close, pick, state(), ready() }, or null when it is open */
 export function openIceTable(o) {
   if (document.getElementById('icetable')) return null;
-  const css = document.createElement('style');
-  css.textContent = CSS;
+  if (!styled) {
+    styled = true;
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.append(css);
+  }
   const el = (tag, cls, html = '') => {
       const e = document.createElement(tag);
       e.className = cls;
@@ -257,25 +293,26 @@ export function openIceTable(o) {
     SPOUT = 112,
     // (how much bigger the ice is drawn here)
     K = 1.2,
-    veil = el('div', ''),
+    veil = el('div', 'padbook'),
     sheet = el('div', 'ic-sheet'),
-    left = el('div', 'ic-col ic-fl'),
+    tray = el('div', 'ic-col ic-fl'),
     right = el('div', 'ic-col'),
     board = el('canvas', 'ic-board'),
-    x = el('button', 'ic-x', X);
+    x = el('button', 'ic-x shop-x', X);
   veil.id = 'icetable';
+  veil.dataset.cols = 2;
   board.width = board.height = N;
-  sheet.append(left, board, right, x);
-  veil.append(css, sheet);
-  let ice = fresh(0),
-    f = flow(ice),
-    c = 0,
+  sheet.append(tray, board, right, x);
+  veil.append(sheet);
+  let ice = left ? left.ice : fresh(0),
+    f = left ? left.f : flow(ice),
+    c = left ? left.c : 0,
     down = null,
     said = 0,
     shut = false,
     cx = 0,
     // (where the mouth of the cone is: it sinks as the ice grows, so that the spout stays just above it)
-    cy = 190,
+    cy = 190 + f.top() * K,
     full = false,
     jolt = 0,
     hop = 0;
@@ -284,14 +321,16 @@ export function openIceTable(o) {
     gone = [];
 
   const tubs = FLAVOURS.map((_, i) => {
-    const b = el('button', 'ic-f');
-    b.append(pic(90, 92, g => {
-      g.translate(45, 86);
-      g.scale(0.56, 0.56);
-      drawIce(g, made(0, [[i, 1.5]]), { cone: false });
-    }));
+    const b = el('button', 'ic-f padcard');
+    b.append(
+      pic(90, 92, g => {
+        g.translate(45, 86);
+        g.scale(0.56, 0.56);
+        drawIce(g, made(0, [[i, 1.5]]), { cone: false });
+      })
+    );
     b.onclick = () => pick(i);
-    left.append(b);
+    tray.append(b);
     return b;
   });
   function pick(i) {
@@ -301,9 +340,9 @@ export function openIceTable(o) {
   }
 
   /* sprinkles: a tap and they rain down; dragged over the ice they fall where she shakes */
-  const shake = el('button', 'ic-b'),
-    cones = el('button', 'ic-b'),
-    done = el('button', 'ic-b ic-done');
+  const shake = el('button', 'ic-b padcard'),
+    cones = el('button', 'ic-b padcard'),
+    done = el('button', 'ic-b ic-done padcard');
   shake.append(pic(68, 98, shaker));
   cones.append(
     pic(96, 98, g => {
@@ -322,7 +361,11 @@ export function openIceTable(o) {
       drawIce(g, made(0, [[0, 1.5]]), { rim: 9 });
       g.restore();
       g.fillStyle = '#f3cdb0';
-      for (const [px, py, w] of [[29, 58, 40], [31, 68, 37], [34, 78, 32]]) {
+      for (const [px, py, w] of [
+        [29, 58, 40],
+        [31, 68, 37],
+        [34, 78, 32]
+      ]) {
         g.beginPath();
         g.roundRect(px, py, w, 12, 6);
         g.fill();
@@ -331,7 +374,15 @@ export function openIceTable(o) {
   );
   right.append(shake, cones, done);
   const sprinkle = (bx, by) =>
-    rain.push({ x: bx, y: by, vx: (Math.random() - 0.5) * 60, vy: 40, c: Math.floor(Math.random() * 5), a: Math.random() * 6, deep: Math.random() });
+    rain.push({
+      x: bx,
+      y: by,
+      vx: (Math.random() - 0.5) * 60,
+      vy: 40,
+      c: Math.floor(Math.random() * 5),
+      a: Math.random() * 6,
+      deep: Math.random()
+    });
   let ghost = null;
   shake.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -359,10 +410,20 @@ export function openIceTable(o) {
       if (Math.random() < 0.4) sfx.tick();
     }
   });
+  const shower = () => {
+    for (let i = 0; i < 12; i++)
+      setTimeout(() => {
+        if (shut) return;
+        sprinkle(320 + cx + (Math.random() - 0.5) * 130, 60);
+        sfx.tick();
+      }, i * 45);
+  };
+  // (the controller's button clicks without a finger)
+  shake.addEventListener('click', e => e.detail === 0 && shower());
   const letGo = e => {
     if (!ghost) return;
     if (ghost.el) ghost.el.remove();
-    else if (e.type === 'pointerup') for (let i = 0; i < 12; i++) setTimeout(() => (sprinkle(320 + cx + (Math.random() - 0.5) * 130, 60), sfx.tick()), i * 45);
+    else if (e.type === 'pointerup') shower();
     ghost = null;
   };
   shake.addEventListener('pointerup', letGo);
@@ -381,8 +442,9 @@ export function openIceTable(o) {
   done.onclick = () => {
     if (!ice.runs.length) return sfx.squeak();
     sfx.chime();
-    close();
-    o.done(ice);
+    const made = ice;
+    close(true);
+    o.done(made);
   };
 
   /* the board: as long as a finger is on it ice runs, and the cone goes along with the finger */
@@ -486,7 +548,7 @@ export function openIceTable(o) {
           sfx.puff();
         } else if (r === 'past') {
           const p = drops[drops.length - 1];
-          if (p && p.c === c && p.s < 2.2 && p.t < 0.2) (p.s += 0.02), (p.t = 0);
+          if (p && p.c === c && p.s < 2.2 && p.t < 0.2) ((p.s += 0.02), (p.t = 0));
           else drops.push({ x: 320, c, s: 0.6, t: 0 });
         } else done.classList.remove('off');
       }
@@ -532,16 +594,29 @@ export function openIceTable(o) {
     draw();
     requestAnimationFrame(loop);
   };
-  function close() {
+  const esc = e => e.key === 'Escape' && close();
+  function close(done) {
     if (shut) return;
     shut = true;
+    left = done === true ? null : { ice, f, c };
     veil.remove();
+    removeEventListener('keydown', esc);
+    // (given back now: Safari keeps a canvas nobody uses for many seconds)
+    for (const q of veil.querySelectorAll('canvas')) q.width = q.height = 0;
+    if (done !== true) sfx.page();
     if (o.closed) o.closed();
   }
-  x.onclick = close;
+  addEventListener('keydown', esc);
+  veil.addEventListener('pointerdown', e => e.target === veil && close());
+  x.onclick = () => close();
   document.body.append(veil);
-  tubs[0].classList.add('on');
-  done.classList.add('off');
+  tubs[c].classList.add('on');
+  done.classList.toggle('off', !ice.runs.length);
   requestAnimationFrame(loop);
-  return { close, pick, state: () => ({ top: f.top(), runs: ice.runs.length, bits: ice.bits.length }) };
+  return {
+    close,
+    pick,
+    ready: () => done.onclick(),
+    state: () => ({ top: f.top(), runs: ice.runs.length, bits: ice.bits.length })
+  };
 }

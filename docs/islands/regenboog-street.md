@@ -35,6 +35,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 - **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
   are in the garden.
 - **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
+- **Ice cream house** (4.0, 24.1), the first on the right: a machine in its window where she makes an ice cream of her own (`regenboog-icecream.md`).
 - **The two covers** (-4.4, 10.4) and (-1.6, 10.4), `COVERS`: left and right of the foot of the town hall's steps, as statues stand that are still to be unveiled; the way up between them stays free. Until the surprise.
   The fairy is not there at first; after her film a folding screen of white card stands before each cover (four leaves, 1.62 high, x -4.52 and -1.48, z 11.06), the way up between
   them free, and she stays before the left one, at (-3.95, 12.15), with her empty tube.
