@@ -223,9 +223,9 @@ export function kingTree(S, K, L, I) {
     pull.carry(pups);
     K.put(up, 13, -4.8);
     pups.forEach((p, i) => K.put(p, 14.7 + i * 1.15, -4.7 + (i % 2) * 0.2));
-    K.put(girl, 14.4, -3.2);
-    K.put(z, 15.7, -2.9);
-    K.put(uni, 17.2, -3.1);
+    K.put(girl, 14.8, -3.4);
+    K.put(z, 16, -3.1);
+    K.put(uni, 17.5, -3.2);
     K.put(princess, 3.4, -3.4);
     princess.show = 0;
     K.play({ rate: 1.5 }, [
@@ -235,10 +235,10 @@ export function kingTree(S, K, L, I) {
         const v = 2.7;
         const done = K.go(up, sx, sz, dt, v);
         pups.forEach((p, i) => K.go(p, sx + 1.7 + i * 1.15, sz + (i % 2) * 0.2, dt, v));
-        K.go(girl, sx + 1.3, sz + 1.7, dt, v);
-        K.go(z, sx + 2.5, sz + 1.9, dt, v);
-        K.go(uni, sx + 4, sz + 1.8, dt, v);
-        if (up.x < 6) (princess.show = 2), K.go(princess, up.x + 1, sz + 0.75, dt, 3);
+        K.go(girl, sx + 2.4, sz + 1.3, dt, v);
+        K.go(z, sx + 3.5, sz + 1.5, dt, v);
+        K.go(uni, sx + 5, sz + 1.4, dt, v);
+        if (up.x < 6) (princess.show = 2), K.go(princess, up.x + 1.15, sz + 0.75, dt, 3);
         return done && t > 3;
       }],
       [2.2, (dt, t, first) => {

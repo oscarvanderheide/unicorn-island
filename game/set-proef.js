@@ -121,9 +121,12 @@ export default {
       settle: () => {
         // (where they all are once the castle lies flat)
         for (const f of [queen, king, ...quails]) f.g.visible = true;
-        quails[0].g.visible = false;
-        K.put(quails[1], -4.6, -6.4);
-        K.put(quails[2], 4.4, -6.2);
+        quails[0].g.visible = P.at === 'feest';
+        // (the dance has a place of its own for them)
+        if (P.at !== 'feest') {
+          K.put(quails[1], -4.6, -6.4);
+          K.put(quails[2], 4.4, -6.2);
+        }
         neck.g.visible = false;
         neck.solid.move(90, 90);
         for (const m of Object.values(I.M)) m.settle?.();
