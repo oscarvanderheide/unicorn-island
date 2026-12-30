@@ -1,6 +1,6 @@
-// Inside the castle (?set=proef&deel=zaal): a doll's house cut open, four rooms side by side. From west to east the room full
-// of gold (proef-gold.js), the hall with the stairs, the gallery of singing pictures (proef-choir.js) and the kitchen that
-// nobody has turned the right way up yet (proef-cook.js). It lay on its back all day, so everything in it has fallen over.
+// Inside the castle (?set=proef&deel=zaal): a doll's house cut open, five rooms side by side. From west to east the room full
+// of gold (proef-gold.js), the hall with the stairs, the gallery of singing pictures (proef-choir.js), the kitchen that
+// nobody has turned the right way up yet (proef-cook.js) and the ballroom (proef-ball.js). It lay on its back all day, so everything in it has fallen over.
 //   the hall: pitch dark, the candles sleep. Each one she wakes lights its own corner; when all of them are awake the great
 //   chandelier joins in, light by light, and there is what the bang has done. The tall clock leans before the stairs: a push.
 import { THREE, slab, card, paper, edgeMat, circlePts } from './kit.js';
@@ -12,10 +12,12 @@ import * as D from './proef-cards2.js';
 import { goldRoom } from './proef-gold.js';
 import { gallery } from './proef-choir.js';
 import { kitchen } from './proef-cook.js';
+import { ballroom } from './proef-ball.js';
+import { ballWall, ballFloor } from './proef-cards7.js';
 
 export const BACK = -3.7,
   FRONT = 3.7,
-  ROOMS = { gold: [-31, -11], hall: [-11, 11], gallery: [11, 36], kitchen: [36, 53] };
+  ROOMS = { gold: [-31, -11], hall: [-11, 11], gallery: [11, 36], kitchen: [36, 53], ball: [53, 74] };
 
 export default {
   name: 'proefzaal',
@@ -38,7 +40,7 @@ export default {
       lie(kind, x0, x1) {
         const w = x1 - x0,
           d = FRONT - BACK,
-          m = partCard(D.floorOf(kind, w, d), d, 1.4);
+          m = partCard(kind === 'dans' ? ballFloor(w, d) : D.floorOf(kind, w, d), d, 1.4);
         m.rotation.x = -Math.PI / 2;
         m.position.set((x0 + x1) / 2, 0.012, FRONT);
         m.castShadow = false;
@@ -74,26 +76,26 @@ export default {
       return (roundMap = new THREE.CanvasTexture(c));
     };
     const X0 = ROOMS.gold[0],
-      X1 = ROOMS.kitchen[1],
+      X1 = ROOMS.ball[1],
       rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]],
-      table = new THREE.Mesh(new THREE.PlaneGeometry(130, 60), paper('#453a55'));
+      table = new THREE.Mesh(new THREE.PlaneGeometry(170, 60), paper('#453a55'));
     table.rotation.x = -Math.PI / 2;
-    table.position.set(11, -0.5, 0);
+    table.position.set(22, -0.5, 0);
     root.add(table);
-    const behind = new THREE.Mesh(new THREE.PlaneGeometry(130, 40), paper('#453a55'));
-    behind.position.set(11, 10, BACK - 1);
+    const behind = new THREE.Mesh(new THREE.PlaneGeometry(170, 40), paper('#453a55'));
+    behind.position.set(22, 10, BACK - 1);
     root.add(behind);
     root.add(slab(rect(X0, BACK, X1, FRONT), 0, 0.4, paper('#cbb38f'), edgeMat));
     // (what goes dark with the hall)
     const shady = [];
-    const walls = { gold: [D.vaultWall, 'stone'], hall: [D.hallWall, 'tiles'], gallery: [D.galleryWall, 'wood'], kitchen: [D.kitchenWall, 'plaster'] };
+    const walls = { gold: [D.vaultWall, 'stone'], hall: [D.hallWall, 'tiles'], gallery: [D.galleryWall, 'wood'], kitchen: [D.kitchenWall, 'plaster'], ball: [ballWall, 'dans'] };
     for (const [n, [draw, floor]] of Object.entries(walls)) {
       const [a, b] = ROOMS[n],
         m = H.put(draw(b - a), D.WALLH, (a + b) / 2, 0, BACK, { shadow: false, res: 1.35 });
       m.receiveShadow = true;
       const f = H.lie(floor, a, b);
       if (n === 'hall') shady.push(m.material, f.material);
-      else if (n !== 'kitchen') shady.push(m.material, f.material);
+      else if (n !== 'kitchen' && n !== 'ball') shady.push(m.material, f.material);
     }
     // the walls between, each with a wide archway; and the two at the ends
     const arch = (() => {
@@ -117,6 +119,7 @@ export default {
     between(ROOMS.hall[0], true);
     between(ROOMS.hall[1], true);
     between(ROOMS.kitchen[0], true);
+    between(ROOMS.kitchen[1], true);
     between(X1, false);
     S.floor(0, rect(X0 + 0.3, BACK + 0.25, X1 - 0.3, FRONT - 0.12));
     // the mat at the front: out again
@@ -541,7 +544,7 @@ export default {
       sfx.jingle?.();
     };
 
-    const rooms = [goldRoom(S, K, H), gallery(S, K, H), kitchen(S, K, H)];
+    const rooms = [goldRoom(S, K, H), gallery(S, K, H), kitchen(S, K, H), ballroom(S, K, H)];
     H.rooms = rooms;
     if (P.had.licht) {
       nine.forEach((_, i) => lightNine(i, true));
@@ -567,7 +570,7 @@ export default {
         ...rooms.flatMap(r => r.shots || []),
         { name: 'hal', zone: [ROOMS.hall[0], BACK - 1, ROOMS.hall[1], FRONT + 1], ax: 0, az: 0, fx: 0.62, fz: 0.2, fy: 0, span: 18.5, tall: 12, rise: 0.09, ly: 2.35, dof: 0.12, range: 4, haze: 0 }
       ],
-      places: { trap: [0, -2], goud: [-13, 1], galerij: [14, 0], keuken: [40, 1] },
+      places: { trap: [0, -2], goud: [-13, 1], galerij: [14, 0], keuken: [40, 1], bal: [60, 2.2] },
       info: () => ({ stage, dark: +dark.toFixed(2), awake: candles.filter(c => c.awake).length, nine: nine0, film: !!K.film(), playing: !!S.playing(), had: Object.keys(P.had).join(), rooms: rooms.map(r => r.info?.()) }),
       step({ dt }) {
         dt = Math.min(dt, 0.05);

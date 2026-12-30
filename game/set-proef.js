@@ -168,7 +168,7 @@ export default {
         K.put(girl, x, z);
         K.put(s, x - 0.9, z + 0.5);
         K.put(princess, x + 0.9, z + 0.6);
-        K.put(uni, x - 1.9, z + 0.8);
+        K.put(uni, x - 2.5, z + 0.8);
         princess.g.visible = true;
       },
       open = () => {

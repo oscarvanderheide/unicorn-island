@@ -3,9 +3,9 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
+  const deel = { map: 'tuin', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', bal: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
   const from = part.split('-')[1] || '';
-  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken', 'bal'].includes(part) ? '&had=licht,klok' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(400);
   const info = () => t.ev('JSON.stringify(__p.info())').then(s => { const q = JSON.parse(s || '{}'); return q.stage ? q : q.info || q; });
@@ -45,6 +45,14 @@ const parts = {
     for (const [n, x, z] of [['a-landing', 1, 20], ['b-laan', 0.4, 9], ['c-hof', 2, -2], ['d-meer', -22, 6.6], ['e-slakken', -26, -20.6], ['f-bos', 13, -16], ['g-matras', 22.6, -25.8], ['h-koning', 24.4, -10.6], ['i-huisje', 10, 6.6], ['j-was', 21, 17.4], ['k-naar-gras', -10, 15], ['l-gras', -22, 18.4]]) {
       await q.put(x, z); await q.t.sleep(2300); await q.shot(n);
     }
+  },
+  // the ballroom: in from the kitchen, four twirls, three breaths of the dragon, down, and off the plate
+  bal: async ({ t, put, walk, shot, series, info }) => {
+    await t.sleep(1200); await put(51.6, 2); await t.sleep(900); await shot('a'); await walk(58.5, 2.2, 4000); await shot('b');
+    await t.ev(`__p.tap('bal')`); await series('c', 2.4, 0.4);
+    for (let i = 0; i < 3; i++) { await t.click(375, 170); await series('d' + i, 0.9, 0.3); }
+    for (let i = 0; i < 4; i++) { await t.click(375, 170); await series('e' + i, 1.05, 0.35); } console.log(JSON.stringify((await info()).rooms?.[4]));
+    await series('f', 8, 0.8); await t.click(375, 170); await t.sleep(700); await shot('g'); await t.ev('__p.key && __p.key'); await t.click(90, 250); await series('h', 3.2, 0.8); await walk(56, 2, 5000); await shot('i'); console.log(JSON.stringify((await info()).rooms?.[4]));
   },
   // the air under the flat castle: she walks after it over the walls and up the tower
   bel: async ({ t, put, walk, shot, series, info }) => {
