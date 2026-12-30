@@ -2,7 +2,8 @@
 // over it for a roof, its big window full of clothes, and beside it the ball of wool the hat came from. The room is set-breiwinkel.js.
 import { THREE, paper, card, edgeMat, whiteEdge } from './kit.js';
 import { drawWearIcon } from './kids.js';
-import { partCard } from './cardfield.js';
+import { E, C, U, piece } from './cut.js';
+import { partCard, standCard } from './cardfield.js';
 
 const W = 3.5,
   D = 2.3,
@@ -13,6 +14,42 @@ const W = 3.5,
   rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 /** a piece of her clothes as a card `size` high (the icons of the shop's sheet) */
 export const clothes = (id, size) => partCard({ w: 120, h: 120, draw: g => drawWearIcon(g, id) }, size, 2);
+
+/** the bobble: a tuft of white wool, all ends */
+const BOBBLE = {
+  w: 200, h: 190,
+  draw(g) {
+    const ring = (r, n, k, a0) => U(...Array.from({ length: n }, (_, i) => E(100 + Math.cos(a0 + (i / n) * PI * 2) * r, 94 + Math.sin(a0 + (i / n) * PI * 2) * r, k, k)), E(100, 94, r, r));
+    piece(g, '#E8DDC8', ring(66, 14, 18, 0), 0.8);
+    piece(g, '#F4ECDC', ring(44, 11, 16, 0.3), 0.6);
+    piece(g, '#FCF8F1', ring(22, 7, 14, 0.1), 0.6);
+  }
+};
+/** the ball of red wool by the wall, its two needles in it and a loose end on the grass */
+const SKEIN = {
+  w: 230, h: 260,
+  draw(g) {
+    piece(g, '#C79A66', U(C(58, 24, 118, 150, 6), C(172, 24, 112, 150, 6)), 0.6);
+    piece(g, '#7A5A3E', U(E(57, 22, 12, 12), E(173, 22, 12, 12)), 0.5);
+    piece(g, '#D8574F', C(160, 246, 214, 247, 5), 0.3);
+    piece(g, '#D8574F', E(115, 176, 76, 74), 0.9);
+    g.strokeStyle = '#B9443E';
+    g.lineWidth = 4;
+    for (const [a, r] of [[0.5, 0.36], [0.5, 0.72], [-0.7, 0.4], [-0.7, 0.76]]) {
+      g.beginPath();
+      g.ellipse(115, 176, 72 * r, 70, a, a > 0 ? -1.5 : 1.7, a > 0 ? 1.5 : 4.5);
+      g.stroke();
+    }
+  }
+};
+
+/** the front looks away from the sun: its cards give a little light themselves, or white wool is grey */
+const lit = (m, k = 0.45) => {
+  m.material.emissive.set('#ffffff');
+  m.material.emissiveMap = m.material.map;
+  m.material.emissiveIntensity = k;
+  return m;
+};
 
 export function meadowShop(S, x, z, y, yaw) {
   const { girl, sfx } = S,
@@ -32,20 +69,14 @@ export function meadowShop(S, x, z, y, yaw) {
       return m;
     },
     block = (w, h, d, c, px, py, pz, r, into) => at(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(c)), px, py, pz, r, into),
-    flat = (pts, c, px, py, pz, o = {}) => at(card(pts, o.t || 0.05, paper(c), whiteEdge, o.holes || []), px, py, pz, o.r, o.into),
-    // flat-sided: wool wound up, the bobble
-    ball = (r, c, px, py, pz) => {
-      const geo = new THREE.IcosahedronGeometry(r, 1);
-      geo.computeVertexNormals();
-      return at(new THREE.Mesh(geo, paper(c)), px, py, pz);
-    };
+    flat = (pts, c, px, py, pz, o = {}) => at(card(pts, o.t || 0.05, paper(c), whiteEdge, o.holes || []), px, py, pz, o.r, o.into);
 
   /* ---------------- the walls, the window and the door ---------------- */
   const x0 = -W / 2 + 0.2,
     dx = W / 2 - 0.62,
     x1 = dx - 0.6,
     win = rect(x0, 0.5, x1, 1.72),
-    way = rect(dx - 0.38, 0.08, dx + 0.38, 1.66),
+    way = rect(dx - 0.42, 0.08, dx + 0.42, 1.72),
     hole = p => [[...p].reverse()];
   block(W + 0.24, 0.1, D + 0.24, WOOD, 0, 0.05, 0);
   block(W, H, 0.08, '#E2D6C1', 0, H / 2, -F);
@@ -56,22 +87,27 @@ export function meadowShop(S, x, z, y, yaw) {
     0, 1.0, F - 0.75
   );
   flat(rect(x0 - 0.09, 0.41, x1 + 0.09, 1.81), WOOD, 0, 0, F + 0.06, { holes: hole(win) });
-  flat(rect(dx - 0.47, 0.04, dx + 0.47, 1.75), WOOD, 0, 0, F + 0.06, { holes: hole(way) });
+  flat(rect(dx - 0.53, 0.04, dx + 0.53, 1.83), '#FCF8F1', 0, 0, F + 0.06, { holes: hole(way) });
   block(x1 - x0 + 0.3, 0.07, 0.26, WOOD, (x0 + x1) / 2, 0.45, F + 0.14);
   for (const s of [-1, 1]) block(0.14, H, 0.14, WOOD, s * (W / 2 - 0.02), H / 2, F + 0.02);
   const leaf = new THREE.Group();
-  leaf.position.set(dx + 0.36, 0, F);
+  leaf.position.set(dx + 0.41, 0, F);
   leaf.userData.live = true;
   g.add(leaf);
-  flat(rect(-0.72, 0.1, 0, 1.64), '#6F9057', 0, 0, 0, { into: leaf });
+  // (yellow, with a round window the light shines through: the one bright thing under the awning)
+  const pane = Array.from({ length: 16 }, (_, i) => [-0.41 + Math.cos((i / 16) * PI * 2) * 0.2, 1.24 + Math.sin((i / 16) * PI * 2) * 0.2]);
+  flat(rect(-0.81, 0.1, 0, 1.7), '#F2B93B', 0, 0, 0, { into: leaf, holes: hole(pane) });
+  for (const y of [0.34, 0.66]) block(0.6, 0.05, 0.02, '#CF9C35', -0.41, y, 0.065, [0, 0, 0], leaf);
   // (a ball of wool for a knob)
-  at(card(Array.from({ length: 12 }, (_, i) => [Math.cos((i / 12) * PI * 2) * 0.06, Math.sin((i / 12) * PI * 2) * 0.06]), 0.05, paper('#E6B748'), edgeMat), -0.6, 0.85, 0.05, [0, 0, 0], leaf);
-  block(1.0, 0.09, 0.4, WOOD, dx, 0.045, F + 0.25);
+  at(card(Array.from({ length: 12 }, (_, i) => [Math.cos((i / 12) * PI * 2) * 0.06, Math.sin((i / 12) * PI * 2) * 0.06]), 0.05, paper('#D8574F'), edgeMat), -0.7, 0.88, 0.05, [0, 0, 0], leaf);
+  block(1.16, 0.09, 0.44, WOOD, dx, 0.045, F + 0.27);
+  // (a mat of red wool on the step)
+  block(0.8, 0.02, 0.3, '#D8574F', dx, 0.1, F + 0.29);
   // the clothes in the window, each on its hanger along a rail
   block(x1 - x0, 0.04, 0.04, '#7A5A3E', (x0 + x1) / 2, 1.64, F - 0.34);
   ['onesieschaap', 'onesiebij', 'tuinbroek'].forEach((id, i) => {
     const w = (x1 - x0) / 3,
-      m = clothes(id, 1.12);
+      m = lit(clothes(id, 1.12));
     at(m, x0 + w * (i + 0.5), 0.46, F - 0.2 - (i % 2) * 0.05);
   });
   // the awning
@@ -117,16 +153,14 @@ export function meadowShop(S, x, z, y, yaw) {
   bobble.position.set(0, top, 0);
   bobble.userData.live = true;
   g.add(bobble);
-  bobble.add(ball(0.4, '#FCF8F1', 0, 0.24, 0));
+  bobble.add(lit(partCard(BOBBLE, 0.95)));
   S.peak([x, z, 2.2], H + 2.7);
 
   /* ---------------- the ball of wool with its needles ---------------- */
-  const bx = -W / 2 - 0.45;
-  ball(0.36, '#D8574F', bx, 0.33, F - 0.1);
-  for (const k of [-1, 1]) {
-    block(0.05, 1.0, 0.05, '#C79A66', bx + k * 0.17, 0.75, F - 0.1, [0, 0, -k * 0.3]);
-    ball(0.07, '#7A5A3E', bx + k * 0.32, 1.24, F - 0.1);
-  }
+  const skein = new THREE.Group();
+  skein.position.set(-W / 2 - 0.5, 0, F);
+  skein.add(lit(standCard(SKEIN, 1.15), 0.3));
+  g.add(skein);
 
   /* ---------------- solid, and in ---------------- */
   for (const lx of [-1.1, -0.4, 0.4, 1.1]) {

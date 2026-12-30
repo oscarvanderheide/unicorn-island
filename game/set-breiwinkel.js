@@ -4,7 +4,7 @@
 //                          scarf round her own neck, and her coat springs back
 //   the mirror             a tap: she turns round before it
 // Every picture in here is drawn when it is first seen (partCard, S.figure), so the room weighs nothing until she comes in.
-import { THREE, slab, blob, card, edgeMat, whiteEdge } from './kit.js';
+import { THREE, paper, slab, blob, card, edgeMat, whiteEdge } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
 import { partCard, standCard } from './cardfield.js';
 import { clothes } from './meadowshop.js';
@@ -21,7 +21,7 @@ export default {
     const { girl, sfx, root } = S,
       { put, box, P } = roomShell(S, {
         W, D, H,
-        floor: '#cfa877', boards: '#b88e5f', wall: '#e9e2c6', side: '#dcd3b2', dark: '#3f4636', skirt: '#a9714a',
+        floor: '#e2c08f', boards: '#caa170', wall: '#cfe6ea', side: '#bcd8de', dark: '#46424e', skirt: '#a9714a',
         windows: [[-2.0, 1.75, 0.85, 0.8]], sky: '#bfe3ea', door: 'breiwinkel', mat: '#d8574f',
         arrive: () => {
           girl.lift = 0;
@@ -34,13 +34,13 @@ export default {
     /* ---------------- the clothes on their rail ---------------- */
     const rail = new THREE.Group();
     root.add(rail);
-    put(box(2.55, 0.05, 0.05, '#7a5a3e'), -0.15, 1.98, BACK + 0.3, rail);
-    for (const x of [-1.4, 1.1]) put(box(0.06, 0.06, 0.3, '#7a5a3e'), x, 1.98, BACK + 0.16, rail);
+    put(box(2.55, 0.05, 0.05, '#7a5a3e'), -0.15, 1.82, BACK + 0.3, rail);
+    for (const x of [-1.4, 1.1]) put(box(0.06, 0.06, 0.3, '#7a5a3e'), x, 1.82, BACK + 0.16, rail);
     ['onesieschaap', 'onesiebij', 'tuinbroek'].forEach((id, i) => {
       const x = -0.98 + i * 0.83;
-      put(clothes(id, 1.12), x, 0.8, BACK + 0.32 + (i % 2) * 0.02, rail);
+      put(clothes(id, 1.12), x, 0.62, BACK + 0.32 + (i % 2) * 0.02, rail);
       // (its loop of wool over the rail)
-      put(box(0.03, 0.2, 0.015, '#d8574f'), x, 1.9, BACK + 0.335, rail);
+      put(box(0.03, 0.2, 0.015, '#d8574f'), x, 1.75, BACK + 0.335, rail);
     });
 
     /* ---------------- the shelf with wool, over the ewe's corner ---------------- */
@@ -68,7 +68,7 @@ export default {
     root.add(mirror);
     const oval = (rx, ry) => Array.from({ length: 28 }, (_, i) => [Math.cos((i / 28) * Math.PI * 2) * rx, 0.98 + Math.sin((i / 28) * Math.PI * 2) * ry]);
     mirror.add(card(oval(0.46, 0.8), 0.05, P('#d8574f'), edgeMat));
-    const glass = card(oval(0.36, 0.69), 0.02, P('#dcebf0'));
+    const glass = card(oval(0.36, 0.69), 0.02, paper('#dcebf0', { extra: { emissive: '#cfe6ee', emissiveIntensity: 0.35 } }));
     glass.position.z = 0.045;
     mirror.add(glass);
     const foot = box(0.62, 0.16, 0.26, '#a9714a');
@@ -85,6 +85,7 @@ export default {
     basket.add(standCard(BASKET, 0.72));
     root.add(basket);
     let n = 0, // stripes on her needles
+      more = false,
       busy = 0, // how long she still knits like mad
       end = 0, // the last beats: up with it, round her neck
       mood = 'smile',
@@ -106,7 +107,9 @@ export default {
         end > 2.6 ? HELD_UP : end > 0 ? WRAPPED : mood === 'wave' ? WAVES : n * 2 + (Math.floor(tick * (busy > 0 || mood === 'dress' ? 11 : 1.6)) % 2)
       );
     const knit = () => {
-      if (S.playing() || end > 0 || busy > 0) return;
+      if (S.playing() || end > 0) return;
+      // (tapped while she knits: one more right after)
+      if (busy > 0) return void (more = true);
       moodT = 0;
       mood = 'smile';
       busy = 0.8;
@@ -153,7 +156,7 @@ export default {
     [[1.2, 0.62, '#d8574f'], [0.98, 0.5, '#f4ecdc'], [0.76, 0.38, '#5f86a8'], [0.52, 0.26, '#f4ecdc'], [0.28, 0.14, '#e6b748']].forEach(([a, b, c], i) =>
       root.add(slab(blob(-0.2, 0.55, a, b, 930 + i, 36, 0.02), 0.014 + i * 0.007, 0.007, P(c), whiteEdge))
     );
-    const light = S.lamp(0, '#ffdca8', 7, 1.4);
+    const light = S.lamp(0, '#ffe6c4', 8, 1.2);
     light.position.set(0, 2.3, 0);
 
     return {
@@ -161,7 +164,7 @@ export default {
       uni: [-0.9, D / 2 - 0.8],
       shadow: { follow: 20 },
       step({ dt }) {
-        light.intensity += (1.8 - light.intensity) * Math.min(1, dt * 4);
+        light.intensity += (2.6 - light.intensity) * Math.min(1, dt * 4);
         if (moodT > 0 && (moodT -= dt) <= 0) mood = 'smile';
         if (busy > 0 && (busy -= dt) <= 0) {
           if (n < STRIPES) n++;
@@ -169,6 +172,8 @@ export default {
             end = 3.8;
             sfx.bleat();
           }
+          if (more && !end) knit();
+          more = false;
         }
         if (end > 0) {
           const was = end;

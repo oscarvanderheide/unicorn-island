@@ -58,6 +58,10 @@ const CSS = `
 .shop-mirror img.hup{animation:shophup .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes shophup{0%{transform:scale(1)}30%{transform:scale(.92,1.1) translateY(-12px)}60%{transform:scale(1.06,.94)}100%{transform:scale(1)}}
 .shop-grid{display:grid;grid-template-columns:repeat(6,clamp(58px,9.7vw,92px));grid-template-rows:repeat(2,1fr);gap:8px;align-content:center}
+.shop-grid.few{grid-template-columns:repeat(3,clamp(96px,17vw,160px));grid-template-rows:minmax(0,clamp(150px,27vw,230px));justify-content:center;gap:16px;width:calc(6*clamp(58px,9.7vw,92px) + 40px)}
+.shop-grid.few .shop-card img.icon{width:100%;margin:auto}
+.shop-grid.few .shop-cost img{width:26px;height:26px}
+.shop-grid.few .shop-cost span{font-size:24px}
 .shop-tabs{order:-1;flex:0 0 auto;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .shop-tab{flex:1 1 0;max-height:92px;width:clamp(42px,6.4vw,60px);border:0;border-radius:14px;background:#eadfca;box-shadow:0 3px 0 #d8ccb4;padding:2px;display:grid;place-items:center;cursor:pointer;opacity:.8}
 .shop-tab img{width:100%;aspect-ratio:1}
@@ -202,9 +206,12 @@ export function openShop(o) {
     tabs.appendChild(b);
     return b;
   });
+  // (one page: nothing to choose)
+  if (PG.length < 2) tabs.style.display = 'none';
   function turn(i) {
     page = i;
     veil.dataset.page = i;
+    grid.classList.toggle('few', pages[i].length <= 3);
     grid.replaceChildren(...pages[i].map(c => c.b));
     tabBtns.forEach((b, k) => b.classList.toggle('on', k === i));
   }

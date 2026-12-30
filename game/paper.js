@@ -10912,6 +10912,8 @@ function frame(now) {
     );
     // (and never into the rock itself)
     if (flies) camPos.y = Math.max(camPos.y, peaks.over(camPos.x, camPos.z) - 0.8);
+    // (`camOver`: a house it swings round behind says how high it goes to look over the roof: set-wei.js)
+    else if (!playing && set.camOver) camPos.y = Math.max(camPos.y, set.camOver(camPos.x, camPos.z));
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)

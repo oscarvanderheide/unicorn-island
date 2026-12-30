@@ -56,9 +56,11 @@ export const CASTLE = [
 ];
 // The meadow's: only round the outfit shop, tall behind it and lower along the shore on the camera's side, with the way in between left open
 export const SHOPLAWN = [
-  ['behind', 1, [[88.2, 7.4], [90.4, 7.0], [93.6, 7.0], [94.6, 7.6], [92.6, 9.4], [91.2, 11.0], [90.6, 12.6], [88.6, 11.6]]],
-  ['shore', 0.6, [[90.4, 11.8], [92.4, 12.2], [94.0, 13.0], [96.2, 13.2], [98.4, 12.9], [98.0, 14.2], [93, 14.4], [90, 13.4]]],
-  ['rock', 0.8, [[95.8, 6.6], [97.4, 6.6], [97.6, 7.6], [96.4, 7.8]]]
+  ['behind', 1, [[87.6, 7.2], [90, 6.6], [94.2, 6.4], [95.4, 7.0], [94.6, 8.2], [93.4, 8.6], [91.6, 10.2], [90.8, 12.4], [89.4, 12.6], [88, 10]]],
+  ['shore', 0.8, [[90.2, 12.3], [92.4, 13], [94.2, 12.4], [96.4, 11.9], [98.6, 11.4], [101, 10.7], [102.6, 11.2], [101, 13], [97.5, 14.4], [93, 14.6], [89.8, 13.8]]],
+  ['rock', 0.9, [[95.2, 6.2], [97, 6.0], [97.6, 6.8], [96.6, 8.2], [95.4, 8.0]]],
+  // (the far shore, behind the giant's feet)
+  ['east', 0.9, [[109.2, 8.8], [110.4, 5.8], [110.8, 2.4], [111.8, 2.2], [112.4, 4], [110.8, 8.4], [109.4, 10]]]
 ];
 /** how much grows `d` from the land's edge: a tuft is .8 wide, so none stands so near that its blades hang out over the cliff */
 export const byEdge = d => (d < 0.45 ? 0 : Math.min(1, 0.45 + (d - 0.45) * 1.1));

@@ -1419,6 +1419,9 @@ export default {
       !inPoly(CORNP, x, z) &&
       !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25) &&
       !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.5);
+    // flat stones from its door to the basin, a step apart
+    for (const [i, [x, z]] of [[51.35, 9.5], [52.1, 8.75], [52.75, 7.8], [53.5, 6.95], [54.1, 5.95], [54.9, 5.1]].entries())
+      root.add(slab(blob(x, z, 0.34 + (i % 2) * 0.05, 0.25, 940 + i, 12, 0.08), H_GRASS + 0.025, 0.025, P('#cfc6c0'), whiteEdge));
     // the outfit shop on its lawn, its front turned to the basin she comes from, and high grass behind and beside it: none before
     // the door, the window or on the way there (wildgrass.js, SHOPLAWN)
     const outfits = meadowShop(S, ...SHOP, H_GRASS, SHOP_TURN),
@@ -1429,9 +1432,9 @@ export default {
           return byEdge(edgeDist(GRASS, x, z));
         },
         ground: G,
-        hues: ['#6f8a4c', '#8aa65c', '#8fab62', '#b3c680'],
+        hues: ['#58793c', '#789a4c', '#7f9f50', '#aac274'],
         fine: true,
-        apart: 0.2,
+        apart: 0.17,
         // (cornflowers)
         daisies: ['#6f8fd0', '#f0dc9a']
       });
@@ -2027,6 +2030,13 @@ export default {
           z = girl.z - OZ;
         return [GIANT_N, GIANT_S].some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
       },
+      // the shop's lawn, up to where she comes from: from the basin's own camera the hat would stand before her
+      SHOPZONE = [43.5, 2.8, 56.4, 13.5],
+      byShop = () => {
+        const x = girl.x - OX,
+          z = girl.z - OZ;
+        return x > SHOPZONE[0] && x < SHOPZONE[2] && z > 3.4 && z < SHOPZONE[3];
+      },
       // (nothing runs ahead in these two: the gorge has a camera of its own, right behind her, eastcam.js)
       KLOOF = { name: 'kloof', zone: [32.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
       VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 58.5, 3.4], ...BASIN, pad: 0, hold: true };
@@ -2034,7 +2044,14 @@ export default {
       mid: gcz,
       arch: [52.2, -0.5],
       farm: FARMPIC,
-      basin: BASIN,
+      // (on her way to the outfit shop it is round to the shop's front already)
+      basin: {
+        ...BASIN,
+        get yaw() {
+          const k = clamp((girl.z - OZ - 1) / 2.4, 0, 1) * clamp((57.4 - (girl.x - OX)) / 2, 0, 1);
+          return BASIN.yaw + (0.45 - BASIN.yaw) * k;
+        }
+      },
       back: () => stormNight.dark()
     });
     // a tap in the gorge: she goes to the stone nearest to where the finger points, wherever on the picture that is, on the
@@ -2414,6 +2431,21 @@ export default {
     ];
     for (const [y, ...at] of CAPS) for (const [x, z] of at) S.coinAt(x, z, y);
     return {
+      // coming out of the waterfall the camera swings round her by the south-west, over the outfit shop: like a crane it goes up
+      // for as long as the shop would stand between the two
+      camOver: (cx, cz) => {
+        const gx = girl.x,
+          gz = girl.z,
+          dx = cx - gx,
+          dz = cz - gz,
+          L = Math.hypot(dx, dz) || 1,
+          sx = SHOP[0] + OX - gx,
+          sz = SHOP[1] + OZ - gz,
+          along = (sx * dx + sz * dz) / L,
+          beside = Math.abs(sx * dz - sz * dx) / L,
+          t = clamp((4.4 - beside) / 2, 0, 1) * clamp((along - 0.5) / 2, 0, 1) * clamp((L - along + 3.5) / 2, 0, 1);
+        return (1 + Math.min(10, (4.8 * L) / Math.max(along, 2))) * t * t * (3 - 2 * t);
+      },
       comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       // from the air: anywhere on the rock, but not on the low ground behind it or in its clefts, where the rock stands between
       // her and the camera
@@ -2627,12 +2659,12 @@ export default {
           ahead: 0.8,
           zone: [52.0, -4.9, 69.5, 11],
           // (a shot holds on to her as long as she is in its zone: by the giant it lets go of her)
-          when: () => !byGiant(),
+          when: () => !byGiant() && !byShop(),
           ...BASIN
         },
         // the lawn south-west of the basin, where the outfit shop stands
         // (turned to its front, so that the door is in plain view all the way)
-        { name: 'winkelwei', ahead: 0.8, zone: [43.5, 4.6, 53.4, 13.5], ...BASIN, span: 11, dist: 11.5, yaw: 0.42, ly: 2.2 },
+        { name: 'winkelwei', ahead: 0.6, zone: SHOPZONE, ...BASIN, span: 9.5, tall: 7, dist: 10, yaw: 0.45, ly: 1.9 },
         // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the
         // camera stays low, close and turned, so the field feels big; only near its east way out does it swing back
         // (Oscar, 2026-12-24, a try: before, `maisbrug` ended at x -8.8 and a second lens `mais` took over to 4.3:
