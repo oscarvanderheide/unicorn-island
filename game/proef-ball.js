@@ -88,7 +88,8 @@ export function ballroom(S, K, H) {
     ring = 0,
     leave = false,
     idle = 0,
-    flights = 0;
+    flights = 0,
+    watches = null;
   const pair = () => [[girl, -1], [K.sis(), 1]],
     // (how high the pile of the first k skirts is)
     pile = k => {
@@ -180,7 +181,7 @@ export function ballroom(S, K, H) {
     if (K.at(0.34, blow - dt, dt)) {
       snd('fwoop', 1);
       lv = Math.max(lv, 0) * 0.35 + 2.35;
-      if (!flown) (flown = true), flights++, snd('whee');
+      if (!flown) (flown = true), flights++, snd('whistle');
     }
     if (flown) {
       lv = Math.max(-0.85, lv - 2.1 * dt);
@@ -322,15 +323,18 @@ export function ballroom(S, K, H) {
       air.scale.set(wide * dragon.face, (playing ? 1 : 0.55) * (1 - soft(0.55, 1, k)), 1);
       air.position.set(dragon.x + dragon.face * (0.42 + wide * 1.05), 0.32 + k * 0.45, dragon.z + 0.25);
       if (playing) {
-        H.princess.stays = true;
-        if (!H.princess.at) (H.princess.at = true), K.put(H.princess, H.princess.x, H.princess.z);
-        if (K.go(H.princess, PX + 4.7, 0.9, dt, 2.4)) K.stand(H.princess, null, -1);
+        // (unless she is still waiting for them at the clock in the hall)
+        if (watches === null) watches = !H.princess.stays;
+        if (watches) {
+          H.princess.stays = true;
+          if (K.go(H.princess, PX + 4.7, 0.9, dt, 2.4)) K.stand(H.princess, null, -1);
+        }
         if (K.go(uni, PX + 3.3, 1.5, dt, 2.4)) K.stand(uni, 'side', -1);
         // (the baby hops along when they fly)
         if (flown && K.every(1.1, t, dt)) uni.hopV = 2.4;
-      } else if (H.princess.at) {
-        H.princess.at = false;
-        H.princess.stays = false;
+      } else if (watches !== null) {
+        if (watches) H.princess.stays = false;
+        watches = null;
       }
     }
   };

@@ -144,7 +144,7 @@ export function airBubble(S, K, L, I) {
     } },
     eten: burst([0, 1, 2, 3, 4].map(f => card(D.foods[f], 0.7)), 0.7),
     // it goes on wobbling for a long time
-    pudding: { secs: 2.6, start: () => snd('squelch'), step(w, t, k) {
+    pudding: { secs: 2.6, start: () => snd('blub'), step(w, t, k) {
       up(pud, w, 0.72, k);
       const s = Math.sin(t * 15) * 0.24 * Math.exp(-t * 0.9);
       pud.scale.set(1 + s, 1 - s, 1);
@@ -295,7 +295,7 @@ export function airBubble(S, K, L, I) {
       clock += dt;
       if (window.__p) window.__p.bel ??= (x, y) => (quiet(), Object.assign(b, { x, y, vx: 0, vy: 0, h: HIGH }));
       if (!free()) {
-        if (b.h > 0) {
+        if (b.h > 0 || b.in) {
           b.h = Math.max(0, b.h - dt * 3);
           quiet();
           bub.value.set(b.x, b.y, WIDE, b.h);

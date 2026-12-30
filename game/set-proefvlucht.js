@@ -594,7 +594,7 @@ export default {
         if (p.t < 0 && p.x - cam < span * 0.5 + (p.wide > 500 ? 3 : 1.2)) {
           p.t = 0;
           if (popT < 0) {
-            sfx.page?.();
+            sfx.fold(0.6);
             popT = 0.35;
           }
         }

@@ -622,7 +622,7 @@ export function dance(S, K, L, I) {
         all = Math.max(0, all - dt);
         jump = Math.max(0, jump - dt * 0.7);
         // a yawn, and it goes round
-        if (t > 6 && t < 12 && K.every(1.5, t, dt)) ((sleepy = (sleepy + 1) % 4), sfx.yawn?.());
+        if (t > 6 && t < 12 && K.every(1.5, t, dt)) ((sleepy = (sleepy + 1) % 4), sfx.sigh());
         if (K.at(8, t, dt)) sfx.neigh(0.8, 0.5);
         if (t > 14) go('mama');
       } else if (stage === 'mama' || stage === 'uit') {
