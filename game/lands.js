@@ -99,7 +99,8 @@ export const WORLDS = [
     'heksenkamer',
     'breiwinkel',
     'feestwinkel',
-    'bladwinkel'
+    'bladwinkel',
+    'badwinkel'
   ]
 ];
 
@@ -814,3 +815,5 @@ ORIGIN.breiwinkel = [-200, 570];
 ORIGIN.feestwinkel = [-200, 630];
 /** inside the forest's (set-bladwinkel.js) */
 ORIGIN.bladwinkel = [-200, 690];
+/** inside the beach's (set-badwinkel.js) */
+ORIGIN.badwinkel = [-200, 750];

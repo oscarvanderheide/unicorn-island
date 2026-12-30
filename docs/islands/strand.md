@@ -196,3 +196,12 @@ own corner: five garden eels in the sand on the left, the legs of the child in t
 the sand below her. No more than that. Tests: `t-paper-dive` (`ONLY=dive`, the oar), `t-paper-divefun`.
 
 The spade scrapes sand, the chest latch clinks and the lid creaks. The lighthouse doors creak once after seven idle seconds.
+
+## The outfit shop
+
+At the east end of the bar (`beachshop.js`, set (3.85, -7.23)): a tall bathing house of green boards with cream laths, a striped awning like the bar's, a yellow door and a life ring in its gable that rolls round once for whoever comes to the door. Captain Ko's ship lies clear of it, at (8.0, -4.7).
+
+- **Inside** (`set-badwinkel.js`): boards, a rope for a rail, a round window on the sea, and the hermit crab (`hermit.js`) with a teacup, a bucket, a boot and a shell in a row. A tap on him or on a house: out he comes, in his bathing trunks, and dashes into the next one.
+  From the last he has to go all the way back; halfway he sees that he is watched and hides his eyes. No oar in here: she is looking for one.
+- **For sale** (`beach-suits.js`): a swimsuit with a duck ring and a bathing cap, a jellyfish, a shark onesie.
+- Test: `ROOD=0 SHOP=beach ONLY=out|in node cdp.mjs tests/shops/shop.mjs`.

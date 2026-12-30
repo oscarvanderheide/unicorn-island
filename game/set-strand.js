@@ -48,6 +48,7 @@ import { musician } from './folk.js';
 import { gullSteals } from './feathers.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { beachClub } from './beachclub.js';
+import { beachShop } from './beachshop.js';
 import { captain } from './captain.js';
 import { oarCarry } from './oarcarry.js';
 import { gullGame } from './gullgame.js';
@@ -725,6 +726,9 @@ export default {
     ];
     // the plank floor before the bar, where they dance
     laid.push(rect(-2.5, -6.15, 2.5, -4.35));
+    // (the outfit shop and the boards before its door)
+    const SHOP = [3.85, -7.23];
+    laid.push(rect(SHOP[0] - 1.4, SHOP[1] - 1.1, SHOP[0] + 1.4, SHOP[1] + 2.1));
     for (let k = 0; k < 6; k++) wood.put([0, -6.0 + k * 0.3, 0, 1, 2.42, 0.135], k + 2);
     for (const i of [2, 0, 1]) run(WAYS[i], i === 2 ? 0.85 : 0.8, [535, 536, 531][i]);
     // west: up onto the green dune, two treads at its edge, and across it to the foot of the kite's top
@@ -1022,7 +1026,9 @@ export default {
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: lostStar.x - 5, z: lostStar.z + 3.2 }); // (over the sunk island, just before the star: where it rises under the boat, at the end of the film after the last ring)   // what she meets on the way (voyage.js)
     const club = beachClub(S, guitar);
-    const ship = [7.6, -4.7];
+    // the outfit shop at the bar's east end (beachshop.js); the ship lies clear of it
+    const outfits = beachShop(S, ...SHOP, H_SAND, 0);
+    const ship = [8.0, -4.7];
     const ko = captain(S, ship[0], H_SAND, ship[1], {
       sand: SAND,
       lagoon: pool.land,
@@ -1313,6 +1319,7 @@ export default {
         }
         ko.step(e);
         club.step(e);
+        outfits.step(e);
         maids.step(e);
         jettyFolk.krabber.step(e);
         jettyFolk.visvrouw.step(e);
@@ -1346,6 +1353,7 @@ export default {
         live.schildpad.captain.step(e);
       },
       toys: {
+        badhuis: outfits.toy,
         voetstappen: steps,
         krabbetjes: crabs,
         strandlopers: pipers,
@@ -1537,6 +1545,7 @@ export default {
         crab: [4.6, 3.6],
         turtle: [2.5, 4.4],
         club: [0, -3.85],
+        outfits: outfits.front,
         captain: [5.8, -2.2],
         spade: [-1.2, 4.4],
         cross: [treasureSpot[0], treasureSpot[1] + 0.7],

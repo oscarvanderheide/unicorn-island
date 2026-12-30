@@ -111,6 +111,7 @@ import heksenkamer from './set-heksenkamer.js';
 import breiwinkel from './set-breiwinkel.js';
 import feestwinkel from './set-feestwinkel.js';
 import bladwinkel from './set-bladwinkel.js';
+import badwinkel from './set-badwinkel.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -175,6 +176,7 @@ const SETS = {
   breiwinkel,
   feestwinkel,
   bladwinkel,
+  badwinkel,
   diepzee
 };
 
@@ -5949,6 +5951,7 @@ const flight = {
     'breiwinkel',
     'feestwinkel',
     'bladwinkel',
+    'badwinkel',
     'maan',
     'diepzee'
   ]);
