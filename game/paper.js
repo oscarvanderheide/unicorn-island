@@ -109,6 +109,7 @@ import schouwburg from './set-schouwburg.js';
 import kippenhok from './set-kippenhok.js';
 import heksenkamer from './set-heksenkamer.js';
 import breiwinkel from './set-breiwinkel.js';
+import feestwinkel from './set-feestwinkel.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -171,6 +172,7 @@ const SETS = {
   kippenhok,
   heksenkamer,
   breiwinkel,
+  feestwinkel,
   diepzee
 };
 
@@ -5092,6 +5094,10 @@ const closet = {
     sweetOn[girl.kid] = extra;
     redressBoth();
   },
+  /** the paper her dress is folded from is another one now (fair.js) */
+  newPaper() {
+    if (['anna', 'fenna'].some(k => wardrobe.on[k].dress === 'papierjurk')) redressBoth();
+  },
   owns: id => wardrobe.own.has(id),
   wearing: id => Object.values(wardrobe.on[girl.kid]).includes(id),
   worn: () => ({ ...wardrobe.on[girl.kid] }),
@@ -5939,6 +5945,7 @@ const flight = {
     'kippenhok',
     'heksenkamer',
     'breiwinkel',
+    'feestwinkel',
     'maan',
     'diepzee'
   ]);

@@ -413,6 +413,8 @@ export function square(S, fair) {
       ...staff.toys,
       optocht: march.toy,
       plein: {
+        // (`reveal`, for tests: how far the surprise has come up the street)
+        reveal: now => houses.reveal.set(now),
         state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },

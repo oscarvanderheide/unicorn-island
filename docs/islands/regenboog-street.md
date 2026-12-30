@@ -187,3 +187,15 @@ Each place has its own floor, light and edge, and she goes from one to the next 
 - The gates are the brightest spots in their rows of houses, so that they can be told from shop doors at a glance.
 - From each place at most one thing of another is seen on purpose: the tower's ball over the roofs, the big wheel over the roofs from the street.
 - **The garden** gets only a light touch: paper lanterns floating on pond and canal, reeds along the canal, a few fireflies (`Gd`).
+
+## The outfit shop
+
+The first house on the left (`fairshop.js`; `HOUSES[0]` only keeps its place in the list) is dressed up for the party itself: a striped party hat for a roof, a ruff of round flaps, a bow tie, gold buttons, a yellow door.
+It is blank card with the rest of the street and gets its colour with its row. While it is white it is shut: a tap knocks and somebody laughs. After that the door opens when she comes near. The sloth's string of lights is tied to the hat's tip.
+
+- **Inside** (`set-feestwinkel.js`): the rail, a mirror with lamps round it, and the ostrich (`ostrich.js`). A tap on the box of bow ties: he dives in with his whole neck and comes up with one more on. When there is
+  no neck left the ties turn into butterflies, flutter through the room, and three of them come back to him.
+- **For sale** (`fair-suits.js`): a cake to wear as a hat, a dress of the girls' own wrapping paper, a lion onesie. No clown, no cake dress, no popcorn suit, also not in the window.
+- **The paper dress** shows the sheet they printed in the workshop, its colour and its prints (`ownPaper.hers`, from the save). A new print is on the dress, in the window and in the sheet a moment later. Without a sheet it has plain stars.
+- The lion she makes in the jungle, of petals and grass (`lion-suit.js`), is another one: the onesie is soft, with round locks and ears.
+- Test: `ROOD=0 SHOP=fair ONLY=white|out|in|paper node cdp.mjs tests/shops/shop.mjs`.

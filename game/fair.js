@@ -8,6 +8,7 @@
 import { atStation } from './fair-track.js';
 import { THREE, paper, card, whiteEdge, lazyTex, paperBump } from './kit.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
+import { ownPaper } from './fair-suits.js';
 import { starPast } from './loststar.js';
 
 /** ('ribbon': together again, and they look round for the boat. There was a ribbon to follow once; the name stays, it is in the saves) */
@@ -164,6 +165,14 @@ export function theFair(S) {
     map.needsUpdate = true;
   };
   redraw();
+  // the dress from the fair's shop is folded from it; whoever has it on gets the new one a moment after the last print
+  ownPaper.hers = () => (gear.fair?.prints?.length ? { base: base(), prints: gear.fair.prints } : null);
+  let later = 0;
+  const changed = () => {
+    redraw();
+    clearTimeout(later);
+    later = setTimeout(() => S.closet.newPaper(), 500);
+  };
 
   /* ---- white ---- */
   const bare = new Map();
@@ -260,7 +269,7 @@ export function theFair(S) {
     prints(now) {
       if (now && gear.fair) {
         gear.fair.prints = now.slice(-60);
-        redraw();
+        changed();
       }
       return (gear.fair && gear.fair.prints) || [];
     },
@@ -269,7 +278,7 @@ export function theFair(S) {
     paper(now) {
       if (now !== undefined && gear.fair) {
         gear.fair.paper = now;
-        redraw();
+        changed();
       }
       return base();
     },

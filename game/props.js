@@ -1597,7 +1597,19 @@ export const PRICES = {
   // the meadow's shop (set-breiwinkel.js)
   tuinbroek: 12,
   onesieschaap: 20,
-  onesiebij: 22
+  onesiebij: 22,
+  // the fair's (set-feestwinkel.js)
+  taarthoed: 9,
+  papierjurk: 14,
+  onesieleeuw: 22,
+  // the forest's
+  bladerjurk: 12,
+  onesieegel: 18,
+  onesievos: 20,
+  // the beach's
+  zwempak: 10,
+  kwaljurk: 14,
+  onesiehaai: 20
 };
 export function shop(S, x, z, y = 0, yaw = 0) {
   // the clothes shop, from outside: a pink building with a striped awning, the onesie on a round sign on the roof, a shop

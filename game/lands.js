@@ -96,7 +96,8 @@ export const WORLDS = [
     'schouwburg',
     'kippenhok',
     'heksenkamer',
-    'breiwinkel'
+    'breiwinkel',
+    'feestwinkel'
   ]
 ];
 
@@ -807,3 +808,5 @@ ORIGIN.kippenhok = [-200, 450];
 ORIGIN.heksenkamer = [-200, 510];
 /** inside the meadow's outfit shop (set-breiwinkel.js) */
 ORIGIN.breiwinkel = [-200, 570];
+/** inside the fair's outfit shop (set-feestwinkel.js) */
+ORIGIN.feestwinkel = [-200, 630];

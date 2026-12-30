@@ -237,6 +237,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | patient, doctor | waves a crutch and wiggles toes; listens to her and the unicorn | own |
 | the ewe in the meadow's outfit shop (breischaap, `ewe.js`) | the shop; her basket of wool: she knits from her own coat until it is nearly gone, winds the scarf round her own neck, and is woolly again | own |
+| the ostrich in the fair's outfit shop (struisvogel, `ostrich.js`) | the shop; his box of bow ties: he dives in with his whole neck and has one more on, till they fly off as butterflies | own |
 | scan nurse (zuster), shopkeeper | run the scan; the shop | job |
 | scan operator (laborant) | holds a hand behind the screen and there are its bones: waves, a thumb up, a dog that barks | own |
 | drivers (fox, pig, mouse, bear), cyclists (rabbit, hedgehog) | horn or bell, each its own pitch | thin |

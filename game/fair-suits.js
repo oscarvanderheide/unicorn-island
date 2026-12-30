@@ -4,6 +4,7 @@
 //   papierjurk    a dress folded from the wrapping paper the girls printed themselves in the workshop, a ribbon round it as on their parcels
 //   taarthoed     a cake to wear on her head: two layers, pink icing, a candle, a cherry
 import { piece, ink, line, E, S, C, U, P } from './cut.js';
+import { closePrints } from './paperworks.js';
 
 export const LION = { kind: 'lion', c: '#F0BC58', c2: '#D49B3C', belly: '#FBEBC8', btn: '#B5622F' };
 export const PAPERDRESS = ['#FBF8F0', '#E7E0EE'];
@@ -59,8 +60,11 @@ export function lionSuitTail(g, x, y, d) {
 /** what is printed on the paper: `print(g, x, y, w, h)` fills a box with the girls' own prints. The game sets it to the sheet they made last;
  *  until they made one it is a few stars */
 export const ownPaper = {
-  base: PAPERDRESS[0],
+  /** fair.js: what she has made, { base, prints }, or null */
+  hers: () => null,
   print(g, x, y, w, h) {
+    const mine = ownPaper.hers();
+    if (mine) return closePrints(g, mine.prints, x, y, w, h);
     for (let r = 0; r * 22 < h; r++)
       for (let i = 0; i * 24 < w; i++) {
         const px = x + i * 24 + (r % 2) * 12,
@@ -69,6 +73,8 @@ export const ownPaper = {
       }
   }
 };
+/** another one for every other paper: whoever keeps a drawing of the dress makes it anew when this changes */
+export const paperSign = () => JSON.stringify(ownPaper.hers());
 /** inside the outline `body` of a dress or a shirt: the prints */
 export function paperPrint(g, body, cx, y0, y1) {
   if (!g.colour) return;
@@ -76,7 +82,7 @@ export function paperPrint(g, body, cx, y0, y1) {
   g.beginPath();
   body(g);
   g.clip();
-  g.fillStyle = ownPaper.base;
+  g.fillStyle = ownPaper.hers()?.base || PAPERDRESS[0];
   g.fillRect(cx - 70, y0 - 20, 140, y1 - y0 + 60);
   ownPaper.print(g, cx - 62, y0 - 12, 124, y1 - y0 + 44);
   g.restore();

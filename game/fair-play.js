@@ -2,11 +2,13 @@
 // fair-street.js), and the ball bath on the garden's lawn. Both stand there in blank paper from the beginning.
 //   the bath     deep enough to wade in (fair-bath.js), with an elephant in the hedge behind it that sprays the balls (fair-elephant.js)
 //   the ice house  in the street's first house on the right she makes an ice cream of her own (fair-ice.js)
+//   the party house  the street's first house on the left, where clothes are sold (fairshop.js)
 //   the machine  a turn of its crank and a gumball rolls to her over the open street; chewed, it is a bubble that lifts her off her feet
 import { gumballs } from './gumball.js';
 import { bath } from './fair-bath.js';
 import { elephant } from './fair-elephant.js';
 import { iceHouse } from './fair-ice.js';
+import { fairShop } from './fairshop.js';
 
 /** how a ride comes to rest after a tap: from the pace `v` it has, over `d` more, never faster. It goes on as it was and then eases
  *  off, so that it stands still after `time` seconds (sooner for a short way). Call the result every frame: { by, v, done } */
@@ -36,7 +38,8 @@ export function fairPlay(S, fair, machine) {
     green = elephant(S, fair, pit.pit);
   /* ---------------- the machine's crank ---------------- */
   const gums = gumballs(S, machine),
-    ice = iceHouse(S, fair);
+    ice = iceHouse(S, fair),
+    outfits = fairShop(S, fair);
   for (const g of machine.faces)
     S.tap(
       g,
@@ -55,8 +58,9 @@ export function fairPlay(S, fair, machine) {
       pit.step(o.dt);
       green.step(o.dt);
       ice.step(o.dt);
+      outfits.step(o.dt);
     },
-    toys: { ...pit.toys, ...green.toys, kauwgom: { state: gums.state }, ijshuis: ice.toy },
-    spots: { ...pit.spots, ...green.spots, ...gums.spots, ...ice.spots }
+    toys: { ...pit.toys, ...green.toys, kauwgom: { state: gums.state }, ijshuis: ice.toy, feesthuis: outfits.toy },
+    spots: { ...pit.spots, ...green.spots, ...gums.spots, ...ice.spots, ...outfits.spots }
   };
 }

@@ -12,6 +12,7 @@ import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit
 import { ARCH, LINES, SPOTS, BARNDOOR, LANE } from './fair.js';
 import { sweep } from './fair-dark.js';
 import { townhall } from './fair-townhall.js';
+import { partyHouse } from './fairshop.js';
 
 const TAU = Math.PI * 2,
   ROSE = '#e8798f',
@@ -532,7 +533,9 @@ export function street(S, fair) {
   };
   // (only while it is white)
   const bareOnly = new THREE.Group();
-  HOUSES.forEach(house);
+  // (the first on the left is the outfit shop, dressed up itself: fairshop.js. It keeps its place in the list, for whoever counts the rows)
+  HOUSES.forEach((h, i) => i && house(h, i));
+  partyHouse({ solid, airy, as, post: (x, z) => posts.push([x, z]), lamp: WINDOW });
 
   /* ---------------- the gates: a house with an arch in it, and an alley behind ---------------- */
   const HOLE = [
@@ -734,7 +737,9 @@ export function street(S, fair) {
     // (clear of the open gate's rail)
     if (m(0)) wall(4.6, col, [4.85, 18.2], [4.65, 19.3]);
     else wall(1.5, col, [-10.6, 18.2], [-10.4, 19.2]);
-    wall(1.5, col, [m(-10.7), 25.3], [m(-10.95), 26.4]);
+    // (on the left from the shop's back corner)
+    if (m(0)) wall(1.5, col, [m(-10.7), 25.3], [m(-10.95), 26.4]);
+    else wall(1.5, col, [-12.15, 24.9], [-12.55, 26.3]);
     // a fence along the sea either side of the town hall
     const x0 = Math.min(m(-7.1), m(-5.8)),
       g = place(solid, x0, 5.6);
@@ -928,7 +933,8 @@ export function street(S, fair) {
 
   /* the nearest string is a loose one: the sloth lives on it (fair-keepers.js), it sags where he hangs, and its lamps go on and off */
   const rope = (() => {
-    const A = [-8.4, 6.3, 23.4],
+    // (tied to the tip of the shop's party hat)
+    const A = [-10.0, 6.1, 23.8],
       B = [2.4, 6.1, 22.8],
       N = 13,
       M = 26,

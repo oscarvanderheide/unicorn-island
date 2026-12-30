@@ -44,7 +44,7 @@ const SKEIN = {
 };
 
 /** the front looks away from the sun: its cards give a little light themselves, or white wool is grey */
-const lit = (m, k = 0.45) => {
+export const lit = (m, k = 0.45) => {
   m.material.emissive.set('#ffffff');
   m.material.emissiveMap = m.material.map;
   m.material.emissiveIntensity = k;

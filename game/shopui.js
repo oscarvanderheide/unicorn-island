@@ -36,7 +36,12 @@ export const PAGES = [
   { tab: 'toverstaf', ids: ['ketting', 'sjaal', 'knuffel', 'ballon', 'beer', 'toverstaf', 'vleugels', 'vlinder', 'cape'], rewards: [] }
 ];
 /** the other islands' shops sell clothes of their own, a page each */
-const ISLANDS = { wei: { tab: 'onesieschaap', ids: ['tuinbroek', 'onesieschaap', 'onesiebij'], rewards: [] } };
+const ISLANDS = {
+  wei: { tab: 'onesieschaap', ids: ['tuinbroek', 'onesieschaap', 'onesiebij'], rewards: [] },
+  regenboog: { tab: 'onesieleeuw', ids: ['taarthoed', 'papierjurk', 'onesieleeuw'], rewards: [] },
+  bos: { tab: 'onesievos', ids: ['bladerjurk', 'onesieegel', 'onesievos'], rewards: [] },
+  strand: { tab: 'onesiehaai', ids: ['zwempak', 'kwaljurk', 'onesiehaai'], rewards: [] }
+};
 /** the pages in the shop of `island`: what it sells, and then together what is hers already from everywhere else, to put on (twelve to a page) */
 const pagesOf = (island, owns) => {
   const sold = ISLANDS[island] ? [ISLANDS[island]] : PAGES,
@@ -90,7 +95,9 @@ const CSS = `
 const HEART =
   '<svg class="shop-heart" viewBox="0 0 20 18"><path d="M10 17 2.2 9.4A4.6 4.6 0 0 1 10 3.6a4.6 4.6 0 0 1 7.8 5.8z" fill="#f58db9" stroke="#fffdf7" stroke-width="1.5"/></svg>';
 const icons = {};
-const iconOf = id => icons[id] || (icons[id] = cutout(120, 120, g => drawWearIcon(g, id), PAPER, 1).toDataURL());
+const drawn = id => cutout(120, 120, g => drawWearIcon(g, id), PAPER, 1).toDataURL();
+// (the dress of her own wrapping paper is another one each time she prints)
+const iconOf = id => (id === 'papierjurk' ? drawn(id) : icons[id] || (icons[id] = drawn(id)));
 let styled = false;
 
 /** o: { island: whose shop, kid(), worn(), owns(id), wearing(id), have(), pay(n, [sx, sy], done) -> bool, buy(id), put(id), coin (an image url), prices, sfx, keeper(how) } */
