@@ -32,6 +32,7 @@ Any order after the king. Each has ground and plants of its own.
 | **The mattress hill** (north-east) | Every jump squeezes the jester a bit further out, until he flies into the hay and the dormouse can sleep | Jumping | No drawers to pull, no winter of feathers |
 | **The washing** (south-east) | The smallest ghost has lost his sheet. Cloths fly over him, until the one with two round holes | Dressing him | No dens to crawl into |
 | **The great flag** (east lawn) | nobody. It hangs to dry, washed white | Throwing paint: she at one half, her sister the same at the other, so it always becomes a picture with two sides that match. Six pots, and one of water that makes it white again. One of the king's ermines dips its tail in the colour they have. **What they made hangs beside the castle's door once it stands, over the dance, and on the roof beside mama** | Thrown, not coloured in as in the log cabin |
+| **The way to the washing** | nobody. The money pig, the royal treasurer, looks for the coins he has lost | He has the hiccups: hic, and a coin jumps out of his slot and rolls away. Whoever is there first has it. A few coins lie where things came down, and in a row up the lying tower | Seventeen coins that lie about, not sixty |
 | **High grass** (south-west) | nobody | Grass that moves, four quails that play hide and seek and in the end walk behind her | New |
 
 ## The rooms
@@ -59,7 +60,7 @@ None is needed; the stairs to the tower are free once the clock stands.
 
 - One played run from beginning to end: it was tried in parts, with every step from one part to the next.
 - Listening to it: all tries were without sound.
-- The ways between rooms that surprise, the money pig and sixty coins out in the gardens, the birdwatcher and the rose keeper.
+- The ways between rooms that surprise, and the rose keeper.
 - The way there (boat, parrot, feather, wings) and the place in the world. The old island is still in the game: [kasteel.md](kasteel.md).
 
 ## Which file is what

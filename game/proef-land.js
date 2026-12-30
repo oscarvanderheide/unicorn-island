@@ -202,7 +202,7 @@ export function land(S, K) {
   // poplars at the lake's far end (none before the snails' hill: they would hide the race)
   for (const [x, z, h] of [[-42.4, 3.6, 6.2], [-43.6, -1.6, 6.8], [-43, -7, 6.4]]) tree('proef-poplar', poplar, x, z, h);
   // clipped lime trees along the way to the castle
-  for (const [x, z] of [[-8.3, 18.4], [8.6, 18]]) tree('proef-lime', lime, x, z, 3.1);
+  for (const [x, z] of [[-5, 19.8], [5.4, 19.6]]) tree('proef-lime', lime, x, z, 3.1);
   // round the landing meadow
   for (const [x, z] of [[-13.4, 27.4], [13.8, 27.2]]) tree('proef-lime', lime, x, z, 2.9);
   const F = cardField(S, D, null, { sway: ['daisy', 'tuft'] }),

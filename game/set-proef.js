@@ -6,7 +6,7 @@
 //   proef-snails.js    the snails' race                            proef-mattress.js  the hill of mattresses
 //   proef-washing.js   the smallest ghost and the washing          proef-pull.js      everybody pulls the castle upright
 //   proef-dance.js     the dance by night                      proef-bubble.js   the air under the flat castle, and who lives behind its windows
-//   proef-flag.js      the castle's flag, to be painted
+//   proef-flag.js      the castle's flag, to be painted            proef-pig.js      the treasurer, who hiccups coins
 // Inside the castle, its tower, the ride and home are sets of their own.
 import { mistMap, MIST_FOOT } from './mist.js';
 import { bubbleOver } from './bubble.js';
@@ -23,6 +23,7 @@ import { washing } from './proef-washing.js';
 import { pulling } from './proef-pull.js';
 import { airBubble } from './proef-bubble.js';
 import { flagYard } from './proef-flag.js';
+import { moneyPig } from './proef-pig.js';
 import { gardens, inWood } from './proef-gardens.js';
 import { dance } from './proef-dance.js';
 
@@ -147,6 +148,7 @@ export default {
     M.gardens = gardens(S, K, L, I);
     M.bubble = airBubble(S, K, L, I);
     M.flag = flagYard(S, K, L, I);
+    M.pig = moneyPig(S, K, L, I);
     L.later.visible = false;
 
     /* ---------------- taps ---------------- */
