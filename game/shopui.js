@@ -37,14 +37,14 @@ export const PAGES = [
 ];
 /** the other islands' shops sell clothes of their own, a page each */
 const ISLANDS = { wei: { tab: 'onesieschaap', ids: ['tuinbroek', 'onesieschaap', 'onesiebij'], rewards: [] } };
-/** the pages in the shop of `island`: what it sells, and of everything else what is hers already, to put on */
+/** the pages in the shop of `island`: what it sells, and then together what is hers already from everywhere else, to put on (twelve to a page) */
 const pagesOf = (island, owns) => {
-  const hers = p => {
-    const ids = [...p.ids, ...p.rewards].filter(owns);
-    return ids.length ? [{ tab: ids.includes(p.tab) ? p.tab : ids[0], ids: [], rewards: ids }] : [];
-  };
-  const others = Object.keys(ISLANDS).filter(k => k !== island).flatMap(k => hers(ISLANDS[k]));
-  return ISLANDS[island] ? [ISLANDS[island], ...PAGES.flatMap(hers), ...others] : [...PAGES, ...others];
+  const sold = ISLANDS[island] ? [ISLANDS[island]] : PAGES,
+    all = [...PAGES, ...Object.values(ISLANDS)].filter(p => !sold.includes(p)),
+    hers = all.flatMap(p => [...p.ids, ...p.rewards]).filter(owns),
+    pages = [];
+  for (let i = 0; i < hers.length; i += 12) pages.push({ tab: hers[i], ids: [], rewards: hers.slice(i, i + 12) });
+  return [...sold, ...pages];
 };
 /** everything for sale in the village */
 export const SHELF = PAGES.flatMap(p => p.ids);

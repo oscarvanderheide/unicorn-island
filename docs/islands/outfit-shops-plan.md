@@ -7,7 +7,7 @@ Every island gets a shop of its own where the girls change and buy clothes that 
 clothes in it. A flat card, a tent or a hat by itself is walked past. What makes it its island's own is the roof and the materials.
 
 **The same everywhere:** a room she enters, with a keeper and the sheet of `shopui.js`, because clothes for sale out of doors were not
-understood. Everything she owns can be put on in every shop; each island sells its own. The room's pictures are only drawn when she comes in (the phone's memory).
+understood. Everything she owns, from whichever shop, can be put on in every shop: together on a page after the shop's own (`pagesOf`). Each island sells its own. The room's pictures are only drawn when she comes in (the phone's memory).
 
 | Island | The shop, and its spot (world's measure) | Keeper | First clothes |
 | --- | --- | --- | --- |
