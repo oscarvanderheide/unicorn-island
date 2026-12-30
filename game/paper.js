@@ -201,6 +201,8 @@ const dprFor = (w, h) =>
 const SLEEP = ASK.get('sleep') !== '0';
 const SHADOWS = ASK.get('shadows') !== '0',
   DOF = ASK.get('dof') !== '0',
+  // (?blur=12: the soft focus from half as many samples, just as wide; to compare)
+  BLUR = Math.max(4, Math.min(24, Math.round(+ASK.get('blur')) || 24)),
   POST = ASK.get('post') !== '0',
   BAKE = ASK.get('bake') !== '0';
 const canvas = document.getElementById('c');
@@ -8028,7 +8030,7 @@ const post = new THREE.ShaderMaterial({
     wet: { value: 0 }
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  defines: { TAPS: DOF ? 24 : 1 },
+  defines: { TAPS: DOF ? BLUR : 1 },
   fragmentShader: `
     uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform float near, far, focus, dof, range, seed, eve, wet; varying vec2 vUv;
     float lin(float d){ float z=d*2.-1.; return 2.*near*far/(far+near-z*(far-near)); }
@@ -8045,7 +8047,7 @@ ${MIST_GLSL}
       // lookup is given the slopes it had before, worked out here, outside the branch)
       vec2 gx=dFdx(vUv), gy=dFdy(vUv); float rx=dFdx(r), ry=dFdy(r);
       if(r<=0.){ acc=textureGrad(tColor,vUv,gx,gy).rgb; wsum=1.; }
-      else for(int i=0;i<TAPS;i++){ float fi=float(i); float a=fi*2.39996; float rr=sqrt((fi+.5)/24.);
+      else for(int i=0;i<TAPS;i++){ float fi=float(i); float a=fi*2.39996; float rr=sqrt((fi+.5)/${BLUR}.);
         vec2 o=vec2(cos(a),sin(a))*rr;
         vec2 uv=vUv+o*r/res;
         float w=max(cocAt(uv), coc*.6)+.02;          // a sharp thing in front is not smeared over by the blur behind it
