@@ -66,7 +66,7 @@ export function throughMist(S, K, L, I) {
         Y = y => 208 - (y + 0.08) * k,
         wide = v => (v > 0.62 ? Math.sqrt(Math.max(0, 0.3 ** 2 - (v - 0.82) ** 2)) : mix(0.4, 0.23, soft(0.1, 0.62, v)));
       // (a lilac fold under the white, so that it shows before a white wall too)
-      for (const [col, grow, a] of [['206,200,232', 0.035, 0.32], ['252,251,255', 0, 0.36]])
+      for (const [col, grow, a] of [['206,200,232', 0.035, 0.12], ['252,251,255', 0, 0.13]])
         for (let i = 0; i < 520; i++) {
           const v = 0.16 + R() * 0.94,
             w = wide(v) + grow,
@@ -88,9 +88,9 @@ export function throughMist(S, K, L, I) {
       // her face
       g.globalCompositeOperation = 'destination-out';
       g.save();
-      g.translate(X(0.07), Y(0.75));
-      g.scale(1, 0.82);
-      for (let q = 0; q < 3; q++) dab(g, 0, 0, 36, 1);
+      g.translate(X(0.04), Y(0.69));
+      g.scale(1, 0.86);
+      for (let q = 0; q < 4; q++) dab(g, 0, 0, 46, 1);
       g.restore();
       g.globalCompositeOperation = 'source-over';
       return soften(c);
