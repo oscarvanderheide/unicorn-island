@@ -3,7 +3,7 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', vlag: 'tuin', lopen: 'tuin', varken: 'tuin', hangt: 'staat', hangtfeest: 'feest', hangttop: 'top', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', bal: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
+  const deel = { map: 'tuin', vlag: 'tuin', lopen: 'tuin', varken: 'tuin', uitlopen: 'tuin', hangt: 'staat', hangtfeest: 'feest', hangttop: 'top', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', bal: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
   const from = part.split('-')[1] || '';
   await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 'bal' ? '&had=licht' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}${part.startsWith('hangt') || part === 's5' ? '&vlag=1' : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
@@ -50,6 +50,14 @@ const parts = {
   varken: async ({ t, put, series, info, shot }) => {
     await put(10, 12.6); await series('a', 9, 0.75); await t.ev(`__p.tap('schatkist')`); await series('b', 2.4, 0.3); console.log(JSON.stringify((await info()).pig));
     for (const [n, x, z] of [['c', 0.6, -17.6], ['d', 19.4, -24.6], ['e', 30, -7.2], ['f', -19.6, 7.4], ['g', -22.6, 20.4], ['h', 1, 20.6], ['i', -9, 14.2]]) { await put(x, z); await t.sleep(1500); await shot(n); }
+  },
+  // in and out of three gardens: which picture is on, every tenth of a second ('wit' is the mist's and must never come)
+  uitlopen: async ({ t, put }) => {
+    for (const list of [[[2, -2], [-22, 6.6], [2, -2]], [[2, -2], [24.4, -10], [12, -6], [33, 2.6], [20, 0.6]], [[8, 10], [21, 16.6], [8, 10]]]) {
+      await put(...list[0]); await t.sleep(900); const seen = [];
+      for (const p of list.slice(1)) { await t.ev(`__p.walkTo(${p})`); for (let i = 0; i < 90; i++) { const s = await t.ev(`__p.info().shot`); if (seen[seen.length - 1] !== s) seen.push(s); if (i > 5 && !(await t.ev('!!__p.goal()'))) break; await t.sleep(90); } }
+      console.log('PICTURES ' + seen.join(' > '));
+    }
   },
   // on foot from the court into the gardens: how the picture goes from one to the next
   lopen: async ({ t, put, series }) => {
@@ -116,7 +124,7 @@ const parts = {
   s4: async q => {
     await q.t.sleep(1200); await q.put(24, 18.6); await q.t.sleep(2000);
     for (const n of ['was1', 'was2', 'was3', 'was0']) { await q.t.ev(`__p.tap('${n}')`); await q.t.sleep(2400); }
-    await till(q, 'a', a => a.at === 'trek' && !a.film, 45); await q.shot('b'); await till(q, 'c', a => a.playing || a.film, 12, 1, async () => q.t.ev('__p.walkTo(0, 2)')); await q.t.sleep(3000); await q.shot('d'); console.log(JSON.stringify(await at(q)));
+    await till(q, 'a', a => a.at === 'trek' && !a.film, 45); await q.shot('b'); await till(q, 'c', a => a.playing || a.film, 25, 1, async () => q.t.ev('__p.walkTo(0, 2)')); await q.t.sleep(3000); await q.shot('d'); console.log(JSON.stringify(await at(q)));
   },
   s5: async q => {
     await q.t.sleep(1500); await till(q, 'a', a => a.at === 'staat' && !a.film, 85, 0.8, async a => { if (!a.film) await q.t.click(400, 160); });

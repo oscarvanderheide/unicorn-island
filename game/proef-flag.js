@@ -289,7 +289,7 @@ export function flagYard(S, K, L, I) {
     S.stopPlay();
     K.lineUp([K.sis(), uni]);
     keep();
-    if (up) hoist(true);
+    if (I.stage === 'staat') hoist(true);
   };
   const come = hit => {
     const p = hit?.point,
