@@ -302,5 +302,10 @@ export function land(S, K) {
   // the mat before the door
   scene.add(slab([[-1.5, DOORZ + 0.5], [1.5, DOORZ + 0.5], [1.5, DOORZ + 1.5], [-1.5, DOORZ + 1.5]], 0.045, 0.02, paper('#c98f5a'), whiteEdge));
   scene.add(slab([[-1.3, DOORZ + 0.64], [1.3, DOORZ + 0.64], [1.3, DOORZ + 1.36], [-1.3, DOORZ + 1.36]], 0.055, 0.01, paper('#e0ae78'), whiteEdge));
-  return { GRASS, LAKE, lakeTop, later, house, crown: old, flat, grow, F, onLake, openDoor: v => (doorway.visible = v), doorway };
+  /** the castle off the ground, tower and all (the dance) */
+  const bounce = y => {
+    castle.position.y = high.position.y = y;
+    doorway.position.y = 0.02 + y;
+  };
+  return { bounce, GRASS, LAKE, lakeTop, later, house, crown: old, flat, grow, F, onLake, openDoor: v => (doorway.visible = v), doorway };
 }

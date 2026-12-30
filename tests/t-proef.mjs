@@ -30,7 +30,7 @@ export default async function (t) {
     for (let i = 0; i < 20; i++) { if ((await info()).stage !== 'duw') break; await t.click(400, 150); n++; await t.sleep(700); if (i % 2) await shot('d' + i); }
     console.log('pushes ' + n); await series('e', 42, 1.9);
   }
-  await (parts[part.split('-')[0]] || (async () => {}))({ t, info, shot, series, walk, until, idle, put, name });
+  await (parts[part.split('-')[0]] || (async () => {}))({ t, from, info, shot, series, walk, until, idle, put, name });
   console.log(await t.ev('JSON.stringify(__p.info())').then(s => s.slice(0, 900)));
   console.log('errors: ' + JSON.stringify(await t.ev('window.__err')).slice(0, 1500));
 }
@@ -78,6 +78,14 @@ const parts = {
   },
   top: async q => {
     await q.t.sleep(1500); await q.shot('a'); await q.series('b', 14, 2); for (let i = 0; i < 25; i++) { const m = ((await q.info()).room || {}).mode; if (m === 'vraag') break; await q.t.sleep(500); } await q.shot('c'); await q.t.click(380, 230); await q.series('d', 44, 1.5); console.log(JSON.stringify((await q.info()).room));
+  },
+  feest: async q => {
+    const from = q.from;
+    if (from) { await q.series('a', from === 'zacht' ? 30 : 24, 1.2); return console.log(JSON.stringify(await q.info())); }
+    await q.series('a', 2.4, 0.8);
+    for (const [x, y, z] of [[-4.7, 0.9, -6.6], [6.1, 0.8, -1.4], [3.6, 0.8, -6.4], [-5.7, 0.7, -2.9], [-6.7, 0.8, -4.9], [5.6, 1, -6.8], [7.7, 0.7, -4.4]]) { const p = await q.t.ev(`__p.screenOf(${x}, ${y}, ${z})`); await q.t.click(...p); await q.t.sleep(700); await q.shot('b' + Math.round(10 + x)); }
+    await q.series('c', 14, 1.1);
+    console.log(JSON.stringify(await q.info()));
   },
   vlucht: async q => { await q.t.sleep(700); await q.series('a', 26, 1.2); console.log(JSON.stringify(await q.info())); },
   map: async q => { await q.t.sleep(2500); await q.t.ev('void __p.map(true, 2)'); await q.t.sleep(600); await q.shot('a'); },
