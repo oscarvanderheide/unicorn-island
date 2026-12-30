@@ -5,7 +5,7 @@
 //   proef-king.js      the king in his tree and his beard          proef-lake.js      the queen in her tub, and what lives in the lake
 //   proef-snails.js    the snails' race                            proef-mattress.js  the hill of mattresses
 //   proef-washing.js   the smallest ghost and the washing          proef-pull.js      everybody pulls the castle upright
-//   proef-dance.js     the dance by night
+//   proef-dance.js     the dance by night                      proef-bubble.js   the air under the flat castle, and who lives behind its windows
 // Inside the castle, its tower, the ride and home are sets of their own.
 import { mistMap, MIST_FOOT } from './mist.js';
 import { bubbleOver } from './bubble.js';
@@ -20,6 +20,7 @@ import { snails } from './proef-snails.js';
 import { mattresses } from './proef-mattress.js';
 import { washing } from './proef-washing.js';
 import { pulling } from './proef-pull.js';
+import { airBubble } from './proef-bubble.js';
 import { gardens, inWood } from './proef-gardens.js';
 import { dance } from './proef-dance.js';
 
@@ -142,6 +143,7 @@ export default {
     M.dance = dance(S, K, L, I);
     M.begin = beginning(S, K, L, I);
     M.gardens = gardens(S, K, L, I);
+    M.bubble = airBubble(S, K, L, I);
     L.later.visible = false;
 
     /* ---------------- taps ---------------- */

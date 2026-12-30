@@ -147,7 +147,19 @@ export function land(S, K) {
   });
   const wallMat = new THREE.MeshStandardMaterial({ map: pics[0], alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.92 }),
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, map: pics[0] }),
-    face = new THREE.Mesh(new THREE.PlaneGeometry(WIDE, TALL).translate(0, TALL / 2 - ((CASTLE.h - CASTLE.foot) / CASTLE.h) * TALL, 0), wallMat);
+    face = new THREE.Mesh(new THREE.PlaneGeometry(WIDE, TALL, 64, 76).translate(0, TALL / 2 - ((CASTLE.h - CASTLE.foot) / CASTLE.h) * TALL, 0), wallMat);
+  // a lump of air under it (proef-bubble.js): where on the card, how wide, how high
+  const bub = { value: new THREE.Vector4(0, 0, 1.5, 0) };
+  wallMat.onBeforeCompile = sh => {
+    sh.uniforms.uBub = bub;
+    sh.vertexShader = 'uniform vec4 uBub;\n' + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        vec2 bd = position.xy - uBub.xy;
+        float bq = max(0.0, 1.0 - dot(bd, bd) / (uBub.z * uBub.z));
+        objectNormal = normalize(vec3(bd * uBub.w * 6.4 * bq / (uBub.z * uBub.z), 1.0));`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed.z += uBub.w * bq * bq;`);
+  };
   face.castShadow = face.receiveShadow = true;
   face.customDepthMaterial = depth;
   castle.add(face);
@@ -161,6 +173,7 @@ export function land(S, K) {
   S.floor(-0.32, SAND, 0.22);
   const house = {
     g: castle,
+    bub,
     lean: 0,
     /** 0 stands, a quarter turn lies */
     set(a) {

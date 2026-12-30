@@ -3,7 +3,7 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', rond: 'tuin', gras: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
+  const deel = { map: 'tuin', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
   const from = part.split('-')[1] || '';
   await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
@@ -45,6 +45,19 @@ const parts = {
     for (const [n, x, z] of [['a-landing', 1, 20], ['b-laan', 0.4, 9], ['c-hof', 2, -2], ['d-meer', -22, 6.6], ['e-slakken', -26, -20.6], ['f-bos', 13, -16], ['g-matras', 22.6, -25.8], ['h-koning', 24.4, -10.6], ['i-huisje', 10, 6.6], ['j-was', 21, 17.4], ['k-naar-gras', -10, 15], ['l-gras', -22, 18.4]]) {
       await q.put(x, z); await q.t.sleep(2300); await q.shot(n);
     }
+  },
+  // the air under the flat castle: she walks after it over the walls and up the tower
+  bel: async ({ t, put, walk, shot, series, info }) => {
+    await put(2, -7.2); await t.sleep(900); await shot('a'); await walk(1.6, -10.6, 2400); await series('b', 2.4, 0.4);
+    for (const [n, x, z] of [['c', 0.5, -14.6], ['d', 2.6, -17.5], ['e', 2.6, -21.5], ['f', -3.6, -13], ['g', 3, -11]]) { await t.ev(`__p.walkTo(${x}, ${z})`); await series(n, 3.2, 0.45); }
+    console.log(JSON.stringify((await info()).bubble));
+  },
+  // every window of the flat castle once: she stands beside it and drives the air into it
+  ramen: async ({ t, put, series, info }) => {
+    for (const [i, x, z] of [[7, 3.07, -11.36], [6, -2.98, -11.36], [3, -0.67, -16.1], [4, -5.33, -15.6], [5, 5.38, -15.6], [2, 2.53, -17.2], [1, 2.53, -20.1], [0, 2.53, -23]]) {
+      await put(x - 1.9, z + 2.4); await t.ev(`__p.bel(${x} + 0.4, ${-9 - z} + 0.5)`); await t.sleep(230); await series('w' + i + '-', 1.25, 0.24);
+    }
+    console.log(JSON.stringify((await info()).bubble));
   },
   // the high grass: a quail found, then all four behind her
   gras: async q => {

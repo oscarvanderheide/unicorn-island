@@ -78,7 +78,7 @@ export function pulling(S, K, L, I) {
         z = mix(pz, tz, q),
         x = mix(px, tx, q) + Math.sin(q * 21) * 0.24 * slack * (1 - k),
         // (over the castle's back, however high that has come)
-        low = z > DOORZ ? 0.07 : L.house.g.position.y + (DOORZ - z) / Math.tan(L.house.lean) + 0.1,
+        low = z > DOORZ ? 0.07 : L.house.g.position.y + (DOORZ - z) / Math.tan(L.house.lean) + 0.1 + (L.house.lean > 1.56 ? I.M.bubble?.over(x, z) || 0 : 0),
         air = mix(py, ty, q);
       pts.push([x, mix(Math.max(low, i < 4 ? mix(py, low, i / 4) : low), Math.max(low, air), k), z, k * 0.8]);
     }
@@ -379,7 +379,7 @@ export function pulling(S, K, L, I) {
       [queen, -8.6, -4.6],
       [I.M.snails.knights[0], -2.7, DOORZ + 1.5],
       [I.M.snails.knights[1], 2.7, DOORZ + 1.5],
-      [I.M.washing.ghost, 5.8, -7.2],
+      [I.M.washing.ghost, 9.6, -6.9],
       [princess, null],
       [I.M.mattress.jester, null]
     ],

@@ -590,6 +590,7 @@ export default {
       step({ dt }) {
         dt = Math.min(dt, 0.05);
         K.step(dt);
+        F.step({ dt });
         if (stage === 'begin') {
           stage = 'lucht';
           K.sister(-15, 0);
