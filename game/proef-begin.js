@@ -666,7 +666,7 @@ export function beginning(S, K, L, I) {
         if (S.playing()) return;
         if (I.stage === 'wei') {
           idle = girl.walking ? 0 : idle + dt;
-          const side = girl.x > 0 ? -1.15 : 1.15;
+          const side = girl.x > 0.8 ? -1.15 : 1.15;
           if (idle > 26 && z.poseName !== 'wijs') {
             // (she stands about: her sister runs to the mist and points at it)
             if (K.go(z, clamp(girl.x + 1.4, -4, 5), EDGE + 1.2, dt, 3)) {

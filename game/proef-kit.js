@@ -6,10 +6,12 @@
 import { THREE, rng } from './kit.js';
 import { bubblePicture } from './walkfx.js';
 import { come } from './sister.js';
+import { FIGS } from './figures.js';
 import { hush } from './proef-band.js';
 
 /** the parts, in order: [name, the set it is in, what the list calls it] */
 export const PARTS = [
+  ['vlieg', 'proef', 'Flying in'],
   ['begin', 'proef', 'Landing in the mist'],
   ['mist', 'proef', 'Through the mist'],
   ['deur', 'proef', 'The front door'],
@@ -35,7 +37,7 @@ const KEY = 'eh-proef',
     }
   },
   asked = new URLSearchParams(location.search).get('deel');
-export const P = Object.assign({ at: 'begin', had: {} }, asked ? null : read());
+export const P = Object.assign({ at: 'vlieg', had: {} }, asked ? null : read());
 if (asked && PARTS.some(p => p[0] === asked)) P.at = asked;
 /** everybody the pull needs */
 export const FRIENDS = ['koning', 'koningin', 'ridders', 'nar', 'spook'];
@@ -425,6 +427,8 @@ export function kit(S) {
   K.time = () => ticks;
   K.step = dt => {
     ticks += dt;
+    // (she flew here: her wings are on her drawing in every part, also where she may not fly)
+    if (uni.spec === FIGS.baby) uni.become(FIGS.babyWings);
     stepBows(dt);
     stepSoap(dt);
   };

@@ -10599,6 +10599,11 @@ function frame(now) {
       hang(rainbow, 0, D, 0.93, 7.2 * k);
       rainbow.position.y += lerp(26, 0, rainbowK);
     } else rainbow.position.y = 26;
+    // (the castle's try-out is seen from high up, where all of this waits on its threads: only what is let down shows there)
+    const all = !set.name.startsWith('proef');
+    rainbow.visible = all || rainbowK > 0.01;
+    for (const c of rainClouds) c.visible = all || r > 0.01;
+    moon.visible = stars.visible = all || eve > 0.02;
   }
   {
     const here = floorAt(girl.x, girl.z, girl);

@@ -1,6 +1,7 @@
 // The new castle island, whole, to be tried (docs/islands/kasteel-nieuw-plan.md). A world of its own, ?set=proef; the game
 // itself never comes here. ?set=proef&deel=<part> starts at one of the parts in proef-kit.js.
 //   proef-land.js      the ground, the ways, the mountains, the planting, and the castle that falls over
+//   proef-fly.js       the flight in, over the mountains
 //   proef-begin.js     the landing, the mist, the front door, whoomp
 //   proef-king.js      the king in his tree and his beard          proef-lake.js      the queen in her tub, and what lives in the lake
 //   proef-snails.js    the snails' race                            proef-mattress.js  the hill of mattresses
@@ -15,6 +16,7 @@ import { TRY } from './proef-cards.js';
 import { land, AT, EDGE, DOORZ } from './proef-land.js';
 import { kit, P, past, reach, keep, soft, mix, clamp, FRIENDS, chapter } from './proef-kit.js';
 import { beginning } from './proef-begin.js';
+import { flyingIn, WEI } from './proef-fly.js';
 import { kingTree } from './proef-king.js';
 import { lake } from './proef-lake.js';
 import { snails } from './proef-snails.js';
@@ -61,7 +63,9 @@ export default {
       top = (x, z) => {
         const bank = soft(EDGE + 2.4, EDGE - 2, z - 0.05 * Math.max(0, Math.abs(x) - 9) ** 1.4),
           // (low before them, and piled up round the castle, so that only its roofs look out)
-          high = 4.4 + 4.6 * soft(20, 9, Math.hypot(x, (z - DOORZ + 3) * 0.9)) + 1.4 * soft(-24, -40, z);
+          high = 4.4 + 4.6 * soft(20, 9, Math.hypot(x, (z - DOORZ + 3) * 0.9)) + 1.4 * soft(-24, -40, z) +
+          // (seen from the air nothing looks out of it but the castle: higher over the gardens at both sides, the woods and the clipped tree)
+          3.2 * soft(9, -3, z) * soft(12, 20, Math.abs(x)) + 2.2 * soft(11, 4, Math.hypot(x - AT.tree[0], z - AT.tree[1])) + 1.8 * soft(7, 2, Math.hypot(x - AT.green[0], z - AT.green[1]));
         let v = (high - MIST_FOOT) * bank;
         if (blown > 0) {
           // (it goes in a ring, piled up at its front)
@@ -145,6 +149,7 @@ export default {
     M.pull = pulling(S, K, L, I);
     M.dance = dance(S, K, L, I);
     M.begin = beginning(S, K, L, I);
+    M.fly = flyingIn(S, K, L, I);
     M.gardens = gardens(S, K, L, I);
     M.bubble = airBubble(S, K, L, I);
     M.flag = flagYard(S, K, L, I);
@@ -194,6 +199,7 @@ export default {
         M.king.roll(1);
       },
       starts = {
+        vlieg: () => M.fly.go(() => (reach('begin'), M.begin.arrive())),
         begin: () => M.begin.arrive(),
         mist: () => (at(1, EDGE + 1.6), M.begin.begin()),
         deur: () => (at(0.6, DOORZ + 6), M.begin.seen(), (neck.g.visible = false), M.begin.begin()),
@@ -248,7 +254,7 @@ export default {
       shadow: { follow: 17 },
       shots: [
         // on the meadow, low and with a wide lens, so that the castle's tips stand over the mist
-        { name: 'wei', zone: [-30, EDGE - 0.6, 30, 34], dist: 15.5, fov: 36, tall: 11, rise: -0.115, ly: 3.7, fx: 0.7, fz: 0.75, az: 20.5, dof: 0.12, haze: 0.75, ahead: 0, when: () => !flatNow() && I.stage !== 'feest' },
+        { name: 'wei', zone: [-30, EDGE - 0.6, 30, 34], ...WEI, when: () => !flatNow() && I.stage !== 'feest' },
         ...own,
         { ...general, name: 'open', when: between },
         { ...general, name: 'uit', when: leaving },
@@ -263,7 +269,7 @@ export default {
         K.step(dt);
         for (const b of [I.door, I.tower, I.who]) b.step(dt);
         if (I.stage === 'start') {
-          if (['begin', 'mist', 'deur'].includes(P.at)) S.shared.castleMist = cloud;
+          if (['vlieg', 'begin', 'mist', 'deur'].includes(P.at)) S.shared.castleMist = cloud;
           (starts[P.at] || starts.begin)();
           return;
         }
