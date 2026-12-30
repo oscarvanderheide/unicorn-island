@@ -906,7 +906,7 @@ export function giant(S, x, y, z) {
   });
   const jump = {
     look: [wx, wz],
-    shot: { ly: 1.3 },
+    shot: { ly: 1.9, span: 12, tall: 9 },
     step(dt) {
       t += dt;
       const [bx, by] = at(BX, 96),
@@ -1462,7 +1462,7 @@ export function giant(S, x, y, z) {
       }
       if (mode === 'toss' && S.playing() !== throwToy) endToss();
       // standing, he is big: near him the camera steps back and looks up a little, so all of him is in the picture
-      if (awake && !S.playing() && d < 10) S.lens({ ly: 3.0, span: 17, tall: 13 });
+      if (awake && !S.playing() && d < 10) S.lens({ ly: 3.0, span: 17, tall: 13, dist: 14, fov: 42, rise: 0.1 });
       // awake, left alone a while (or she is gone from him), he yawns and lies down to sleep again
       if (awake && !mode && puffT < 0) {
         alone += dt * (d < 10 ? 1 : 3);

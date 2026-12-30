@@ -1984,18 +1984,27 @@ export default {
     // basin's and back (docs/islands/wei-east-plan.md, "The camera, stretch by stretch"). `hold`: a stick held ahead keeps her
     // going the same way while the camera turns
     const FARMPIC = { span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
-      // (a wide lens, close: the mountain stands over her up to its top, and the giant asleep in the south stays below)
+      // (a wide lens from the south, high enough that the giant asleep in the south grass lies at the foot of the picture, and
+      //  she shows over him. Low and close, looking up, it left him out and then hid her behind his face)
       BASIN = {
         span: 13,
         tall: 9,
-        dist: 12,
-        rise: 0.1,
-        riseTall: 0.1,
+        dist: 14,
+        rise: 0.32,
+        riseTall: 0.32,
         yaw: -0.15,
-        ly: 2.9,
+        ly: 1.9,
         fov: 42,
         dof: 0.35,
         range: 3
+      },
+      // behind the giant, and before him
+      GIANT_N = [57.2, 2.6, 66.0, 6.4],
+      GIANT_S = [56.4, 6.4, 66.4, 10.6],
+      byGiant = () => {
+        const x = girl.x - OX,
+          z = girl.z - OZ;
+        return [GIANT_N, GIANT_S].some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
       },
       // (nothing runs ahead in these two: the gorge has a camera of its own, right behind her, eastcam.js)
       KLOOF = { name: 'kloof', zone: [32.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
@@ -2577,21 +2586,24 @@ export default {
         // behind him she would be hidden: from higher up, over his belly
         {
           name: 'reusachter',
-          zone: [57.6, 3.6, 66.0, 6.4],
+          zone: GIANT_N,
           span: 8.5,
           tall: 6.5,
-          rise: 0.72,
+          dist: 11,
+          fov: 42,
+          rise: 0.75,
           riseTall: 0.85,
-          ly: -0.5,
-          pad: 0.15
+          ly: -0.3,
+          pad: 0
         },
-        { name: 'reus', zone: [56.4, 4.9, 66.4, 10.6], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
+        { name: 'reus', zone: GIANT_S, span: 7.5, tall: 6, dist: 9, fov: 42, rise: 0.22, riseTall: 0.3, ly: 0.7, pad: 0 },
         // the basin: wide, the mountain behind
         {
           name: 'kom',
-          ahead: 0.7,
-          aheadNear: 0,
+          ahead: 0.8,
           zone: [52.0, -4.9, 69.5, 11],
+          // (a shot holds on to her as long as she is in its zone: by the giant it lets go of her)
+          when: () => !byGiant(),
           ...BASIN
         },
         // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the

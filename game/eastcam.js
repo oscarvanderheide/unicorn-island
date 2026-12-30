@@ -29,9 +29,9 @@ export function eastCam(S, o) {
       [53.4, null, 4.6, 2.1, 1.7, 42],
       [55.6, -1.42, 4.4, 1.5, 1.8, 46],
       // out in the open: down low beside her, and up along the mountain
-      [57.6, -0.75, 5.4, 0.9, 'tall', 50],
-      [59.6, -0.45, 6.6, 0.9, 'tall', 50],
-      [64.0, 'basin']
+      [57.4, -0.75, 5.4, 0.9, 'tall', 50],
+      // (soon wide: the giant asleep in the south grass shows, and the way round him)
+      [59.8, 'basin']
     ],
     WEST = [
       [27.5, 'farm'],
@@ -51,7 +51,9 @@ export function eastCam(S, o) {
     if (x < 38.5) return x - 3 * Math.max(0, Math.abs(z - o.mid(x)) - 1.2);
     if (x <= AX) return x;
     // (north of the way, at the mountain's foot, it is the basin's picture sooner: there the ridge's corner stands between)
-    return AX + Math.hypot(x - AX, (z - AZ) * 0.9) + 1.6 * Math.max(0, AZ - z - 1);
+    return AX + Math.hypot(x - AX, (z - AZ) * 0.9) + 1.6 * Math.max(0, AZ - z - 1) +
+      // (and south of it, on her way to the giant: she is not going to the gorge there)
+      1.6 * Math.max(0, z - AZ - 1.5);
   };
   const picture = (key, gx) => {
     const [, yaw, dist, high] = key;

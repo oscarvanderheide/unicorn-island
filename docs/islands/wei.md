@@ -158,6 +158,9 @@ Older layouts and inventories: [history/wei.md](../history/wei.md).
 Behind the waterfall is a hidden cave with a special bell. Picking it up plays the fanfare, and the bell then shows at
 the top left beside the coins. With it she can wake the giant, and then comes something wild and magical, like being thrown high into the air and coming down with a parachute. It is no part of the story but a special hidden reward.
 
+- **The way to him shows without his face in front of it.** The basin's picture (`BASIN` in `set-wei.js`) looks from the south, high enough that he lies whole at its foot and she
+  shows over him; it opens to that within a few steps out of the waterfall (`eastcam.js`). Behind him and before him he has pictures of his own (`reusachter`, `reus`), for which
+  `kom` lets go of her (`byGiant`). A tap on his nose, belly or toes brings her round him from anywhere in the basin.
 - **The bell** lies in the waterfall cave's chest (`set-grot.js`; the bell is in the treasure chest, no crystals to tap): a gold light leaks round the lid and now and then a silent
   sparkle. A tap: the lid flies open and the bell rises out of it in the acorn's gift film (`giftFilm` in potion.js, with
   `spec`, `scale`, `shot`, `hold`, `done`; wider here, he felt it cut off at the sides), the fanfare; then five coins once.
