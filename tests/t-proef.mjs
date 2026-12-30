@@ -4,7 +4,8 @@ export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const deel = { map: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis' }[part.split('-')[0]];
-  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : ''}`);
+  const from = part.split('-')[1] || '';
+  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : ''}${from ? '&vanaf=' + from : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(400);
   const info = () => t.ev('JSON.stringify(__p.info())').then(s => { const q = JSON.parse(s || '{}'); return q.stage ? q : q.info || q; });
@@ -78,7 +79,7 @@ const parts = {
   top: async q => {
     await q.t.sleep(1500); await q.shot('a'); await q.series('b', 14, 2); for (let i = 0; i < 25; i++) { const m = ((await q.info()).room || {}).mode; if (m === 'vraag') break; await q.t.sleep(500); } await q.shot('c'); await q.t.click(380, 230); await q.series('d', 44, 1.5); console.log(JSON.stringify((await q.info()).room));
   },
-  dak: async q => {},
+  vlucht: async q => { await q.t.sleep(700); await q.series('a', 26, 1.2); console.log(JSON.stringify(await q.info())); },
   map: async q => { await q.t.sleep(2500); await q.t.ev('void __p.map(true, 2)'); await q.t.sleep(600); await q.shot('a'); },
   om: async q => { await q.t.sleep(2500); await q.shot('a'); await q.walk(6, -4); await q.shot('b'); await q.walk(-10, 9); await q.shot('c'); },
   king: async q => {
