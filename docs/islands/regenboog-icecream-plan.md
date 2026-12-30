@@ -10,7 +10,7 @@ right. Try-out and drawings: `tests/icecream/` (`try.html`; pictures with `look.
 
 | | |
 | --- | --- |
-| What she sees | a huge ice cream on the front of the house instead of the small round sign, and the machine in the open window |
+| What she sees | the machine in the open window, under the round sign with the cone that hangs there already |
 | The one action | a finger on the sheet: ice runs out for as long as it is held, winding round by itself |
 | What answers | the ice, at once, and a tone that climbs with it. The finger slides: the cone goes along, and the ice leans or grows a ledge |
 | What if | another flavour halfway: stripes. Beside the cone: it runs past and melts away. Sprinkles stick where she shakes |
@@ -21,7 +21,8 @@ right. Try-out and drawings: `tests/icecream/` (`try.html`; pictures with `look.
 - **Afterwards** it is in her fist: she eats it, or gives it to whoever she taps, sister and unicorn too. Whoever eats it sticks out a tongue in the
   very stripes she made. No coloured coat for the zebra: its stripes change colour already.
 - **In her hand** it leans away from her face, her fingers round the cone (both girls, front, side, walking and back: `look.mjs`).
-- **Only after the surprise** (`party`). Before that the house is blank card like the rest, and the big ice cream too (`fair.twin`).
+- **Only after the surprise** (`party`). Before that the house is blank card like the rest, the machine too (`fair.twin`).
+- **The house keeps the size and the sign of its neighbours.** No big ice cream on the front: it is oversized beside the other shops, and the sign says it already.
 - **Nobody stands in the window:** she makes it herself, and the street has enough animals. Nothing is added on the paving.
 - **Light on the phone:** the sheet is one canvas, only there while it is open. An ice cream is one card, drawn once.
-- **Still open:** whether a finished one is kept in the save; where the old round sign goes (behind the big one it shows).
+- **Still open:** whether a finished one is kept in the save.

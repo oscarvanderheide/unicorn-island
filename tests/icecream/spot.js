@@ -6,8 +6,7 @@ import { made, drawIce, FLAVOURS } from './ice.js';
 const grain = paperCanvas(512, 7),
   ICES = {
     anna: made(0, [[0, 1.3], [2, 1.2], [4, 0.9]], 34),
-    fenna: made(1, [[3, 1.1, 0, -20], [1, 1.2, -20, 24], [5, 0.8, 24, 34]], 0),
-    big: made(0, [[0, 1.5], [3, 0.8], [0, 0.35]], 40)
+    fenna: made(1, [[3, 1.1, 0, -20], [1, 1.2, -20, 24], [5, 0.8, 24, 34]], 0)
   };
 const canvas = (w, h, k, draw) => {
   const c = document.createElement('canvas'),
@@ -123,16 +122,6 @@ export async function stand(at) {
     }),
     0.86, 0, 0.74, 0.3, 0.5
   );
-  // the big ice cream on the front of the house, where the small round sign hangs now
-  const big = put(
-    canvas(190, 350, 3, q => {
-      q.translate(95, 200);
-      q.scale(1.08, 1.08);
-      drawIce(q, ICES.big, { rim: 9 });
-    }),
-    2.45, 0, 2.08, 0.62, 0.25
-  );
-  big.rotation.z = 0.06;
   p.dbg.scene.add(g);
   return p.info().girl;
 }
