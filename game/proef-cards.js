@@ -249,12 +249,6 @@ function gownBack(g, f = 0) {
   for (const [x, y] of [[70, 60], [92, 34], [136, 32], [160, 58], [60, 92], [168, 92], [114, 70], [100, 100], [136, 96]]) line(g, 'rgba(255,255,255,.13)', 3, [[x - 8, y], [x - 3, y - 7], [x + 5, y - 5], [x + 6, y + 2]]);
   pCrown(g, 114, 31, 20, 20, 0);
 }
-/** the lake monster's neck, straight up out of the water: they take it for a tree */
-function neck(g) {
-  piece(g, '#7FC09A', S([[34, 24], [96, 24], [112, 120], [116, 300], [128, 556], [10, 556], [20, 300], [26, 120]]));
-  for (const y of [70, 170, 270, 370, 470]) piece(g, K.gold, E(24 - (y - 70) * 0.02, y, 15, 16), 0.6);
-  for (const [x, y] of [[72, 90], [58, 170], [88, 230], [54, 320], [92, 390], [66, 470], [98, 510]]) ink(g, 'rgba(60,120,90,.28)', E(x, y, 11, 8));
-}
 /** a small house with a small door. 0 shut, 1 open */
 function hut(g, f = 0) {
   piece(g, '#E5CFA6', P([[30, 98], [160, 98], [154, 216], [36, 216]]));
@@ -813,7 +807,6 @@ export const TRY = {
     piece(g, '#8D6A48', S([[14, 338], [34, 292], [40, 160], [26, 20], [46, 2], [84, 2], [104, 20], [90, 160], [96, 292], [118, 338]]));
     for (const [x, y, w] of [[52, 70, 26], [66, 130, 20], [50, 200, 24], [68, 262, 18]]) line(g, 'rgba(82,56,34,.4)', 4, [[x, y], [x + w * 0.4, y + 14], [x + w, y + 4]]);
   } },
-  neck: { w: 140, h: 570, draw: neck, frames: 1, size: 6.4 },
   hut: { w: 190, h: 226, draw: hut, frames: 2, size: 1.9 },
   knob: { w: 80, h: 80, draw: knob, frames: 1, size: 0.34 },
   door: { w: 200, h: 180, draw: doorThought, frames: 1, size: 0.6 }

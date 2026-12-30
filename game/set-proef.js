@@ -1,8 +1,9 @@
 // The new castle island, whole, to be tried (docs/islands/kasteel-nieuw-plan.md). A world of its own, ?set=proef; the game
 // itself never comes here. ?set=proef&deel=<part> starts at one of the parts in proef-kit.js.
 //   proef-land.js      the ground, the ways, the mountains, the planting, and the castle that falls over
-//   proef-fly.js       the flight in, over the mountains
-//   proef-begin.js     the landing, the mist, the front door, whoomp
+//   proef-fly.js       the flight in, low between two mountains, down to the one round of grass
+//   proef-mist.js      on that grass, and through the mist after the music, up to the castle's door
+//   proef-begin.js     the front door that sticks, whoomp (as it was; to be thought out again)
 //   proef-king.js      the king in his tree and his beard          proef-lake.js      the queen in her tub, and what lives in the lake
 //   proef-snails.js    the snails' race                            proef-mattress.js  the hill of mattresses
 //   proef-washing.js   the smallest ghost and the washing          proef-pull.js      everybody pulls the castle upright
@@ -13,10 +14,11 @@ import { mistMap, MIST_FOOT } from './mist.js';
 import { bubbleOver } from './bubble.js';
 import { run } from './sister.js';
 import { TRY } from './proef-cards.js';
-import { land, AT, EDGE, DOORZ } from './proef-land.js';
+import { land, AT, SPOT, ROUND, DOORZ } from './proef-land.js';
 import { kit, P, past, reach, keep, soft, mix, clamp, FRIENDS, chapter } from './proef-kit.js';
 import { beginning } from './proef-begin.js';
 import { flyingIn, WEI } from './proef-fly.js';
+import { throughMist } from './proef-mist.js';
 import { kingTree } from './proef-king.js';
 import { lake } from './proef-lake.js';
 import { snails } from './proef-snails.js';
@@ -47,37 +49,38 @@ export default {
       queen = K.folk('koningin', TRY.queen, { bob: 0.1, sway: 0.05, pace: 1.3 }),
       king = K.folk('koning', TRY.king, { show: 1 }),
       quails = [0, 1, 2].map(i => K.folk('kwartel' + i, TRY.quail)),
-      neck = thing('nek', TRY.neck, ...AT.neck),
       hut = thing('huisje', TRY.hut, ...AT.hut),
       knob = thing('knop', { ...TRY.knob, sole: false }, 0, 0);
     for (const f of [princess, queen, king, ...quails, knob]) f.g.visible = false;
     hut.act = () => hut.setFrame(hut.open ? 1 : 0);
-    neck.solid = S.solid({ x: AT.neck[0], z: AT.neck[1], r: 0.55 });
     S.solid({ x: AT.hut[0], z: AT.hut[1], r: 0.85 });
 
     /* ---------------- the mist ---------------- */
     // blown: how far from the castle's middle it is gone already (0: all of it lies there)
     let blown = 0;
+    const FINE = 128;
     const BOX = [-58, -57, 116, 22],
       MID = [0, -19],
       top = (x, z) => {
-        const bank = soft(EDGE + 2.4, EDGE - 2, z - 0.05 * Math.max(0, Math.abs(x) - 9) ** 1.4),
-          // (low before them, and piled up round the castle, so that only its roofs look out)
-          high = 4.4 + 4.6 * soft(20, 9, Math.hypot(x, (z - DOORZ + 3) * 0.9)) + 1.4 * soft(-24, -40, z) +
+        const d = Math.hypot(x - SPOT[0], z - SPOT[1]),
+          // (everywhere, up to the mountains in the south, but for one small round hole)
+          bank = soft(ROUND - 0.7, ROUND + 1.2, d) * soft(51, 47, z + 0.004 * x * x),
+          // (just over their heads round the hole, so that its grass shows from the air; piled up round the castle, so that only its roofs look out)
+          high = 2.5 + 2.4 * soft(5, 11, d) * (1 - 0.6 * soft(-1, 6, z - SPOT[1])) + 1.4 * soft(13, 20, Math.abs(x)) + 4.7 * soft(20, 9, Math.hypot(x, (z - DOORZ + 3) * 0.9)) + 1.4 * soft(-24, -40, z) +
           // (seen from the air nothing looks out of it but the castle: higher over the gardens at both sides, the woods and the clipped tree)
           3.2 * soft(9, -3, z) * soft(12, 20, Math.abs(x)) + 2.2 * soft(11, 4, Math.hypot(x - AT.tree[0], z - AT.tree[1])) + 1.8 * soft(7, 2, Math.hypot(x - AT.green[0], z - AT.green[1]));
         let v = (high - MIST_FOOT) * bank;
         if (blown > 0) {
           // (it goes in a ring, piled up at its front)
-          const d = Math.hypot(x - MID[0], z - MID[1]);
-          v *= soft(blown - 7, blown + 1, d);
-          v += 4 * bank * soft(blown - 4, blown + 1, d) * soft(blown + 10, blown + 2, d);
+          const far = Math.hypot(x - MID[0], z - MID[1]);
+          v *= soft(blown - 7, blown + 1, far);
+          v += 4 * bank * soft(blown - 4, blown + 1, far) * soft(blown + 10, blown + 2, far);
         }
         return [v, 0, 0, 0];
       },
-      cloud = { map: mistMap(top, BOX), box: BOX, k: [1, 0, 0, 0], at: S.at([0, 0]), time: 0, clear: 0, her: null },
+      cloud = { map: mistMap(top, BOX, FINE), box: BOX, sure: true, k: [1, 0, 0, 0], at: S.at([0, 0]), time: 0, clear: 0, her: null },
       repaint = () => {
-        const m = mistMap(top, BOX);
+        const m = mistMap(top, BOX, FINE);
         cloud.map.image.data.set(m.image.data);
         cloud.map.needsUpdate = true;
         m.dispose();
@@ -93,7 +96,6 @@ export default {
       queen,
       king,
       quails,
-      neck,
       hut,
       knob,
       cloud,
@@ -103,6 +105,8 @@ export default {
       door: bubbleOver(S, 'proef-deur', TRY.door, 0, 1.05),
       tower: bubbleOver(S, 'proef-toren', TRY.tower, 0, 1.15),
       who: bubbleOver(S, 'proef-wie', TRY.missing, 0, 1.1, 'pick'),
+      /** the picture of the round of grass, for a film */
+      wei: () => ({ near: 0, side: 0, lag: 0, yaw: 0, ...WEI }),
       to(s) {
         I.stage = s;
       },
@@ -135,8 +139,6 @@ export default {
           K.put(quails[1], -4.6, -6.4);
           K.put(quails[2], 4.4, -6.2);
         }
-        neck.g.visible = false;
-        neck.solid.move(90, 90);
         for (const m of Object.values(I.M)) m.settle?.();
       }
     };
@@ -150,6 +152,7 @@ export default {
     M.dance = dance(S, K, L, I);
     M.begin = beginning(S, K, L, I);
     M.fly = flyingIn(S, K, L, I);
+    M.mist = throughMist(S, K, L, I);
     M.gardens = gardens(S, K, L, I);
     M.bubble = airBubble(S, K, L, I);
     M.flag = flagYard(S, K, L, I);
@@ -170,7 +173,6 @@ export default {
       hut.open = !hut.open;
       sfx.door(hut.open);
     };
-    neck.onTap = () => sfx.whale?.(150);
 
     /* ---------------- where a part starts ---------------- */
     const at = (x, z) => {
@@ -199,10 +201,10 @@ export default {
         M.king.roll(1);
       },
       starts = {
-        vlieg: () => M.fly.go(() => (reach('begin'), M.begin.arrive())),
-        begin: () => M.begin.arrive(),
-        mist: () => (at(1, EDGE + 1.6), M.begin.begin()),
-        deur: () => (at(0.6, DOORZ + 6), M.begin.seen(), (neck.g.visible = false), M.begin.begin()),
+        vlieg: () => M.fly.go(() => (reach('begin'), M.mist.arrive())),
+        begin: () => (L.grow(1), M.mist.arrive()),
+        mist: () => (at(1, SPOT[1] - ROUND - 1), (princess.g.visible = false), L.grow(1), M.mist.begin()),
+        deur: () => (at(0.6, DOORZ + 6), M.mist.settle(), M.begin.begin()),
         om: () => (at(0, DOORZ + 2.4), flat(), I.to('om')),
         tuin: () => (at(1, -1), flat(), I.to('tuin')),
         trek: () => (at(8, -2.4), flat(), I.to('tuin')),
@@ -254,13 +256,13 @@ export default {
       shadow: { follow: 17 },
       shots: [
         // on the meadow, low and with a wide lens, so that the castle's tips stand over the mist
-        { name: 'wei', zone: [-30, EDGE - 0.6, 30, 34], ...WEI, when: () => !flatNow() && I.stage !== 'feest' },
+        { name: 'wei', zone: [-30, 0, 30, 60], ...WEI, when: () => I.stage === 'wei' },
         ...own,
         { ...general, name: 'open', when: between },
         { ...general, name: 'uit', when: leaving },
-        { name: 'wit', span: 12, tall: 9, rise: 0.27, ly: 0.3, dof: 0.4, range: 2, ahead: 0.4 }
+        { name: 'wit', span: 12, tall: 9, rise: 0.4, ly: 0.35, dof: 0.4, range: 2, ahead: 0.4 }
       ],
-      places: { rand: [1, EDGE + 1.6], boom: [AT.neck[0] + 2.6, AT.neck[1] + 1], huisje: [AT.hut[0] - 2.8, AT.hut[1] + 1.8], deur: [0.4, DOORZ + 4.6], hof: [2, -2], meer: [-22, 6.6], koning: [24.4, -10.6], slakken: [-26, -20.6], matras: [22, -25.8], was: [21, 17.4], gras: [-19, 18.4] },
+      places: { rand: [1, SPOT[1] - 2], huisje: [AT.hut[0] - 2.8, AT.hut[1] + 1.8], deur: [0.4, DOORZ + 4.6], hof: [2, -2], meer: [-22, 6.6], koning: [24.4, -10.6], slakken: [-26, -20.6], matras: [22, -25.8], was: [21, 17.4], gras: [-19, 18.4] },
       mayLand: (x, z) => !S.waterAt(x, z) && !inWood(x, z),
       info: () => Object.assign({ stage: I.stage, at: P.at, had: Object.keys(P.had).join(), lean: +L.house.lean.toFixed(3), blown: +blown.toFixed(1), clear: +cloud.clear.toFixed(1), soaps: K.soaps(), film: !!K.film(), playing: !!S.playing() }, ...Object.entries(M).map(([n, m]) => (m.info ? { [n]: m.info() } : {}))),
       step({ dt }) {
@@ -278,12 +280,11 @@ export default {
           K.put(knob, princess.x + princess.face * 0.46, princess.z + 0.06);
           knob.floatY = 0.44 + (princess.hop || 0);
         }
-        if (['wei', 'mist'].includes(I.stage)) {
-          if (I.met && I.stage === 'mist') K.sing(0, DOORZ - 2, dt, 27);
-          M.begin.step(dt);
-        }
+        if (I.stage === 'deur') M.begin.step(dt);
+        if (['wei', 'mist'].includes(I.stage)) M.mist.step(dt);
+        if (['vlieg', 'begin', 'mist'].includes(P.at)) M.mist.always(dt);
         if (flatNow()) party(dt);
-        for (const m of Object.values(M)) if (m !== M.begin) m.step?.(dt);
+        for (const m of Object.values(M)) if (m !== M.begin && m !== M.mist) m.step?.(dt);
         void past;
         void mix;
         void clamp;

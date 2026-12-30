@@ -174,7 +174,7 @@ export function dance(S, K, L, I) {
       f.onTap = () => {};
       return q;
     };
-  for (const f of [I.king, I.neck, I.hut, I.knob]) f.g.visible = false;
+  for (const f of [I.king, I.hut, I.knob]) f.g.visible = false;
   const sn = I.M.snails,
     snailCards = [0, 1].map(i => folk('slak' + i, TRY.snail, i)),
     giant = folk('reus', { ...GIANT_UP, size: 6.6 }),

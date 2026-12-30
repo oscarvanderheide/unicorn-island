@@ -9,13 +9,16 @@ import { cardField, partCard } from './cardfield.js';
 import { CASTLE, towerPart, towerTop, doorOpen, cloudShape } from './proef-cards.js';
 import { curve, soft, mix } from './proef-kit.js';
 
-/** where the mist begins on the meadow; the castle's foot; how tall its card is */
-export const EDGE = 15.6,
+/** the one spot without mist, where they come down: its middle and how far it is to its edge; the castle's foot; how tall its card is */
+export const SPOT = [0, 22.4],
+  ROUND = 3.9,
+  // (the rock between the two mountains in the south, which they fly over: x, z)
+  GAP = [1.5, 54],
   DOORZ = -9,
   TALL = 20,
   WIDE = (TALL * CASTLE.w) / CASTLE.h;
 /** where things are: the lake (middle, half its width and depth), the king's tree, the hill of mattresses, the washing, the
- *  snails' hill (its foot), the quails' house, the green "tree" they lean on, the tree that is clipped into a unicorn, and
+ *  snails' hill (its foot), the quails' house, the tree that is clipped into a unicorn, and
  *  the castle's flag that hangs to dry */
 export const AT = {
   lake: [-26.6, -3.6, 12, 7.6],
@@ -24,7 +27,6 @@ export const AT = {
   wash: [24, 15],
   snails: [-29, -24],
   hut: [11.4, 4.4],
-  neck: [-14.3, -1.6],
   green: [-5.6, 8.4],
   grass: [-25, 18],
   flag: [37, -0.4]
@@ -198,11 +200,14 @@ export function land(S, K) {
   };
 
   /* ---------------- planting: every garden has its own, and between them bare lawn ---------------- */
-  const tree = (key, d, x, z, h, r = 0.34) => S.cardTree(x, z, 0, key, d, h, { r });
+  const trees = [],
+    tree = (key, d, x, z, h, r = 0.34) => trees.push({ m: S.cardTree(x, z, 0, key, d, h, { r }), x, z });
   // poplars at the lake's far end (none before the snails' hill: they would hide the race)
   for (const [x, z, h] of [[-42.4, 3.6, 6.2], [-43.6, -1.6, 6.8], [-43, -7, 6.4]]) tree('proef-poplar', poplar, x, z, h);
   // clipped lime trees along the way to the castle
-  for (const [x, z] of [[-5, 19.8], [5.4, 19.6]]) tree('proef-lime', lime, x, z, 3.1);
+  for (const [x, z] of [[-7.2, 16.4], [7.6, 17]]) tree('proef-lime', lime, x, z, 3.1);
+  // the one tree on the round of grass where they land: seen from the air before the grass is, and that is how they know the spot again
+  tree('proef-lime', lime, SPOT[0] - 2.75, SPOT[1] - 1.75, 3.1);
   // round the landing meadow
   for (const [x, z] of [[-13.4, 27.4], [13.8, 27.2]]) tree('proef-lime', lime, x, z, 2.9);
   const F = cardField(S, D, null, { sway: ['daisy', 'tuft'] }),
@@ -217,7 +222,8 @@ export function land(S, K) {
         if (ok(x, z)) F.add(kind, x, 0, z, { scale: 0.85 + R() * 0.35 });
       }
     };
-  patch('daisy', -6.8, 21.6, 2.6, 1.5, 15);
+  patch('daisy', SPOT[0] - 2.2, SPOT[1] + 1.9, 1, 0.6, 7);
+  patch('daisy', -8.8, 21.6, 1.6, 1.3, 9);
   patch('daisy', 7.4, 19.4, 2.4, 1.4, 13);
   patch('daisy', -2.8, 27, 2, 1, 9);
   // (in the mist: something underfoot, in patches)
@@ -268,5 +274,5 @@ export function land(S, K) {
     castle.position.y = high.position.y = y;
     doorway.position.y = 0.02 + y;
   };
-  return { bounce, GRASS, LAKE, lakeTop, later, house, crown: old, flat, grow, F, onLake, openDoor: v => (doorway.visible = v), doorway };
+  return { bounce, trees, GRASS, LAKE, lakeTop, later, house, crown: old, flat, grow, F, onLake, openDoor: v => (doorway.visible = v), doorway };
 }

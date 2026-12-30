@@ -1,15 +1,19 @@
-// The flight in (docs/islands/kasteel-nieuw.md): both girls on the baby's back, up along a wall of rock and snow, over the edge,
-// and there it lies: mountains all round, and between them white mist with only the castle's roofs above it. She flies straight
-// at the roofs; the mist puffs up in front of her nose, she shakes her head and turns round. One green spot is clear: down there.
+// The flight in (docs/islands/kasteel-nieuw.md): both girls on the baby's back, low over the sea to a gap between two mountains.
+// Its foot is rock, higher than any boat gets, with water falling over it. Behind it the white lies still from mountain to
+// mountain; the castle's tower stands out of it, far higher than the baby can fly: she tries, and sinks back. There is one small
+// round hole in the white, with grass in it. She steers there herself, and there the landing begins.
 //   The mountains of the south stand only as long as this lasts. Nobody ever looks that way again.
 import { THREE, lazyTex, rng, PAPER } from './kit.js';
 import { cutout, piece, line, ink, P as Po } from './cut.js';
 import { soft, mix, clamp } from './proef-kit.js';
+import { SPOT, ROUND, GAP } from './proef-land.js';
 
-/** the picture on the meadow, low and with a wide lens, so that the castle's roofs stand over the mist: where the flight ends */
-export const WEI = { dist: 15.5, fov: 36, tall: 11, rise: -0.115, ly: 3.7, fx: 0.7, fz: 0.75, az: 20.5, dof: 0.12, haze: 0.75, ahead: 0 };
+/** the picture of the one clear spot: the whole small round of it, white on every side, and the castle's tips over the white */
+export const WEI = { dist: 11.6, fov: 40, tall: 11, rise: 0.22, ly: 1.45, fx: 0.25, fz: 0.2, az: SPOT[1] - 0.2, dof: 0.12, haze: 0.75, ahead: 0 };
+/** how wide the mist opens before the camera there, across and up */
+export const WINDOW = [0.32, 0.62, 0.32];
 
-/* ---------------- the wall they come up along: drawn large, for they pass it close by ---------------- */
+/* ---------------- the mountains of the south: drawn large, for they pass between them ---------------- */
 const rock = (w, h, seed, peak) => ({ w, h, draw: g => {
   const R = rng(seed),
     j = k => (R() - 0.5) * k,
@@ -57,69 +61,94 @@ const rock = (w, h, seed, peak) => ({ w, h, draw: g => {
   }
 } });
 
+/** what closes the gap for a boat: rock with a flat top, and where the water runs over it */
+const sill = { w: 620, h: 330, draw: g => {
+  const R = rng(31);
+  piece(g, '#7197c0', Po([[0, 330], [0, 40], [70, 26], [150, 44], [236, 30], [262, 52], [366, 52], [394, 26], [470, 40], [552, 22], [620, 36], [620, 330]]), 1);
+  for (let i = 0; i < 11; i++) {
+    const x = [30, 90, 160, 210, 410, 460, 520, 570][i % 8] + R() * 26,
+      y = 80 + R() * 200,
+      s = 30 + R() * 26;
+    piece(g, i % 2 ? '#7da3ca' : '#6a90ba', Po([[x - s, y], [x - s * 0.2, y - s * 0.7], [x + s, y - s * 0.2], [x + s * 0.8, y + s * 0.8], [x - s * 0.5, y + s]]), 0.6);
+  }
+  for (const [x, w] of [[76, 60], [470, 74], [568, 40], [178, 44]]) piece(g, '#fbf7f0', Po([[x - w, 40], [x - w * 0.4, 24], [x + w * 0.5, 22], [x + w, 38], [x + w * 0.6, 54], [x + w * 0.3, 42], [x, 60], [x - w * 0.4, 44], [x - w * 0.7, 56]]), 0.6);
+} };
+/** the water that falls over it: strips of paper that slide down without an end */
+const fallPicture = () => {
+  const c = document.createElement('canvas'),
+    g = c.getContext('2d'),
+    R = rng(8);
+  c.width = 128;
+  c.height = 256;
+  ['#6db5c8', '#8ccbd6', '#5fa9c0', '#9ed6de', '#74bccb', '#8ccbd6'].forEach((col, i) => {
+    g.fillStyle = col;
+    g.fillRect(i * 22, 0, 23, 256);
+  });
+  g.fillStyle = '#fbfdfb';
+  for (let i = 0; i < 15; i++) {
+    const x = 4 + R() * 114,
+      y = R() * 256,
+      h = 26 + R() * 44;
+    for (const o of [0, -256]) {
+      g.beginPath();
+      g.roundRect(x, y + o, 6 + R() * 1, h, 3);
+      g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapT = THREE.RepeatWrapping;
+  return t;
+};
+
 export function flyingIn(S, K, L, I) {
   const { girl, uni, sfx, confetti } = S,
     { cloud } = I;
-  let south = null;
-  const build = () => {
-    south = new THREE.Group();
-    south.userData.live = south.userData.walkIn = true;
-    // (x, z, how wide, how high, which, where its top is; the low one in the middle is the gap they go over)
-    for (const [x, z, w, h, seed, peak] of [[-19, 38, 34, 27, 5, 0.42], [21, 37.4, 33, 25, 8, 0.6], [2.5, 39.4, 27, 14.6, 3, 0.55], [-44, 36, 34, 22, 12, 0.5], [46, 35.4, 34, 23, 15, 0.45]]) {
-      const d = rock(900, Math.round((900 * h) / w), seed, peak),
-        t = lazyTex(() => cutout(d.w, d.h, d.draw, PAPER, 1.5, 3.2));
+  let south = null,
+    fall = null;
+  const card = (d, w, h, x, y, z) => {
+      const t = lazyTex(() => cutout(d.w, d.h, d.draw, PAPER, 1.5, 3.2));
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }));
-      m.position.set(x, -0.9, z);
+      m.position.set(x, y, z);
       south.add(m);
-    }
-    S.root.add(south);
-  };
-  const pack = () => {
-    if (!south) return;
-    S.root.remove(south);
-    south.traverse(m => m.isMesh && (m.geometry.dispose(), m.material.map?.dispose(), m.material.dispose()));
-    south = null;
-  };
-
-  /* ---------------- the way: [seconds, x, y, z], a smooth line through all of them ---------------- */
-  const WAY = [
-      // up along the snow, from left to right
-      [0, -13, 2.5, 45], [2.6, -7.5, 6.6, 45], [5.2, -0.5, 11.2, 45], [7.2, 4, 15.2, 44],
-      // over the edge, and out over the bowl
-      [9, 4, 18, 40], [11, 2.6, 18.6, 34.5], [14, 1, 17.2, 28], [17.4, 0.4, 15, 19], [20, 0, 13.4, 10.5],
-      // the mist comes up: she stops in the air
-      [20.8, 0, 13.4, 9.2], [22.8, 0.4, 14, 10],
-      // round, and down to the green
-      [24.6, 4.4, 12.4, 13], [26.8, 7.4, 8, 19.5], [28.8, 4.4, 3.4, 23.4], [30.6, 0, 0.5, 23.6], [31.4, -1.3, 0, 23.1]
-    ],
-    LAND = WAY[WAY.length - 1][0],
-    // where the camera is, seen from her, and what it looks at: [seconds, x, y, z, and x, y, z]
-    EYE = [
-      [0, 1.8, 0.1, 8.4, 1.8, 1.2, 0], [5, 1.4, -0.6, 8.8, 1.2, 1.5, 0], [7.4, 0, 0.9, 10.4, 0, 1.3, -2],
-      [9.6, -1.2, 3.6, 13, -0.6, 0.2, -6], [12, -1, 4.2, 14, -0.8, -1.6, -14], [16.4, -0.4, 3.6, 13.4, -0.4, -1.4, -14],
-      [20, 0.4, 2, 11, 0.2, 0, -8], [23, 0, 1.6, 11.4, 0, 0.4, -4], [26, -2, 2, 14, -1, -1, -4], [LAND, -2, 2, 15, -1, 1, -4]
-    ],
-    along = (list, t, n) => {
-      let i = 0;
-      while (i < list.length - 2 && list[i + 1][0] < t) i++;
-      const a = list[i],
-        b = list[i + 1],
-        p = list[i - 1] || a,
-        q = list[i + 2] || b,
-        h = b[0] - a[0],
-        k = clamp((t - a[0]) / h, 0, 1);
-      return Array.from({ length: n }, (_, c) => {
-        const u = c + 1,
-          ma = p === a ? (b[u] - a[u]) / h : (b[u] - p[u]) / (b[0] - p[0]),
-          mb = q === b ? 0 : (q[u] - a[u]) / (q[0] - a[0]);
-        return (2 * k ** 3 - 3 * k * k + 1) * a[u] + (k ** 3 - 2 * k * k + k) * h * ma + (3 * k * k - 2 * k ** 3) * b[u] + (k ** 3 - k * k) * h * mb;
-      });
+    },
+    build = () => {
+      south = new THREE.Group();
+      south.userData.live = south.userData.walkIn = true;
+      const [gx, gz] = GAP;
+      // (from the gap's middle, z, how wide, how high, which, where its top is)
+      for (const [x, z, w, h, seed, peak] of [[-19.6, 0, 31, 17.5, 5, 0.46], [20, -0.4, 32, 16.4, 8, 0.55], [-44, -5, 34, 18, 12, 0.5], [45, -6, 34, 19, 15, 0.45], [-62, -20, 34, 20, 21, 0.5], [62, -20, 34, 19, 22, 0.5]])
+        card(rock(900, Math.round((900 * h) / w), seed, peak), w, h, gx + x, -0.9, gz + z);
+      card(sill, 11.4, 6.1, gx, -0.9, gz - 0.7);
+      fall = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 5.3).translate(0, 2.65, 0), new THREE.MeshStandardMaterial({ map: fallPicture(), roughness: 0.8 }));
+      fall.position.set(gx + 0.08, -0.72, gz - 0.62);
+      south.add(fall);
+      // (where it comes down: a heap of foam)
+      card({ w: 260, h: 80, draw: g => piece(g, '#fbf7f0', Po(Array.from({ length: 28 }, (_, i) => [8 + i * 9, 72 - 50 * Math.sin((i / 27) * Math.PI) ** 0.5 - (i % 3 ? 0 : 12)]).concat([[251, 78], [8, 78]]))) }, 3.3, 1, gx + 0.08, -0.62, gz - 0.5);
+      S.root.add(south);
+      // (the tower, as high as it is: through the clouds)
+      L.grow(1);
+    },
+    pack = () => {
+      if (!south) return;
+      S.root.remove(south);
+      south.traverse(m => m.isMesh && (m.geometry.dispose(), m.material.map?.dispose(), m.material.dispose()));
+      south = fall = null;
     };
 
-  let t = 0,
-    turned = 'side';
+  /* ---------------- where she is, and how fast ---------------- */
+  const at = { x: 0, y: 0, z: 0, vx: 0, vz: 0 },
+    HIGH = 8.5, // as high as such small wings carry three
+    NORTH = 13.4; // (closer to the castle she does not get: it only goes up from there)
+  let clock = 0,
+    still = 0, // how long nobody has steered
+    effort = -1, // since when she tries to get higher, or -1
+    tried = false,
+    turned = 'back',
+    // the camera: how far it is from her own picture of the flight to the one on the grass
+    down = 0;
   const eyeAt = new THREE.Vector3(),
     eyeTo = new THREE.Vector3();
   /** both on her back, one behind the other */
@@ -139,83 +168,172 @@ export function flyingIn(S, K, L, I) {
     f.lean = uni.lean;
     K.walks(f, false);
   };
-  const fly = (dt, z) => {
-    const [x, y, zz] = along(WAY, t, 3),
-      [x2, y2, z2] = along(WAY, Math.min(LAND, t + 0.12), 3),
-      dx = (x2 - x) / 0.12,
-      dy = (y2 - y) / 0.12,
-      dz = (z2 - zz) / 0.12;
-    uni.x = x;
-    uni.z = zz;
-    uni.y = uni.floatY = 0;
-    uni.lift = Math.max(0, y + Math.sin(t * 2.6) * 0.12 * clamp(y, 0, 1));
+  /** all three of them where `at` says */
+  const show = (z, dy) => {
+    const { x, y, vx, vz } = at,
+      away = -vz > Math.abs(vx) * (turned === 'back' ? 0.55 : 1.1) && down < 0.4;
     // (from the side or from behind; the one she has holds a little longer, so that it does not flicker between them)
-    const away = -dz > Math.abs(dx) * (turned === 'back' ? 0.7 : 1.3) && t < 22.6;
-    turned = away ? 'back' : 'side';
+    if (Math.hypot(vx, vz) > 0.9 || down > 0) turned = away ? 'back' : 'side';
+    uni.x = x;
+    uni.z = at.z;
+    uni.y = uni.floatY = 0;
+    uni.lift = Math.max(0, y + Math.sin(clock * 2.6) * 0.12 * clamp(y, 0, 1));
     uni.view = turned;
-    if (!away && Math.abs(dx) > 0.5) uni.face = Math.sign(dx);
-    uni.lean = away ? clamp(-dx * 0.05, -0.2, 0.2) : clamp((dy / (Math.hypot(dx, dz) + 1)) * 0.42, -0.4, 0.4) * uni.face;
-    // no! no: she shakes her head, all of her
-    if (t > 20.9 && t < 22.6) uni.lean += Math.sin((t - 20.9) * 15) * 0.13 * Math.sin(((t - 20.9) / 1.7) * Math.PI);
-    uni.flapping = t < LAND - 0.35;
-    uni.beatRate = dy > 1 ? 9 : 5;
+    if (turned === 'side' && Math.abs(vx) > 0.4) uni.face = Math.sign(vx);
+    uni.lean = turned === 'back' ? clamp(-vx * 0.06, -0.24, 0.24) : clamp((dy / (Math.hypot(vx, vz) + 1)) * 0.42, -0.35, 0.35) * uni.face;
+    uni.flapping = y > 0.25;
+    uni.beatRate = effort >= 0 && effort < 1.5 ? 12 : dy < -1 ? 3.6 : 6;
     K.walks(uni, false);
     seat(girl, 0);
     seat(z, 1);
   };
-  /** the picture: beside her all the way, and at the end the one on the meadow */
+  /** the picture: behind her and over her, more and more from above as the round of grass comes near; and at the end the one on the grass */
   const eye = (cam, pos, look) => {
-    const [ox, oy, oz, lx, ly, lz] = along(EYE, Math.min(t, LAND), 6),
-      k = soft(24.4, LAND + 1.6, t),
-      at = along(WAY, Math.min(t, LAND), 3),
-      [wx, wz] = S.at([at[0], at[2]]);
-    eyeAt.set(wx + ox, Math.max(1.2, at[1] + oy), wz + oz).lerp(pos, k);
-    eyeTo.set(wx + lx, at[1] + ly, wz + lz).lerp(look, k);
+    const near = soft(36, 13, Math.hypot(at.x - SPOT[0], at.z - SPOT[1])),
+      up = effort >= 0 ? soft(0, 0.7, effort) * (1 - soft(1.7, 3, effort)) : 0,
+      [wx, wz] = S.at([at.x * 0.8 + (at.z > GAP[1] ? GAP[0] : SPOT[0]) * 0.2, at.z]),
+      k = soft(0, 1, down),
+      high = mix(mix(1.9, 5.2, near), 1, up * 0.8);
+    eyeAt.set(wx, HIGH + high, wz + mix(11.5, 10.4, near)).lerp(pos, k);
+    eyeTo.set(wx, HIGH + mix(mix(1.7, -2.4, near), 4.4, up), wz - mix(9, 5, near)).lerp(look, k);
     cam.position.copy(eyeAt);
     cam.lookAt(eyeTo);
     return eyeTo;
   };
+  /** the mist opens before the camera as it comes down to the grass, and stays so */
+  const open = k => {
+    if (k <= 0) return void (cloud.her = [0, 900, 0]);
+    const [x, z] = S.at(SPOT);
+    cloud.her = [x, 0.6, z];
+    const w = Math.exp(3.4 * (1 - k));
+    cloud.win = WINDOW.map(v => v * w);
+  };
 
   return {
-    /** the whole of it; `then`: they stand on the meadow */
+    open,
+    /** the whole of it; `then`: they stand on the grass */
     go(then) {
       const z = K.sister();
       build();
       I.to('film');
-      cloud.her = [0, 900, 0];
-      t = 0;
-      let from = null;
-      K.play({ eye, rate: 6 }, [
-        [LAND, (dt, _, first) => {
+      open(0);
+      Object.assign(at, { x: GAP[0] - 1, y: HIGH - 0.6, z: 80, vx: 0, vz: -4 });
+      clock = still = down = 0;
+      effort = -1;
+      tried = false;
+      let p0 = null,
+        from = null;
+      K.play({
+        eye,
+        rate: 6,
+        // (she steers, so no black bars; a finger says where to, the keys and the stick which way)
+        cinema: false,
+        steer: true,
+        herself: 0,
+        at: () => S.at([at.x, at.z]),
+        aim: (cx, cy) => {
+          const g = S.groundAt(cx, cy);
+          if (g && g[1] > S.at([0, -4])[1]) return { x: g[0], z: g[1] };
+          // (at the sky, or at the tower: up, as far as it goes)
+          const [x, zz] = S.at([at.x, at.z]),
+            p = S.fingerAt(cx, cy, new THREE.Vector3(x, at.y, zz));
+          if (effort < 0 && at.z < GAP[1] - 5) effort = 0;
+          return p && { x: x + (p.x - x) * 2, z: zz - 9 };
+        }
+      }, [
+        // she steers: through the gap, and then wherever she likes over the white
+        [null, (dt, t, first, q) => {
           if (first) {
-            // (a little lower than on the meadow, for the film's black edge would lie over their feet)
-            K.look(0.2, 22.6, {});
-            K.film().shot = { near: 0, side: 0, lag: 0, yaw: 0, ...WEI, ly: 2.3 };
+            K.look(SPOT[0], SPOT[1], {});
+            K.film().shot = { near: 0, side: 0, lag: 0, yaw: 0, ...WEI };
           }
-          const was = t;
-          t += dt;
-          fly(dt, z);
-          const now = s => was <= s && t > s;
-          if (K.every(1.5, t, dt) && t < 8) sfx.whoosh();
-          if (now(8.6)) sfx.harp?.();
-          // the white swells up, over the roofs, right before her nose
-          cloud.k[0] = 1 + 0.42 * soft(19.4, 20.9, t) * (1 - soft(23.4, 28, t));
-          if (now(19.6)) sfx.puff();
-          if (now(20.9)) sfx.neigh(1.2, 0.8);
-          if (now(22.8)) sfx.whoosh();
-          if (now(LAND - 0.1)) {
+          clock += dt;
+          const m = q?.move,
+            before = at.z > GAP[1] - 6,
+            d = Math.hypot(at.x - SPOT[0], at.z - SPOT[1]);
+          still = m ? 0 : still + dt;
+          let vx = 0,
+            vz = 0;
+          if (before) {
+            vx = m ? m[0] * 3.8 : 0;
+            vz = -4 - (m ? Math.max(0, -m[1]) * 1.4 : 0);
+          } else if (m) [vx, vz] = [m[0] * 5, m[1] * 5];
+          else if (still > 7) {
+            // (nobody steers: she goes to the green by herself)
+            vx = ((SPOT[0] - at.x) / d) * 3;
+            vz = ((SPOT[1] - at.z) / d) * 3;
+          } else vz = -1.3 * soft(4, 9, d);
+          if (at.z < NORTH + 2) vz = Math.max(vz, (NORTH - at.z) * 2);
+          const k = 1 - Math.exp(-dt * 2.6);
+          at.vx += (vx - at.vx) * k;
+          at.vz += (vz - at.vz) * k;
+          at.x += at.vx * dt;
+          at.z += at.vz * dt;
+          // (never through a mountain)
+          const off = Math.abs(at.z - GAP[1] + 1),
+            half = 2.5 + 11 * soft(4, 15, off);
+          at.x = clamp(at.x, GAP[0] - half, GAP[0] + half);
+          at.z = Math.min(at.z, before ? 90 : GAP[1] - 7);
+          // up to the tower! Her wings go as fast as they can, and it is not nearly enough
+          if (!tried && at.z < GAP[1] - 7.5) {
+            tried = true;
+            effort = 0;
+          }
+          const was = at.y;
+          let y = HIGH + (before ? -0.5 : 0);
+          if (effort >= 0) {
+            const e0 = effort;
+            effort += dt;
+            y += 1.9 * soft(0, 1.4, effort) * (1 - soft(1.6, 2.7, effort));
+            if (e0 === 0) sfx.neigh(1.3, 0.7);
+            if (Math.floor(effort * 5) > Math.floor(e0 * 5) && effort < 1.6) sfx.flutter();
+            if (e0 < 1.8 && effort >= 1.8) sfx.sigh();
+            if (effort > 4.4) effort = -1;
+          }
+          at.y += (y - at.y) * (1 - Math.exp(-dt * 5));
+          if (K.every(1.6, clock, dt)) sfx.whoosh();
+          fall && (fall.material.map.offset.y = (clock * 0.42) % 1);
+          show(z, (at.y - was) / dt);
+          return d < ROUND - 0.4 && effort < 0 && !before;
+        }],
+        // there! In a bow round the green, and down
+        [4.8, (dt, t, first) => {
+          const film = K.film();
+          if (first) {
+            film.cinema = true;
+            film.steer = false;
+            film.shot = { near: 0, side: 0, lag: 0, yaw: 0, ...WEI };
+            p0 = { ...at };
+            sfx.harp?.();
+          }
+          clock += dt;
+          const was = { ...at },
+            k = clamp(t / 4.6, 0, 1),
+            q = k * k * (3 - 2 * k),
+            side = p0.x > -1 ? 1 : -1,
+            bow = Math.sin(k * Math.PI);
+          at.x = mix(p0.x + p0.vx * 0.35 * Math.min(t, 1) * (1 - k), -1.25, q) + side * 2.1 * bow * bow;
+          at.z = mix(p0.z + p0.vz * 0.35 * Math.min(t, 1) * (1 - k), SPOT[1] + 0.7, q) - 1.1 * bow * bow;
+          at.y = p0.y * (1 - soft(0.02, 1, k)) + 0;
+          at.vx = (at.x - was.x) / dt;
+          at.vz = (at.z - was.z) / dt;
+          down = soft(0, 4.4, t);
+          open(soft(0, 2.8, t));
+          show(z, (at.y - was.y) / dt);
+          if (K.at(4.55, t, dt)) {
             sfx.thud(0.4);
-            confetti(...((p) => [p[0], 0.1, p[1]])(S.at([uni.x, uni.z])), ['#e9e2c8', '#cfe0b0'], 8, S.starGeo, 1.2);
+            confetti(...(p => [p[0], 0.1, p[1]])(S.at([uni.x, uni.z])), ['#e9e2c8', '#cfe0b0'], 8, S.starGeo, 1.2);
           }
-          if (south && t > 17) pack();
+          if (south && t > 3) pack();
         }],
         // off her back, one after the other
         [1.7, (dt, s, first) => {
-          t += dt;
+          clock += dt;
           uni.flapping = false;
           uni.lift = 0;
           uni.lean = 0;
-          if (first) from = [[0.2, 22.6], [1.5, 22.9]];
+          uni.view = 'side';
+          if (first) from = [[0.15, SPOT[1] + 0.25], [1.4, SPOT[1] + 0.5]];
           [[girl, 0, 0.35], [z, 1, 0.75]].forEach(([f, i, s0]) => {
             const k = 1 - soft(s0, s0 + 0.6, s);
             seat(f, i, k, from[i]);
@@ -224,20 +342,19 @@ export function flyingIn(S, K, L, I) {
           });
           girl.lean = z.lean = 0;
         }],
-        // and now? They look at the white, and at each other
-        [1.2, (dt, s, first) => {
-          t += dt;
+        // and now? White, there and there and there
+        [1.3, (dt, s, first) => {
           if (first) for (const f of [girl, z]) (f.poseName = null), K.stand(f, 'back');
         }],
+        [1.3, (dt, s, first) => first && (K.stand(girl, 'side', -1), K.stand(z, 'side', 1))],
         [1.3, (dt, s, first) => first && (K.stand(girl, 'side', 1), K.stand(z, 'side', -1))],
         [0.7, (dt, s, first) => first && [girl, z].forEach(f => K.stand(f, 'back'))]
       ], () => {
         pack();
-        cloud.k[0] = 1;
         uni.beatRate = 0;
         then();
       });
     },
-    info: () => ({ t: +t.toFixed(1), south: !!south })
+    info: () => ({ x: +at.x.toFixed(1), y: +at.y.toFixed(1), z: +at.z.toFixed(1), effort: +effort.toFixed(1), south: !!south })
   };
 }

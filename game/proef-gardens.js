@@ -172,7 +172,7 @@ export function gardens(S, K, L, I) {
   bed(2.6, 4.4, 2.5, 1.5, 62);
   bed(3, 16.2, 3.1, 10.2, 63);
   bed(-2.7, 16.4, -2.4, 14.2, 64);
-  const clip = (kind, x, z, h) => S.cardTree(x, z, 0, 'proef-' + kind, { w: 220, h: 340, draw: CLIPPED[kind] }, h, { r: 0.42 });
+  const clip = (kind, x, z, h) => L.trees.push({ m: S.cardTree(x, z, 0, 'proef-' + kind, { w: 220, h: 340, draw: CLIPPED[kind] }, h, { r: 0.42 }), x, z });
   clip('eenhoorn', ...AT.green, 2.5);
   clip('kroon', -5.2, 4.6, 2.3);
   clip('theepot', 6.3, 5.4, 2.3);

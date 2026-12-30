@@ -9,8 +9,7 @@
 //   makeMist    its numbers, set anew for every picture
 import { THREE, rng } from './kit.js';
 
-const N = 64,
-  // (what the map covers, in the set's own measure: x, z of its corner, and how wide it is)
+const // (what the map covers, in the set's own measure: x, z of its corner, and how wide it is)
   X0 = -36,
   Z0 = -44,
   WIDE = 70,
@@ -21,7 +20,8 @@ const N = 64,
 /** topAt(x, z) -> how high the cloud's top lies there for each of the four parts, over its foot: [a, b, c, d] */
 export const MIST_BOX = [X0, Z0, WIDE, HIGH];
 /** (`box`: another piece of land than the castle island's, [x, z, how wide, the highest it can say]; the cloud then gives the same as its `box`) */
-export function mistMap(topAt, box = MIST_BOX) {
+/** (`N`: how many points a side: more of them for a cloud with something small in it, a hole to stand in) */
+export function mistMap(topAt, box = MIST_BOX, N = 64) {
   const px = new Uint8Array(N * N * 4),
     [x0, z0, wide, high] = box;
   for (let j = 0; j < N; j++)
@@ -85,7 +85,7 @@ function noiseTile() {
    Gives its colour and how much of the picture it covers. It walks along the line of sight in at most 26 steps, long ones
    through clear air and short ones in the cloud, and only through the box the cloud can be in */
 export const MIST_GLSL = `
-    uniform float mOn, mTime; uniform sampler2D mMap, mNoise; uniform vec4 mK; uniform vec3 mCam, mF, mR, mU, mSun, mLit, mLow, mHaze, mHer; uniform vec2 mFar; uniform float mClear; uniform vec4 mBox;
+    uniform float mOn, mTime; uniform sampler2D mMap, mNoise; uniform vec4 mK; uniform vec3 mCam, mF, mR, mU, mSun, mLit, mLow, mHaze, mHer; uniform vec2 mFar; uniform float mClear; uniform vec4 mBox; uniform vec3 mWin; uniform float mSure;
     float mPuff, mSkin;
     float mTop(vec3 p){
       float a=textureLod(mNoise,p.xz*.026+vec2(mTime*.0042,p.y*.045),mSkin+.7).r;
@@ -120,13 +120,16 @@ export const MIST_GLSL = `
           float w=textureLod(mNoise,p.xz*.12+vec2(p.y*.13-mTime*.009,p.y*.09),mSkin+3.).r;
           float d=smoothstep(1.7,-1.9*max(1.,skin),g+(w-.5)*2.4)*1.1;
           // (never between her and the eye: it parts before her, and closes again behind her)
-          float s=dot(p-mCam,her)/herD, r=length(p-mCam-her*s)/max(s,.05);
+          float s=dot(p-mCam,her)/herD, r=length((p-mCam-her*s)*mWin)/max(s,.05);
           d*=max(smoothstep(1.3,3.,r),smoothstep(1.02,1.12,s));
           float q=(1.-exp(-d*st*len))*T;
           at+=(t+st*.5)*q; all+=q; T-=q;
         }
         t+=st;
       }
+      // (mSure, for a cloud seen from high up: a line that skims along its top may have used up its steps before it is there, and what lies under
+      // the cloud's face is hidden all the same)
+      if(mSure>.5&&T>.02&&t<end){ vec3 q=mCam+rd*end; float c=smoothstep(1.,-1.4,q.y-mTop(q))*T; at+=end*c; all+=c; T-=c; }
       if(all<.004) return vec4(0.);
       at/=all; vec3 p=mCam+rd*at;
       // its light: the side of each billow that is turned to the sun, and lilac in its folds
@@ -158,6 +161,9 @@ export function makeMist() {
       mHer: { value: new THREE.Vector3() },
       mFar: { value: new THREE.Vector2(1, 2) },
       mClear: { value: 0 },
+      // (how wide it parts before her, across and up: 1 is as wide as always, less is wider)
+      mWin: { value: new THREE.Vector3(1, 1, 1) },
+      mSure: { value: 0 },
       mBox: { value: new THREE.Vector4(...MIST_BOX) }
     },
     white = new THREE.Color('#ffffff'),
@@ -181,6 +187,8 @@ export function makeMist() {
       u.mU.value.set(e[4], e[5], e[6]).multiplyScalar(1 / p[5]);
       u.mHer.value.set(her[0] - ox, her[1], her[2] - oz);
       u.mClear.value = m.clear || 0;
+      u.mWin.value.set(...(m.win || [1, 1, 1]));
+      u.mSure.value = m.sure ? 1 : 0;
       u.mBox.value.set(...(m.box || MIST_BOX));
       u.mSun.value.copy(sun).normalize();
       // (lit by the same sun and sky as the paper round it, so evening, rain and a storm reach it too)

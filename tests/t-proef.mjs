@@ -1,5 +1,5 @@
 // The castle island's try-out (game/set-proef*.js), looked at once, lying down. One part a run, two minutes at most:
-//   ONLY=begin|walk|door|om|king|lake|snails|mattress|wash|pull ...  node cdp.mjs tests/t-proef.mjs       pictures: tmp-shots/proef-<part>-*.png
+//   ONLY=vlieg|begin-n|begin-o|begin-z|walk|door|om|king|lake|snails|mattress|wash|pull ...  node cdp.mjs tests/t-proef.mjs       pictures: tmp-shots/proef-<part>-*.png
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
@@ -17,13 +17,7 @@ export default async function (t) {
   const put = (x, z) => t.ev(`__p.placeAt(${x}, ${z})`);
   const name = n => t.ev(`__p.tap && __p.tap(${JSON.stringify(n)})`);
   console.log(JSON.stringify(await info()).slice(0, 500));
-  if (part === 'begin') {
-    await t.sleep(1500); await shot('a'); await t.ev('__p.walkTo(1.4, 14)'); await t.sleep(3500); await series('c', 14, 2);
-    await t.sleep(1500); await t.ev('__p.walkTo(1.4, 14)'); await t.sleep(5000); await series('d', 32, 2.6);
-  } else if (part === 'walk') {
-    await t.sleep(2500); await shot('a'); await walk(-5, 9); await series('b', 15, 1.8); await walk(-11.4, 1.4); await shot('c');
-    await series('d', 13, 2.4); await t.sleep(800); await walk(-2, 1.6); await shot('e'); await walk(5.4, 2.6); await series('g', 11, 2);
-  } else if (part === 'door') {
+  if (part === 'door') {
     await t.sleep(1500); await shot('a'); await t.ev(`__p.walkTo(0.4, -6)`); await t.sleep(3500); await series('b', 8, 2);
     for (let i = 0; i < 30; i++) { if ((await info()).stage === 'duw') break; await t.sleep(400); }
     await shot('c'); let n = 0;
@@ -51,10 +45,35 @@ const parts = {
     await put(10, 12.6); await series('a', 9, 0.75); await t.ev(`__p.tap('schatkist')`); await series('b', 2.4, 0.3); console.log(JSON.stringify((await info()).pig));
     for (const [n, x, z] of [['c', 0.6, -17.6], ['d', 19.4, -24.6], ['e', 30, -7.2], ['f', -19.6, 7.4], ['g', -22.6, 20.4], ['h', 1, 20.6], ['i', -9, 14.2]]) { await put(x, z); await t.sleep(1500); await shot(n); }
   },
-  // the flight in: a picture about every second of the film, and the meadow after it
+  // the flight in: nobody steers for a while, then a tap on the tower, then one on the green; and down
   vlieg: async ({ t, info, shot }) => {
-    for (let i = 0; i < 60; i++) { const a = await info(); await shot('a' + String(i).padStart(2, '0')); if (a.stage === 'wei') break; await t.sleep(420); if (i % 6 === 0) console.log('t ' + JSON.stringify(a.fly)); }
-    await t.sleep(300); await shot('b'); await t.sleep(1500); await shot('c');
+    let q = 0;
+    for (let i = 0; i < 70; i++) {
+      const a = await info(); await shot('a' + String(i).padStart(2, '0')); if (a.stage === 'wei') break;
+      if (i % 4 === 0) console.log('t ' + JSON.stringify(a.fly));
+      if (a.fly.z < 41 && a.fly.effort < 0 && !q++) await t.click(420, 60);
+      else if (q === 1 && a.fly.z < 33 && a.fly.effort < 0) { q++; await t.click(...(await t.ev('__p.screen ? __p.screen(0, 0, 22.4) : null')) || [375, 230]); }
+      await t.sleep(300);
+    }
+    await t.sleep(900); await shot('b');
+  },
+  // into the white, that way (begin-n, begin-o, begin-z): the ghost, and the music that begins
+  begin: async ({ t, from, info, shot, series }) => {
+    const to = { n: [0.6, 16], o: [6.6, 22.2], z: [0.4, 29], w: [-6.6, 22] }[from || 'n'];
+    await t.sleep(1200); await shot('a'); await t.ev(`__p.walkTo(${to})`); await t.sleep(700); await shot('b');
+    for (let i = 0; i < 24; i++) { await shot('c' + String(i).padStart(2, '0')); if (i > 6 && !(await info()).film) break; await t.sleep(420); }
+    await t.sleep(900); await shot('d'); await t.ev('__p.walkTo(1.4, 15)'); await series('e', 3.6, 0.6);
+  },
+  // after the music, all the way to the door
+  walk: async ({ t, from, info, shot, series, put }) => {
+    if (from) { await put(0.4, -1); await t.sleep(1500); await t.ev('__p.walkTo(0.1, -6.4)'); await series('d', 16, 0.8); return; }
+    await t.sleep(1500); await shot('a'); let n = 0, last = '';
+    for (const p of [[1.4, 14.4], [3.4, 13.6], [0.6, 11.4], [-2.2, 9.2], [1, 5.4], [7, 5.2], [10, 5.8], [3.4, 0], [0.2, -5], [0, -6.2]]) {
+      await t.ev(`__p.walkTo(${p})`);
+      for (let i = 0; i < 40; i++) { const a = await info(); if (n % 2 === 0 || a.film) await shot('b' + String(n).padStart(2, '0')); n++; await t.sleep(a.film ? 480 : 260); if (!a.film && !(await t.ev('!!__p.goal()'))) break; }
+      const m = JSON.stringify((await info()).mist); if (m !== last) console.log('m ' + m); last = m;
+    }
+    await series('z', 2, 0.6);
   },
   // in and out of three gardens: which picture is on, every tenth of a second ('wit' is the mist's and must never come)
   uitlopen: async ({ t, put }) => {

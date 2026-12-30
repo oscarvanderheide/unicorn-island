@@ -12,9 +12,9 @@ import { hush } from './proef-band.js';
 /** the parts, in order: [name, the set it is in, what the list calls it] */
 export const PARTS = [
   ['vlieg', 'proef', 'Flying in'],
-  ['begin', 'proef', 'Landing in the mist'],
-  ['mist', 'proef', 'Through the mist'],
-  ['deur', 'proef', 'The front door'],
+  ['begin', 'proef', 'On the small green spot'],
+  ['mist', 'proef', 'After the music'],
+  ['deur', 'proef', 'Old: the door that sticks'],
   ['om', 'proef', 'The castle lies flat'],
   ['tuin', 'proef', 'The gardens, the king is back'],
   ['trek', 'proef', 'Everybody pulls'],
@@ -293,7 +293,7 @@ export function kit(S) {
   };
 
   /* ---------------- films ---------------- */
-  /** beats: [how many seconds, or null: until the step says so, step(dt, t, first)] */
+  /** beats: [how many seconds, or null: until the step says so, step(dt, t, first, what she steers)] */
   K.play = (o, beats, then) => {
     let i = 0,
       t = 0,
@@ -303,13 +303,13 @@ export function kit(S) {
       rate: 1.4,
       walks: false,
       ...o,
-      step(dt) {
+      step(dt, q) {
         uni.busy = true;
         const [len, fn] = beats[i],
-          over = fn?.(dt, t, first);
+          over = fn?.(dt, t, first, q);
         first = false;
         t += dt;
-        if (len === null ? over || t > 14 : t >= len) {
+        if (len === null ? over || t > (film.steer ? 1e9 : 14) : t >= len) {
           i++;
           t = 0;
           first = true;

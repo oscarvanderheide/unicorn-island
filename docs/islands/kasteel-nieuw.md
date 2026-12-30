@@ -8,10 +8,11 @@ A try-out of the whole last island, from the landing to the new dream. It is onl
 
 | Part | What happens | Against the plan |
 | --- | --- | --- |
-| **Flying in** | Both girls on the baby's back, up along a wall of rock and snow, over the edge, and there it lies: a bowl of mountains full of mist with the castle's roofs above it. She flies straight at them, the mist puffs up before her nose, she shakes her head, turns round and lands on the one green spot. Half a minute, then a look at each other | A film from beginning to end: in the plan she steers the last part herself. The mountains in the south are there only during the flight |
-| **Landing** | The meadow before the wall of mist. Nothing starts by itself. Who walks into the white comes out behind her sister. Then all go in together, and there is one more in the row: the princess, in a blue gown and rabbit slippers | As agreed. The princess has curls (own choice) |
-| **Through the mist** | Soap bubbles and singing lead to the door. On the way: a tree to lean on that hums and walks off, a horn and a mane that turn out to be a clipped tree, a small wrong door with a quail | The clipped tree is new |
-| **The front door** | Every tap is one push of all four. The castle swings further, stands on its edge, and falls flat on its back; the thump blows the mist off. Out fly queen, king, jester, knights, mattresses and washing | As agreed, no machine |
+| **Flying in** | She steers the baby herself, low over the sea towards a ring of mountains. Between two of them is a gap, and it does not reach the sea: a waterfall comes down over the sill, so no boat gets in. Behind it lies nothing but mist, with the tower going up out of it through the clouds. Once the baby tries to fly up to it, gets a little way and sinks back; a tap on the tower or the sky lets her try again. One small green spot shows. Get there and the landing starts; if nobody steers for a while the baby goes there by herself | She steers, as planned |
+| **The small green spot** | A round of grass eight steps wide with one tree, white on every side. Nothing starts by itself. Who walks into the mist comes back **from another side**, with a sheet of mist hanging over her and no feet: a ghost. Her sister jumps, she shakes it off, they giggle. Then they hear music, and paper notes come drifting out of the white | The princess does not find them here |
+| **After the music** | The notes come from where the music is; walk towards them and it gets louder. On the way: lumps of mist that turn out to be rabbits, a horn and a mane that turn out to be a clipped bush (the baby loves it), and a guard asleep on his feet beside a small wrong door with a quail in it | No soap bubbles, no singing, no lake monster as a tree |
+| **The castle's door** | The music comes from behind it. She knocks: it stops, the notes drop like leaves, and a moment later it starts again. **Here the new beginning ends**: how the mist clears and how the castle comes to lie flat is not decided | The part below is the old way, kept under the round button as "Old: the door that sticks" |
+| **The front door (old)** | The princess, in a blue gown and rabbit slippers, helps. Every tap is one push of all four. The castle swings further, stands on its edge, and falls flat on its back; the thump blows the mist off. Out fly queen, king, jester, knights, mattresses and washing | As agreed, no machine |
 | **The castle lies flat** | One can walk over it. A bubble of air slides away under it; trapped, it shoots off and tosses her up. It blows open eight windows with somebody or something behind them. The king's beard lies from the door to his tree | The bubble works at windows only: no turret, bell or chimney. The baby at the tower's tip became a thought bubble |
 | **Everybody pulls** | The king's beard is the rope. With each friend it comes up a little further and flops; with all of them it hangs in the air, until the dormouse takes hold | As planned. She can try before everybody is there; that is funny, not wrong |
 | **Inside** | Five rooms, see below | Seven were planned |
@@ -50,15 +51,19 @@ None is needed; the stairs to the tower are free once the clock stands.
 
 ## What holds for all of it
 
+- **The mist lies still.** It never moves towards anybody and never shuts anybody out by moving. It is simply where one cannot see; near her it is clear.
+- **The baby cannot fly high.** That is the one reason why the tower can be seen and not reached, and why they come in through the gap and not over the mountains.
 - **Everything starts with her:** walking up to it or a tap. No film on arrival, nobody who points at once. If she does nothing for a while, her sister does the first bit.
 - **Every garden has its own view**, which comes on as she walks in; between them there is one general view. A new garden brings its own (`shots` in its file).
 - **The clearing stays clear:** the court is bare, for the pulling and the dance. Whoever has been helped waits there, clear of the door and the way.
 - **One chapter at a time.** Island, rooms, tower, ride and home are five sets; only one is built, or the phone runs out of memory. Nothing of one may be kept while another is on.
-- **The tower cannot be flown to:** it stands in the clouds. The stairs are the way.
+- **The tower cannot be flown to:** it is far too high for her. The stairs are the way.
 - **The fold and the plate** are worked out by computer (`kasteel-nieuw/check.py`): nobody can get stuck. After a change, run it again.
 
 ## Not there yet
 
+- How the mist clears and how the castle falls flat. It has to feel like an accident, not like pushing it over.
+- The island is one large flat lawn; it needs areas that feel apart.
 - One played run from beginning to end: it was tried in parts, with every step from one part to the next.
 - Listening to it: all tries were without sound.
 - The ways between rooms that surprise, and the rose keeper.
@@ -66,4 +71,4 @@ None is needed; the stairs to the tower are free once the clock stands.
 
 ## Which file is what
 
-`game/set-proef.js` (the island) names its parts in its first lines; `set-proefzaal.js` the rooms, `set-proeftoren.js` the tower, `set-proefvlucht.js` the ride, `set-proefthuis.js` home, `proef-kit.js` what they share. Drawings: `proef-cards.js` to `proef-cards7.js`. Test: `tests/t-proef.mjs`, one part at a time with `ONLY=<part>`.
+`game/set-proef.js` (the island) names its parts in its first lines; `set-proefzaal.js` the rooms, `set-proeftoren.js` the tower, `set-proefvlucht.js` the ride, `set-proefthuis.js` home, `proef-kit.js` what they share. The beginning is `proef-fly.js` and `proef-mist.js`, the old door `proef-begin.js`. Drawings: `proef-cards.js` to `proef-cards7.js`, `proef-mistcards.js`. Test: `tests/t-proef.mjs`, one part at a time with `ONLY=<part>`.
