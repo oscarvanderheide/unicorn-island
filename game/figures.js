@@ -1405,10 +1405,12 @@ export const FIGS = {
    night she is brought home while the next round's coat is already chosen */
 const babySpecs = new Map();
 export function babySpec(n, wings = false) {
-  const i = coatIndex(n),
-    key = i + (wings ? 'w' : '');
+  // (n: a round's number, or a coat of its own)
+  const own = typeof n === 'object',
+    i = own ? -1 : coatIndex(n),
+    key = own ? n : i + (wings ? 'w' : '');
   if (!babySpecs.has(key)) {
-    const u = COATS[i],
+    const u = own ? n : COATS[i],
       base = FIGS[wings ? 'babyWings' : 'baby'];
     babySpecs.set(key, {
       ...base,

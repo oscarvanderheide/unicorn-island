@@ -217,6 +217,7 @@ export function band(parts, { bpm = 112, bars = 4 } = {}) {
     is: name => !!on[name],
     playing: () => !!timer,
     start() {
+      window.musicSoft = 0;
       if (timer) return;
       ctx();
       p0 = performance.now();
@@ -233,6 +234,7 @@ export function band(parts, { bpm = 112, bars = 4 } = {}) {
       pump();
     },
     stop(secs = 0.5) {
+      window.musicSoft = 1;
       if (!timer) return;
       clearInterval(timer);
       timer = null;

@@ -142,7 +142,7 @@ export function dance(S, K, L, I) {
     for (const m of [g.dark, g.bright]) m.castShadow = false;
     // (lit, it shines by itself)
     g.bright.traverse(o => {
-      if (o.material) o.material = [].concat(o.material).map(m => new THREE.MeshBasicMaterial({ map: m.map, color: m.map ? '#ffffff' : '#fff3dc', alphaTest: m.alphaTest, side: m.side, fog: false }));
+      if (o.material) o.material = new THREE.MeshBasicMaterial({ map: o.material.map, alphaTest: 0.5, side: THREE.DoubleSide, fog: false });
     });
     g.shine = glow(x, y - 0.85, z + 0.1, 4.2, g.c);
     g.pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soften, color: g.c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -660,6 +660,7 @@ export function dance(S, K, L, I) {
       cakes(dt);
       flyers(dt);
       F.step(dt);
+    for (const f of I.M.king.pups || []) f.g.visible = false;
       // one warm lamp over the middle; the other follows the beat from colour to colour
       const busy = ['lagen', 'allen', 'alles'].includes(stage) && B.playing();
       const end = under > 0 ? soft(0, 1, under) : 0;

@@ -11,7 +11,8 @@ const TRACKS = {
   strand: 'strand',
   regenboog: 'regenboog',
   kasteel: 'kasteel',
-  sneeuw: 'sneeuw'
+  sneeuw: 'sneeuw',
+  proef: 'kasteel'
 };
 /** the rooms: each belongs to an island and plays its track, softer (so a save that starts inside one has the right music) */
 const ROOMS = {
@@ -24,7 +25,11 @@ const ROOMS = {
   grot: 'wei',
   duik: 'strand',
   kersthuis: 'sneeuw',
-  schouwburg: 'regenboog'
+  schouwburg: 'regenboog',
+  proefzaal: 'kasteel',
+  proeftoren: 'kasteel',
+  proefvlucht: 'kasteel',
+  proefthuis: 'kasteel'
 };
 const roomOf = n => ROOMS[n] || (n.startsWith('kasteel') || n === 'schatkamer' ? 'kasteel' : null);
 const LOOPS = new Set(['wei', 'regenboog', 'sneeuw']); // the others end softly and are better after a pause
@@ -197,8 +202,8 @@ function step() {
   } // (a room, a cave, under water: her island's music, softer)
   if (!want) return;
   const t = ac.currentTime;
-  // (window.musicSoft: a place where it is still for a while says how much is left of it, 0 to 1: fair-square.js)
-  if (!solo) master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' ? (window.musicSoft ?? 1) : 1), t, 1);
+  // (window.musicSoft: a place where it is still for a while says how much is left of it, 0 to 1: fair-square.js, proef-band.js)
+  if (!solo) master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' || want === 'kasteel' ? (window.musicSoft ?? 1) : 1), t, 1);
   if (!buffers[want]) {
     load(want);
     return;

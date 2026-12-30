@@ -54,7 +54,7 @@ import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
 i = s.index('<meta')
-open(p, 'w', encoding='utf-8').write(s[:i] + "<script>if (!location.search) location.replace('?set=proef')</script>\n" + s[i:])
+open(p, 'w', encoding='utf-8').write(s[:i] + "<script>if (!location.search) location.replace('?set=proef&music')</script>\n" + s[i:])
 PY
   cf=castle   # a preview branch: castle.unicorn-island.pages.dev
 else

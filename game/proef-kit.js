@@ -138,6 +138,8 @@ export function kit(S) {
     me = {},
     K = { me, R };
   menu(S);
+  // (the island's recorded music plays unless a band does: proef-band.js)
+  window.musicSoft = 1;
   /** which of the game's own buttons show: the ride and the wings only when she may */
   K.buttons = fly => {
     hidden.textContent = `${fly ? '' : '#ride,#fly,'}#who,#sky,#saves${past('om') ? '' : ',#coins'}{display:none!important}`;

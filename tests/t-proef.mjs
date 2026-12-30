@@ -87,6 +87,11 @@ const parts = {
     await q.series('c', 14, 1.1);
     console.log(JSON.stringify(await q.info()));
   },
+  thuis: async q => {
+    await q.series('a', q.from === 'tuin' ? 24 : 34, 1.25);
+    if (q.from === 'tuin') { await q.t.ev(`__p.tap('nieuw')`); await q.series('t', 2.4, 0.5); await q.walk(182, 2); await q.shot('w'); }
+    console.log(JSON.stringify(await q.info()));
+  },
   vlucht: async q => { await q.t.sleep(700); await q.series('a', 26, 1.2); console.log(JSON.stringify(await q.info())); },
   map: async q => { await q.t.sleep(2500); await q.t.ev('void __p.map(true, 2)'); await q.t.sleep(600); await q.shot('a'); },
   om: async q => { await q.t.sleep(2500); await q.shot('a'); await q.walk(6, -4); await q.shot('b'); await q.walk(-10, 9); await q.shot('c'); },
