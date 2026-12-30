@@ -180,6 +180,9 @@ export const V = {
   }
 };
 
+/** the one that plays now: another one that starts ends it, and so does a new part (proef-kit.js) */
+let playing = null;
+export const hush = (secs = 0.8) => playing?.stop(secs);
 export function band(parts, { bpm = 112, bars = 4 } = {}) {
   const step = 60 / bpm / 4,
     N = bars * 16,
@@ -217,8 +220,10 @@ export function band(parts, { bpm = 112, bars = 4 } = {}) {
     is: name => !!on[name],
     playing: () => !!timer,
     start() {
-      window.musicSoft = 0;
       if (timer) return;
+      if (playing) playing.stop(0.8);
+      playing = me;
+      window.musicSoft = 0;
       ctx();
       p0 = performance.now();
       t0 = null;
@@ -234,8 +239,9 @@ export function band(parts, { bpm = 112, bars = 4 } = {}) {
       pump();
     },
     stop(secs = 0.5) {
-      window.musicSoft = 1;
       if (!timer) return;
+      if (playing === me) playing = null;
+      window.musicSoft = 1;
       clearInterval(timer);
       timer = null;
       const o = out;

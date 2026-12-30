@@ -6,6 +6,7 @@
 import { THREE, rng } from './kit.js';
 import { bubblePicture } from './walkfx.js';
 import { come } from './sister.js';
+import { hush } from './proef-band.js';
 
 /** the parts, in order: [name, the set it is in, what the list calls it] */
 export const PARTS = [
@@ -86,6 +87,7 @@ let hidden = null,
 /** to another part, in the dark */
 export function chapter(S, part) {
   reach(part);
+  hush(1);
   S.chapter(setOf(part), () => {
     for (const o of loose.splice(0)) o.parent?.remove(o);
     S.shared.castleMist = null;
@@ -279,11 +281,11 @@ export function kit(S) {
       }
     }
   };
-  /** after a film: the way they came is a line through where each of them stands now, so nobody runs to one spot */
+  /** after a film: everybody stays where he stands till she has gone far enough for him to fall in behind her */
   K.lineUp = who => {
     trail.length = 0;
-    for (const f of [...who].reverse()) trail.push([f.x, f.z]);
     trail.push([girl.x, girl.z]);
+    for (const f of who) f.rowing = false;
   };
 
   /* ---------------- films ---------------- */

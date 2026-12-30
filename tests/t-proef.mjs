@@ -137,7 +137,7 @@ const parts = {
     console.log(JSON.stringify(await q.info()));
   },
   thuis: async q => {
-    await q.series('a', q.from === 'tuin' ? 24 : 34, 1.25);
+    await q.series('a', q.from === 'tuin' ? 24 : q.from ? 30 : 16, q.from === 'kamer' || q.from === 'droom' ? 0.9 : 1.25);
     if (q.from === 'tuin') { await q.t.ev(`__p.tap('nieuw')`); await q.series('t', 2.4, 0.5); await q.walk(182, 2); await q.shot('w'); }
     console.log(JSON.stringify(await q.info()));
   },

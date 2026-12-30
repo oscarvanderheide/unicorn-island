@@ -43,7 +43,7 @@ const ISLES = {
   berg: { r: [14, 5], c: '#7F88B0', cards: [...pines(-12, -7, -2.4, 3, 0.8), [D.mountain, 0, -3.0, 1, []], ...pines(7, 12, -2.6, 3, 0.8)] },
   strand: { r: [15, 4.4], c: '#E6CF9C', cards: [[D.lighthouse, -9.6, -3.4, 1, [[0, 5.6], [0, 3]]], [D.palm, -5.4, -3.4, 0.95, []], [D.palm, 5.6, -3.0, 0.85, []], [D.stall, 1.0, -3.2, 0.9, [[0, 1.5]]]] },
   kermis: { r: [23, 4.8], c: '#E3A9BC', cards: [[D.tent('#E9849F', '#FCF1E4'), -16, -3.4, 1, [[0, 1.4]]], [D.wheelFoot, -8, -3.0, 1, []], [D.tent('#7FB8D8', '#FCF1E4'), 17.4, -3.6, 0.95, [[0, 1.4]]], [D.stall, 13.2, -2.2, 0.9, [[0, 1.5]]]] },
-  kasteel: { r: [24, 5], c: '#7DA56A', cards: [[D.pine(1), -20, -4.4, 0.8, []], [D.pine(2), -7.4, -4.4, 0.9, []], [{ ...CASTLE, draw: g => CASTLE.draw(g) }, 0, -3.6, 0.42, [[-2.6, 2.3], [2.6, 2.3], [-1.2, 4.2], [1.2, 4.2], [0, 6.2], [-2.6, 4.4], [2.6, 4.4]]], ...pines(13, 20, -4, 4)] }
+  kasteel: { r: [24, 5], c: '#7DA56A', cards: [[D.pine(1), -20, -4.4, 0.8, []], [D.pine(2), -7.4, -4.4, 0.9, []], [{ ...CASTLE, draw: g => CASTLE.draw(g) }, 0, -3.6, 0.42, [[3.3, 15], [3.3, 11.7], [3.3, 8.5], [0, 6.9], [-5.5, 6.7], [6.5, 6.7], [-2.7, 1.75], [4.1, 1.75]]], ...pines(13, 20, -4, 4)] }
 };
 /** who is there: [name, drawing, island, x, z, size, how they come along, resting frame, glad frame, sound] */
 const FRIENDS = [
@@ -202,9 +202,10 @@ export default {
       nest = put(D.nest, 1.25, AT.berg + 0.3, 5.15, -2.6);
     put(D.rock, 1.5, AT.strand - 18.4, SEA - 0.3, -0.9);
     const clouds = [];
+    // (those in front stay under them: they are never out of sight)
     for (let i = 0; i < 26; i++) {
       const front = i % 4 === 0;
-      clouds.push(put(D.cloud(i), front ? 3.2 : 2.2 + (i % 3) * 0.8, -26 + i * 2.7, 11 + ((i * 37) % 23) * 0.42 - (front ? 2.4 : 0), front ? 2.6 : -4 - (i % 5) * 1.3));
+      clouds.push(put(D.cloud(i), front ? 3.2 : 2.2 + (i % 3) * 0.8, -26 + i * 2.7, front ? high(-26 + i * 2.7) - 3.3 + (i % 3) * 0.3 : 11 + ((i * 37) % 23) * 0.42, front ? 2.6 : -4 - (i % 5) * 1.3));
     }
     // (a last bank of them low over the sea between the islands)
     for (const x of [92, 145, 194, 243, 297, 358]) for (const d of [-3, 0, 3.4]) clouds.push(put(D.cloud(Math.abs(d * 3) | 0), 1.7 + (d ? 0 : 0.5), x + d, 5.9 + (d ? 0 : 0.5), -6.4 + d * 0.2));

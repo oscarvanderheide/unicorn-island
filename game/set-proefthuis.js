@@ -27,6 +27,8 @@ const NEW = {
     mark: 'stars',
     markCol: '#F6D06B'
   },
+  // (where the hat sits on its head, facing right)
+  HAT = [0.36, -0.9],
   ROOMX = 90,
   GARDEN = 180;
 const LULL = [76, 0, 79, 0, 72, 0, 0, 0, 74, 0, 76, 0, 72, 0, 0, 0, 72, 0, 74, 0, 69, 0, 0, 0, 71, 0, 72, 0, 67, 0, 0, 0],
@@ -50,7 +52,7 @@ export default {
       K = kit(S),
       mama = S.mama(),
       B = band(PLAYERS, { bpm: 76, bars: 4 }),
-      far = ['daar', 'kamer', 'tuin'].indexOf(new URLSearchParams(location.search).get('vanaf'));
+      far = ['daar', 'kamer', 'tuin', 'droom'].indexOf(new URLSearchParams(location.search).get('vanaf'));
     S.floor(0, [[-60, -12], [240, -12], [240, 12], [-60, 12]]);
     const put = (spec, tall, x, y, z, o = {}) => {
       const m = partCard(spec, tall, o.res || 1.6);
@@ -176,7 +178,7 @@ export default {
     inD(D.dreamCloud, 5.0, 0, -2.5, 0);
     const eggs = [0, 1].map(k => inD(egg(k), 1.15, 0, -1.45, 0.08)),
       foalSpec = babySpec(NEW),
-      foals = [0, 1, 2].map(f => inD({ w: foalSpec.w, h: foalSpec.h, draw: g => foalSpec.draw(g, f) }, 1.35, 0, -1.5, 0.1)),
+      foals = [0, 1, 2, 3].map(f => inD({ w: foalSpec.w, h: foalSpec.h, draw: g => (f < 3 ? foalSpec.draw(g, f) : foalSpec.front(g, 0)) }, 1.45, 0, -1.5, 0.1)),
       halves = [0, 1].map(k => inD({ w: 124, h: 150, draw: g => {
         g.save();
         g.beginPath();
@@ -314,11 +316,12 @@ export default {
         f.view = 'front';
       }
     };
+    const LONG = 27;
     const flight = [
-      15,
+      LONG,
       (dt, t, first) => {
         keep();
-        const x = mix(-15, 21, t / 15),
+        const x = mix(-15, 21, t / LONG),
           y = 3.7 + Math.sin(t * 0.7) * 0.3;
         if (first) {
           for (const f of [girl, K.sis()]) f.dozing = true;
@@ -407,7 +410,8 @@ export default {
         if (K.every(0.62, t, dt)) sfx.step?.();
         return a && b;
       }],
-      [2.2, (dt, t, first) => {
+      // (and it is quiet)
+      [3.4, (dt, t, first) => {
         if (first) {
           mama.g.visible = uni.g.visible = false;
           uni.away = true;
@@ -427,41 +431,53 @@ export default {
         dreamK = soft(1.0, 1.8, t);
         K.look(ROOMX, -0.4, { ...room, ly: 2.35 });
       }],
-      // an egg in a cave: it lies there; it rocks
-      [3.0, (dt, t) => {
-        eggs[0].rotation.z = t > 1.4 ? Math.sin(t * 13) * 0.09 * soft(1.4, 1.8, t) * (1 - soft(2.3, 2.7, t)) : 0;
-        if (K.at(1.5, t, dt)) sfx.knock?.();
-        if (K.at(1.9, t, dt)) sfx.knock?.();
+      // an egg in a cave: it lies there; it rocks; it lies still again; it rocks harder
+      [6.2, (dt, t) => {
+        const go = soft(2.0, 2.3, t) * (1 - soft(2.9, 3.2, t)) * 0.08 + soft(4.2, 4.5, t) * (1 - soft(5.4, 5.8, t)) * 0.13;
+        eggs[0].rotation.z = Math.sin(t * 13) * go;
+        for (const s of [2.1, 2.6, 4.3, 4.7, 5.1]) if (K.at(s, t, dt)) sfx.knock?.();
       }],
-      [2.4, (dt, t, first) => {
+      [3.6, (dt, t, first) => {
         if (first) sfx.hatch?.() ?? sfx.pop();
         eggs[0].visible = false;
         eggs[1].visible = true;
-        eggs[1].rotation.z = Math.sin(t * 16) * 0.11 * (1 - soft(0.7, 1.1, t)) + Math.sin(t * 21) * 0.13 * soft(1.4, 1.8, t);
-        halo.material.opacity = 0.35 * soft(0.2, 2.2, t);
+        eggs[1].rotation.z = Math.sin(t * 16) * 0.11 * (1 - soft(0.7, 1.1, t)) + Math.sin(t * 21) * 0.13 * soft(2.3, 2.8, t);
+        halo.material.opacity = 0.35 * soft(0.2, 3.2, t);
       }],
-      // out it comes, and it is not white
-      [5.4, (dt, t, first) => {
+      // out it comes, and it is not white; half the shell sits on its head
+      [14.5, (dt, t, first) => {
         if (first) {
           eggs[1].visible = false;
           halves.forEach(h => (h.visible = true));
-          foals[0].visible = true;
           sfx.chime();
           sfx.neigh(1.7, 0.6);
           sparkT = 0;
         }
-        const up = soft(0, 0.6, t);
-        halves[1].position.set(mix(0, -0.25, up), -1.45 + Math.sin(up * Math.PI) * 0.7, 0.14);
-        halves[1].rotation.z = up * 1.5;
-        halves[0].position.x = mix(0, 0.9, soft(0.2, 0.9, t));
-        const hop = t > 2.0 && t < 3.4 ? Math.abs(Math.sin((t - 2.0) * Math.PI * 1.43)) * 0.35 : 0,
-          f = foals[t > 1.0 && t < 3.4 ? 1 + (Math.floor(t * 6) % 2) : 0];
+        const up = soft(0, 0.6, t),
+          // where it walks: a little to the right, back past the middle, and to the middle again
+          x = 0.62 * soft(6.4, 7.8, t) - 1.1 * soft(8.8, 10.8, t) + 0.48 * soft(11.4, 12.2, t),
+          walks = (t > 6.4 && t < 7.8) || (t > 8.8 && t < 10.8) || (t > 11.4 && t < 12.2),
+          left = (t > 2.6 && t < 3.9) || (t > 8.8 && t < 10.9),
+          hop = t > 7.8 && t < 8.8 ? Math.abs(Math.sin((t - 7.8) * Math.PI * 2)) * 0.3 : 0,
+          shake = soft(4.3, 4.5, t) * (1 - soft(5.2, 5.4, t)) * Math.sin(t * 38),
+          f = foals[t > 12.4 ? 3 : walks ? 1 + (Math.floor(t * 6) % 2) : 0];
         foals.forEach(m => (m.visible = m === f));
-        const x = Math.sin(soft(1.0, 4.2, t) * Math.PI * 2) * 0.55;
         f.position.set(x, -1.5 + 0.12 * Math.sin(Math.min(1, t / 0.5) * Math.PI) + hop, 0.1);
-        f.scale.set((t > 1.8 && t < 3.4 ? -1 : 1) * mix(0.3, 1, up), mix(0.3, 1, up), 1);
-        if (K.at(2.1, t, dt) || K.at(2.8, t, dt)) sfx.hop();
-        if (K.at(4.4, t, dt)) sfx.neigh(1.8, 0.4);
+        f.scale.set((left ? -1 : 1) * mix(0.3, 1, up), mix(0.3, 1, up), 1);
+        f.rotation.z = shake * 0.06;
+        // the lower half rolls aside; the upper half is a hat till it shakes its head
+        halves[0].position.x = mix(0, 1.35, soft(0.2, 0.9, t));
+        halves[0].rotation.z = -0.35 * soft(0.2, 0.9, t);
+        const off = soft(5.0, 5.7, t),
+          s = left ? -1 : 1;
+        halves[1].scale.setScalar(mix(1, 0.8, up));
+        halves[1].position.set(mix(HAT[0] * s * up, -1.05, off), mix(mix(-1.45, HAT[1], up), -1.72, off) + Math.sin(off * Math.PI) * 0.5, 0.14);
+        halves[1].rotation.z = mix(-0.16 * s * up, 1.0, off) + shake * 0.12;
+        if (K.at(4.4, t, dt)) sfx.rustle();
+        if (K.at(5.6, t, dt)) sfx.pop();
+        if (K.at(7.85, t, dt) || K.at(8.35, t, dt)) sfx.hop();
+        if (K.at(10.9, t, dt)) sfx.neigh(1.6, 0.3);
+        if (K.at(13.0, t, dt)) sfx.neigh(1.8, 0.5);
         halo.material.opacity = 0.35;
       }],
       [2.4, (dt, t) => {
@@ -551,7 +567,7 @@ export default {
     const begin = () => {
       B.start();
       B.on('doos', 1);
-      K.play({ mama: true, rate: 3 }, far >= 2 ? morning : far === 1 ? [...bring, ...dreaming, ...morning] : [flight, ...bring, ...dreaming, ...morning], () => {
+      K.play({ mama: true, rate: 3 }, far === 3 ? [bring[0], bring[bring.length - 1], ...dreaming, ...morning] : far === 2 ? morning : far === 1 ? [...bring, ...dreaming, ...morning] : [flight, ...bring, ...dreaming, ...morning], () => {
         free = true;
         stage = 'vrij';
         head.want = 1;
@@ -617,7 +633,7 @@ export default {
         }
         head.k += (head.want - head.k) * Math.min(1, dt * 9);
         K.put(head, G0 + SPOTS[head.spot], FZ - 0.35);
-        head.floatY = mix(-1.35, 0.72, head.k);
+        head.floatY = mix(-1.35, 0.55, head.k);
         head.view = 'side';
         head.face = girl.x < head.x ? -1 : 1;
         head.g.visible = head.g.visible && (head.k > 0.02 || head.want > 0);

@@ -104,7 +104,7 @@ export const MIST_GLSL = `
       if(t>=end) return vec4(0.);
       // (clear: whatever stands within so many steps of her is seen, and all the rest is not: the walk through the white, set-proef.js)
       float cl=1.;
-      if(mClear>0.){ vec3 q=(mCam+rd*z-mHer)*vec3(1.,.62,1.12); cl=smoothstep(mClear*.5,mClear*1.08,length(q)+(textureLod(mNoise,(mCam+rd*z).xy*.09+(mCam+rd*z).zz*.05+mTime*.01,1.).r-.5)*2.6); if(cl<.004) return vec4(0.); }
+      if(mClear>0.){ vec3 q=(mCam+rd*z-mHer)*vec3(1.,.62,1.12); cl=smoothstep(mClear*.66,mClear*1.08,length(q)+(textureLod(mNoise,(mCam+rd*z).xy*.09+(mCam+rd*z).zz*.05+mTime*.01,1.).r-.5)*2.6); if(cl<.004) return vec4(0.); }
       float len=length(rd), T=1., at=0., all=0.;
       // (far off it takes longer steps: along its top a line of sight goes a long way)
       float skin=.65+t*.016; mSkin=log2(skin);

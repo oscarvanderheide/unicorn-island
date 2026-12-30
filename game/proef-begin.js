@@ -646,7 +646,7 @@ export function beginning(S, K, L, I) {
           if (Math.hypot(px - princess.x, pz - princess.z) > 0.5) K.go(princess, px, pz, dt, 3);
           else K.stand(princess, 'side', girl.x > princess.x ? 1 : -1);
           K.row([[z, 1.05], [uni, 2.3]], dt);
-        } else K.row([[princess, 1.1], [z, 2.15], [uni, 3.35]], dt);
+        } else K.row([[princess, 1.05], [z, 1.95], [uni, 2.8]], dt);
         // the bubbles: out of the white, from there, towards her
         if ((soapT -= dt) <= 0) {
           const more = idle > 9;
