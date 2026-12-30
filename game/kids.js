@@ -7,6 +7,8 @@
 import { maneBehind, maneFront, maneBack, lionTail, lionNose } from './lion-suit.js';
 import { DRAGON, hoodBehind, hoodFront, hoodSideBehind, hoodSide, hoodBack, tummy, backSide, backBack, dragonTail, dragonIcon, backRound, tailSize } from './dragon-suit.js';
 import { LION, PAPERDRESS, lionHood, lionBack, lionTummy, lionSuitTail, paperPrint, paperRibbon, cakeHat } from './fair-suits.js';
+import { BEACH_SUITS, BEACH_DRESSES, BEACH_HATS } from './beach-suits.js';
+import { FOREST_SUITS, FOREST_DRESSES, FOREST_HATS } from './forest-suits.js';
 import { MEADOW_SUITS, DENIM, SHIRT, suitPrint, suitHood, suitBack, suitTail, dungarees, dungareesIcon, strawHat } from './meadow-suits.js'; // prettier-ignore
 import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
@@ -73,7 +75,13 @@ export const WEAR = {
     'onesiebij',
     'tuinbroek',
     'onesieleeuw',
-    'papierjurk'
+    'papierjurk',
+    'onesiehaai',
+    'zwempak',
+    'kwaljurk',
+    'onesievos',
+    'onesieegel',
+    'bladerjurk'
   ],
   back: ['vleugels', 'vlinder', 'cape']
 };
@@ -175,7 +183,10 @@ const DRESS = {
   jurkbloem: ['#8FD3A6', '#62B581'],
   jurkster: ['#4A5BA8', '#34427F'],
   tuinbroek: DENIM,
-  papierjurk: PAPERDRESS
+  papierjurk: PAPERDRESS,
+  zwempak: BEACH_DRESSES.zwempak.cols,
+  kwaljurk: BEACH_DRESSES.kwaljurk.cols,
+  bladerjurk: FOREST_DRESSES.bladerjurk.cols
 };
 /* a dress with a print (Oscar 2026-12-20: "more outfits for in the store. the kids like the outfits"): white dots on red,
    daisies on green, gold stars on night blue. The print is drawn inside the dress's own outline */
@@ -190,6 +201,7 @@ const star5 = (x, y, r, turn = 0) =>
   );
 function print(g, body, id, cx, y0, y1) {
   if (id === 'papierjurk') return paperPrint(g, body, cx, y0, y1);
+  if (DRESSED[id]) return DRESSED[id].print?.(g, body, cx, y0, y1);
   const kind = PRINT[id];
   if (!kind || !g.colour) return;
   g.save();
@@ -244,8 +256,16 @@ const ONESIE = {
   // (meadow-suits.js)
   ...MEADOW_SUITS,
   // (fair-suits.js)
-  onesieleeuw: LION
+  onesieleeuw: LION,
+  // (with `own`: their pieces come with them, beach-suits.js and forest-suits.js)
+  ...BEACH_SUITS,
+  ...FOREST_SUITS
 };
+/** dresses with pieces of their own over them, and the hats that go with them */
+const DRESSED = { ...BEACH_DRESSES, ...FOREST_DRESSES },
+  HATS = { ...BEACH_HATS, ...FOREST_HATS };
+/** a white collar at her neck: not on what has something else there */
+const collared = wear => wear.dress !== 'tuinbroek' && !DRESSED[wear.dress];
 /** the suit she has on (its colours and kind), or undefined */
 const ones = wear => ONESIE[wear.dress];
 /** the suits of the meadow's shop and the fair's have pieces of their own */
@@ -269,6 +289,7 @@ const arc = (x, y, r0, r1, a0, a1, n = 14) => {
 };
 /** what stands on the hood: the unicorn's ears and gold horn, the cat's ears, the bunny's long ears */
 function hoodTop(g, on, x, y, r, tilt = 0) {
+  if (on.own) return on.own.hood(g, x, y, r, tilt);
   if (on.kind === 'lion') return lionHood(g, x, y, r, tilt);
   if (ownPieces(on)) return suitHood(g, on, x, y, r, tilt);
   const kind = on.kind;
@@ -328,6 +349,7 @@ function maneTuft(g, pts, on) {
   if (on.kind === 'unicorn') pts.forEach(([x, y], i) => piece(g, MANE[i % MANE.length], E(x, y, 6.5, 6.5), 0.5));
 }
 function tail(g, x, y, d, on) {
+  if (on.own) return on.own.tail(g, x, y, d);
   if (on.kind === 'lion') return lionSuitTail(g, x, y, d);
   if (ownPieces(on)) return suitTail(g, x, y, d, on);
   if (on.kind === 'cat') {
@@ -1379,6 +1401,7 @@ function dress(g, o, cx, wear, view = 'front') {
   cloth(g, o, cx, wear, view);
   if (wear.dress === 'piraat' && !back) pirateCoat(g, o, cx);
   if (wear.dress === 'papierjurk') paperRibbon(g, cx, waistOf(o) - (o.boy ? 2 : 14), o.boy ? 20 : 21, view);
+  DRESSED[wear.dress]?.over(g, o, cx, view, waistOf(o));
   if (wear.dress === 'tuinbroek') dungarees(g, o, cx, view, waistOf(o) + 4, o.boy ? null : o.hem - 14);
 }
 /** the pirate's coat stands open over a striped shirt, with a belt and a gold buckle (over a dress and over a boy's shirt) */
@@ -1443,6 +1466,7 @@ function cloth(g, o, cx, wear, view) {
       if (view !== 'back') tummy(g, body, cx, o.neck, o.hem, view === 'side');
       return;
     }
+    if (on.own) return on.own.belly(g, cx, o.neck, o.hem, view);
     if (on.kind === 'lion') return lionTummy(g, cx, o.neck, o.hem, view);
     if (ownPieces(on)) return suitPrint(g, body, on, cx, o.neck, o.hem);
     ink(g, on.belly, E(cx, (o.neck + o.hem) / 2 + 6, 11, (o.hem - o.neck) * 0.3));
@@ -1872,6 +1896,7 @@ function held(g, id, x, y) {
  *  party hat, a woolly hat with a bobble, cat ears on a band, a witch's hat.
  *  (hx, hy) is the middle of her head, r its size, `side` when seen from the side */
 function headwear(g, kind, hx, hy, r, side) {
+  if (HATS[kind]) return HATS[kind](g, hx, hy, r, side);
   if (kind === 'taarthoed') return cakeHat(g, hx, hy, r, side);
   if (kind === 'strohoed') return strawHat(g, hx, hy, r, side);
   if (kind === 'kerstmuts') {
@@ -2275,6 +2300,18 @@ export function drawWearIcon(g, id) {
     return;
   } // (at full size the tips reached past the card's edges and were cut off: in the shop window, on the rail, in the shop sheet)
   if (id === 'tuinbroek') return dungareesIcon(g);
+  if (DRESSED[id]) {
+    // (laid out with its hat above it)
+    const o = { neck: 132, hem: 196 };
+    g.save();
+    g.translate(4, -6);
+    g.scale(0.56, 0.56);
+    cloth(g, o, 100, { dress: id }, 'front');
+    DRESSED[id].over(g, o, 100, 'front', waistOf(o));
+    headwear(g, DRESSED[id].hat, 100, 106, 41, false);
+    g.restore();
+    return;
+  }
   const on = ONESIE[id];
   if (on?.kind === 'dragon') return dragonIcon(g);
   if (on) {
@@ -2298,8 +2335,14 @@ export function drawWearIcon(g, id) {
     if (on.kind === 'bee')
       for (const s of [-1, 1])
         for (const [y, a] of [[52, -0.5], [66, 0.35]]) piece(g, WINGS.bij[a < 0 ? 0 : 1], E(60 + s * 33, y, 17, 10, s * a), 0.6);
+    if (on.own) {
+      if (on.kind !== 'hog') on.own.tail(g, 74, 84, -0.7);
+      on.own.behind?.(g, { neck: 44, hem: 92 }, 60, 'front');
+      on.own.hoodBehind?.(g, 60, 34, 20, 0);
+    }
     piece(g, on.c, suit);
-    if (on.kind === 'lion') lionTummy(g, 60, 44, 88, 'front');
+    if (on.own) on.own.belly(g, 60, 44, 92, 'front');
+    else if (on.kind === 'lion') lionTummy(g, 60, 44, 88, 'front');
     else if (ownPieces(on)) suitPrint(g, suit, on, 60, 42, 92, 0.72);
     else ink(g, on.belly, E(60, 72, 10, 15));
     piece(g, on.c, E(60, 30, 20, 17));
@@ -3016,6 +3059,7 @@ function kidSide(g, o, R, wear, eyes) {
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
+  on?.own?.behind?.(g, o, cx, 'side');
   if (suit.includes('s')) lionTail(g, cx - 16, o.hem - 16, -1);
   if (!R.toe && !R.over) farLeg();
   if (!R.around) {
@@ -3026,7 +3070,7 @@ function kidSide(g, o, R, wear, eyes) {
   if (!R.toe && !R.over) nearLeg();
   if (dragon) backSide(g, cx - 17, o.neck + 6, cx - 23, o.hem - 12);
   dress(g, o, cx, wear, 'side');
-  if ((!o.boy || on) && !dragon && wear.dress !== 'tuinbroek') collar(g, o, cx);
+  if ((!o.boy || on) && !dragon && collared(wear)) collar(g, o, cx);
   if (wg) {
     wing(g, cx - 14, sh + 6, -1, 0.85, false, wg);
     piece(g, wg[0], E(cx - 13, sh + 8, 5, 6), 0.6);
@@ -3096,6 +3140,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   if (mane) maneBehind(g, cx + 2, hy, r);
   const dragon = on?.kind === 'dragon';
   if (dragon) hoodSideBehind(g, cx + 4, hy, r);
+  on?.own?.hoodBehind?.(g, cx + 4, hy, r, 0.6);
   hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
@@ -3317,6 +3362,10 @@ function kidFB(g, o, R, wear, eyes, back) {
   const hip = R.hip || 0;
   const wg = wingsOf(wear);
   if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
+  if (!back && on?.own) {
+    if (on.kind !== 'hog') on.own.tail(g, cx + 14, o.hem - 14, -1);
+    on.own.behind?.(g, o, cx, 'front');
+  }
   if (!back && dragon) dragonTail(g, cx + 12, o.hem - 12, 1, tailSize(o));
   if (!back && wg) {
     wing(g, cx + 12, sh + 2, 1, 1, false, wg);
@@ -3403,12 +3452,12 @@ function kidFB(g, o, R, wear, eyes, back) {
     ink(g, o.shoe2, E(cx + dx, y, 5.4, 8.2));
   }
   if (!back) {
-    if (!boy && !dragon && wear.dress !== 'tuinbroek') collar(g, o, cx);
+    if (!boy && !dragon && collared(wear)) collar(g, o, cx);
     if (wear.back === 'cape') {
       piece(g, RED, C(cx - 13, o.neck - 3, cx + 13, o.neck - 3, 3.2), 0.4);
       piece(g, GOLD, E(cx, o.neck - 1, 4, 4), 0.4);
     }
-  } else if (!boy && !dragon && wear.dress !== 'tuinbroek')
+  } else if (!boy && !dragon && collared(wear))
     piece(g, dress2(o, wear), U(E(cx - 6, o.neck + 16, 7, 4.5, 0.5), E(cx + 6, o.neck + 16, 7, 4.5, -0.5)), 0.5); // a little bow at the back of the dress
   if (!back && wear.neck === 'ketting')
     beads(
@@ -3435,6 +3484,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     // the back of her head is all hair (her ponytail hangs down the middle)
     tip();
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
+    on?.own?.hoodBehind?.(g, cx, hy, r, 0);
     hairBack(g, ho, R);
     if (dragon) hoodBack(g, cx, hy, r);
     else if (on) {
@@ -3453,7 +3503,8 @@ function kidFB(g, o, R, wear, eyes, back) {
       );
       if (on.kind === 'lion') lionBack(g, cx, hy, r);
       else if (ownPieces(on)) suitBack(g, on, cx, hy, r);
-      hoodTop(g, on, cx, hy, r);
+      if (on.own) on.own.headBack?.(g, cx, hy, r);
+      else hoodTop(g, on, cx, hy, r);
       tail(g, cx + 4, o.hem - 12, -1, on);
     }
     if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
@@ -3466,6 +3517,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   // the face, straight on: hair behind at the sides, a fringe on top
   tip();
+  on?.own?.hoodBehind?.(g, cx, hy, r, 0);
   if (dragon) hoodBehind(g, cx, hy, r);
   else if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
   if (mane) maneBehind(g, cx, hy, r);
@@ -4080,6 +4132,7 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   if (mood) look = { ...(look || LOOKS[who]), mood };
   if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
   if (wear?.dress === 'tuinbroek' && !wear.head) wear = { ...wear, head: 'strohoed' };
+  if (DRESSED[wear?.dress] && !wear.head) wear = { ...wear, head: DRESSED[wear.dress].hat };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
   if (ROL[pose]) return rolled(g, dollOf(who, look), who, wear || NONE, eyes, ROL[pose]);
