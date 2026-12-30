@@ -121,6 +121,25 @@ export function drawPrints(g, list, x, y, w, h, s) {
       }
 }
 
+/** her prints close together on something small, a dress: each kind she made in its own colour and slant, by turns (`list`: a sheet's prints) */
+export function closePrints(g, list, x, y, w, h) {
+  const big = list.filter(p => p[3] !== 4),
+    from = big.length ? big : SAMPLE;
+  let n = 0;
+  for (let row = 0; row * 16 < h; row++)
+    for (let i = 0; i * 19 < w; i++) {
+      const [, , a, kind, col] = from[n++ % from.length];
+      g.save();
+      g.translate(x + i * 19 + (row % 2) * 9.5, y + row * 16);
+      g.rotate(a);
+      g.fillStyle = col;
+      g.beginPath();
+      printPath(g, kind, 7.4);
+      g.fill();
+      g.restore();
+    }
+}
+
 /* ---- wrapped up: a drawing made over the outline of whatever is in it ---- */
 const canvas = (w, h) => {
   const c = document.createElement('canvas');

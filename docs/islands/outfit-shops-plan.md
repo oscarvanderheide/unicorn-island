@@ -23,3 +23,10 @@ in `set-bos.js` the room `boars` becomes `[x - 2.5, z - 0.5, 5.0, 2.9]` and `zwi
 flat cards on a front in the shade need light of their own; check the camera's swing past the shop as a strip.
 
 Order: one shop first, to be tried, then the others.
+
+## The fair's clothes
+
+Drawn (`fair-suits.js`, all sides: `tests/shops/wear-fair.mjs`), not for sale anywhere until the shop stands: a lion onesie (`onesieleeuw`), a dress of the girls' own wrapping paper (`papierjurk`) and a cake to wear as a hat (`taarthoed`). No clown, no cake dress, no popcorn suit, also not in the shop's window.
+
+- The paper dress shows the sheet they made themselves in the workshop: its colour (`gear.fair.paper`) and its prints (`gear.fair.prints`), both in the save. When the shop is built, set `ownPaper.base` and `ownPaper.print` (`closePrints` in `paperworks.js`) from those, and dress both girls afresh when the sheet changes or a save is loaded. Without a sheet it has plain stars.
+- The lion she makes in the jungle, of petals and grass (`lion-suit.js`), stays another one: the onesie is soft, with round locks and ears.
