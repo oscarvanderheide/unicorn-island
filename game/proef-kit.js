@@ -225,6 +225,23 @@ export function kit(S) {
       if (Math.abs(girl.x - f.x) > 0.3) f.face = Math.sign(girl.x - f.x);
     }
   };
+  /** up on a unicorn's back in a bow: k 0 on the ground where she stood (from), 1 in the seat; `y`: the floor */
+  K.mount = (f, u, k, from, y = 0) => {
+    const st = S.seat(u),
+      sx = u.x - u.face * st[3],
+      sz = u.z + 0.06,
+      e = k * k * (3 - 2 * k),
+      o = from || [sx, sz];
+    f.x = mix(o[0], sx, e);
+    f.z = mix(o[1], sz, e);
+    f.floatY = f.y = y;
+    f.lift = ((u.lift || 0) + st[0]) * e + Math.sin(k * Math.PI) * 0.55;
+    f.poseName = k > 0.55 ? 'ride' : k > 0 ? 'up' : null;
+    f.view = 'side';
+    f.face = k < 1 ? Math.sign(sx - o[0]) || u.face : u.face;
+    K.walks(f, false);
+    f.hopV = f.hop = 0;
+  };
   K.hop = (v = 2.6, who = [girl, S.zus(), uni]) => who.forEach(f => f.g.visible && (f.hopV = v));
 
   /* ---------------- the row: everybody behind her on her own steps ---------------- */

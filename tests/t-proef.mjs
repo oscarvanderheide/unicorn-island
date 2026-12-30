@@ -58,6 +58,27 @@ const parts = {
     await q.t.sleep(1200); await q.put(41, 1); await q.t.sleep(1800); await q.shot('a');
     for (let i = 0; i < 4; i++) { await q.name('eten' + i); await q.t.sleep(500); await q.shot('b' + i); await q.t.sleep(500); } await q.name('eten5'); await q.series('c', 6, 0.7); console.log(JSON.stringify(await q.info()));
   },
+  toren: async q => {
+    await q.t.sleep(1500); await q.shot('a'); const room = async () => (await q.info()).room || {}; const at = async (x, y, z = -1.8) => { const p = await q.t.ev(`__p.screenOf(${x}, ${y}, ${z})`); if (p) await q.t.click(p[0], p[1]); };
+    const calm = async (m = 12) => { for (let i = 0; i < m * 3; i++) { if (!(await room()).walks) break; await q.t.sleep(300); } };
+    // the answer: up to 3 with red and blue, back down for yellow, up by 1 and 3
+    for (const [i, [x, y, n]] of [[0.9, 1.5, 'red'], [-5.6, 3.7, 'yellow'], [-7.35, 3.7, 'blue'], [-5.0, 5.9, '3'], [5.9, 6.9, 'T']].entries()) { await at(x, y); await q.t.sleep(900); await q.shot('b' + i); await calm(); await q.t.sleep(1100); await q.shot('c' + i); console.log(n, JSON.stringify(await room())); }
+    await q.series('d', 24, 1.5);
+  },
+  kantel: async q => {
+    await q.t.sleep(900); await q.shot('a'); await over(q, 6); await q.shot('b'); const at = async (x, y, z = -0.3) => { const p = await q.t.ev(`__p.screenOf(${x}, ${y}, ${z})`); if (p) await q.t.click(p[0], p[1]); };
+    await at(5.5, 15.9); await q.t.sleep(1700); await q.shot('c0'); await q.t.sleep(900); await q.shot('c1'); await at(-5.5, 15.9); await q.t.sleep(2600); await q.shot('c2'); console.log(JSON.stringify((await q.info()).room));
+    await q.t.ev('__p.toren && __p.toren()'); for (let i = 0; i < 9; i++) { const r = (await q.info()).room; if (!r || r.done || r.mats === undefined) break; const m = r.mats.split(',').map(Number); if (m[1] !== 2) await at([-5.5, -2.75, 2.75, 5.5][m[1]] + (m[1] === m[2] || m[1] === m[0] ? 0.3 : 0), 14.0 + 1.36 + 0.9 + Math.sin(r.a) * [-5.5, -2.75, 2.75, 5.5][m[1]]); else if (m[2] !== 3) await at([-5.5, -2.75, 2.75, 5.5][m[2]] + (m[1] === m[2] || m[0] === m[2] ? 0.36 : 0), 14.0 + 1.36 + 0.4 + Math.sin(r.a) * [-5.5, -2.75, 2.75, 5.5][m[2]]); await q.t.sleep(1100); console.log(JSON.stringify(r)); await q.shot('d' + i); }
+    await q.series('e', 26, 1.5);
+  },
+  schaduw: async q => {
+    await q.t.sleep(2200); await q.shot('a'); let i = 0; for (const [n, k] of [['0', 2], ['1', 1], ['2', 2], ['3', 3], ['4', 1]]) for (let j = 0; j < k; j++) { await q.t.ev(`__p.tap('rommel${n}')`); await q.t.sleep(800); await q.shot('b' + i++); }
+    console.log(JSON.stringify((await q.info()).room)); await q.series('c', 40, 1.5);
+  },
+  top: async q => {
+    await q.t.sleep(1500); await q.shot('a'); await q.series('b', 14, 2); for (let i = 0; i < 25; i++) { const m = ((await q.info()).room || {}).mode; if (m === 'vraag') break; await q.t.sleep(500); } await q.shot('c'); await q.t.click(380, 230); await q.series('d', 44, 1.5); console.log(JSON.stringify((await q.info()).room));
+  },
+  dak: async q => {},
   map: async q => { await q.t.sleep(2500); await q.t.ev('void __p.map(true, 2)'); await q.t.sleep(600); await q.shot('a'); },
   om: async q => { await q.t.sleep(2500); await q.shot('a'); await q.walk(6, -4); await q.shot('b'); await q.walk(-10, 9); await q.shot('c'); },
   king: async q => {
