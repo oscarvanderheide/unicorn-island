@@ -46,6 +46,8 @@ if (past('tuin')) P.had.koning = true;
 if (past('trek')) for (const f of FRIENDS) P.had[f] = true;
 // (for tests: ?had=licht,klok)
 for (const n of (new URLSearchParams(location.search).get('had') || '').split(',')) if (n) P.had[n] = true;
+// (?vlag=1: with a flag painted already)
+if (new URLSearchParams(location.search).get('vlag')) P.flag = Array.from({ length: 34 }, (_, i) => [6 + ((i * 17) % 44), 8 + ((i * 29) % 84), i % 6, i + 3]);
 export const keep = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(P));

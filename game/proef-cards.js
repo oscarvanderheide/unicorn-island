@@ -399,19 +399,19 @@ function moneypig(g, f = 0) {
 }
 
 /** an ermine, one of the king's own: 0 sits up, 1 in the air, long and white, the tip of its tail black */
-function ermine(g, f = 0) {
+function ermine(g, f = 0, tip = '#3A3140') {
   const c = K.cream, s = K.cream3;
   if (f === 1) {
     piece(g, s, U(C(58, 82, 30, 100, 7, 5), C(112, 74, 142, 92, 7, 5)));
     piece(g, c, S([[34, 84], [44, 52], [88, 40], [126, 48], [138, 66], [120, 82], [84, 72], [54, 96]]));
     piece(g, c, C(40, 74, 12, 52, 7, 5));
-    piece(g, '#3A3140', C(13, 53, 4, 40, 6, 3), 0.4);
+    piece(g, tip, C(13, 53, 4, 40, 6, 3), 0.4);
     piece(g, c, U(C(50, 86, 22, 88, 7, 5), C(118, 76, 150, 80, 7, 5)));
   } else {
     piece(g, s, U(C(56, 88, 54, 116, 7, 6), C(108, 88, 110, 116, 7, 6)));
     piece(g, c, S([[34, 92], [36, 60], [74, 48], [112, 54], [128, 66], [122, 98], [80, 102], [44, 104]]));
     piece(g, c, C(40, 76, 16, 46, 7, 5));
-    piece(g, '#3A3140', C(16, 46, 16, 30, 6, 3), 0.4);
+    piece(g, tip, tip === '#3A3140' ? C(16, 46, 16, 30, 6, 3) : U(C(16, 50, 14, 26, 9, 6), E(17, 44, 9, 9)), 0.4);
     piece(g, c, U(C(48, 94, 44, 118, 7, 6), C(116, 92, 118, 118, 7, 6)));
   }
   const y = f === 1 ? -4 : 0;
@@ -789,6 +789,8 @@ export const TRY = {
   ghost: { w: 200, h: 276, draw: ghost, frames: 5, size: 1.4 },
   cloths: [0, 1, 2, 3].map(k => ({ w: 260, h: 246, draw: down(g => cloth(g, k), 8), size: k === 3 ? 1.9 : 1.6 })),
   ermine: { w: 170, h: 132, draw: down(ermine, 6), frames: 2, size: 0.5 },
+  // (the one who dips its tail in the paint, proef-flag.js: 2 to 8 are the pots)
+  ermineBrush: { w: 170, h: 132, draw: down((g, f) => (f < 2 ? ermine(g, f) : ermine(g, 0, ['#E5535C', '#F0954C', '#F2C65C', '#6FBF73', '#5AA7D6', '#A07FD8', '#CFE9F2'][f - 2])), 6), frames: 9, size: 0.5 },
   dormouse: { w: 128, h: 116, draw: down(dormouse, 4), frames: 1, size: 0.44 },
   nessie: { w: 236, h: 530, draw: nessie, frames: 2, size: 3.3 },
   hump: { w: 160, h: 96, draw: down(g => monster(g, 1), 4), frames: 1, size: 0.7 },

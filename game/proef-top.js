@@ -9,6 +9,7 @@ import { skyStar } from './loststar.js';
 import { mamaCare } from './mamacare.js';
 import * as D from './proef-cards3.js';
 import { chapter, clamp, soft, mix } from './proef-kit.js';
+import { herFlag, painted } from './proef-flag.js';
 
 const Y = 42,
   PX = 0.0245,
@@ -30,7 +31,13 @@ export function roof(S, K, H) {
     if (o.material) o.material = new THREE.MeshBasicMaterial({ map: o.material.map, transparent: true, fog: false });
   });
   const lampA = S.lamp(0, '#ffd7a4', 9, 1.1);
-  const flag = H.put(D.roofFlag, 3.4, -7.4, Y, -2.0, { live: true });
+  const flag = H.put(painted() ? { ...D.roofFlag, draw: D.roofPole } : D.roofFlag, 3.4, -7.4, Y, -2.0, { live: true });
+  if (painted()) {
+    // (what they painted themselves on the lawn)
+    const own = herFlag(2.7, 1.77);
+    own.position.set(-0.52, 3.3, 0.03);
+    flag.add(own);
+  }
   // stars all over, very small ones and a few larger
   for (const [n, size, sh] of [[170, 0.1, 0], [40, 0.21, 7]]) {
     const p = new Float32Array(n * 3);

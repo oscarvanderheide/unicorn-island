@@ -3,9 +3,9 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), part = process.env.ONLY || 'begin'; fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  const deel = { map: 'tuin', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', bal: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
+  const deel = { map: 'tuin', vlag: 'tuin', lopen: 'tuin', hangt: 'staat', hangtfeest: 'feest', hangttop: 'top', rond: 'tuin', gras: 'tuin', bel: 'tuin', ramen: 'tuin', begin: 'begin', walk: 'mist', door: 'deur', om: 'om', king: 'om', lake: 'tuin', snails: 'tuin', mattress: 'tuin', wash: 'tuin', pull: 'trek', goud: 'zaal', galerij: 'zaal', keuken: 'zaal', bal: 'zaal', staat: 'staat', feest: 'feest', zaal: 'zaal', toren: 'toren', kantel: 'kantel', schaduw: 'schaduw', top: 'top', vlucht: 'vlucht', thuis: 'thuis', s1: 'begin', s2: 'mist', s3: 'om', s4: 'tuin', s5: 'trek', s6: 'zaal', s7: 'toren', s8: 'kantel', s9: 'schaduw', s10: 'top' }[part.split('-')[0]];
   const from = part.split('-')[1] || '';
-  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 'bal' ? '&had=licht' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=proef&watch&deel=${deel}${['goud', 'galerij', 'keuken'].includes(part) ? '&had=licht,klok' : part === 'bal' ? '&had=licht' : part === 's4' ? '&had=koning,koningin,ridders,nar' : ''}${from ? '&vanaf=' + from : ''}${part.startsWith('hangt') ? '&vlag=1' : ''}`);
   await t.ev(`window.__err = []; addEventListener('error', e => __err.push(String(e.message) + ' ' + (e.error && e.error.stack || '').split('\\n').slice(0, 3).join(' | '))); addEventListener('unhandledrejection', e => __err.push('promise ' + e.reason))`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(400);
   const info = () => t.ev('JSON.stringify(__p.info())').then(s => { const q = JSON.parse(s || '{}'); return q.stage ? q : q.info || q; });
@@ -46,6 +46,12 @@ const parts = {
       await q.put(x, z); await q.t.sleep(2300); await q.shot(n);
     }
   },
+  // on foot from the court into the gardens: how the picture goes from one to the next
+  lopen: async ({ t, put, series }) => {
+    for (const [n, x, z, list] of [['a', 2, -2, [[-10, -1], [-17, 5.6], [-22, 6.6]]], ['b', 2, -2, [[12, -2.6], [22, 1.4], [33, 2.6]]], ['c', 1, 6.4, [[9, 10], [18.4, 14]]], ['d', 11, -4, [[13, -13], [13, -24], [20, -25]]]]) {
+      await put(x, z); await t.sleep(1200); for (const [i, p] of list.entries()) { await t.ev(`__p.walkTo(${p})`); await series(n + i, 2.7, 0.9); }
+    }
+  },
   // the ballroom: in from the kitchen, four twirls, three breaths of the dragon, down, and off the plate
   bal: async ({ t, put, walk, shot, series, info }) => {
     await t.sleep(1200); await put(51.6, 2); await t.sleep(900); await shot('a'); await walk(58.5, 2.2, 4000); await shot('b');
@@ -60,6 +66,20 @@ const parts = {
     for (const [n, x, z] of [['c', 0.5, -14.6], ['d', 2.6, -17.5], ['e', 2.6, -21.5], ['f', -3.6, -13], ['g', 3, -11]]) { await t.ev(`__p.walkTo(${x}, ${z})`); await series(n, 3.2, 0.45); }
     console.log(JSON.stringify((await info()).bubble));
   },
+  // the castle's flag: along the path, throwing, another pot, a finger that goes on, water, and away
+  vlag: async ({ t, put, walk, shot, series, info }) => {
+    await put(21, 0.6); await t.sleep(900); await shot('a'); await walk(30, 2.6); await shot('b'); await t.ev(`__p.tap('vlag')`); await series('c', 3, 0.5);
+    for (const [i, x, y] of [[0, 300, 90], [1, 340, 140], [2, 250, 120]]) { await t.click(x, y); await series('d' + i, 0.7, 0.23); }
+    const pots = JSON.parse(await t.ev(`JSON.stringify(__p.vlag.pots())`)); console.log('pots ' + JSON.stringify(pots));
+    await t.click(...pots[0]); await series('e', 0.6, 0.3); for (const [x, y] of [[330, 80], [400, 100], [280, 160]]) { await t.click(x, y); await t.sleep(300); } await shot('f');
+    await t.click(...pots[2]); await t.sleep(250); for (const [k, x, y] of [['mousePressed', 260, 70], ['mouseMoved', 280, 80], ['mouseMoved', 300, 95], ['mouseMoved', 325, 110], ['mouseMoved', 345, 130], ['mouseMoved', 365, 150], ['mouseReleased', 365, 150]]) { await t.send('Input.dispatchMouseEvent', { type: k, x, y, button: 'left', buttons: 1, clickCount: 1, pointerType: 'mouse' }); await t.sleep(130); } await series('g', 1.2, 0.4);
+    await t.click(...pots[6]); await t.sleep(300); for (const [x, y] of [[300, 90], [350, 120]]) { await t.click(x, y); await t.sleep(300); } await series('h', 1.2, 0.4); console.log(JSON.stringify((await info()).flag));
+    await t.click(110, 170); await t.sleep(1500); await shot('i'); await walk(33, 6, 4000); await shot('j'); console.log(JSON.stringify((await info()).flag));
+  },
+  // and where it hangs afterwards
+  hangt: async ({ t, put, walk, shot }) => { await t.sleep(1500); await shot('a'); await put(0, -1.4); await t.sleep(1500); await shot('b'); await walk(0, 9); await shot('c'); },
+  hangtfeest: async ({ t, series }) => { await t.sleep(2500); await series('a', 3, 1.5); },
+  hangttop: async ({ t, series }) => { await t.sleep(2500); await series('a', 3, 1.5); },
   // every window of the flat castle once: she stands beside it and drives the air into it
   ramen: async ({ t, put, series, info }) => {
     for (const [i, x, z] of [[7, 3.07, -11.36], [6, -2.98, -11.36], [3, -0.67, -16.1], [4, -5.33, -15.6], [5, 5.38, -15.6], [2, 2.53, -17.2], [1, 2.53, -20.1], [0, 2.53, -23]]) {

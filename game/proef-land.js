@@ -15,7 +15,8 @@ export const EDGE = 15.6,
   TALL = 20,
   WIDE = (TALL * CASTLE.w) / CASTLE.h;
 /** where things are: the lake (middle, half its width and depth), the king's tree, the hill of mattresses, the washing, the
- *  snails' hill (its foot), the quails' house, the green "tree" they lean on, and the tree that is clipped into a unicorn */
+ *  snails' hill (its foot), the quails' house, the green "tree" they lean on, the tree that is clipped into a unicorn, and
+ *  the castle's flag that hangs to dry */
 export const AT = {
   lake: [-26.6, -3.6, 12, 7.6],
   tree: [27, -13],
@@ -25,7 +26,8 @@ export const AT = {
   hut: [11.4, 4.4],
   neck: [-14.3, -1.6],
   green: [-5.6, 8.4],
-  grass: [-25, 18]
+  grass: [-25, 18],
+  flag: [37, -0.4]
 };
 
 const poplar = { w: 130, h: 430, draw: g => {
@@ -113,6 +115,7 @@ export function land(S, K) {
   way([[-9, -5], [-13, -12], [-17, -18.5], [-22, -21.4]], 1.9, 42, 0.016);
   way([[9.4, -5], [14, -8.4], [19.4, -9.4], [23.6, -10.4]], 1.9, 43, 0.016);
   way([[12.4, -7], [13, -13], [12, -19], [13.2, -24.8]], 1.8, 44, 0.014);
+  way([[11.6, -3], [17, -0.8], [23.4, 1.6], [30.4, 2.6], [39.6, 2.5]], 1.9, 47, 0.014);
   way([[1, 6.4], [7, 9.4], [13, 12.6], [18.4, 13.8]], 1.9, 45, 0.014);
   way([[0, 11], [-6, 13.2], [-12.4, 15.6], [-17.6, 17]], 1.8, 46, 0.014);
 

@@ -6,6 +6,7 @@
 //   proef-snails.js    the snails' race                            proef-mattress.js  the hill of mattresses
 //   proef-washing.js   the smallest ghost and the washing          proef-pull.js      everybody pulls the castle upright
 //   proef-dance.js     the dance by night                      proef-bubble.js   the air under the flat castle, and who lives behind its windows
+//   proef-flag.js      the castle's flag, to be painted
 // Inside the castle, its tower, the ride and home are sets of their own.
 import { mistMap, MIST_FOOT } from './mist.js';
 import { bubbleOver } from './bubble.js';
@@ -21,6 +22,7 @@ import { mattresses } from './proef-mattress.js';
 import { washing } from './proef-washing.js';
 import { pulling } from './proef-pull.js';
 import { airBubble } from './proef-bubble.js';
+import { flagYard } from './proef-flag.js';
 import { gardens, inWood } from './proef-gardens.js';
 import { dance } from './proef-dance.js';
 
@@ -144,6 +146,7 @@ export default {
     M.begin = beginning(S, K, L, I);
     M.gardens = gardens(S, K, L, I);
     M.bubble = airBubble(S, K, L, I);
+    M.flag = flagYard(S, K, L, I);
     L.later.visible = false;
 
     /* ---------------- taps ---------------- */
@@ -226,7 +229,10 @@ export default {
       }
     };
 
-    const box = (x0, z0, x1, z1, o) => ({ zone: [x0, z0, x1, z1], haze: 0.6, dof: 0.4, range: 2, when: flatNow, ...o });
+    const box = (x0, z0, x1, z1, o) => ({ zone: [x0, z0, x1, z1], haze: 0.6, dof: 0.4, range: 2, when: flatNow, ...o }),
+      own = Object.values(M).flatMap(m => (m.shots || []).map(([x0, z0, x1, z1, o]) => box(x0, z0, x1, z1, o))),
+      // (a picture is kept as long as she is in its zone, and this one's zone is the whole island: so it has to let go of her itself)
+      between = () => flatNow() && !own.some(({ zone: q }) => girl.x > q[0] && girl.z > q[1] && girl.x < q[2] && girl.z < q[3]);
     return {
       start: [0.2, 22.6],
       uni: [-1.3, 23.1],
@@ -236,8 +242,8 @@ export default {
       shots: [
         // on the meadow, low and with a wide lens, so that the castle's tips stand over the mist
         { name: 'wei', zone: [-30, EDGE - 0.6, 30, 34], dist: 15.5, fov: 36, tall: 11, rise: -0.115, ly: 3.7, fx: 0.7, fz: 0.75, az: 20.5, dof: 0.12, haze: 0.75, ahead: 0, when: () => !flatNow() && I.stage !== 'feest' },
-        ...Object.values(M).flatMap(m => (m.shots || []).map(([x0, z0, x1, z1, o]) => box(x0, z0, x1, z1, o))),
-        { name: 'open', zone: [-60, -60, 60, 40], span: 19, tall: 11, rise: 0.29, ly: 0.7, haze: 0.6, dof: 0.4, range: 2, when: flatNow },
+        ...own,
+        { name: 'open', zone: [-60, -60, 60, 40], span: 19, tall: 11, rise: 0.29, ly: 0.7, haze: 0.6, dof: 0.4, range: 2, when: between },
         { name: 'wit', span: 12, tall: 9, rise: 0.27, ly: 0.3, dof: 0.4, range: 2, ahead: 0.4 }
       ],
       places: { rand: [1, EDGE + 1.6], boom: [AT.neck[0] + 2.6, AT.neck[1] + 1], huisje: [AT.hut[0] - 2.8, AT.hut[1] + 1.8], deur: [0.4, DOORZ + 4.6], hof: [2, -2], meer: [-22, 6.6], koning: [24.4, -10.6], slakken: [-26, -20.6], matras: [22, -25.8], was: [21, 17.4], gras: [-19, 18.4] },

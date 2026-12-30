@@ -30,7 +30,8 @@ Any order after the king. Each has ground and plants of its own.
 | **The queen's lake** (west) | The lake monster comes up where she taps, and its wave pushes the tub. On land the tub trots home on its lion's feet | A frog who turns into something else every tap | The wave does it, not a puffer. No foam to wear, no humps with notes |
 | **The snails' hill** (north-west) | Two knights have been racing since this morning. She rides the third snail straight up the cliff, and then the hill goes down, very fast | Hopping, coins, the heap of pillows; again as often as she likes | **A ride, not a track she draws.** No armour rack, no spoon in the pudding |
 | **The mattress hill** (north-east) | Every jump squeezes the jester a bit further out, until he flies into the hay and the dormouse can sleep | Jumping | No drawers to pull, no winter of feathers |
-| **The washing** (south-east) | The smallest ghost has lost his sheet. Cloths fly over him, until the one with two round holes | Dressing him | No dens. No flag to paint |
+| **The washing** (south-east) | The smallest ghost has lost his sheet. Cloths fly over him, until the one with two round holes | Dressing him | No dens to crawl into |
+| **The great flag** (east lawn) | nobody. It hangs to dry, washed white | Throwing paint: she at one half, her sister the same at the other, so it always becomes a picture with two sides that match. Six pots, and one of water that makes it white again. One of the king's ermines dips its tail in the colour they have. **What they made hangs beside the castle's door once it stands, over the dance, and on the roof beside mama** | Thrown, not coloured in as in the log cabin |
 | **High grass** (south-west) | nobody | Grass that moves, four quails that play hide and seek and in the end walk behind her | New |
 
 ## The rooms
@@ -48,6 +49,7 @@ None is needed; the stairs to the tower are free once the clock stands.
 ## What holds for all of it
 
 - **Everything starts with her:** walking up to it or a tap. No film on arrival, nobody who points at once. If she does nothing for a while, her sister does the first bit.
+- **Every garden has its own view**, which comes on as she walks in; between them there is one general view. A new garden brings its own (`shots` in its file).
 - **The clearing stays clear:** the court is bare, for the pulling and the dance. Whoever has been helped waits there, clear of the door and the way.
 - **One chapter at a time.** Island, rooms, tower, ride and home are five sets; only one is built, or the phone runs out of memory. Nothing of one may be kept while another is on.
 - **The tower cannot be flown to:** it stands in the clouds. The stairs are the way.

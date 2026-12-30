@@ -211,6 +211,7 @@ export const battlement = w => ({ w: w * U3, h: 80, draw: g => {
   for (let x = 6; x < W; x += 58) ink(g, '#7A84B8', rect(x, 42, 50, 15));
   for (let x = -20; x < W; x += 58) ink(g, '#646EA4', rect(x, 60, 50, 15));
 } });
+export const roofPole = g => piece(g, K.gold2, rect(10, 0, 7, 198));
 export const roofFlag = { w: 90, h: 200, draw: g => {
   piece(g, K.gold2, rect(10, 0, 7, 198));
   piece(g, '#E9849F', S([[18, 10], [50, 4], [86, 16], [70, 32], [86, 52], [46, 46], [18, 56]]), 0.6);

@@ -358,6 +358,7 @@ export function pulling(S, K, L, I) {
           }
           if (K.at(1.1, t, dt)) {
             L.openDoor(true);
+            I.M.flag?.hoist();
             sfx.door(true);
             confetti(0, 2, DOORZ + 0.4, ['#f2c65c', '#fbf5ea'], 10, S.starGeo, 1.6);
           }
