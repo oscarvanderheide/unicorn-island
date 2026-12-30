@@ -281,109 +281,26 @@ const KEEPERS = {
   }
 };
 const SHOPS = {
-  // a changing cabin at the end of the bar, under a piece of the same awning
-  beach: {
-    set: 'strand', w: 300, h: 330, size: 3.0, at: [67.65, 26.85], girl: [66.2, 30.4], keeper: [68.35, 28.0], keeperSize: 0.72, clothes: ['shark', 'swim', 'jelly'],
-    draw(g) {
-      const wall = box(48, 96, 252, 306);
-      piece(g, '#F4ECDC', wall);
-      clip(g, wall, () => { for (let i = 0; i < 4; i++) ink(g, '#4BA79C', box(48 + i * 58, 90, 77 + i * 58, 310)); });
-      piece(g, '#986345', box(40, 296, 260, 316), 0.7);
-      const door = box(114, 154, 194, 304);
-      piece(g, '#986345', box(104, 144, 204, 304), 0.8); piece(g, '#6E4A3C', door, 0.3);
-      clip(g, door, () => { ink(g, '#F2C879', E(154, 280, 60, 100)); rail(g, 154, 182, 1.05, ['#D8574F', '#FCF8F1', '#7FA3B8']); });
-      // half a door, as a beach cabin has, standing open
-      piece(g, '#F8C64E', P([[194, 206], [236, 214], [236, 312], [194, 300]]), 0.9); for (const y of [232, 256, 280]) line(g, '#D9A22F', 3, [[198, y], [232, y + 6]]);
-      // a life ring over the door is its round sign
-      const roof = P([[28, 104], [150, 14], [272, 104]]);
-      piece(g, '#E76D57', roof, 0.9);
-      clip(g, roof, () => { for (let i = 0; i < 4; i++) ink(g, '#FFF0CC', P([[150, 14], [60 + i * 62 - 14, 110], [60 + i * 62 + 18, 110]])); });
-      for (let i = 0; i < 8; i++) piece(g, i % 2 ? '#FFF0CC' : '#E76D57', E(43 + i * 30.6, 106, 16, 13), 0.5);
-      piece(g, '#FCF8F1', E(150, 70, 25, 25), 0.8); ink(g, '#D8574F', U(...[0, 1, 2, 3].map(i => E(150 + Math.cos(i * PI / 2) * 19, 70 + Math.sin(i * PI / 2) * 19, 7, 7)))); ink(g, '#5F86A8', E(150, 70, 12, 12));
-      // a board leaning at the side
-      piece(g, '#F4A6C4', E(270, 226, 19, 84, 0.07), 0.9); line(g, '#FCF8F1', 4, [[275, 150], [265, 300]]);
-    }
-  },
-  // a tent of great fallen leaves, stitched together over a bent branch
+  meadow: { at: [100.1, 3.5], turn: 0.18, girl: [99.9, 6.1], keeper: [101.75, 5.35], keeperSize: 1.15, clothes: ['sheep', 'bee', 'farm'] },
+  beach: { at: [67.5, 26.3], turn: 0, girl: [66.7, 30.4], keeper: [68.45, 28.7], keeperSize: 0.72, clothes: ['shark', 'swim', 'jelly'] },
   forest: {
-    set: 'bos', w: 400, h: 380, size: 2.45, at: [-20.85, -52.2], girl: [-18.2, -50.6], keeper: [-19.9, -50.5], keeperSize: 0.75, clothes: ['fox', 'hog', 'leaf'],
-    hide(p) { for (const q of p.dbg.sets()) for (const t of q.trees) if (q.name === 'bos' && Math.hypot(t.x + q.ox + 20.65, t.z + q.oz + 51.9) < 1.6) t.g.visible = false; },
-    draw(g) {
-      piece(g, '#6B4C33', U(C(50, 364, 168, 60, 9, 7), C(350, 364, 226, 52, 9, 7), C(196, 100, 206, 22, 7, 5)), 0.8);
-      const leaf = (x, y, l, w, a, c, c2) => {
-        const m = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
-        piece(g, c, S([m(-l * 0.04, 0), m(l * 0.16, -w), m(l * 0.38, -w * 0.82), m(l * 0.52, -w * 1.08), m(l * 0.74, -w * 0.62), m(l * 1.06, 0), m(l * 0.74, w * 0.62), m(l * 0.52, w * 1.08), m(l * 0.38, w * 0.82), m(l * 0.16, w)]), 0.9);
-        line(g, c2, 4, [m(4, 0), m(l * 0.92, 0)]); for (const u of [0.28, 0.48, 0.66]) both(s => line(g, c2, 2.6, [m(l * u, 0), m(l * (u + 0.12), s * w * 0.62)]));
-      };
-      leaf(196, 60, 340, 74, 1.12, '#B96A2C', '#8E4E20'); leaf(204, 60, 340, 74, PI - 1.12, '#B96A2C', '#8E4E20');
-      leaf(198, 50, 330, 72, 1.36, '#E2803E', '#B9632E'); 
-      // the way in, and what hangs in it
-      const door = S([[142, 372], [150, 250], [198, 158], [246, 250], [256, 372], [200, 372]]);
-      piece(g, '#5A3D33', door, 0.4); clip(g, door, () => { ink(g, '#F2C879', E(198, 336, 66, 116)); rail(g, 198, 244, 1.1, ['#E2803E', '#7E9A52', '#D8574F']); });
-      leaf(188, 52, 340, 62, PI - 1.24, '#D8574F', '#A93F3A'); leaf(212, 52, 336, 60, 1.2, '#E6B748', '#B98A2C');
-      // stitches of thick white thread
-      for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const x = 199 + s * (30 + i * 11.5), y = 146 + i * 29; line(g, '#FCF8F1', 4, [[x - 8, y - s * 3], [x + 8, y + s * 3]]); }
-      // acorn cap on top, a row of them to hang hats on
-      piece(g, '#8D6A48', S([[168, 58], [174, 30], [200, 20], [228, 30], [234, 58], [200, 66]]), 0.9); piece(g, '#6B4C33', C(202, 26, 206, 6, 5), 0.5);
-    }
+    at: [-21.5, -52.7], turn: 0.3, girl: [-18.6, -50.2], keeper: [-19.6, -50.3], keeperSize: 0.75, clothes: ['fox', 'hog', 'leaf'],
+    hide(p) { for (const q of p.dbg.sets()) for (const t of q.trees) if (q.name === 'bos' && Math.hypot(t.x + q.ox + 20.65, t.z + q.oz + 51.9) < 1.6) t.g.visible = false; }
   },
-  // the house by the town hall, dressed up itself: a party hat for a roof, a ruff, a bow, a frilled skirt for an awning
-  fair: {
-    set: 'regenboog', girl: [153.4, 68.6], crop: [240, 0, 1260], clothes: ['clown', 'cake', 'corn'], house: [156.55, 61.43, -0.55, -0.025], keeper: [154.75, 62.7], keeperSize: 1.75
-  },
-  // a woolly hat of the giant's, stood on the grass: the door is a slit in its cuff, held open with a knitting needle
-  meadow: {
-    set: 'wei', w: 470, h: 470, size: 2.95, at: [100.3, 5.6], girl: [103.1, 8.7], keeper: [102.15, 6.7], keeperSize: 1.15, clothes: ['sheep', 'bee', 'farm'],
-    draw(g) {
-      const top = S([[66, 330], [70, 200], [120, 96], [215, 70], [310, 96], [360, 200], [364, 330], [215, 350]]);
-      piece(g, '#5F86A8', top);
-      clip(g, top, () => {
-        for (const [y, c, n] of [[250, '#F4ECDC', 13], [150, '#F4ECDC', 13]]) for (let i = 0; i < n; i++) ink(g, c, P([[60 + i * 26, y + 20], [73 + i * 26, y - 4], [86 + i * 26, y + 20], [73 + i * 26, y + 12]]));
-        ink(g, '#E6B748', box(40, 206, 400, 220));
-        for (let r = 0; r < 12; r++) for (let i = 0; i < 26; i++) line(g, 'rgba(40,60,90,.16)', 1.6, [[62 + i * 13, 88 + r * 21], [67 + i * 13, 96 + r * 21], [72 + i * 13, 88 + r * 21]]);
-      });
-      for (let i = 0; i < 11; i++) { const a = (i / 11) * PI * 2; piece(g, i % 2 ? '#F4ECDC' : '#FCF8F1', E(215 + Math.cos(a) * 26, 52 + Math.sin(a) * 23, 19, 18), 0.4); }
-      piece(g, '#FCF8F1', E(215, 52, 27, 25), 0.4);
-      // the ribbed cuff
-      const cuff = S([[44, 300], [215, 284], [386, 300], [398, 372], [388, 448], [215, 456], [42, 448], [32, 372]]);
-      piece(g, '#E6B748', cuff);
-      clip(g, cuff, () => { for (let i = 0; i < 25; i++) ink(g, '#CF9C35', box(36 + i * 15, 270, 41 + i * 15, 470)); });
-      // inside, warm light and clothes
-      const door = S([[168, 460], [166, 320], [215, 214], [264, 320], [262, 460], [215, 460]]);
-      piece(g, '#6E4A3C', door, 0.3);
-      clip(g, door, () => {
-        ink(g, '#F2C879', E(215, 420, 60, 110));
-        line(g, '#7A5A3E', 4, [[160, 344], [270, 344]]);
-        for (const [x, c] of [[190, '#F4A6C4'], [214, '#FCF8F1'], [238, '#9ED9CF']]) ink(g, c, P([[x - 6, 346], [x + 6, 346], [x + 12, 388], [x - 12, 388]]));
-      });
-      // the flap, turned aside over a knitting needle
-      piece(g, '#F4ECDC', S([[250, 262], [296, 300], [306, 380], [272, 440], [256, 380]]), 0.9);
-      piece(g, '#C79A66', C(290, 236, 262, 452, 5), 0.7); piece(g, '#D8574F', E(291, 228, 11, 11), 0.6);
-      // a round window
-      piece(g, '#F4ECDC', E(106, 376, 28, 28), 0.7); ink(g, '#F2C879', E(106, 376, 20, 20));
-      line(g, '#C79A66', 4, [[106, 356], [106, 396]]); line(g, '#C79A66', 4, [[86, 376], [126, 376]]);
-      // a ball of wool as big as she is wide, two needles through it
-      piece(g, '#C79A66', C(352, 360, 418, 446, 4.5), 0.6); piece(g, '#C79A66', C(436, 356, 376, 446, 4.5), 0.6);
-      piece(g, '#7A5A3E', E(351, 358, 8, 8), 0.4); piece(g, '#7A5A3E', E(437, 354, 8, 8), 0.4);
-      piece(g, '#D8574F', E(396, 420, 38, 36), 0.9);
-      clip(g, E(396, 420, 38, 36), () => { for (let i = 0; i < 6; i++) { line(g, '#B9443E', 3, [[352, 398 + i * 12], [396, 388 + i * 13], [440, 402 + i * 12]]); } });
-    }
-  }
+  // (over the fish shop's house, the first one on the left)
+  fair: { at: [145.05, 77.63], turn: 1.05, back: 0.35, girl: [150.6, 76.6], keeper: [147.7, 77.6], keeperSize: 1.75, clothes: ['clown', 'cake', 'corn'] }
 };
+/** the clothes by themselves, as they hang in the window */
+const empty = id => ({ w: 270, h: 350, draw(g) {
+  const o = OUTFITS[id], k = { neck: 132, hem: 204, headY: 94 }, suit = SUITS[id], c = suit || GOWNS[id];
+  g.save(); g.translate(35, 40);
+  o.back?.(g, k);
+  piece(g, c[0], suit ? body(k) : gown(k));
+  if (suit) { both(s => piece(g, c[1], C(100 + s * 20, k.neck + 8, 100 + s * 32, k.neck + 48, 8), 0.6)); piece(g, c[0], E(100, k.headY, 52, 50)); piece(g, '#5A4540', E(100, k.headY + 6, 38, 36), 0.2); }
+  o.front?.(g, k);
+  g.restore();
+} });
 
-// what the house at the fair wears: [drawing, how far before its front, how high its foot]. Its upper floors start 2 up (SHOP), the eaves are 2.9 above that
-const UP = 2.0;
-const DRESS = [
-  [{ w: 420, h: 330, draw(g) {
-    const hat = P([[24, 290], [210, 46], [396, 290]]);
-    piece(g, '#BBA6EA', hat); clip(g, hat, () => { for (let i = 0; i < 5; i++) ink(g, i % 2 ? '#F7D04A' : '#F4A6C4', P([[0, 310 - i * 56], [420, 262 - i * 56], [420, 286 - i * 56], [0, 334 - i * 56]])); });
-    piece(g, '#D8574F', U(...[0, 1, 2, 3, 4, 5, 6].map(i => E(210 + Math.cos(i * 0.9) * 20, 42 + Math.sin(i * 0.9) * 18, 17, 17))), 0.8);
-  } }, 0.32, UP + 2.72],
-  [{ w: 460, h: 120, draw(g) { for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) piece(g, (i + r) % 2 ? '#FCF8F1' : '#9ED9CF', E(42 + i * 34, 44 + r * 26, 25, 26), 0.6); } }, 0.4, UP + 2.35],
-  [{ w: 200, h: 110, draw(g) { both(s => { piece(g, '#D8574F', S([[100, 55], [100 + s * 78, 12], [100 + s * 88, 55], [100 + s * 78, 98]]), 0.8); ink(g, '#F7D04A', U(E(100 + s * 52, 40, 8, 8), E(100 + s * 62, 70, 8, 8))); }); piece(g, '#B9443E', E(100, 55, 18, 20), 0.8); } }, 0.42, UP + 1.18],
-  [{ w: 130, h: 130, draw(g) { piece(g, '#FCF8F1', E(65, 65, 54, 54)); piece(g, '#F58DB9', S([[50, 36], [80, 36], [84, 54], [104, 98], [65, 106], [26, 98], [46, 54]]), 0.7); ink(g, '#F7D04A', E(65, 60, 5, 5)); } }, 0.5, UP + 0.1],
-  [{ w: 400, h: 130, draw(g) { for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) piece(g, (i + r) % 2 ? '#F8DDE4' : '#F58DB9', S([[24 + i * 35, 18 + r * 32], [62 + i * 35, 18 + r * 32], [68 + i * 35, 72 + r * 32], [43 + i * 35, 84 + r * 32], [18 + i * 35, 72 + r * 32]]), 0.6); } }, 1.0, UP - 1.0]
-];
 /** stand the shop as a card on its spot in the running game */
 export async function stand(name, at, bare) {
   const D = SHOPS[name], p = window.__p;
@@ -401,10 +318,14 @@ export async function stand(name, at, bare) {
     m.position.set(x, (y ?? p.dbg.heightAt(x, z) ?? 0) + size / 2 - 0.05, z);
     p.dbg.scene.add(m);
   };
-  if (D.house) {
-    const [x, z, a, lean] = D.house, at = (lx, lz) => [x + Math.cos(a) * lx + Math.sin(a) * lz, z - Math.sin(a) * lx + Math.cos(a) * lz], b = p.dbg.heightAt(gx, gz) ?? 0;
-    for (const [Q, lz, y] of DRESS) add(Q, ...at(Q.dx || 0, lz), Q.h / 100, a, b + y, lean);
-  } else add(D, ...D.at, D.size || D.h / 100, D.turn || 0, D.y ?? null);
+  const { BUILD } = await import('/tests/shops/build.js'), g = new THREE.Group(), [x, z] = D.at, t = D.turn;
+  BUILD[name](g, (id, h) => {
+    const Q = empty(id), tx = new THREE.CanvasTexture(cutout(Q.w, Q.h, Q.draw, grain, 2));
+    tx.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.Mesh(new THREE.PlaneGeometry((h * Q.w) / Q.h, h), new THREE.MeshStandardMaterial({ map: tx, alphaTest: 0.5, roughness: 0.95, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: 0.3 }));
+  });
+  g.position.set(x - Math.sin(t) * (D.back || 0), p.dbg.heightAt(...D.keeper) ?? 0, z - Math.cos(t) * (D.back || 0)); g.rotation.y = t;
+  p.dbg.scene.add(g);
   if (D.keeper) add(KEEPERS[name], ...D.keeper, D.keeperSize || 1.2);
   return { girl: [gx, gz], h: p.dbg.heightAt(gx, gz) };
 }
