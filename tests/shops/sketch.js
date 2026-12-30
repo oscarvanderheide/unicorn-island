@@ -284,8 +284,8 @@ const SHOPS = {
   meadow: { at: [100.1, 3.5], turn: 0.18, girl: [99.9, 6.1], keeper: [101.75, 5.35], keeperSize: 1.15, clothes: ['sheep', 'bee', 'farm'] },
   beach: { at: [67.5, 26.3], turn: 0, girl: [66.7, 30.4], keeper: [68.45, 28.7], keeperSize: 0.72, clothes: ['shark', 'swim', 'jelly'] },
   forest: {
-    at: [-21.5, -52.7], turn: 0.3, girl: [-18.6, -50.2], keeper: [-19.6, -50.3], keeperSize: 0.75, clothes: ['fox', 'hog', 'leaf'],
-    hide(p) { for (const q of p.dbg.sets()) for (const t of q.trees) if (q.name === 'bos' && Math.hypot(t.x + q.ox + 20.65, t.z + q.oz + 51.9) < 1.6) t.g.visible = false; }
+    at: [-22.7, -53.3], turn: 0.62, girl: [-19.3, -50.5], keeper: [-20.7, -51.4], keeperSize: 0.75, clothes: ['fox', 'hog', 'leaf'],
+    hide(p) { for (const q of p.dbg.sets()) for (const t of q.trees) if (q.name === 'bos' && Math.hypot(t.x + q.ox + 20.65, t.z + q.oz + 51.9) < 2) t.g.visible = false; }
   },
   // (over the fish shop's house, the first one on the left)
   fair: { at: [145.05, 77.63], turn: 1.05, back: 0.35, girl: [150.6, 76.6], keeper: [147.7, 77.6], keeperSize: 1.75, clothes: ['clown', 'cake', 'corn'] }

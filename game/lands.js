@@ -51,8 +51,8 @@ export const bosPush = ([x, z]) => {
   const X = x + ORIGIN.bos[0],
     Z = z + ORIGIN.bos[1];
   return [
-    x - 5 * eased((-13 - X) / 12) * eased((-27 - Z) / 8),
-    z - BOS_NORTH * eased((9 - X) / 20) * eased((X + 40) / 12) * eased((-44 - Z) / 6)
+    x - 5 * eased((-13 - X) / 12) * eased((-27 - Z) / 8) - 4 * eased((-17 - X) / 8) * eased((-41 - Z) / 8),
+    z - BOS_NORTH * eased((9 - X) / 20) * eased((X + 40) / 12) * eased((-44 - Z) / 6) - 3 * eased((-8 - X) / 10) * eased((-46 - Z) / 6)
   ];
 };
 export const BACK = ORIGIN.bos[1] + bosGrow([0, -8.2 * K])[1] - BOS_NORTH - 5 + 16;
