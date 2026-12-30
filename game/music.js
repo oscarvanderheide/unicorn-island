@@ -23,6 +23,7 @@ const ROOMS = {
   blokhut: 'bos',
   heksenkamer: 'bos',
   grot: 'wei',
+  breiwinkel: 'wei',
   duik: 'strand',
   kersthuis: 'sneeuw',
   schouwburg: 'regenboog'

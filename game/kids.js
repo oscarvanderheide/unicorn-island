@@ -5,7 +5,8 @@
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
 import { maneBehind, maneFront, maneBack, lionTail, lionNose } from './lion-suit.js';
-import { DRAGON, hoodBehind, hoodFront, hoodSideBehind, hoodSide, hoodBack, tummy, backSide, backBack, dragonTail, dragonIcon, backRound, tailSize } from './dragon-suit.js'; // prettier-ignore
+import { DRAGON, hoodBehind, hoodFront, hoodSideBehind, hoodSide, hoodBack, tummy, backSide, backBack, dragonTail, dragonIcon, backRound, tailSize } from './dragon-suit.js';
+import { MEADOW_SUITS, DENIM, SHIRT, suitPrint, suitHood, suitBack, suitTail, dungarees, dungareesIcon, strawHat } from './meadow-suits.js'; // prettier-ignore
 import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
 export const KID = {
@@ -66,7 +67,10 @@ export const WEAR = {
     'jurkster',
     'onesiepoes',
     'onesiekonijn',
-    'onesiedraak'
+    'onesiedraak',
+    'onesieschaap',
+    'onesiebij',
+    'tuinbroek'
   ],
   back: ['vleugels', 'vlinder', 'cape']
 };
@@ -166,7 +170,8 @@ const DRESS = {
   jurkblauw: ['#7CC4EE', '#4E9CD4'],
   jurkstip: ['#E8505B', '#C23A48'],
   jurkbloem: ['#8FD3A6', '#62B581'],
-  jurkster: ['#4A5BA8', '#34427F']
+  jurkster: ['#4A5BA8', '#34427F'],
+  tuinbroek: DENIM
 };
 /* a dress with a print (Oscar 2026-12-20: "more outfits for in the store. the kids like the outfits"): white dots on red,
    daisies on green, gold stars on night blue. The print is drawn inside the dress's own outline */
@@ -213,7 +218,9 @@ const RED = '#E8505B',
  *  The fairy wings, and a butterfly's in orange and yellow with white dots */
 const WINGS = {
   vleugels: [WING_, WING2_, '#E6DDF3', '#B6A3E2'],
-  vlinder: ['#F7D76A', '#F2879B', '#E3BC52', '#D46C86']
+  vlinder: ['#F7D76A', '#F2879B', '#E3BC52', '#D46C86'],
+  // (the bumblebee suit's own)
+  bij: ['#F2F7F4', '#CFE3E4', '#DCE8E5', '#B4CDCF']
 };
 const NONE = {};
 /* the pink unicorn onesie (Oscar: "there needs to be a pink unicorn onesie for sale"): pink all over, arms and legs too,
@@ -228,10 +235,16 @@ const ONESIE = {
   onesiepoes: { kind: 'cat', c: '#F2A65A', c2: '#D6883C', belly: '#FCE6C8', btn: '#C9722E' },
   onesiekonijn: { kind: 'rabbit', c: '#EFE9F7', c2: '#CFC3E2', belly: '#FBD9E6', btn: '#F58DB9' },
   // (its hood, belly, plates and tail are its own: dragon-suit.js)
-  onesiedraak: { kind: 'dragon', c: DRAGON.c, c2: DRAGON.c2 }
+  onesiedraak: { kind: 'dragon', c: DRAGON.c, c2: DRAGON.c2 },
+  // (meadow-suits.js)
+  ...MEADOW_SUITS
 };
 /** the suit she has on (its colours and kind), or undefined */
 const ones = wear => ONESIE[wear.dress];
+/** the suits of the meadow's shop have pieces of their own */
+const ownPieces = on => on.kind === 'sheep' || on.kind === 'bee';
+/** the wings she has on: what she put on her back, or the bumblebee's (`back` null: none now, she lies on them) */
+const wingsOf = wear => WINGS[wear.back] || (!wear.back && wear.back !== null && ones(wear)?.kind === 'bee' ? WINGS.bij : undefined);
 export const isOnesie = id => !!ONESIE[id];
 /** in the onesie her hair is tucked into the hood (Oscar: the ponytail showing through the back of the head "doesnt feel like
  *  a onesie"): no ponytail, bunches, long hair, bun or cloud of curls outside it, only her fringe under its rim (curly, if
@@ -249,6 +262,7 @@ const arc = (x, y, r0, r1, a0, a1, n = 14) => {
 };
 /** what stands on the hood: the unicorn's ears and gold horn, the cat's ears, the bunny's long ears */
 function hoodTop(g, on, x, y, r, tilt = 0) {
+  if (ownPieces(on)) return suitHood(g, on, x, y, r, tilt);
   const kind = on.kind;
   for (const s of [-1, 1]) {
     const ex = x + s * r * 0.62 + tilt * 4,
@@ -306,6 +320,7 @@ function maneTuft(g, pts, on) {
   if (on.kind === 'unicorn') pts.forEach(([x, y], i) => piece(g, MANE[i % MANE.length], E(x, y, 6.5, 6.5), 0.5));
 }
 function tail(g, x, y, d, on) {
+  if (ownPieces(on)) return suitTail(g, x, y, d, on);
   if (on.kind === 'cat') {
     piece(g, on.c2, U(C(x, y + 6, x - d * 20, y + 8, 5), C(x - d * 20, y + 8, x - d * 27, y - 14, 5)), 0.5);
     ink(g, on.belly, E(x - d * 27, y - 14, 4.2, 5));
@@ -1354,6 +1369,7 @@ function dress(g, o, cx, wear, view = 'front') {
   const back = view === 'back';
   cloth(g, o, cx, wear, view);
   if (wear.dress === 'piraat' && !back) pirateCoat(g, o, cx);
+  if (wear.dress === 'tuinbroek') dungarees(g, o, cx, view, waistOf(o) + 4, o.boy ? null : o.hem - 14);
 }
 /** the pirate's coat stands open over a striped shirt, with a belt and a gold buckle (over a dress and over a boy's shirt) */
 function pirateCoat(g, o, cx) {
@@ -1417,6 +1433,7 @@ function cloth(g, o, cx, wear, view) {
       if (view !== 'back') tummy(g, body, cx, o.neck, o.hem, view === 'side');
       return;
     }
+    if (ownPieces(on)) return suitPrint(g, body, on, cx, o.neck, o.hem);
     ink(g, on.belly, E(cx, (o.neck + o.hem) / 2 + 6, 11, (o.hem - o.neck) * 0.3));
     for (let k = 0; k < 3; k++) ink(g, on.btn, E(cx, o.neck + 10 + k * 13, 2.6, 2.6));
     return;
@@ -1483,7 +1500,7 @@ function cloth(g, o, cx, wear, view) {
 const SHORTS = ['#5B79B5', '#47609A'];
 const waistOf = o => Math.round(o.neck + (o.hem - o.neck) * 0.56);
 const shirtCol = (o, wear) =>
-  wear.dress === 'jurkregenboog' ? RAINBOW[0] : DRESS[wear.dress] ? DRESS[wear.dress][0] : o.dress;
+  wear.dress === 'tuinbroek' ? SHIRT : wear.dress === 'jurkregenboog' ? RAINBOW[0] : DRESS[wear.dress] ? DRESS[wear.dress][0] : o.dress;
 function shirt(g, o, cx, wear) {
   const w0 = 16,
     wy = waistOf(o),
@@ -1554,6 +1571,8 @@ const dress2 = (o, wear) =>
     ? ones(wear).c2
     : wear.dress === 'jurkregenboog'
       ? RAINBOW[5]
+      : wear.dress === 'tuinbroek' && o.boy
+        ? '#B9443E'
       : DRESS[wear.dress]
         ? DRESS[wear.dress][1]
         : o.dress2;
@@ -1842,6 +1861,7 @@ function held(g, id, x, y) {
  *  party hat, a woolly hat with a bobble, cat ears on a band, a witch's hat.
  *  (hx, hy) is the middle of her head, r its size, `side` when seen from the side */
 function headwear(g, kind, hx, hy, r, side) {
+  if (kind === 'strohoed') return strawHat(g, hx, hy, r, side);
   if (kind === 'kerstmuts') {
     const y = hy - r * 0.68;
     piece(
@@ -2242,6 +2262,7 @@ export function drawWearIcon(g, id) {
     g.restore();
     return;
   } // (at full size the tips reached past the card's edges and were cut off: in the shop window, on the rail, in the shop sheet)
+  if (id === 'tuinbroek') return dungareesIcon(g);
   const on = ONESIE[id];
   if (on?.kind === 'dragon') return dragonIcon(g);
   if (on) {
@@ -2253,20 +2274,21 @@ export function drawWearIcon(g, id) {
       piece(g, on.c2, C(60 + s * 12, 78, 60 + s * 14, 106, 9));
       piece(g, on.c, C(60 + s * 18, 50, 60 + s * 34, 74, 7, 8));
     }
-    piece(
-      g,
-      on.c,
-      S([
-        [44, 42],
-        [76, 42],
-        [82, 70],
-        [78, 90],
-        [60, 94],
-        [42, 90],
-        [38, 70]
-      ])
-    );
-    ink(g, on.belly, E(60, 72, 10, 15));
+    const suit = S([
+      [44, 42],
+      [76, 42],
+      [82, 70],
+      [78, 90],
+      [60, 94],
+      [42, 90],
+      [38, 70]
+    ]);
+    if (on.kind === 'bee')
+      for (const s of [-1, 1])
+        for (const [y, a] of [[52, -0.5], [66, 0.35]]) piece(g, WINGS.bij[a < 0 ? 0 : 1], E(60 + s * 33, y, 17, 10, s * a), 0.6);
+    piece(g, on.c, suit);
+    if (ownPieces(on)) suitPrint(g, suit, on, 60, 42, 92, 0.72);
+    else ink(g, on.belly, E(60, 72, 10, 15));
     piece(g, on.c, E(60, 30, 20, 17));
     ink(g, on.belly, E(60, 33, 12, 10));
     hoodTop(g, on, 60, 34, 20);
@@ -2868,7 +2890,7 @@ function bandages(g, o, R, wear, eyes, side, back) {
     x = cx + (side ? 4 : 0),
     y = o.headY;
   const wrap = (shape, pitch, shade) => wrapped(g, shape, pitch, shade);
-  const wg = WINGS[wear.back];
+  const wg = wingsOf(wear);
   if (wg && !back) {
     wing(g, cx - 10, sh, -1, 1, false, wg);
     if (!side) wing(g, cx + 10, sh, 1, 1, false, wg);
@@ -2922,7 +2944,7 @@ function kidSide(g, o, R, wear, eyes) {
   // her wings seen from the side (Oscar: "side views its like they are behind the girls"): one wing behind her body was
   // mostly hidden by it and her ponytail. Now both stand out from her back: the far one in the shade, a little higher,
   // and the near one over the back of her dress, from her shoulder blade
-  const wg = WINGS[wear.back];
+  const wg = wingsOf(wear);
   if (wg) wing(g, cx - 2, sh - 14, -1, 1.05, true, wg);
   if (wear.back === 'cape')
     piece(
@@ -2990,7 +3012,7 @@ function kidSide(g, o, R, wear, eyes) {
   if (!R.toe && !R.over) nearLeg();
   if (dragon) backSide(g, cx - 17, o.neck + 6, cx - 23, o.hem - 12);
   dress(g, o, cx, wear, 'side');
-  if ((!o.boy || on) && !dragon) collar(g, o, cx);
+  if ((!o.boy || on) && !dragon && wear.dress !== 'tuinbroek') collar(g, o, cx);
   if (wg) {
     wing(g, cx - 14, sh + 6, -1, 0.85, false, wg);
     piece(g, wg[0], E(cx - 13, sh + 8, 5, 6), 0.6);
@@ -3279,7 +3301,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     }
   };
   const hip = R.hip || 0;
-  const wg = WINGS[wear.back];
+  const wg = wingsOf(wear);
   if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
   if (!back && dragon) dragonTail(g, cx + 12, o.hem - 12, 1, tailSize(o));
   if (!back && wg) {
@@ -3367,12 +3389,12 @@ function kidFB(g, o, R, wear, eyes, back) {
     ink(g, o.shoe2, E(cx + dx, y, 5.4, 8.2));
   }
   if (!back) {
-    if (!boy && !dragon) collar(g, o, cx);
+    if (!boy && !dragon && wear.dress !== 'tuinbroek') collar(g, o, cx);
     if (wear.back === 'cape') {
       piece(g, RED, C(cx - 13, o.neck - 3, cx + 13, o.neck - 3, 3.2), 0.4);
       piece(g, GOLD, E(cx, o.neck - 1, 4, 4), 0.4);
     }
-  } else if (!boy && !dragon)
+  } else if (!boy && !dragon && wear.dress !== 'tuinbroek')
     piece(g, dress2(o, wear), U(E(cx - 6, o.neck + 16, 7, 4.5, 0.5), E(cx + 6, o.neck + 16, 7, 4.5, -0.5)), 0.5); // a little bow at the back of the dress
   if (!back && wear.neck === 'ketting')
     beads(
@@ -3415,6 +3437,7 @@ function kidFB(g, o, R, wear, eyes, back) {
         ],
         on
       );
+      if (ownPieces(on)) suitBack(g, on, cx, hy, r);
       hoodTop(g, on, cx, hy, r);
       tail(g, cx + 4, o.hem - 12, -1, on);
     }
@@ -3942,7 +3965,7 @@ function rolled(g, o, who, wear, eyes, k) {
       ),
       0.8
     );
-  const wg = WINGS[wear.back],
+  const wg = wingsOf(wear),
     wings = (at, far) => {
       g.save();
       g.translate(...at);
@@ -4041,6 +4064,7 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   // (`mood`: 'sad' or 'confused', from the front and the side; without it she is glad)
   if (mood) look = { ...(look || LOOKS[who]), mood };
   if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
+  if (wear?.dress === 'tuinbroek' && !wear.head) wear = { ...wear, head: 'strohoed' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
   if (ROL[pose]) return rolled(g, dollOf(who, look), who, wear || NONE, eyes, ROL[pose]);

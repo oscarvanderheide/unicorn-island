@@ -369,9 +369,8 @@ export default {
       nest: camOf(7, 0.6, 0.2, 3)
     };
     const ROOMS = Object.entries(ROOM0).map(([name, [x0, z0, w0, d0]], i) => {
-      let [x, z] = M([x0, z0]),
+      const [x, z] = M([x0, z0]),
         [w, d] = SIZE[name] ?? [w0, d0];
-      if (name === 'boars') [x, z, w, d] = [x - 2.5, z - 0.5, 5.0, 2.9];
       return { name, x, z, w, d, cam: CAMS[name], pts: blob(x, z, w, d, 250 + i, 40, 0.06) };
     });
     const room = name => ROOMS.find(r => r.name === name);
@@ -1772,17 +1771,17 @@ export default {
         // the boar piglets, at the end of their own way
         {
           name: 'zwijnen',
-          zone: [bx - 7.4, bz - 3.4, bx + 2.4, bz + 2.4],
-          ax: bx - 1.5,
+          zone: [bx - 2.2, bz - 1.7, bx + 2.2, bz + 1.7],
+          ax: bx,
           az: bz + 0.3,
           fx: 0.3,
           fz: 0.3,
-          span: 12.5,
+          span: 7.5,
           tall: 5.5,
           rise: 0.5,
           riseTall: 0.65,
           yaw: 0.2,
-          ly: 1.7,
+          ly: 0.2,
           min: 3
         },
         // the cabin's clearing, turned from the south-east

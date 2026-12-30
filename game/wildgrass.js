@@ -54,6 +54,12 @@ export const CASTLE = [
   ['giants', 0.85, [[151.4, -13], [155.6, -13], [155.6, -5.4], [153.4, -5.4], [153.6, -9.4], [151.6, -11]]],
   ['carousel', 0.85, [[189, -10.8], [193, -11], [193, -4.6], [188.6, -4.6], [189.4, -7.4]]]
 ];
+// The meadow's: only round the outfit shop, tall behind it and lower along the shore on the camera's side, with the way in between left open
+export const SHOPLAWN = [
+  ['behind', 1, [[88.2, 7.4], [90.4, 7.0], [93.6, 7.0], [94.6, 7.6], [92.6, 9.4], [91.2, 11.0], [90.6, 12.6], [88.6, 11.6]]],
+  ['shore', 0.6, [[90.4, 11.8], [92.4, 12.2], [94.0, 13.0], [96.2, 13.2], [98.4, 12.9], [98.0, 14.2], [93, 14.4], [90, 13.4]]],
+  ['rock', 0.8, [[95.8, 6.6], [97.4, 6.6], [97.6, 7.6], [96.4, 7.8]]]
+];
 /** how much grows `d` from the land's edge: a tuft is .8 wide, so none stands so near that its blades hang out over the cliff */
 export const byEdge = d => (d < 0.45 ? 0 : Math.min(1, 0.45 + (d - 0.45) * 1.1));
 

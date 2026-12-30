@@ -108,6 +108,7 @@ import mri from './set-mri.js';
 import schouwburg from './set-schouwburg.js';
 import kippenhok from './set-kippenhok.js';
 import heksenkamer from './set-heksenkamer.js';
+import breiwinkel from './set-breiwinkel.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -169,6 +170,7 @@ const SETS = {
   schouwburg,
   kippenhok,
   heksenkamer,
+  breiwinkel,
   diepzee
 };
 
@@ -5092,8 +5094,9 @@ const closet = {
   wearing: id => Object.values(wardrobe.on[girl.kid]).includes(id),
   worn: () => ({ ...wardrobe.on[girl.kid] }),
   /** the shop's counter (shopui.js): the sheet with the mirror and the cards; `keeper(how)` lets the shopkeeper smile, hold up a dress or wave */
-  open(keeper = () => {}) {
+  open(keeper = () => {}, island = 'dorp') {
     return openShop({
+      island,
       kid: () => girl.kid,
       worn: closet.worn,
       owns: closet.owns,
@@ -5933,6 +5936,7 @@ const flight = {
     'schouwburg',
     'kippenhok',
     'heksenkamer',
+    'breiwinkel',
     'maan',
     'diepzee'
   ]);

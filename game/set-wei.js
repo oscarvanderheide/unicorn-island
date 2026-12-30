@@ -80,6 +80,8 @@ import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
 import { bakeryGame } from './bakeui.js';
 import { dressBakery } from './housedress.js';
+import { meadowShop } from './meadowshop.js';
+import { wildGrass, byEdge, SHOPLAWN } from './wildgrass.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
 import { keeps } from './gifts.js';
@@ -112,6 +114,9 @@ const HAYSTRAW = {
 };
 const H_SAND = -0.32,
   H_GRASS = 0,
+  // the outfit shop (meadowshop.js), and how far its front is turned from the south to the east
+  SHOP = [48.55, 8.47],
+  SHOP_TURN = 0.8,
   H_T1 = 3.2,
   H_T2 = 6.4,
   H_T3 = 9.4,
@@ -1414,6 +1419,22 @@ export default {
       !inPoly(CORNP, x, z) &&
       !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25) &&
       !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.5);
+    // the outfit shop on its lawn, its front turned to the basin she comes from, and high grass behind and beside it: none before
+    // the door, the window or on the way there (wildgrass.js, SHOPLAWN)
+    const outfits = meadowShop(S, ...SHOP, H_GRASS, SHOP_TURN),
+      highGrass = wildGrass(S, SHOPLAWN, {
+        ok: (x, z) => {
+          if (!inPoly(GRASS, x, z) || rocky(x, z, 0.3)) return 0;
+          if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.2)) return 0;
+          return byEdge(edgeDist(GRASS, x, z));
+        },
+        ground: G,
+        hues: ['#6f8a4c', '#8aa65c', '#8fab62', '#b3c680'],
+        fine: true,
+        apart: 0.2,
+        // (cornflowers)
+        daisies: ['#6f8fd0', '#f0dc9a']
+      });
     const spots = [],
       golden = [],
       R = rng(461);
@@ -2407,6 +2428,8 @@ export default {
         const { dt, tick, stepped } = e;
         stepFieldFolk(dt, f => calfBottle.still(f) || feast.has(f));
         bakery.step(e);
+        outfits.step(e);
+        highGrass.step(e);
         stable.step(e);
         katapult.step(e);
         stormNight.step(e);
@@ -2501,6 +2524,7 @@ export default {
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
+        kledingwinkel: outfits,
         bloemen: flora,
         paardenbloem: clocks[0],
         pluis: seeds,
@@ -2607,7 +2631,8 @@ export default {
           ...BASIN
         },
         // the lawn south-west of the basin, where the outfit shop stands
-        { name: 'winkelwei', ahead: 0.8, zone: [43.5, 4.6, 52.6, 13.5], ...BASIN, dist: 11.5, ly: 2.3 },
+        // (turned to its front, so that the door is in plain view all the way)
+        { name: 'winkelwei', ahead: 0.8, zone: [43.5, 4.6, 53.4, 13.5], ...BASIN, span: 11, dist: 11.5, yaw: 0.42, ly: 2.2 },
         // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the
         // camera stays low, close and turned, so the field feels big; only near its east way out does it swing back
         // (Oscar, 2026-12-24, a try: before, `maisbrug` ended at x -8.8 and a second lens `mais` took over to 4.3:
@@ -2678,6 +2703,7 @@ export default {
         top: [58.6, -14.3],
         far: [67.2, -0.4],
         giant: [61.7, 8.1],
+        outfits: outfits.front, // (before the outfit shop's door)
         balloon: [BALLOON[0] + 1.1, BALLOON[1] + 0.9]
       }
     };

@@ -35,7 +35,18 @@ export const PAGES = [
   { tab: 'feesthoed', ids: ['kroon', 'strik', 'krans', 'hoed', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'], rewards: ['pet'] },
   { tab: 'toverstaf', ids: ['ketting', 'sjaal', 'knuffel', 'ballon', 'beer', 'toverstaf', 'vleugels', 'vlinder', 'cape'], rewards: [] }
 ];
-/** everything for sale */
+/** the other islands' shops sell clothes of their own, a page each */
+const ISLANDS = { wei: { tab: 'onesieschaap', ids: ['tuinbroek', 'onesieschaap', 'onesiebij'], rewards: [] } };
+/** the pages in the shop of `island`: what it sells, and of everything else what is hers already, to put on */
+const pagesOf = (island, owns) => {
+  const hers = p => {
+    const ids = [...p.ids, ...p.rewards].filter(owns);
+    return ids.length ? [{ tab: ids.includes(p.tab) ? p.tab : ids[0], ids: [], rewards: ids }] : [];
+  };
+  const others = Object.keys(ISLANDS).filter(k => k !== island).flatMap(k => hers(ISLANDS[k]));
+  return ISLANDS[island] ? [ISLANDS[island], ...PAGES.flatMap(hers), ...others] : [...PAGES, ...others];
+};
+/** everything for sale in the village */
 export const SHELF = PAGES.flatMap(p => p.ids);
 const CSS = `
 #shopbook{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none}
@@ -78,7 +89,7 @@ const icons = {};
 const iconOf = id => icons[id] || (icons[id] = cutout(120, 120, g => drawWearIcon(g, id), PAPER, 1).toDataURL());
 let styled = false;
 
-/** o: { kid(), worn(), owns(id), wearing(id), have(), pay(n, [sx, sy], done) -> bool, buy(id), put(id), coin (an image url), prices, sfx, keeper(how) } */
+/** o: { island: whose shop, kid(), worn(), owns(id), wearing(id), have(), pay(n, [sx, sy], done) -> bool, buy(id), put(id), coin (an image url), prices, sfx, keeper(how) } */
 export function openShop(o) {
   if (document.getElementById('shopbook')) return null;
   if (!styled) {
@@ -168,14 +179,15 @@ export function openShop(o) {
     }
   };
   // each page's cards, the cheapest first, then what the story gave her
-  const pages = PAGES.map(p =>
+  const PG = pagesOf(o.island, o.owns);
+  const pages = PG.map(p =>
     [...p.ids]
       .sort((a, b) => o.prices[a] - o.prices[b])
       .concat(p.rewards.filter(id => o.owns(id)))
       .map(make)
   );
   const cards = pages.flat();
-  const tabBtns = PAGES.map((p, i) => {
+  const tabBtns = PG.map((p, i) => {
     const b = document.createElement('button');
     b.className = 'shop-tab padcard';
     b.dataset.page = i;
