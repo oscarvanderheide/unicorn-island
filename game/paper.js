@@ -130,6 +130,7 @@ import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
+import { movedOnly, shadowsInView } from './still.js';
 import { makePeaks, peakOf } from './peaks.js';
 const SETS = {
   eiland,
@@ -180,6 +181,10 @@ watch.excuse(2, 'the page starts');
 // how many pixels the picture may have, in millions: a phone lying down draws about one, a laptop's window at x2 five or more,
 // and soft focus, shadows and the film pass are paid per pixel. Over the budget the picture is drawn a little coarser and
 // stretched (it is soft and grainy anyway). ?px=4 sets another budget, ?px=0 none; ?dpr=1 fixes the pixels per point instead
+// ?hz=30 draws at most so many pictures a second (?hz=calm: thirty while nobody plays or walks), ?cull=0 leaves nothing out (still.js): to see what each saves
+const HZ = ASK.get('hz') === 'calm' ? 30 : +ASK.get('hz') || 0,
+  CALM = ASK.get('hz') === 'calm',
+  CULL = ASK.get('cull') !== '0';
 const BUDGET = ASK.has('px') ? +ASK.get('px') * 1e6 : 3e6;
 // ...and the budget follows the machine: when frames keep coming late it shrinks a step, after a long smooth while it grows
 // back a step (fitPixels; not when ?px or ?dpr asks for a size)
@@ -206,6 +211,7 @@ const scene = new THREE.Scene();
 // (the scene itself never moves: without this, three.js works out every piece of every island again each frame, the
 // hidden ones too. Now a set's root decides for its own pieces: see `wake` in the frame loop)
 scene.matrixAutoUpdate = false;
+if (CULL) movedOnly(scene);
 const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 140);
 // (the game's own field of view: the camera's may be widened a while, looking through her eyes: camera.js makeEye)
 let camFov = 26;
@@ -9701,7 +9707,7 @@ function fitPixels(gap, now) {
   fit.gaps.push(gap);
   if (!fit.t0) fit.t0 = now;
   if (now - fit.t0 < 2000) return;
-  const late = fit.gaps.filter(g => g > 20).length / fit.gaps.length,
+  const late = fit.gaps.filter(g => g > (HZ ? Math.max(20, 1200 / HZ) : 20)).length / fit.gaps.length,
     px = innerWidth * innerHeight * DPR * DPR;
   fit.gaps = [];
   fit.t0 = now;
@@ -9771,8 +9777,23 @@ let mapCam = null,
   testSpeed = 1,
   // (dev mode's 2× button, devbar.js: how many times as fast she gets about, on foot, swimming, riding and flying, and whoever comes along)
   pace = 1;
+// (?hz: when somebody last did something, and where she and the camera were in the last picture)
+let livelyAt = 0;
+const wasAt = [0, 0, 0, 0, 0, 0];
+if (CALM)
+  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
+    addEventListener(ev, () => (livelyAt = performance.now()), { capture: true, passive: true });
+/** is something going on that has to move smoothly: she walks, plays, flies, a film runs, the camera glides */
+function lively() {
+  const at = [girl.x, girl.y, girl.z, camPos.x, camPos.y, camPos.z],
+    moved = at.some((v, i) => Math.abs(v - wasAt[i]) > (i < 3 ? 0.002 : 0.004));
+  at.forEach((v, i) => (wasAt[i] = v));
+  return !!(moved || playing || target || hold || dragging || through || flight.on || homeTrip || reveal || opening?.isConnected);
+}
 function frame(now) {
   if (pageLeft) return;
+  // (between two refreshes of the screen that are too near each other nothing is done at all)
+  if (HZ && now - last < 1000 / HZ - 4 && !(CALM && now - livelyAt < 700)) return void requestAnimationFrame(frame);
   // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
   // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
   if (fit.resize) {
@@ -10963,6 +10984,7 @@ function frame(now) {
   drawAhead(now);
   if (++SHOWN.frame % 60 === 0) letPicturesGo();
   measure(now);
+  if (CALM && lively()) livelyAt = now;
   requestAnimationFrame(frame);
 }
 function drawStage() {
@@ -11045,6 +11067,9 @@ function drawStage() {
     renderer.render(scene, eye);
   }
 }
+// (what throws no shadow into the picture is left off the sun's sheet; the camera never sees ground lower than this)
+const cull = shadowsInView(key, view, () => Math.min(-3, camLook.y - 10));
+cull.on = CULL;
 requestAnimationFrame(frame);
 
 /* the watchdog's look at the frame just drawn (watch.js): what the game is doing, and who belongs together */
@@ -11152,6 +11177,8 @@ function toyName(toy) {
 
 // for tests and screenshots
 window.__p = {
+  /** (for measuring what costs what, while it runs: tests/tools/safari/heat.sh) */
+  gfx: () => ({ THREE, renderer, scene, camera, key, post, rt, cull, draw: drawStage }),
   /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
   storyPoint: name => {
     for (const [, pts] of STORY_POINTS)

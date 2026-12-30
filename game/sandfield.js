@@ -82,7 +82,8 @@ export function sandField(S, { y, box, inside, open, ground = [], floor, over = 
   );
   sheet.name = 'sandfield';
   sheet.castShadow = sheet.receiveShadow = true;
-  sheet.frustumCulled = false;
+  // (its corners come and go: the whole field, for whether the camera sees it)
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3((box[0] + box[2]) / 2, y, (box[1] + box[3]) / 2), Math.hypot(box[2] - box[0], box[3] - box[1]) / 2 + 3);
   sheet.userData.live = true;
   // (she walks down into the hole and over the heap: footing.js)
   sheet.userData.walkIn = true;

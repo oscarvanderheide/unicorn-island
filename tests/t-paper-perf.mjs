@@ -15,7 +15,7 @@ export default async function (t) {
   for (const name of (process.env.SETS || 'dorp,wei,strand,bos,kasteel').split(',')) {
     await t.go(`http://127.0.0.1:${port}/game/?set=${name}&fps${Q}`);
     for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-    await t.sleep(4000);
+    await t.sleep(+(process.env.WAIT || 4) * 1000);
     // frame times straight from rAF, over the same window as the profile
     await t.ev(`window.__ft = []; (function f(n){ (window.__ftp && __ft.push(n - __ftp)); window.__ftp = n; if (__ft.length < 2000) requestAnimationFrame(f); })(performance.now())`);
     await t.send('Profiler.start');

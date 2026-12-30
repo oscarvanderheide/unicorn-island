@@ -1,6 +1,6 @@
 // Grass to walk through: cut-paper tufts that stay where they stand. The blades somebody brushes past swing aside, flowers and all, and swing back
 // once they are free. No prints and no flat trail. No wind.
-//   tallGrass(S, { box, high, hues, daisies })   one drawing on the screen for all of it, however many tufts
+//   tallGrass(S, { box, high, hues, daisies })   one drawing on the screen for every six steps square, however many tufts
 //     box    [x0, z0, x1, z1], the set's measure: where there may be grass
 //     high   (x, z) => how high it stands there, 0 none .. 1 up to her knees (more is longer grass)
 //     ground (x, z) => how high the land lies there (0)
@@ -30,7 +30,8 @@ const KINDS = 5,
   BARE = 6,
   SPROUT = 1.5,
   SHORT = 12,
-  GROW = 4;
+  GROW = 4,
+  CELL = 6;
 
 /** the two flowers that stand in the last kind of tuft */
 function flowers(g, daisies) {
@@ -150,6 +151,16 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       if (h > 0.05) at.push([px, pz, h * (0.82 + R() * 0.36)]);
     }
 
+  // It is drawn a square of CELL steps at a time, so that what the camera does not see costs nothing (the forest's grass is 165,000 triangles).
+  // The tufts of a square stand together in `at`; `turn` is the order they were sown in, which decides what each looks like
+  const squareOf = ([x, z]) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL),
+    sown = at.map((t, i) => [t, i]).sort((a, b) => squareOf(a[0]) - squareOf(b[0]) || a[1] - b[1]),
+    turn = new Uint32Array(at.length);
+  sown.forEach(([t, i], k) => {
+    at[k] = t;
+    turn[i] = k;
+  });
+
   // the tufts that swing, till they are still; and those that are cut, with how long ago
   const awake = new Set(),
     mown = new Map();
@@ -183,15 +194,10 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   const kind = new Float32Array(at.length),
     // (which way each leans)
     aside = new Float32Array(at.length * 2),
-    lean = new THREE.InstancedBufferAttribute(aside, 2);
-  lean.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('aside', lean);
-  // (how much of each is cut off: 0 none, 1 all but the foot, 2 all of it)
-  const gone = new Float32Array(at.length),
-    short = new THREE.InstancedBufferAttribute(gone, 1);
-  short.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('gone', short);
-  geo.setAttribute('kind', new THREE.InstancedBufferAttribute(kind, 1));
+    // (how much of each is cut off: 0 none, 1 all but the foot, 2 all of it)
+    gone = new Float32Array(at.length),
+    stands = new Float32Array(at.length * 16),
+    colours = new Float32Array(at.length * 3);
   // (no relief: on a card pressed almost flat it came out as black specks)
   const mat = new THREE.MeshStandardMaterial({ map, alphaTest: fine ? 0.36 : 0.5, roughness: 0.93, side: THREE.DoubleSide });
   mat.onBeforeCompile = sh => {
@@ -229,8 +235,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         );
   };
   mat.customProgramCacheKey = () => 'tallgrass';
-  const mesh = new THREE.InstancedMesh(geo, mat, at.length),
-    q = new THREE.Object3D(),
+  const q = new THREE.Object3D(),
     c = new THREE.Color(),
     // light and shade in wide soft patches, as on a real lawn, no lines
     LIGHT = new THREE.Color('#ffffff'),
@@ -239,7 +244,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       0.5 + 0.25 * (Math.sin(x * 0.55 + Math.sin(z * 0.41) * 1.7) + Math.sin(z * 0.62 + Math.sin(x * 0.33 + 2) * 1.9)),
     // daisies stand together, here and there
     daisy = (x, z) => Math.sin(x * 0.9 + 1.3 * Math.sin(z * 0.7)) * Math.sin(z * 0.8 + 0.6) > 0.72;
-  at.forEach(([x, z, h], i) => {
+  for (const i of turn) {
+    const [x, z, h] = at[i];
     kind[i] = daisy(x, z) && R() < (loose ? 0.18 : 0.5) ? KINDS - 1 : Math.floor(R() * (KINDS - 1));
     const bloom = daisies && kind[i] === KINDS - 1;
     q.position.set(x, ground(x, z), z);
@@ -249,21 +255,50 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     q.scale.set(loose && !bloom ? 0.24 + h * 0.3 : 0.8 + h * 0.3, loose && bloom ? Math.max(h, Math.min(0.75, h * 1.5)) : h, 1);
     if (loose) q.rotation.y = (R() - 0.5) * 1.3;
     q.updateMatrix();
-    mesh.setMatrixAt(i, q.matrix);
-    mesh.setColorAt(
-      i,
-      c
-        .copy(SHADE)
-        .lerp(LIGHT, soft(x, z))
-        .multiplyScalar(0.94 + R() * 0.06)
-    );
-  });
-  mesh.receiveShadow = true;
-  mesh.castShadow = false;
-  mesh.frustumCulled = false;
-  mesh.userData.live = mesh.userData.walkIn = true;
-  mesh.raycast = () => {};
-  root.add(mesh);
+    q.matrix.toArray(stands, i * 16);
+    c.copy(SHADE)
+      .lerp(LIGHT, soft(x, z))
+      .multiplyScalar(0.94 + R() * 0.06)
+      .toArray(colours, i * 3);
+  }
+  const squares = [];
+  for (let from = 0; from < at.length; ) {
+    let till = from;
+    while (till < at.length && squareOf(at[till]) === squareOf(at[from])) till++;
+    const own = new THREE.BufferGeometry(),
+      part = (a, size) => new THREE.InstancedBufferAttribute(a.subarray(from * size, till * size), size),
+      lean = part(aside, 2),
+      short = part(gone, 1);
+    own.index = geo.index;
+    for (const k of ['position', 'normal', 'uv']) own.setAttribute(k, geo.attributes[k]);
+    lean.setUsage(THREE.DynamicDrawUsage);
+    short.setUsage(THREE.DynamicDrawUsage);
+    own.setAttribute('aside', lean);
+    own.setAttribute('gone', short);
+    own.setAttribute('kind', part(kind, 1));
+    const mesh = new THREE.InstancedMesh(own, mat, 0);
+    mesh.instanceMatrix = part(stands, 16);
+    mesh.instanceColor = part(colours, 3);
+    mesh.count = till - from;
+    // (as high as the tallest, and leaning over)
+    const room = new THREE.Box3();
+    for (let i = from; i < till; i++) {
+      const [x, z, h] = at[i],
+        y = ground(x, z);
+      room.expandByPoint(q.position.set(x - 1, y - 0.5, z - 1));
+      room.expandByPoint(q.position.set(x + 1, y + TALL * h + 0.5, z + 1));
+    }
+    mesh.boundingSphere = room.getBoundingSphere(new THREE.Sphere());
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.userData.live = mesh.userData.walkIn = true;
+    mesh.raycast = () => {};
+    root.add(mesh);
+    squares.push({ till, lean, short });
+    from = till;
+  }
+  /** the square tuft `i` stands in */
+  const squareAt = i => squares.find(s => i < s.till);
 
   /* ---------------- who walks through it ---------------- */
   const was = new Map();
@@ -304,7 +339,9 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     // (small steps: a stiff spring in one long step flies off)
     const parts = Math.max(1, Math.ceil(dt / 0.012)),
       h = Math.min(dt, 0.06) / parts;
+    const changed = new Set();
     for (const n of awake) {
+      changed.add(squareAt(n / 2));
       const l = Math.max(1, Math.hypot(to[n], to[n + 1])),
         u = to[n] / l,
         v = to[n + 1] / l;
@@ -320,7 +357,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         awake.delete(n);
       }
     }
-    lean.needsUpdate = true;
+    for (const s of changed) s.lean.needsUpdate = true;
   };
   return {
     tufts: at.length,
@@ -362,7 +399,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         else mown.delete(i);
         if (v === gone[i]) continue;
         gone[i] = v;
-        short.needsUpdate = true;
+        squareAt(i).short.needsUpdate = true;
       }
       if (awake.size) spring(dt);
     }
