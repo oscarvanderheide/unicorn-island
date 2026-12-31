@@ -8,7 +8,7 @@ const RIDE = {
   bal: { set: 'dorp', on: `__p.toyDo('skippybal','bring'),__p.toyDo('skippybal','tap')`, at: [-25.6, -6.6], more: `__p.toy('skippybal').power` },
   wip: { set: 'dorp', at: [-29.5, -6.4], pt: `__p.screen('wip')`, more: `__p.toy('wip').best`, wait: 20 },
   hangmat: { set: 'dorp', at: [4.9, 13.6], pt: `__p.screen('hangmat')`, wait: 25, more: `Math.abs(__p.toy('hangmat').th)` },
-  bank: { set: 'dorp', near: `__p.places('dorp').start`, pt: `__p.screen('bank')`, quiet: true },
+  bank: { set: 'dorp', at: [7.2, 4.4], pt: `__p.screen('bank')`, quiet: true },
   tenen: { set: 'dorp', at: [-20.2, 17.3], pt: `__p.point(-22.45, -0.5, 17.9)` },
   hobbel: { set: 'huis', on: `__p.tap('hobbel')`, more: `Math.abs(__p.toy('hobbel').om)` },
   bosschommel: { set: 'bos', on: `__p.tap('bosschommel')`, near: `__p.places('bos').crossing`, more: `__p.toy('verstoppertje').swing.high` },
