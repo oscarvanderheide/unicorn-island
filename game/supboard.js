@@ -1,8 +1,8 @@
 // The paddle board in the lagoon. It lies ready off the sand by the diving jetty, with nothing on it: no oar (she is looking for one, a
 // whole story long). A tap: she swims there, flops onto it on her belly (it rocks), and her baby unicorn hops onto the nose. Then she
 // paddles with her two hands, one after the other, her feet waving behind her: a tap on the water and she goes there, a finger held
-// down or the stick steers. A tap on the sand or a jetty: she paddles to the shore, hops off and walks on to it. A tap on the water
-// right beside the board: she hops in there.
+// down or the stick steers. A tap on the sand or a jetty: she paddles to the shore, hops off and walks on to it. The get-off button
+// (rideoff.js): she hops into the water beside it.
 //   a tap on her or the board   it wobbles, and she holds on tight. Again before it lies still: over she goes, splash, and the baby
 //                               looks where she went and jumps in after her
 // It is a small real thing: every pull shoots it on and it glides until the next, it rocks as it starts and stops, and it
@@ -247,7 +247,11 @@ export function supBoard(S, o) {
     look: [0, 0],
     at: () => [x + ox, z + oz],
     lets: m => o.lets(m),
-    /** a finger on the board, or on the water right beside it (the rest of the water is the stage's: she goes there) */
+    get off() {
+      return mode === 'ride' ? () => hopOff(beside(HER, 1)) : null;
+    },
+    tip: {},
+    /** a finger on the board or on whoever lies on it (the water is the stage's: she goes there) */
     touch(_, cx, cy) {
       if (mode !== 'ride') return true;
       const c = S.onScreen(x + ox, top + DECK, z + oz),
@@ -257,7 +261,6 @@ export function supBoard(S, o) {
         det = ax * by - bx * ay || 1,
         dx = ((cx - c[0]) * by - bx * (cy - c[1])) / det,
         dz = (ax * (cy - c[1]) - (cx - c[0]) * ay) / det,
-        s = dx * fx() + dz * fz(),
         d = gap(x + ox + dx, z + oz + dz);
       // (on her: her drawing is higher than the deck)
       const w = at(HER),
@@ -274,12 +277,6 @@ export function supBoard(S, o) {
         }
       }
       if (d < 0.06) return (poke(), true);
-      if (d < 0.6 && Math.abs(s) < 1.1) {
-        const [px, pz] = [x + ox + dx, z + oz + dz],
-          n = Math.sign((px - at(0)[0]) * (at(0, 1)[0] - at(0)[0]) + (pz - at(0)[1]) * (at(0, 1)[1] - at(0)[1])) || 1;
-        hopOff(beside(HER, n));
-        return true;
-      }
       return false;
     },
     step(dt, inp) {

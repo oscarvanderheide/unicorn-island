@@ -11,7 +11,7 @@
 //   the flowers   enormous. Pulled down they whip back. The shy bud beside the pool opens in the warmth of steam that is
 //                 pushed over it, and the bee asleep in it takes a turn
 //   sitting in it a tap on the upper pool: she climbs in, the unicorn beside her; low and close, the garden high round her.
-//                 A tap on herself or beside the pool and she climbs out
+//                 The button or a tap beside the pool and she climbs out
 //   the cave      warm stones that glow at night and ring when touched. The baby dragon knows it: with her near he runs in,
 //                 turns round, curls up and purrs little rings. He comes out when she goes on, or another toy wants him
 //
@@ -1746,15 +1746,18 @@ export function warmebron(S, o) {
       dof: 0.35,
       range: 4
     },
-    herself: 30,
+    get off() {
+      return phase === 'sit' ? () => leave() : null;
+    },
+    tip: {},
     touch(d, cx, cy) {
       if (phase !== 'sit') return true;
       girl.asleep = false;
-      // (on herself: out she goes. A duck that floats against her has only what is nearer to it, or she could not get out)
+      // (on herself: a splash. A duck that floats against her has only what is nearer to it)
       const her = S.onScreen(girl.x, (girl.y || 0) + 0.45, girl.z),
         mine = Math.min(d, Math.hypot(cx - her[0], cy - her[1])),
         ducks = duck.at === 'pool' ? gap(cx, cy, duckAt()) : 1e9;
-      if (mine < 28 && mine <= ducks) return false;
+      if (mine < 28 && mine <= ducks) return plash(0.8), true;
       return take(cx, cy, lastId);
     },
     step(dt, inp) {

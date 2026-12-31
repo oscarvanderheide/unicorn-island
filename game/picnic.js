@@ -479,6 +479,9 @@ export function picnic(S, x, y, z, guests) {
     rest: true,
     look: [wx, wz + 0.4],
     lets: o => food.has(o),
+    get off() {
+      return mode === 'sit' ? getUp : null;
+    },
     step(dt, inp) {
       t += dt;
       if (mode === 'on') {
@@ -527,7 +530,7 @@ export function picnic(S, x, y, z, guests) {
           sfx.chime();
           S.confetti(wx, y + 0.9, wz, ['#f4a6c4', '#f8dde4', '#f2c65c'], 12, undefined, 2.2);
         } // everybody is here
-        if (inp.act || inp.x) getUp();
+        if (inp.act || inp.tap) getUp();
         return;
       }
       const k = Math.min(1, t / 0.28);

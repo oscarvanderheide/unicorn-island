@@ -55,6 +55,12 @@ Look at what the area already has and choose another kind. Three things to tap i
 
 An area wants two or three kinds, one of them that needs no aiming at all. More than that and nobody sees any of it.
 
+## Something she rides, swings or sits on
+
+- A tap anywhere is always more, also on her. Nothing she does by tapping throws her off: a child taps wildly.
+- Getting off is one thing, the same everywhere: the round button with her standing on the grass (`rideoff.js`). Both have to show without
+  words: the button is there as long as she can get off, a paper hand taps until she has tapped.
+
 ## Before you build
 
 Write down, a line each: what she sees that makes her want to touch it; the one action; what answers; two "what ifs"; what the four-year-old

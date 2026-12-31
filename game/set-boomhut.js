@@ -239,6 +239,10 @@ export default {
     const chairToy = {
       look: S.at([HX + 0.5, HZ]),
       rest: true,
+      get off() {
+        return chairToy.mode === 'in' ? () => Object.assign(chairToy, { mode: 'off', t: 0 }) : null;
+      },
+      tip: {},
       mode: 'on',
       t: 0,
       step(dt, inp) {
@@ -266,7 +270,9 @@ export default {
         }
         if (q.mode === 'in') {
           // a pendulum: a push in time adds, against it brakes; it sways down by itself
-          const px = inp.x || 0;
+          // (a tap anywhere: a push the way it goes)
+          if (inp.tap && Math.abs(th) < 0.75) om += (Math.sign(om) || 1) * 0.55;
+          const px = inp.held === null || inp.held === undefined ? inp.x || 0 : 0;
           if (px && Math.abs(th) < 0.35) om += px * (Math.sign(px) === Math.sign(om || px) ? 2.4 : 1.2) * dt;
           om += (-K * Math.sin(th) - 0.25 * om) * dt;
           th += om * dt;
@@ -288,7 +294,7 @@ export default {
           girl.poseName = 'sit';
           girl.view = 'side';
           girl.face = om >= 0 ? 1 : -1;
-          if (q.t > 0.4 && (inp.act || inp.y)) {
+          if (q.t > 0.4 && (inp.act || (inp.y && inp.held == null))) {
             q.mode = 'off';
             q.t = 0;
           }

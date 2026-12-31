@@ -66,6 +66,7 @@ import wei from './set-wei.js';
 import { THINGS } from './things.js';
 import { ding } from './giant.js';
 import { piece, line, S as S2, footOf } from './cut.js';
+import { rideOffButton } from './rideoff.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
@@ -4159,7 +4160,7 @@ const LIFELESS = new Set([
 let inHand = null;
 const hands = {
   // (`eat`: what she holds is food, and a tap on her is a bite of it instead of putting it down)
-  // (`seat`: she sits on it, the bouncy ball: a toy or a film that takes her over has her off it first)
+  // (`seat`: she sits on it, the bouncy ball: a toy or a film that takes her over has her off it first. Its `off`, `tip` and `tap`: rideoff.js)
   take(who, drop, eat, seat) {
     if (inHand && inHand.who !== who) {
       const d = inHand.drop;
@@ -4353,6 +4354,7 @@ function tapFigure(f, hit) {
     // (its head lies against her: a tap there is for it as well)
     if (pet.leaning() && pet.tap()) return;
     pet.end();
+    if (inHand?.seat?.tap && !playing) return inHand.seat.tap(); // (on the bouncy ball: a higher hop; off it goes by the button)
     if (inHand && !playing) {
       const d = inHand.eat || inHand.drop;
       inHand = null;
@@ -5602,7 +5604,7 @@ if (rideBtn)
   });
 function showRide() {
   if (!rideBtn) return;
-  const can = hatched() && !uni.away && !uni.waits && !playing && !through && !flight.on;
+  const can = hatched() && !uni.away && !uni.waits && !playing && !inHand?.seat && !rideOff.state().shown && !through && !flight.on;
   rideBtn.hidden = !can;
   rideBtn.classList.toggle('on', ride.on);
 }
@@ -6382,7 +6384,8 @@ function holdPoint(f) {
 
 /* ---------------- toys: something that takes her over for a while (toys.js) ---------------- */
 let playing = null,
-  playAct = false;
+  playAct = false,
+  playTap = false; // (a finger came down, anywhere)
 function play(toy) {
   if (ride.on) dismount(true);
   if (inHand?.seat) {
@@ -6392,7 +6395,7 @@ function play(toy) {
   }
   playing = toy;
   target = null;
-  playAct = false;
+  playAct = playTap = false;
 }
 function stopPlay() {
   steerTo = null;
@@ -6437,6 +6440,13 @@ function stepAlone() {
     uni.y = heightAt(uni.x, uni.z) ?? girl.y;
   }
 }
+/* the button to get off with, and the hand that shows where to tap (rideoff.js) */
+const rideOff = rideOffButton({
+  toy: () => (through ? null : playing || (inHand?.seat ? inHand.seat : null)),
+  her: () => herOnScreen(),
+  kid: () => girl.kid,
+  draw: (w, h, draw) => cutout(w, h, draw, PAPER, 2)
+});
 /** send her to a spot and do something when she is there (or as near as she can get, if that is within `near`) */
 // (a tapped thing asked for her at a spot where she stands already: then comeUp must not bring her somewhere else)
 let inPlace = false;
@@ -7537,6 +7547,7 @@ addEventListener('keydown', e => {
   keys.add(e.key.toLowerCase());
   audio();
   // Space or Enter: the toy's own act, getting off (Oscar: down and S are walking keys, they threw her off the car and the swing)
+  if (e.key === 'Escape' && !e.repeat && rideOff.press()) return;
   if (playing && !e.repeat && [' ', 'enter'].includes(e.key.toLowerCase())) playAct = true;
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -7679,7 +7690,8 @@ function readPad() {
       }
     }
     if (press(PB.O)) {
-      if (playing) playAct = true;
+      if (rideOff.press()) {
+      } else if (playing) playAct = true;
       else {
         girl.hopV = 3.2;
         sfx.hop();
@@ -7785,13 +7797,16 @@ canvas.addEventListener('pointerdown', e => {
     } // (unless the toy lets a few things of its own be tapped: the picnic's food)
     {
       const [hx, hy] = herOnScreen();
+      rideOff.pushed();
       const took = playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy), e.clientX, e.clientY);
       // (it may answer with something to drag, as S.drag's: the drawbridge's wheel, turned round with the finger)
       if (took && took.move) dragging = { id: e.pointerId, d: took };
       if (took) return;
     } // (a toy that takes the taps itself, given how far from her they are: the rocking unicorn)
+    // (`off`: there is a button to get off with, so a finger on her is a push like any other. `mine`: on her it still does something of its own)
+    playTap = true;
     const [hx, hy] = herOnScreen();
-    if (Math.hypot(e.clientX - hx, e.clientY - hy) < (playing.herself ?? 34)) {
+    if ((!('off' in playing) || playing.mine) && Math.hypot(e.clientX - hx, e.clientY - hy) < (playing.herself ?? 34)) {
       // (`grab`: a finger may take hold of her and swing: the conductor's baton. Only a finger that comes up again where it
       //  went down is the tap that lets go)
       if (playing.grab)
@@ -9920,9 +9935,13 @@ function frame(now) {
         }
       }
     }
-    const act = playAct;
-    playAct = false;
-    playing.step(dt, { x: px, y: py, act, move, destination: steerTo });
+    const act = playAct,
+      tap = playTap,
+      // (how long the finger is down already; null for the stick and the keys)
+      held = hold ? time - hold.since : null;
+    playAct = playTap = false;
+    if (act || (!hold && (px || py || move))) rideOff.pushed();
+    playing.step(dt, { x: px, y: py, act, tap, held, move, destination: steerTo });
     ix = iz = 0;
     target = null;
   }
@@ -10080,6 +10099,7 @@ function frame(now) {
   stepFlight(dt);
   stepRide(dt);
   showRide();
+  rideOff.step(dt);
   showFly();
   {
     const dx = girl.x - uni.x,
@@ -11630,6 +11650,8 @@ window.__p = {
   },
   /** (for tests) where she is on the screen */
   herScreen: () => herOnScreen(),
+  /** the button that gets her off what she is on, and the hand that shows where to tap (rideoff.js) */
+  rideOff: () => rideOff.state(),
   /** (for tests) where a figure is */
   where(name) {
     const f = figures.find(f => f.name === name);

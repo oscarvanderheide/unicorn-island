@@ -4,7 +4,7 @@
 //   each tap     a push: faster, the roof climbs, the chairs fly out further; on somebody's chair it twirls that one round its own strings as well
 //   the tune     is played by the chairs, a note for each that comes by the front: the faster it turns, the faster the tune
 //   flat out     paper stars come down out of the night sky under the roof
-// Nothing touched for a while, or a tap on herself: it slows down, stops with her chair in front, and they hop out.
+// Nothing touched for a while, or the button: it slows down, stops with her chair in front, and they hop out.
 // White, before the surprise: nobody in it, a tap sets it turning a little, three slow notes.
 // How it is made: fair-swings-ride.js; who sits in it: fair-swings-cast.js.
 import { theSwings, M } from './fair-swings-ride.js';
@@ -185,16 +185,17 @@ export function swings(S, fair, [cx, cz]) {
       rate: 1.5,
       look: S.at([cx, cz]),
       shot: { fx: 1, fz: 1, lag: 0.9, min: 4, span: 15.5, tall: 9.5, rise: 0.15, riseTall: 0.19, ly: 1.7, dof: 0.35, range: 6 },
+      get off() {
+        return off && !leave ? () => (leave = true) : null;
+      },
+      tip: {},
       touch(d, px, py) {
         if (!off || leave) return true;
-        if (d < 30) leave = true;
-        else {
-          const i = under(px, py);
-          go();
-          sfx.whoosh();
-          if (i !== null && i !== her.i) twirl(i);
-          if (Math.random() < 0.4) sfx.giggle();
-        }
+        const i = under(px, py);
+        go();
+        sfx.whoosh();
+        if (i !== null && i !== her.i) twirl(i);
+        if (Math.random() < 0.4) sfx.giggle();
         return true;
       },
       step(dt, inp) {

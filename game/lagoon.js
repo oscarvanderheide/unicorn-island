@@ -15,7 +15,7 @@
 //                           across the water, then he comes up and blows the water out of it
 //   the seals               on their own flat rock in the east: tapped, they swim with her and leap over her (sealplay.js)
 //   the rubber duck         a big yellow one to ride. A tap: she climbs on (it squeaks) and sits; the stick, the arrows or a
-//                           finger on the water paddle it about; a tap on her and she slides off into the water
+//                           finger on the water paddle it about; the get-off button and she slides off into the water
 //   the paddle board        lies ready by the diving jetty: she stands on it and paddles it wherever she likes (supboard.js)
 // The swimmers wait while she is close by and look at her (the world waits for the child). They make a sound only when tapped.
 import { THREE, rng, paper, slab, inPoly, edgeDist, whiteEdge, circlePts } from './kit.js';
@@ -570,10 +570,21 @@ export function lagoon(S, { y, sand, x0 }) {
     girl.view = 'side';
     girl.face = duck.face;
   };
+  /** off its side into the water */
+  const slideOff = () => {
+    mode = 'off';
+    t = 0;
+    from = [girl.x, girl.z];
+    sfx.hop();
+  };
   const toy = {
     steer: true,
     look: [0, 0],
     at: () => [duck.x, duck.z],
+    get off() {
+      return mode === 'ride' ? slideOff : null;
+    },
+    tip: {},
     lets: o => swimmers.some(q => q.f.mesh === o) || seals.cards.some(f => f.mesh === o), // (from the duck she can still tap who swims by)
     step(dt, inp) {
       t += dt;
@@ -646,12 +657,7 @@ export function lagoon(S, { y, sand, x0 }) {
           splash(duck.x - duck.face * 0.6, duck.z, 4, 1.1, 0.1);
         }
         seat();
-        if (inp.act) {
-          mode = 'off';
-          t = 0;
-          from = [girl.x, girl.z];
-          sfx.hop();
-        } // a tap on her: off she slides
+        if (inp.act) slideOff();
         return;
       }
       if (mode === 'off') {

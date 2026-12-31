@@ -55,7 +55,7 @@ Claude's own pitch, beat by beat.
     stops with the coach at the platform. A tap on the coach (or the train) while she is near: she walks onto the platform
     and waits; when it stands there, she climbs in at the front bench, her unicorn on the back one. Round the town it
     goes, the crossings shut for her too; at the station it stops a little while and goes on. A tap on the engine: the
-    frog toots. A tap on her: she gets off at the next stop (at once if it stands at the platform).
+    frog toots. The get-off button: she gets off at the next stop (at once if it stands at the platform).
 11. **Her sister:** she comes running when the girl takes a board, takes the other one and rides behind her (along the
     way the girl went, at her own distance), steps off when the girl does and runs home. On the train she comes running
     to the platform and rides beside her on the front bench. Everybody stops for her as for the girl.
@@ -94,7 +94,7 @@ bikes, and a train on tracks that everyone has to wait for now and then. Built t
 - **The geese:** a mother goose and three goslings waddle from their pond over the zebra crossing to the shore and back;
   she waits at the kerb till no car is near, and everybody stops for them.
 - **The boards:** a kick scooter and a skateboard on a rack by the landing. A tap and she rides it (stick, arrows, a
-  finger), a kick now and then and gliding in between, no faster than her unicorn can trot; a tap on her and she steps
+  finger), a kick now and then and gliding in between, no faster than her unicorn can trot; the get-off button and she steps
   off, and it waits where she left it.
 - **Behind the houses:** the gables are tall, so the strip right behind them is the houses' own back gardens (a low
   white picket fence, washing on the line in two), and on the north road behind them the camera stands higher and looks

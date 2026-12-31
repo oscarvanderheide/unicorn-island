@@ -745,8 +745,10 @@ export function orkest(S, o) {
   let song = -1;
   const later = [];
   const conduct = {
-    // (a child takes hold of her, or of the baton, and swings)
-    grab: true,
+    get off() {
+      return conduct.t > 0.8 && !conduct.down ? stepDown : null;
+    },
+    tip: {},
     t: 0,
     idle: 0,
     side: 0,
@@ -761,15 +763,15 @@ export function orkest(S, o) {
       q.t += dt;
       q.since += dt;
       q.idle += dt;
-      if (q.off) {
+      if (q.down) {
         // down again, in the same little arc
-        const f = q.off,
+        const f = q.down,
           k = ease(Math.min(1, (f.t += dt) / 0.35));
         girl.x = f.from[0] + (f.to[0] - f.from[0]) * k;
         girl.z = f.from[1] + (f.to[1] - f.from[1]) * k;
         girl.lift = POD_H * (1 - k) + Math.sin(k * Math.PI) * 0.25;
         if (f.t >= 0.35) {
-          q.off = null;
+          q.down = null;
           S.stopPlay();
         }
         return;
@@ -795,13 +797,18 @@ export function orkest(S, o) {
         beat();
       }
       q.side = s;
+      // (a tap anywhere: the baton to the other side)
+      if (inp.tap && !s) {
+        q.side0 = -(q.side0 || -1);
+        beat();
+      }
       if (q.t > 0.8 && (inp.act || (inp.y > 0 && !inp.x))) return stepDown();
       if (q.idle > 7) stepDown();
     }
   };
   const stepDown = () => {
     const [wx, wz] = S.at([o.podium[0] + 0.72, o.podium[1] + 0.12]);
-    conduct.off = { t: 0, from: [girl.x, girl.z], to: S.free(wx, wz, 0) ? [wx, wz] : [girl.x, girl.z] };
+    conduct.down = { t: 0, from: [girl.x, girl.z], to: S.free(wx, wz, 0) ? [wx, wz] : [girl.x, girl.z] };
     girl.view = 'front';
     girl.poseName = null;
     girl.lean = 0;
@@ -866,7 +873,7 @@ export function orkest(S, o) {
         if (S.playing() || !o.live()) return;
         song = (song + 1) % SONGS.length;
         Object.assign(conduct, {
-          off: null,
+          down: null,
           t: 0,
           idle: 0,
           side: 0,

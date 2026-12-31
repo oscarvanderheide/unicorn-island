@@ -1,8 +1,11 @@
 // Toys: things that take her over for a while. Each is built from the kit at a place on a set and handed to the stage
 // with S.play(toy) when she gets on; while she plays the stage gives the toy her input every frame (toy.step(dt, inp)):
 //   inp.x    -1, 0 or 1: the stick, or a finger held left or right of her
-//   inp.act  she was touched, or the jump key went down: for getting off
-// One rule for every input: sideways pushes, touching her gets off. The toy moves her (S.girl: x, z, lift, lean, poseName,
+//   inp.tap  a finger came down, anywhere. inp.held: how long it is down, or null (the stick and the keys)
+//   inp.act  the jump key went down, or (on a toy without `off`) she was touched
+// One rule for everything she stays on until she has had enough: a finger anywhere is "more", on her too, and only the button gets her
+// off. For that a toy has `off`, a getter: the function that gets her off, or null while she cannot (she still climbs on). With `tip` a
+// paper hand shows that there is something to tap (rideoff.js). The toy moves her (S.girl: x, z, lift, lean, poseName,
 // face) and calls S.stopPlay() when she is off. toy.look is where the camera looks meanwhile, so the picture holds still.
 import { THREE, paper, clamp } from './kit.js';
 import { S as cS } from './cut.js';
@@ -33,7 +36,8 @@ const beam = (parent, x0, y0, x1, y1, z, t, col, d = t) =>
 
 /** The swing: a real pendulum, swinging left and right. A push in the direction she is already going, as she comes through
  *  the bottom, adds a little; a push against it brakes. So holding one way does almost nothing and pushing in time takes her
- *  higher and higher. Touching her (or the jump key) lets go: she flies as far as the swing throws her.
+ *  higher and higher. A tap anywhere is a push the way she goes, best as she comes through the middle. The button (or the jump key) lets go:
+ *  she flies as far as the swing throws her.
  *  `o.shape`, `o.shoe`: the shape she leaves in the sand and the shoe that flies off (swingjokes.js); `o.lands(x)`: the spots
  *  [x, z] in the open where she may come down flat when the swing throws her to x, the best first */
 export function swing(S, x, y, z, o = {}) {
@@ -69,10 +73,15 @@ export function swing(S, x, y, z, o = {}) {
     t = 0,
     fly = null,
     puff = 0,
+    tapped = 0,
     splashes = 0;
   const seatY = () => y + PY - L * Math.cos(th);
   const toy = {
     look: [wx, wz + 0.4],
+    get off() {
+      return mode === 'swing' ? letGo : null;
+    },
+    tip: {},
     step(dt, inp) {
       t += dt;
       if (mode === 'board') {
@@ -92,7 +101,16 @@ export function swing(S, x, y, z, o = {}) {
       }
       if (mode === 'swing') {
         // the push: strongest at the bottom, with her when it goes her way and against her when it does not
-        const drive = inp.x * PUSH * Math.cos(th) ** 2;
+        // (a tap is such a push for a moment, the way she goes; just as she comes through the middle it does most. A finger kept down
+        //  pushes too, more gently)
+        if (inp.tap) tapped = 0.4;
+        tapped = Math.max(0, tapped - dt);
+        const byHand = inp.held !== null && inp.held !== undefined,
+          way = Math.abs(om) > 0.05 ? Math.sign(om) : -Math.sign(th) || 1,
+          // (nearly as high as it goes: no more, or she would bump against nothing)
+          room = clamp((MAX - 0.08 - 2 * Math.asin(Math.min(1, Math.hypot(Math.sin(th / 2), om / (2 * Math.sqrt(K)))))) * 6, 0, 1),
+          more = tapped > 0 ? 1.25 : byHand && inp.held > 0.4 ? 0.55 : 0,
+          drive = (more || byHand ? way * more * room : inp.x) * PUSH * Math.cos(th) ** 2;
         om += (-K * Math.sin(th) - DAMP * om + drive) * dt;
         th += om * dt;
         if (Math.abs(th) > MAX) {
@@ -869,6 +887,9 @@ export function balloon(S, x, y, z) {
     rest: true,
     look: [wx, wz],
     shot: null,
+    get off() {
+      return mode === 'top' ? () => ((mode = 'down'), (t = 0)) : null;
+    },
     step(dt, inp) {
       t += dt;
       if (mode === 'in') {
@@ -898,7 +919,7 @@ export function balloon(S, x, y, z) {
         }
       } else if (mode === 'top') {
         h = TOP + Math.sin(t * 0.6) * 0.25;
-        if (inp.act || inp.x || t > 14) {
+        if (inp.act || t > 14) {
           mode = 'down';
           t = 0;
         }
@@ -977,7 +998,7 @@ export function balloon(S, x, y, z) {
  *  off the ground: up she goes, the unicorn's end comes down with a bump (and she leaves her seat for a moment), the unicorn
  *  kicks off in its turn and down she comes. Her end hitting the ground throws the unicorn up; kick off again just as she
  *  lands and it goes higher each time, until it turns a somersault in the air. By this file's one rule: a push to the side
- *  is the kick (a finger held there keeps it going gently), a touch on her gets off.
+ *  is the kick (a finger held there keeps it going gently), the get-off button gets off.
  *  The plank is a real little sum: where it is and how fast it turns, her side a little heavier (so it rests her end down).
  *  `o.candy`: the candy town's (Oscar, 2026-12-19, picked from Claude's list: "Liquorice seesaw"), a liquorice plank on a big
  *  gumdrop, pink wafer seats and red liquorice handles; `o.partner === 'uni'`: her baby unicorn hops on the other end (her
@@ -1056,6 +1077,7 @@ export function seesaw(S, x, y, z, o = {}) {
     flip = 0,
     flips = 0,
     kicks = 0,
+    kicks0 = 0, // (as she got on)
     from = null,
     was = false,
     leave = false,
@@ -1140,7 +1162,7 @@ export function seesaw(S, x, y, z, o = {}) {
    *  one higher */
   const ballStep = (dt, inp) => {
     const put = () => ball.put(endX(1) + 0.05, y + endY(1) + bh, wz + FRONT, bh > 0 ? spin : 0, flat > 0 ? 2 : 0);
-    const fresh = inp.x && !was;
+    const fresh = (inp.x && !was) || inp.tap;
     was = !!inp.x;
     if (fresh) pushed = true;
     if (inp.act) leave = true;
@@ -1238,6 +1260,11 @@ export function seesaw(S, x, y, z, o = {}) {
   };
   const toy = {
     look: [wx, wz + 0.3],
+    get off() {
+      return mode && !['on', 'off', 'ball'].includes(mode) && !leave ? () => (leave = true) : null;
+    },
+    // (the hand taps as her end comes down: that is when she can kick off)
+    tip: { beat: () => (psi >= 1 ? 1 : om > 0 ? clamp((psi - 0.3) / 0.7, 0, 1) : clamp((psi - 0.6) / 0.4, 0, 1)), knows: () => kicks - kicks0 >= 3 },
     step(dt, inp) {
       t += dt;
       if (ball) {
@@ -1249,7 +1276,7 @@ export function seesaw(S, x, y, z, o = {}) {
       if (mode === 'on') {
         const k = Math.min(1, t / 0.35);
         getOn(k);
-        // (a tap on her while her sister is still coming: off, as soon as her end is down again)
+        // (the jump key while her sister is still coming: off, as soon as her end is down again)
         if (inp.act) leave = true;
         if (!uk) {
           // her sister runs over (she sits and waits, her end down); or her baby trots over
@@ -1361,9 +1388,9 @@ export function seesaw(S, x, y, z, o = {}) {
       }
       // riding
       buf = Math.max(0, buf - dt);
-      if (inp.x && !was) buf = 0.28;
+      if ((inp.x && !was) || inp.tap) buf = 0.28;
       was = !!inp.x;
-      if (inp.act) leave = true; // a fresh push to the side is a kick (a little early counts); a touch on her: off, once she is down
+      if (inp.act) leave = true; // a fresh push or a tap anywhere is a kick (a little early counts); the button: off, once she is down
       if (psi >= 1) {
         // her end is on the ground
         land += dt;
@@ -1376,7 +1403,7 @@ export function seesaw(S, x, y, z, o = {}) {
           return;
         }
         // (a finger simply held keeps it going, gently; a push in time with the landing does better)
-        if (buf > 0 || (inp.x && land > 0.45)) {
+        if (buf > 0 || ((inp.x || inp.held > 0.3) && land > 0.45)) {
           const good = buf > 0 && land < 0.3;
           streak = good ? Math.min(4, streak + 1) : 0;
           best = Math.max(best, streak);
@@ -1463,6 +1490,7 @@ export function seesaw(S, x, y, z, o = {}) {
         air = airV = uair = uairV = 0;
         was = true;
         leave = false;
+        kicks0 = kicks;
         ball = o.ball?.() || null;
         alone = !!ball;
         if (ball) {

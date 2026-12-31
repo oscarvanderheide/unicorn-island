@@ -118,14 +118,16 @@ export function boughSwing(S, x, y, z, o) {
   };
   const toy = {
     look: [wx, wz + 0.4],
-    /** every tap is hers: a push, or once it is low, on the lawn a good way off, the way down */
-    touch(far) {
-      if (mode === 'swing') {
-        if (far > 110 && pushes && !pushing && high() < LOW) off = true;
-        else push();
-      }
+    /** every tap is hers: a push */
+    touch() {
+      if (mode === 'swing') push();
       return true;
     },
+    /** the way down: it slows, and she is off as it comes forward */
+    get off() {
+      return mode === 'swing' ? () => (off = true) : null;
+    },
+    tip: {},
     step(dt, inp) {
       t += dt;
       if (mode === 'board') {

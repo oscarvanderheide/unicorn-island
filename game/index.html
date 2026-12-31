@@ -25,6 +25,15 @@ html,body{margin:0;height:100%;background:#2c3b45;overflow:hidden;-webkit-user-s
 #ride{right:calc(env(safe-area-inset-right) + 16px)}
 #fly{right:calc(env(safe-area-inset-right) + 96px)}
 #fly.on{right:calc(env(safe-area-inset-right) + 16px);background-color:#e2d8f4;box-shadow:0 0 0 4px #bba6ea,0 3px 0 #b9a888}
+/* on something she rides or swings on (rideoff.js): the button that gets her off, where the unicorn's own is, and the hand that shows where a finger does something */
+#off{right:calc(env(safe-area-inset-right) + 16px);width:76px;height:76px;background-size:92%;background-position:center;background-repeat:no-repeat;animation:offcome .45s cubic-bezier(.3,1.6,.5,1)}
+#off.on{background-color:#dcebc6;box-shadow:0 0 0 4px #9cc27a,0 3px 0 #b9a888}
+@keyframes offcome{0%{transform:scale(.3)}100%{transform:scale(1)}}
+#tapper{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3;transition:opacity .35s}
+#tapper[hidden]{display:block;opacity:0}
+#tapper canvas{position:absolute;left:-21px;top:-6px;width:62px;height:78px;transform-origin:70% 100%;filter:drop-shadow(0 4px 4px rgba(40,30,20,.35))}
+#tapper i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;box-sizing:border-box;border:5px solid #fffaf0;filter:drop-shadow(0 2px 2px rgba(40,30,20,.35))}
+body.cinema #tapper{opacity:0}
 #ride,#fly{background-size:80%;background-position:center;background-repeat:no-repeat}
 #ride.on{background-color:#f8dde4;box-shadow:0 0 0 4px #f4a6c4,0 3px 0 #b9a888}
 .btn[hidden]{display:none}
@@ -161,6 +170,8 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 <button class="btn" id="who" aria-label="Wie speelt er?"></button>
 <button class="btn" id="saves" aria-label="de drie spellen (vasthouden)"><svg class="holdring" viewBox="0 0 68 68"><circle class="track" cx="34" cy="34" r="31"/><circle class="fill" cx="34" cy="34" r="31" pathLength="100"/></svg><svg viewBox="0 0 32 32"><rect x="4" y="9" width="11" height="15" rx="2.5" fill="#f4a6c4" stroke="#b9708c" stroke-width="1.4" transform="rotate(-10 9 16)"/><rect x="10.5" y="7" width="11" height="15" rx="2.5" fill="#f2c65c" stroke="#b9913a" stroke-width="1.4"/><rect x="17" y="9" width="11" height="15" rx="2.5" fill="#8fd0c8" stroke="#4f9a92" stroke-width="1.4" transform="rotate(10 22 16)"/></svg></button>
 <button class="btn bottom" id="ride" aria-label="op de eenhoorn" hidden></button>
+<button class="btn bottom" id="off" aria-label="eraf" hidden></button>
+<div id="tapper" hidden><i></i></div>
 <button class="btn bottom" id="fly" aria-label="vliegen" hidden></button>
 <button class="btn bottom" id="camera" aria-label="foto" hidden><svg viewBox="0 0 40 40"><rect x="9" y="8" width="9" height="6" rx="2" fill="#e2d6c1"/><rect x="26" y="8.5" width="5" height="5" rx="1.5" fill="#e2803e"/><rect x="4" y="11" width="32" height="22" rx="5" fill="#f4a6c4" stroke="#c9789a" stroke-width="1.4"/><circle cx="19" cy="22" r="8" fill="#f4ecdc"/><circle cx="19" cy="22" r="5.6" fill="#4b3d3d"/><circle cx="19" cy="22" r="3.4" fill="#bba6ea"/><circle cx="17.6" cy="20.4" r="1.3" fill="#fcf8f1"/><rect x="28" y="14.5" width="5" height="3.5" rx="1" fill="#fcf8f1"/></svg></button>
 <button class="btn" id="sky" aria-label="dag of avond">

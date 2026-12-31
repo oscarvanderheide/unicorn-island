@@ -454,6 +454,10 @@ export function carousel(S, x, y, z) {
   };
   const toy = {
     look: [wx, wz + 0.4],
+    get off() {
+      return mode === 'ride' && !leave ? () => (leave = true) : null;
+    },
+    tip: {},
     step(dt, inp) {
       t += dt;
       spin.rotation.y = -a;
@@ -491,7 +495,9 @@ export function carousel(S, x, y, z) {
         return;
       }
       if (inp.act) leave = true;
-      w += inp.x * 2.4 * dt;
+      // (a tap anywhere: a push the way it turns)
+      if (inp.tap && !leave) w += (Math.sign(w) || 1) * 0.7;
+      if (inp.held === null || inp.held === undefined) w += inp.x * 2.4 * dt;
       w -= w * (leave ? 3.2 : 0.22) * dt;
       w = Math.max(-4.2, Math.min(4.2, w));
       a += w * dt;

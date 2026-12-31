@@ -491,6 +491,9 @@ export function strawJump(S, x, z, ground, straw, free) {
     get walks() {
       return she.mode === 'heen' || she.mode === 'aan';
     },
+    get off() {
+      return she.mode ? () => (she.stands() ? release() : (away = [])) : null;
+    },
     /** something else that answers a tap: she lets go of this, and it gets its tap */
     lets(o) {
       if (o === hit || o === spare || !she.stands() || [girl, S.zus()].includes(o.userData.fig)) return false;

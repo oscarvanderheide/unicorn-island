@@ -215,7 +215,7 @@ not find the way out of the gallery. Changed:
   went away in one frame, and the wisps lay over the gardens like flat snow. Now the air clears slowly, the wisps are soft, and a warm
   haze stays over the far sea.
 - The stars can be drawn in one stroke, a thread of light running along with the finger; a tap on each still works.
-- The conductor: a finger may take hold of the girl herself and swing. Only a tap on her steps down, in a little arc.
+- The conductor: a finger may take hold of the girl herself and swing. Only the get-off button steps down, in a little arc.
 - The witch's pot slid out of the theatre and hung on the wall beside it: gone past the posts.
 - Hide and seek: between the valley and the court her sister always stops at the tent (the whole way was more than she can find in
   one run, and she ran straight through the air). The trumpeter is back on the lawn once the king is awake.

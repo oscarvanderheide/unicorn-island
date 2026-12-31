@@ -5,7 +5,7 @@
 //   tap, tap     while she rolls: round again, and faster with every tap; at full speed the next trick follows by itself.
 //                Hanging by her knees every tap swings her higher. A finger (or a key) kept down does the same, left or right of
 //                her is which way she rolls
-//   off          once the tapping stops, or she is as high as she goes, she lets go at the end of the swing and lands on her feet,
+//   off          the button (rideoff.js), or left alone for long: hanging she lets go at the end of the swing and lands on her feet,
 //                arms in the air. From high up with a somersault on the way. (The down key: she hops off)
 //   her sister   does what she does, half a beat later, on her own bar. They face each other
 // A card only turns in its own plane, so the bars run away into the picture, on a slant: seen from the side the girls really go
@@ -152,7 +152,7 @@ export function tumbleBar(S, x, y, z) {
       bar = BAR[f.kid];
       f.face = bar.face;
       me.lean = me.v = spin = 0;
-      me.go = false;
+      me.go = me.out = false;
       pose = body = null;
       from = [f.x, f.z];
       start('spring');
@@ -178,14 +178,17 @@ export function tumbleBar(S, x, y, z) {
       } else if (me.mode === 'vleermuis') {
         if (me.amp < 1.45) me.v += Math.sign(me.v || 1) * 1.3;
         me.tapped = me.t;
-        me.go = true;
       } else return false;
       return true;
     };
     me.fast = () => me.mode === 'rol' && spin > 1;
     me.down = () => {
       if (me.mode === 'rust') start('af');
-      else if (me.mode === 'vleermuis') me.go = true;
+      // (hanging by her knees she lets go at the end of the swing; from another trick she first comes round)
+      else if (me.mode === 'vleermuis') {
+        me.go = true;
+        me.tapped = -9;
+      } else me.out = true;
     };
     /** `push`: -1, 0 or 1, forwards or backwards as she faces; `follow`: the swing to keep up with (her sister's) */
     me.step = (dt, push = 0, follow = 0) => {
@@ -220,6 +223,7 @@ export function tumbleBar(S, x, y, z) {
           lead?.ready(me);
         }
       } else if (mode === 'rust') {
+        if (me.out) return start('af');
         // up on the bar, her legs swinging
         const s = Math.sin(t * 3.2);
         me.lean = 0.05 * s;
@@ -238,13 +242,13 @@ export function tumbleBar(S, x, y, z) {
         if (a >= TAU) {
           me.turns++;
           me.lean -= dir * TAU;
-          if (push === dir || (more && !me.full)) {
+          if (!me.out && (push === dir || (more && !me.full))) {
             more = false;
             sfx.whoosh();
           } else {
             me.lean = spin = 0;
             start('rust');
-            if (me.full) lead?.ready(me);
+            if (me.full && !me.out) lead?.ready(me);
           }
         }
       } else if (mode === 'zit') {
@@ -259,6 +263,7 @@ export function tumbleBar(S, x, y, z) {
             me.v = -3.4;
             me.tapped = -9;
             start('vleermuis');
+            me.go = me.out;
             sfx.whoosh();
             lead?.ready(me);
           }
@@ -394,6 +399,10 @@ export function tumbleBar(S, x, y, z) {
     look: [wx, wz],
     rate: 1.4,
     herself: 0,
+    get off() {
+      return she.mode && !['spring', 'op', 'af', 'vlieg', 'hoera', 'klaar'].includes(she.mode) ? she.down : null;
+    },
+    tip: {},
     // (a finger, wherever it comes down, is a tap for the trick; kept down it pushes too)
     touch() {
       tapped = finger = true;
@@ -430,6 +439,8 @@ export function tumbleBar(S, x, y, z) {
           perform(TRICKS[next++ % 2], push < 0 ? -1 : 1);
         } else if (held > 0.25 && inp.x) perform('rol', push);
       }
+      // (left alone for a long while she lets go by herself)
+      if (she.mode === 'vleermuis' && she.t - Math.max(0, she.tapped) > 9) she.down();
       she.step(dt, held > 0.25 ? push : 0);
       if (she.mode === 'vleermuis' && her.mode === 'vleermuis' && !laughed && her.t > 0.8) {
         laughed = true;

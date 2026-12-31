@@ -597,6 +597,10 @@ export function workshop(S, fair) {
   const riding = {
     steer: true,
     at: () => [girl.x, girl.z],
+    get off() {
+      return ride?.ph === 'go' ? getOff : null;
+    },
+    tip: {},
     // (the curled edge answers from the saddle as well)
     lets: o => (ready() && inside(o, roll)) || snap.parts.some(q => inside(o, q)) || inside(o, jar.pot) || hut.cans.some(q => inside(o, q)),
     step(dt, inp) {

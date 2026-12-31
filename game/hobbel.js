@@ -243,15 +243,19 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
      *  on her or near her it is a push the way it rocks, one per swing, so tapping in rhythm builds it up and tapping fast does
      *  no more; further off in the room she hops off. (The keys and the stick still push left and right; ✕, Space and down
      *  brake, then get off) */
-    touch(d) {
+    get off() {
+      return mode === 'rock'
+        ? () => {
+            braking = false;
+            mode = 'off';
+            t = 0;
+            from = [girl.x, girl.lift];
+          }
+        : null;
+    },
+    tip: {},
+    touch() {
       if (mode !== 'rock') return true;
-      if (d > 150) {
-        braking = false;
-        mode = 'off';
-        t = 0;
-        from = [girl.x, girl.lift];
-        return true;
-      }
       const dir = Math.abs(om) > 0.15 ? Math.sign(om) : -1; // (from still: forward, over its head)
       if (dir !== pushed) {
         om += dir * TAP * Math.cos(th) ** 2;

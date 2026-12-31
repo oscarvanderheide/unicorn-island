@@ -1,7 +1,7 @@
 // A kick scooter to ride (Oscar, 2026-12-18, on the candy town: "something like the scooter thats on
 // the secret island couuld be nice to ride here. maybe let it be in the area with the two gingerbread houses"). It rides as
 // the traffic island's does (set-verkeer.js): a tap on it and she hops on; a finger on the ground steers her, a kick now and
-// then, gliding between; a tap on her and she hops off, and it stays where she left it. A tap on it again takes her to it.
+// then, gliding between; the get-off button and she hops off, and it stays where she left it. A tap on it again takes her to it.
 // Its colours are the candy town's: a pink wafer deck, a candy-cane stem, mint wheels.
 import { THREE, paper, card, edgeMat } from './kit.js';
 
@@ -69,6 +69,7 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
     ra = 0,
     kick = 0,
     rides = 0,
+    off = false,
     from = null;
   const ride = {
     look: [0, 0],
@@ -76,6 +77,10 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
     rate: 3,
     steer: true,
     at: () => [girl.x, girl.z],
+    get off() {
+      return mode === 'ride' ? () => (off = true) : null;
+    },
+    tip: {},
     step(dt, inp) {
       t += dt;
       if (mode === 'on') {
@@ -99,7 +104,8 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
         }
         return;
       }
-      if (inp.act) {
+      if (inp.act || off) {
+        off = false;
         // off: a little hop to the side, and the scooter stays there
         mode = 'off';
         girl.lean = 0;

@@ -1739,10 +1739,14 @@ export default {
       rate: 1,
       steer: true,
       at: () => [ox + me.x, oz + me.z],
+      get off() {
+        return mode === 'drive' && !gmode ? () => ((wantOut = true), (outT = 0)) : null;
+      },
+      tip: {},
       // a tap near her is hers (out); on her car or trailer the horn; on the pump or the wash: there; on the ground: drive
       // there (the game steers her towards it, as it steers the boat)
       touch(d, cx, cy) {
-        if (d < 34 || mode !== 'drive') return false;
+        if (mode !== 'drive') return false;
         const [sx, sy] = S.onScreen(ox + me.x, 0.4, oz + me.z) || [-999, -999],
           [tx, ty] = S.onScreen(ox + trailV.x, 0.5, oz + trailV.z) || [-999, -999];
         if (Math.hypot(cx - sx, cy - sy) < 46 || Math.hypot(cx - tx, cy - ty) < 40) {
@@ -2726,6 +2730,10 @@ export default {
       rate: 1,
       steer: true,
       at: () => [girl.x, girl.z],
+      get off() {
+        return bmode === 'ride' ? () => (offNext = true) : null;
+      },
+      tip: {},
       step(dt, inp) {
         t += dt;
         const b = riding;
@@ -2825,7 +2833,7 @@ export default {
     /* ---------------- riding the train: in the coach, round the town ----------------
        A tap on the train: she goes to the platform and waits; when it stands there she climbs onto the coach's front
        bench and her unicorn onto the back one. Round the town it goes, a little stop at the station, and round again. A
-       tap on her: off at the next stop (at once if it stands at the platform). A tap on the engine: the frog toots. */
+       tap on the get-off button: off at the next stop (at once if it stands at the platform). A tap on the engine: the frog toots. */
     const STOPC = pointAt(track, stationS - GAP[0]),
       SPOT = [STOPC[0] + 0.42, TRAIN.cz - TRAIN.rz - 0.75];
     let rmode = null, // null, 'wait' (on the platform for it), 'in', 'ride', 'out'
@@ -2868,9 +2876,11 @@ export default {
       rate: 0.8,
       steer: false,
       at: () => [girl.x, girl.z],
+      get off() {
+        return rmode === 'ride' && !offWanted ? () => ((offWanted = true), sfx.tick()) : null;
+      },
       // a tap near her is hers (off at the next stop); on the engine a toot and the frog waves
       touch(d, cx, cy) {
-        if (d < 34) return false;
         const p = S.onScreen(ox + train.x, 0.7, oz + train.z);
         if (p && Math.hypot(cx - p[0], cy - p[1]) < 60) {
           sfx.toot();

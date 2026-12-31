@@ -1,6 +1,6 @@
 // The big bouncy ball with ears on the village playground: a face, two ears to hold on to, and she hops about on it, as far as she likes.
 //   hopball(S, o)   o: { home: [x, z] where it lies (the world's measure), lands(x, z, hard 0 .. 1): it comes down there, for its print }
-// A tap on it and it is under her; pushing on, every hop is a bit higher than the last, up to a big one. A tap on her and she is off it. Walked
+// A tap on it and it is under her; pushing on, every hop is a bit higher than the last, up to a big one. A tap on her is a big hop at once; the button gets her off it (rideoff.js). Walked
 // into, it bounces away. Ridden in at a door, it waits beside the door, not on the doorstep. It goes along to the slide and the seesaw (toys.js asks `take`). It is no part of a film: as one begins it
 // bounces off out of the picture, and it lies on the playground again afterwards. Left far behind, it is back there too.
 // Underneath her it is held as anything in her hands is (paper.js `hands`): whatever she takes up next, or a toy, has her off it.
@@ -112,6 +112,7 @@ export function hopball(S, o) {
     low = 9,
     power = 0,
     on = 0,
+    going = false,
     from = null,
     view = 'side',
     leave = 0,
@@ -189,9 +190,27 @@ export function hopball(S, o) {
         }
     return null;
   };
+  // what the stage asks of a thing she sits on (rideoff.js)
+  const seat = {
+    get off() {
+      return mode === 'held' && on > 0.32
+        ? () => {
+            S.hands.free(key);
+            off();
+          }
+        : null;
+    },
+    tap() {
+      if (mode !== 'held') return;
+      power = Math.min(1, power + 0.35);
+      if (b <= 0) low = 1;
+    },
+    tip: {},
+    going: () => going
+  };
   const mount = () => {
     if (mode !== 'free' || S.playing() || S.riding()) return;
-    S.hands.take(key, off, undefined, true);
+    S.hands.take(key, off, undefined, seat);
     S.faceTo(x, z);
     from = [x, y ?? 0, z, turn];
     mode = 'held';
@@ -203,10 +222,7 @@ export function hopball(S, o) {
   };
   f.onTap = () => {
     if (S.playing()) return;
-    if (mode === 'held') {
-      S.hands.free(key);
-      return off();
-    }
+    if (mode === 'held') return seat.tap();
     if (mode !== 'free') return;
     coming = 6;
     const d = Math.hypot(girl.x - x, girl.z - z);
@@ -230,7 +246,7 @@ export function hopball(S, o) {
 
   const ride = dt => {
     on += dt;
-    const go = girl.walking,
+    const go = (going = girl.walking),
       k = Math.min(1, on / 0.32);
     if (go) view = S.viewOf(girl);
     girl.walking = false;

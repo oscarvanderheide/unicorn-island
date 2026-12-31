@@ -1735,11 +1735,16 @@ export function draaimolen(S, o) {
     shot,
     rate: 0.8,
     pad: { x: () => (Math.abs(w) > 0.25 ? stretch(0.75) : getOff()), tri: () => getOff() },
+    get off() {
+      return mode === 'ride' && !leave ? getOff : null;
+    },
+    // (the key it is wound with)
+    tip: { at: () => keyAt() },
     touch(d, cx, cy) {
       if (mode !== 'ride') return true;
       if (dist(cx, cy, keyAt()) < 48) grab('key', cx, cy, pointer);
       else if (rings.some(q => q.at === 'hook' && dist(cx, cy, ringAt(q)) < 27)) stretch(1.3);
-      else if (d < 36) getOff();
+      else if (d < 36) stretch(0.75);
       else if (!leave) grab('ring', cx, cy, pointer);
       return true;
     },

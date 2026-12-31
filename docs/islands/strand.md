@@ -64,7 +64,7 @@ Later, when the witch has asked for it:
   herded through the upright hoop gets a fanfare. Nothing is counted.
 - **The paddle board** by the diving jetty (`supboard.js`), small and without an oar, for an oar is what she is looking for all the
   while: a tap and she flops onto it on her belly, the baby unicorn hops onto its nose, and she paddles with her two hands, her feet
-  waving, wherever the water is tapped. On the sand or a jetty she hops off, on the water right beside the board she hops in. A tap on
+  waving, wherever the water is tapped. On the sand or a jetty she hops off; with the get-off button (`rideoff.js`) she hops into the water. A tap on
   her: it wobbles and she holds tight; one more while it wobbles, and over she goes head first, and the baby jumps in after her. The seals
   swim along and leap past behind it. It goes round everything and never past the floats. Her sister is not on it: the baby has the nose.
 - **The seals** on their flat rock in the east, each lying about in its own way: a tap and that one slides in, comes to her under

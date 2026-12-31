@@ -54,6 +54,8 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   toes. Sitting still brings a big one that gives them a kiss; a tap makes her kick, and off they go, and one more comes back each time.
 - The mud kitchen of old planks: four parts, each answers by itself, in any order.
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
+- **The swing:** every tap pushes her the way she is going, most at the bottom, a finger held down gently. The get-off button (`rideoff.js`)
+  flings her off, further the higher she swings. The seesaw, the hammock and the bouncy ball have the same button; a hammock pushed too hard tips her out.
 - **What a good swing leads to** (`swingjokes.js`). A big jump off it ends flat in the sand: a wriggle, up she hops, and her own shape stays
   behind, arms and legs out, until the sand has run back in (some 50 seconds, four shapes at most). She always comes down where the
   whole shape can be seen, not behind the boy, the slide or the seesaw. Swinging really high her shoe flies off, somewhere else every time:
@@ -66,7 +68,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   comes down softly when she herself has got off.
 - **The big bouncy ball with ears** (`hopball.js`) lies in the open front of the sand, between the girl's heap and the boy: a face, and two
   ears to hold on to. A tap and she sits on it; pushing on, every hop is higher than the last. She can go anywhere on the island on it, over the
-  beach's step too. A tap on her and she is off it, and it bounces aside; walked into, it bounces away. Water, a door, her unicorn's back or
+  beach's step too. The get-off button and she is off it, and it bounces aside; a tap on her is a big hop; walked into, it bounces away. Water, a door, her unicorn's back or
   anything she picks up has her off it. **It is never in a film**: as one begins it flies up out of the picture, and afterwards it lies
   on the playground. Left far behind it is back there too. **On the slide with it**: she throws it up onto the platform, climbs after it,
   pushes it off, and it goes down ahead of her and off the end another way every time. **On the seesaw with it** the ball takes the other

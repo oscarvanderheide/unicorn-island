@@ -2,17 +2,17 @@
 // just jump up and down but also a bit to the sides"). A round paper trampoline: a padded ring in candy colours, a mat
 // that really gives where she lands, six legs.
 //   on           a tap: she climbs on and starts bouncing, small
-//   higher       a push (any: the stick, a key, a touch) just as she lands and the mat throws her higher; let it be and
+//   higher       a push (any: the stick, a key, a tap anywhere) just as she lands and the mat throws her higher; let it be and
 //                every bounce is a little lower. High enough and she does a somersault, rolled up in a ball
 //   sideways     steer while she is in the air (the stick, the arrows, a finger held beside her): she drifts that way. The
 //                mat is a bowl: landing off the middle it throws her back towards it, and the further out, the harder
-//   off          bounce too far out and she flies off over the edge, onto the grass with a tumble. Or a tap on her: at
+//   off          bounce too far out and she flies off over the edge, onto the grass with a tumble. Or the button: at
 //                the next landing she climbs off
 //   her sister   (Oscar: "more moments where both girls are doing something") comes running and climbs on from the other
 //                side; she bounces too, across the mat from her, about as high as she does. The mat is one: whoever lands
 //                while the other is down in it throws her up, extra high, with a giggle (and a somersault, if she is high
 //                already). When she gets off, her sister has one last bounce and runs home
-import { THREE, paper, slab } from './kit.js';
+import { THREE, paper, slab, clamp } from './kit.js';
 import { somersault, readySomersault } from './somersault.js';
 import { come, mine, run, home } from './sister.js';
 
@@ -116,7 +116,8 @@ export function trampoline(S, x, y, z) {
     spun = false,
     offs = 0,
     dip = 0,
-    leave = false;
+    leave = false,
+    well = 0; // (how often she pushed just in time)
   const bend = (cx, cz, d, cx2 = 0, cz2 = 0, d2 = 0) => {
     const p = matGeo.attributes.position.array;
     for (let i = 0; i < p.length; i += 3) {
@@ -136,13 +137,23 @@ export function trampoline(S, x, y, z) {
     rate: 1.1,
     shot: { span: 10, tall: 7.5, rise: 0.26, riseTall: 0.4, ly: 0, dof: 0.6, range: 2.5, fx: 1, fz: 1, lag: 1 },
     at: () => [wx + px, wz + pz],
+    get off() {
+      return mode === 'air' || mode === 'mat' ? () => (leave = true) : null;
+    },
+    // (the hand taps as she lands: that is the moment. It stays until she has it)
+    tip: {
+      beat: () => (mode === 'mat' ? 1 : vy < 0 ? clamp(1 - (h - TOP) / 0.45, 0, 1) : clamp(1 - (h - TOP) / 0.25, 0, 1)),
+      knows: () => well >= 3
+    },
     step(dt, inp) {
       t += dt;
       clock += dt;
       const pushed = !!(inp.x || inp.y || inp.act);
-      if (pushed && !held) press = clock;
+      if ((pushed && !held) || inp.tap) press = clock;
       held = pushed; // (only a fresh push counts for the timing: a finger kept down is not a push every bounce)
       if (inp.act) leave = true;
+      // (a quick tap is for going higher, wherever it is; a finger that stays down beside her steers)
+      if (inp.held !== null && inp.held !== undefined && inp.held < 0.3) inp = { ...inp, x: 0, y: 0 };
       if (mode === 'on') {
         // up the step and onto the mat
         const k = Math.min(1, t / 0.45);
@@ -205,6 +216,7 @@ export function trampoline(S, x, y, z) {
         h = TOP - dip;
         if (k >= 1) {
           const timed = clock - press < 0.32; // pushed just as she landed: higher; not: a little lower
+          if (timed) well++;
           want = Math.max(0.45, Math.min(3.4, timed ? want * 1.08 + 0.45 : want * 0.82));
           if (leave) {
             mode = 'off';

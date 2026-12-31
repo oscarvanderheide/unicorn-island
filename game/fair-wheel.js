@@ -287,6 +287,10 @@ export function bigWheel(S, fair, splash) {
         dof: 0.35,
         range: 5
       },
+      get off() {
+        return phase === 'ride' ? leave : null;
+      },
+      tip: {},
       touch(d, x, y) {
         calm = 0;
         if (phase !== 'ride') {

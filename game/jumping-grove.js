@@ -56,6 +56,16 @@ export function jumpingGrove(S, mushrooms, tree) {
       riseTall: 0.26
     },
     rate: 5,
+    get off() {
+      return perch && !flight?.to.ground && !queued?.ground ? down : null;
+    },
+    // (the hand taps on another crown than hers)
+    tip: {
+      at() {
+        const c = crowns.find(q => q !== perch && q !== tree) || tree;
+        return S.onScreen(c.x, c.height() * 0.82, c.z);
+      }
+    },
     lets: obj => crowns.some(c => c.tap === obj.userData.tap),
     touch(distance, sx, sy) {
       // A fingertip can miss the edge of a little cap.
@@ -66,7 +76,9 @@ export function jumpingGrove(S, mushrooms, tree) {
           return true;
         }
       }
-      down();
+      // (beside them all: to the one nearest to the finger. Down she gets by the button)
+      const far = c => (([x, y]) => Math.hypot(x - sx, y - sy))(S.onScreen(c.x, c.height(), c.z));
+      choose(crowns.reduce((a, c) => (far(c) < far(a) ? c : a)));
       return true;
     },
     step(dt, inp) {

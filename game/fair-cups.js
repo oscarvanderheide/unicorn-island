@@ -573,11 +573,17 @@ export function teacups(S, fair) {
       rate: 1.6,
       look: S.at([cx, cz + 1.4]),
       shot: { fx: 1, fz: 1, lag: 0.9, min: 5, rise: 0.4, ly: 0.75, span: 9.2 },
+      get off() {
+        return on.does === 'go' ? leave : null;
+      },
+      tip: {},
       touch(d, px, py) {
         const c = under(px, py);
         if (c === 'pot') tapPot();
         else if (!c) {
-          leave();
+          // (beside the cups: her own one then. Out she gets by the button)
+          if (on.does === 'go') whirl(her.cup, 2.6);
+          sfx.chime();
         } else {
           if (c === tub) dip();
           // (not before everybody sits: a giggle, and that is all)

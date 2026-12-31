@@ -713,6 +713,9 @@ export function seatOn(S, g, x, y, z, seat = 0, yaw = 0) {
   const toy = {
     rest: true,
     look: [wx, wz + 0.6],
+    get off() {
+      return mode === 'sit' ? () => ((mode = 'off'), (t = 0)) : null;
+    },
     step(dt, inp) {
       t += dt;
       if (mode === 'on') {
@@ -733,7 +736,7 @@ export function seatOn(S, g, x, y, z, seat = 0, yaw = 0) {
       if (mode === 'sit') {
         girl.lift = 0.44;
         girl.poseName = 'sit';
-        if (inp.act || inp.x) {
+        if (inp.act || inp.tap || inp.x) {
           mode = 'off';
           t = 0;
         }

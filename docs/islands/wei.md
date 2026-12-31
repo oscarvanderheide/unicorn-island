@@ -85,8 +85,8 @@ Bubble = what is in the thought bubble.
   trampoline. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
 - **The tumble bar** (`tumblebar.js`) at the back of the play lawn: a low bar for the smaller sister, a high one for the taller, each always on
   her own, facing each other. A tap: she jumps up and rolls round it; every next tap a trick, in turn: the roll, the bat (she sits up, falls back and hangs by her knees). All of it by tapping, anywhere on the picture: while
-  she rolls each tap is once more round and faster, and at full speed the next trick follows by itself; while she hangs each tap swings her higher. When the
-  tapping stops, or she is at her highest, she lets go and lands with her arms up, from high up with a somersault. A finger kept down does the same. Her sister does it all
+  she rolls each tap is once more round and faster, and at full speed the next trick follows by itself; while she hangs each tap swings her higher. With
+  the get-off button (`rideoff.js`), or after a while without a tap, she lets go and lands with her arms up, from high up with a somersault. A finger kept down does the same. Her sister does it all
   after her, half a beat later. The bars run into the picture on a slant, because a card can only turn in its own plane. Poses: `rek...` in `kids.js`.
   Test, picture by picture: `tests/t-wei-bars.mjs`.
 - **The bales to jump over** (`strawjump.js`) at the front of the play lawn: bales of straw, and behind them a heap of the farm's loose hay, the same as the cow's.

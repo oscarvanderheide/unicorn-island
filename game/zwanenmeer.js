@@ -714,6 +714,17 @@ export function zwanenmeer(S, { box, root, land }) {
     steer: true,
     // (a tap this close to her is on her, in points: small, for what she pushes lies right behind her head)
     herself: 20,
+    mine: true,
+    /** to the jetty that is nearest, and out */
+    get off() {
+      return mode === 'sail'
+        ? () => {
+            const d = DOCKS.reduce((a, b) => (Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b));
+            goal = { x: d.x, z: d.z, dock: d, t: 0 };
+          }
+        : null;
+    },
+    tip: {},
     look: [0, 0],
     // down at the water, close by: the bridge goes over her head and the reeds stand taller than she does
     shot: {
@@ -833,13 +844,7 @@ export function zwanenmeer(S, { box, root, land }) {
         }
       }
       if (inp.act) {
-        // a tap on her: by a jetty she steps out; out on the water the wings beat
-        const q = near();
-        if (q && Math.hypot(vx, vz) < 0.4) {
-          dockAt = q;
-          getOut();
-          return;
-        }
+        // a tap on her: the wings beat
         beat();
       }
       const sp = Math.hypot(vx, vz);

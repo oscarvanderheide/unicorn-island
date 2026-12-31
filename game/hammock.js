@@ -197,9 +197,18 @@ export function hammock(S, a, b, y) {
   let from = [0, 0], // (where she hopped from, or climbs out to)
     lastX = 0,
     lastY = 0,
-    turned = 9;
+    turned = 9,
+    tapped = 0;
+  const climbOut = () => {
+    from = [px * 0.75, pz * 0.75];
+    go('climb');
+  };
   const toy = {
     look: [wx + px * 0.4, wz + pz * 0.4],
+    get off() {
+      return mode === 'rock' ? climbOut : null;
+    },
+    tip: {},
     step(dt, inp) {
       t += dt;
       pivot.rotation.z = turn(th);
@@ -240,7 +249,12 @@ export function hammock(S, a, b, y) {
       if (mode === 'rock') {
         // a push (on the screen) the way it swings, strongest at the bottom
         const push = inp.x * px + (inp.y || 0) * pz, // (on the screen: right is +x, down is towards the camera, +z)
-          drive = push * PUSH * Math.cos(th) ** 2;
+          way = Math.abs(om) > 0.05 ? Math.sign(om) : 1,
+          // (a tap anywhere: a push the way it swings; a finger kept down a gentle one)
+          byHand = inp.held !== null && inp.held !== undefined,
+          drive = (tapped > 0 ? way * 1.2 : byHand ? (inp.held > 0.4 ? way * 0.5 : 0) : push) * PUSH * Math.cos(th) ** 2;
+        if (inp.tap) tapped = 0.4;
+        tapped = Math.max(0, tapped - dt);
         om += (-K * Math.sin(th) * 0.25 - DAMP * om + drive) * dt;
         // (wiggled: each quick turn back, left and right or up and down, is a jerk the way it was going)
         turned += dt;
@@ -269,10 +283,7 @@ export function hammock(S, a, b, y) {
               });
           fall = { s, from: th, out: lies(OUT) ? OUT : 0.8 };
           go('over');
-        } else if (inp.act) {
-          from = [px * 0.75, pz * 0.75];
-          go('climb');
-        }
+        } else if (inp.act) climbOut();
         return;
       }
       if (mode === 'over') {

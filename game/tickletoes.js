@@ -212,6 +212,10 @@ export function tickleToes(S, { rim, y, back, stones }) {
   const toy = {
     rest: true,
     look: [rx + 0.1, rz],
+    get off() {
+      return mode === 'sit' && !kiss ? stand : null;
+    },
+    tip: {},
     touch(d, cx, cy) {
       if (mode !== 'sit') return true;
       const p = S.groundAt(cx, cy);
