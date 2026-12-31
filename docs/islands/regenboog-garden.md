@@ -37,7 +37,7 @@ otherwise about the garden, this page holds.
 | Jetty | -55.2, 20, planks x -61.5..-56.1 | she stands at (-60, 20) after the ride |
 | Boardwalk | x -58.4..-55.2, z 10.8..25.2 | look-out round (-57, 10.6), radius 2; between it and the station open lawn and the water the cart comes home over |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
-| The bear's barrel organ | -26.3, 14.6 | short grass 1.7 round it; the girls dance on either side of it, before the way's edge |
+| The bear's barrel organ | -25.3, 14.4 | the organ's middle, the bear at its west end; short grass round both; the girls dance on either side of it, before the way's edge |
 
 **The ways** (`WAYS` and `ENDS` in `fair-ways.js`), all joined up as one surface: one wide way from the bridge to the boardwalk, and a narrower one to every ride, wider before the ride. The one to the swing ride goes there in a
 lazy bend. Each has a print of its own that says where it goes: blossoms to the swings, dots to the teacups, waves to the wheel, balls to the ball bath, sleepers to the station. They lie flat; only the pink and cream half rounds stand up, a hand high and not all the same, like edging stones. They stand with gaps between, and only round the outside of the whole shape: none where ways join, inside a round end, or across the side where one steps on to a ride.
@@ -141,7 +141,10 @@ from the maypole, which has a tune of its own.
 - **Musical statues.** A tap while he plays: he stops dead, and everybody stays exactly as they are, the unicorn in the air. A tap, or a little while, and the waltz goes on from that very note. The first time he only holds his breath, the second time he
   sways on one leg, the third time he sways too far, sits down on his bottom, and everybody laughs.
 - **A tap away from them** and she goes there. After two times the tune he lifts his hat and she is free.
-- **Bear, wheel and organ are one drawing** (`fair-organ-card.js`), so his paw is round the handle in every one. The wheel goes round once a bar.
+- **The organ is the big thing, the bear is about as tall as the girls.** It is folded card (`fair-organ-case.js`), a painted case on four wheels with a small stage on it: gold pipes that go up and down, a mouse that conducts, a hedgehog that drums, a rabbit with
+  bells. They move with the beat and stop dead with everybody else.
+- **Bear and big wheel are one drawing** (`fair-organ-card.js`), so his paw is on the wheel in every one. The wheel goes round once a bar. Nothing is drawn on the organ behind it, because that shows beside the wheel from the camera.
+- In the white fair he and the organ are blank and silent.
 - No hurrying him with taps: that is the accordion man's joke.
 - The tune is "Ach du lieber Augustin", note by note on a made-up organ (`PLAY.organ`), until there is a recording. A recording has to be able to stop and go on from the same spot.
 

@@ -44,7 +44,7 @@ export const SPOTS = {
   wheel: [-19.4, 7.0],
   swings: [-31, 5.0],
   // (the bear with his barrel organ, beside the wide way: fair-organ.js)
-  organ: [-26.3, 14.6],
+  organ: [-25.3, 14.4],
   // (before the lowest of its steps: fair-station.js)
   station: atStation(0, 0),
   platform: atStation(-0.2, 3.9),

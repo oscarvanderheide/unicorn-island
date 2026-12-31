@@ -2,13 +2,13 @@
 <style>body{margin:0;background:#a9c98c}canvas{position:absolute}</style>
 <script type="module">
 import { cutout, paperCanvas } from '../../game/cut.js';
-import { ORGAN } from '../../game/fair-organ-card.js';
+import { ORGANBEAR } from '../../game/fair-organ-card.js';
 import { FIGS } from '../../game/figures.js';
 import { drawKid } from '../../game/kids.js';
 const grain = paperCanvas(512, 5), K = 148;
 const put = (c, x, foot, h) => { c.style.height = h + 'px'; c.style.left = x + 'px'; c.style.top = foot - h + 'px'; document.body.append(c); };
-for (let f = 0; f < 17; f++) put(cutout(ORGAN.w, ORGAN.h, g => ORGAN.draw(g, f), grain, 2), (f % 5) * 412, 300 + Math.floor(f / 5) * 300, ORGAN.size * K);
+for (let f = 0; f < 17; f++) put(cutout(ORGANBEAR.w, ORGANBEAR.h, g => ORGANBEAR.draw(g, f), grain, 2), (f % 5) * 330, 300 + Math.floor(f / 5) * 300, ORGANBEAR.size * K);
 const a = FIGS.anna;
-put(cutout(a.w, a.h, g => drawKid(g, a.kid, { view: 'side', pose: 'stand', f: 0, wear: {}, eyes: 'open' }), grain, 2), 4 * 412 + 60, 1200, a.size * K);
+put(cutout(a.w, a.h, g => drawKid(g, a.kid, { view: 'side', pose: 'stand', f: 0, wear: {}, eyes: 'open' }), grain, 2), 4 * 330 + 60, 1200, a.size * K);
 window.ready = true;
 </script>

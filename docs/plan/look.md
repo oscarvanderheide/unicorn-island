@@ -53,6 +53,7 @@ Kept round on purpose: the ground and water, light (beams, glows, halos, firefli
 | The apples lying on the stall's counter | folded (little balls) | they are part of the stall; the one she takes becomes a card |
 | The balloon and its basket, the seesaw, the stall, the lighthouse, the pier, palms, parasols | folded | she climbs in, sits on, walks round or under them |
 | The push mower | folded, with flat paper hands on its bar | she pushes it and turns every way: a flat one flips at each turn. What she only holds stays a card |
+| The bear's street organ at the fair | folded (`game/fair-organ-case.js`), its puppets and paintings flat cards; the wheel he turns is on his own card | it is big and stands there, with a stage to look into |
 | The pogo stick in the fair's workshop | folded (`game/fair-pogo.js`) | she stands on it and rides it: a flat one looked odd under her. Its bar turns so that the near grip ends in her hand |
 | The sandcastle, its bucket and spade | folded | she builds it; it is a place, not a thing she carries |
 | The balls in the fair's ball pit | flat rounds of one plain colour that face the camera | smooth balls looked like plastic; they still move as real balls |

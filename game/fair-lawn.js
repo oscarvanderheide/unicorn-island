@@ -415,7 +415,8 @@ export function lawn(S, fair, SAND) {
       [...SPOTS.swings, 4.1],
       [...SPOTS.carousel, 5.6],
       [...SPOTS.maypole, 3.1],
-      [...SPOTS.organ, 1.7],
+      [...SPOTS.organ, 1.6],
+      [SPOTS.organ[0] - 1.7, SPOTS.organ[1] + 0.4, 1.3],
       [-27.1, 23.4, 1.1],
       // (the station, and the rails as far as they run low)
       [-52.6, 5.4, 3.8],

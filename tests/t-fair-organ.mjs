@@ -10,7 +10,8 @@ export default async t => {
     shot = n => t.shot(`tmp-shots/organ-${n}.png`),
     stand = async (x, z) => {
       await t.ev(`__p.placeAt(${O[0] + x}, ${O[1] + z})`);
-      await t.sleep(2600);
+      // (the camera has to be there before a tap is aimed)
+      await t.sleep(4200);
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
@@ -27,7 +28,7 @@ export default async t => {
   if (only.includes('play')) {
     const st = () => js(`__p.toy('orgelbeer')`),
       tap = async () => {
-        const [x, y] = await js(`__p.screenOf(${O[0] - 26.9}, 1, ${O[1] + 14.6})`);
+        const [x, y] = await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`);
         await t.click(x, y);
       },
       see = async n => {
@@ -50,7 +51,7 @@ export default async t => {
       await t.sleep(3500);
       await see(`5-on-${k}`);
     }
-    const [x, y] = await js(`__p.screenOf(${O[0] - 32}, 0, ${O[1] + 16.6})`);
+    const [x, y] = await js(`__p.screenOf(${O[0] - 33}, 0, ${O[1] + 16.6})`);
     await t.click(x, y);
     await t.sleep(2500);
     await see('6-left');
@@ -58,10 +59,10 @@ export default async t => {
   // two strips: a turn of the wheel and the first sudden stop; and the third, with the tumble
   if (only.includes('strip')) {
     await stand(-25, 17);
-    const [a, b] = await js(`__p.screenOf(${O[0] - 26.9}, 1, ${O[1] + 14.6})`);
+    const [a, b] = await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`);
     await t.click(a, b);
     await t.sleep(5500);
-    const at = async () => js(`__p.screenOf(${O[0] - 26.9}, 1, ${O[1] + 14.6})`),
+    const at = async () => js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`),
       [c, d] = await at(),
       crop = [c - 130, Math.max(0, d - 70), 260, 150];
     let reel = await film(t, { every: 0.1, n: 20, crop, cols: 5, scale: 1.4 });
@@ -83,12 +84,23 @@ export default async t => {
     await t.click(c, d);
     await reel.save('tmp-shots/organ-strip-2.jpg');
   }
+  // before the surprise all is blank: the bear, the organ and what moves on it
+  if (only.includes('white')) {
+    await t.ev(`__p.story('The fair: through the great doors, all white')`);
+    await t.sleep(3000);
+    await stand(-25, 17);
+    await shot('white');
+    await t.click(...(await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`)));
+    await t.sleep(4500);
+    await shot('white-dance');
+  }
   if (only.includes('leave')) {
     await stand(-25, 17);
-    const [x, y] = await js(`__p.screenOf(${O[0] - 26.9}, 1, ${O[1] + 14.6})`);
+    const [x, y] = await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`);
     await t.click(x, y);
     await t.sleep(5000);
-    const [a, b] = await js(`__p.screenOf(${O[0] - 32.5}, 0, ${O[1] + 16.4})`);
+    console.log('before', JSON.stringify(await js(`__p.toy('orgelbeer')`)));
+    const [a, b] = [60, 290];
     console.log('tap at', a, b);
     await t.click(a, b);
     await t.sleep(2500);
@@ -96,7 +108,7 @@ export default async t => {
     await shot('left');
     // (the tune to its end by itself: he lifts his hat, and she is free)
     await stand(-25, 17);
-    await t.click(...(await js(`__p.screenOf(${O[0] - 26.9}, 1, ${O[1] + 14.6})`)));
+    await t.click(...(await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`)));
     for (let i = 0; i < 90; i++) {
       await t.sleep(400);
       const q = await js(`__p.toy('orgelbeer')`);

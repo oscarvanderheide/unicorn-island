@@ -1,4 +1,4 @@
-// The bear with his barrel organ, in the garden: on the grass beside the wide way, by the lantern, where everybody comes past.
+// The bear with his barrel organ (fair-organ-case.js), in the garden: on the grass beside the wide way, by the lantern, where everybody comes past.
 //   a tap on him      she goes to stand before him, he turns the wheel, and there is a waltz: she dances, her sister comes to dance too, the unicorn hops
 //   a tap in between  he stops dead, and so does everybody, just as they are, the unicorn in the air. A tap, or a little while, and on it goes from there:
 //                       the first time he only holds his breath
@@ -6,7 +6,8 @@
 //                       the third time he sways too far and sits down on his bottom, and everybody laughs
 //   a tap elsewhere   she has had enough and goes there. After two times the tune he lifts his hat
 // Silent until he is tapped; the island's own music is still meanwhile (fair-square.js: `loud`). His drawings: fair-organ-card.js
-import { ORGAN, TURNS } from './fair-organ-card.js';
+import { ORGANBEAR, TURNS, HUB as WHEEL } from './fair-organ-card.js';
+import { organCase, HUB, FRONT } from './fair-organ-case.js';
 import { SPOTS } from './fair.js';
 import { come, run, home, mine } from './sister.js';
 
@@ -29,13 +30,30 @@ const BEAT = 0.3,
 export function organ(S, fair) {
   const { girl, sfx } = S,
     [ox, oz] = SPOTS.organ,
-    f = S.figure('orgelbeer', ORGAN),
-    white = fair.blank(ORGAN);
-  [f.x, f.z] = S.at([ox, oz]);
-  S.wall(ox, oz, 1.2, 0.16).of = ['orgelbeer'];
-  const HERS = S.at([ox - 2.25, oz + 0.85]),
-    ZUS = S.at([ox + 2.15, oz + 0.85]),
-    UNI = S.at([ox - 3.45, oz + 1.5]);
+    f = S.figure('orgelbeer', ORGANBEAR),
+    white = fair.blank(ORGANBEAR),
+    unit = ORGANBEAR.size / ORGANBEAR.h,
+    // (where he stands: so that the wheel on his card lies before the organ's end)
+    bx = ox + HUB[0] - (WHEEL[0] - ORGANBEAR.w / 2) * unit;
+  [f.x, f.z] = S.at([bx, oz + FRONT + 0.09]);
+  const HERS = S.at([bx - 1.15, oz + 1.0]),
+    ZUS = S.at([ox + 2.1, oz + 1.0]),
+    UNI = S.at([bx - 2.3, oz + 1.6]);
+  // the organ, and its blank twin; what moves on it moves on both
+  const works = organCase(),
+    all = [];
+  works.g.traverse(o => all.push(o));
+  const bareCase = fair.twin(works.g),
+    twins = [];
+  bareCase.traverse(o => twins.push(o));
+  const qs = works.moving.map(m => m.q),
+    bareQs = qs.map(q => twins[all.indexOf(q)]);
+  for (const g of [works.g, bareCase]) {
+    g.position.set(ox, 0, oz);
+    S.tap(g, () => f.onTap());
+    S.glue(g);
+    S.root.add(g);
+  }
 
   let mode = null, // null | 'play' | 'still' | 'sits' | 'bows'
     t = 0,
@@ -94,7 +112,7 @@ export function organ(S, fair) {
     mode = 'sits';
     t = 0;
     sfx.thud();
-    S.confetti(f.x - 0.75, 0.25, f.z + 0.2, ['#c5dda0', '#a9cb84', '#f8cbd4'], 12, undefined, 1.1);
+    S.confetti(f.x - 0.4, 0.25, f.z + 0.2, ['#c5dda0', '#a9cb84', '#f8cbd4'], 12, undefined, 1.1);
     setTimeout(() => sfx.giggle(), 260);
     for (const d of dancers()) d.hopV = 2.4;
   };
@@ -108,12 +126,12 @@ export function organ(S, fair) {
     on();
   };
   const dance = {
-    look: [f.x, f.z + 0.7],
+    look: [f.x + 1, f.z + 0.5],
     touch(d, px, py) {
-      const [x0, y1] = S.onScreen(f.x - 4, 0, f.z + 2.2),
-        [x1] = S.onScreen(f.x + 3, 0, f.z + 2.2),
+      const [x0, y1] = S.onScreen(UNI[0] - 0.7, 0, f.z + 2.2),
+        [x1] = S.onScreen(ZUS[0] + 0.7, 0, f.z + 2.2),
         ground = S.groundAt(px, py);
-      if (ground && (px < x0 || px > x1 || py > y1)) leave(ground);
+      if (px < x0 || px > x1 || py > y1) leave(ground);
       else tapped();
       return true;
     },
@@ -187,7 +205,7 @@ export function organ(S, fair) {
       const w = fair.white();
       if (w !== bare) {
         bare = w;
-        f.become(w ? white : ORGAN);
+        f.become(w ? white : ORGANBEAR);
       }
       if (mode) {
         if (S.playing() !== dance || S.where() !== 'regenboog') return done();
@@ -201,7 +219,7 @@ export function organ(S, fair) {
               mode = 'bows';
               t = at = 0;
               sfx.cheer();
-              S.confetti(f.x, 2.3, f.z + 0.1, COLOURS, 16, undefined, 1.4);
+              S.confetti(f.x + 1.4, 2.6, f.z + 0.1, COLOURS, 16, undefined, 1.4);
             } else sound();
           }
         } else if (mode === 'still') {
@@ -228,6 +246,7 @@ export function organ(S, fair) {
                 ? 13
                 : 0;
       if (f.frame !== picture) f.setFrame(picture);
+      works.pose(w ? bareQs : qs, at / BEAT, mode === 'play' || mode === 'still');
     },
     toys: {
       orgelbeer: {
