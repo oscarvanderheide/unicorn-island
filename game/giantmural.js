@@ -259,6 +259,9 @@ function paint() {
   rub(222, 332, 284, 398, COAL, 700, round(252, 366, 30, 30));
 
   // the bell beside his head: a bow of a line, its lip, the clapper, red rubbed into it
+  // (lifted off the ground, level with his face)
+  g.save();
+  g.translate(0, -110);
   rub(96, 296, 204, 430, RED, 2600, (x, y) => (Math.abs(x - 150) < 14 + (y - 296) * 0.3 ? 1 : 0));
   stick(
     [
@@ -283,6 +286,7 @@ function paint() {
     RED
   );
   rub(138, 436, 164, 464, RED, 260, round(151, 450, 13, 13));
+  g.restore();
 
   // the years: flakes of rock gone, and cracks that run right through it
   wear(0.26, 46);
