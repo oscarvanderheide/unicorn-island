@@ -3,11 +3,13 @@
 // stone, a pool of light (its singing crystals are gone: Oscar, 2026-12-01). In the middle stands a chest, its secret: in it
 // lies a golden bell with a red bow. A tap: the lid flies open, the bell rises out of it in a little film with the fanfare,
 // and it is hers for good (her row at the top shows it after her coins); then a few coins (once in a save). With the bell
-// she can wake the sleeping giant on the meadow (giant.js). She leaves by the daylight at the front.
+// she can wake the sleeping giant on the meadow (giant.js): an old drawing on the wall over the chest shows him asleep with the
+// bell beside his head (giantmural.js). She leaves by the daylight at the front.
 import { THREE, paper, slab, card, blob, circlePts, edgeMat } from './kit.js';
 import { THINGS } from './things.js';
 import { giftFilm } from './potion.js';
 import { ding } from './giant.js';
+import { giantMural } from './giantmural.js';
 
 const W = 6.6,
   D = 4.2;
@@ -61,10 +63,16 @@ export default {
       [W + 2.2, 2.6, 2, 0.2, 'rock', -D / 2 - 0.35],
       [W + 1.0, 1.7, 3, 0.16, 'rock2', -D / 2 + 0.02]
     ].forEach(([w, h, sd, amp, c, z]) => {
-      const m = card(wavy(w, h, sd, amp), 0.1, P(c), edgeMat);
+      const pts = wavy(w, h, sd, amp);
+      // (the front row rises in the middle, for the drawing to have a bare face of rock)
+      if (c === 'rock2') for (const p of pts) if (p[1]) p[1] += 0.62 * Math.min(1, Math.max(0, (3.3 - Math.abs(p[0])) / 0.9));
+      const m = card(pts, 0.1, P(c), edgeMat);
       m.position.set(0, 0, z);
       root.add(m);
     });
+    const drawing = giantMural(4.6);
+    drawing.g.position.set(0, 0.4, -D / 2 + 0.078);
+    root.add(drawing.g);
     for (const s of [-1, 1]) {
       const m = card(wavy(D + 1.4, 2.3, 5 + s, 0.2), 0.1, P('rock'), edgeMat);
       m.rotation.y = s * (Math.PI / 2 - 0.3);
@@ -186,6 +194,7 @@ export default {
       uni: [0.9, D / 2 - 1.0],
       shadow: { follow: 20 },
       step({ dt }) {
+        if (S.where() === 'grot') drawing.draw();
         if (S.gear.bell && S.coins.had('grotkist')) opened = true; // (emptied already: it stands open)
         open += ((opened ? 1 : 0) - open) * Math.min(1, dt * 7);
         lid.rotation.x = -open * 1.9;

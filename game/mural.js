@@ -57,13 +57,13 @@ function along(p, closed = false, straight = false) {
   return out;
 }
 
-/** one layer of earth paint */
-function pigment(seed) {
-  const c = canvas(W, H),
+/** one layer of earth paint, `wide` by `high`; `fitted`: in this drawing's own measure (the giant's, giantmural.js, is not) */
+export function pigment(seed, wide = W, high = H, fitted = true) {
+  const c = canvas(wide, high),
     g = c.getContext('2d'),
     r = dice(seed);
   // (a little smaller than it was laid out, for the forest's west and north to fit on the wall)
-  g.setTransform(FIT, 0, 0, FIT, ...FIT0);
+  if (fitted) g.setTransform(FIT, 0, 0, FIT, ...FIT0);
   const line = (p, w, col, { closed = false, straight = false } = {}) => {
     const q = along(p, closed, straight),
       ph = r() * 9;
@@ -96,16 +96,16 @@ function pigment(seed) {
   /** the years: grains of it gone, and here and there a patch */
   const wear = (k, patches) => {
     g.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < (W * H * k) / 6; i++) {
+    for (let i = 0; i < (wide * high * k) / 6; i++) {
       g.globalAlpha = 0.25 + r() * 0.6;
       g.beginPath();
-      g.arc(r() * W, r() * H, 0.5 + r() * 1.5, 0, 7);
+      g.arc(r() * wide, r() * high, 0.5 + r() * 1.5, 0, 7);
       g.fill();
     }
     g.globalAlpha = 0.3;
     for (let i = 0; i < patches; i++) {
-      const x = r() * W,
-        y = r() * H;
+      const x = r() * wide,
+        y = r() * high;
       for (let j = 0; j < 50; j++) {
         g.beginPath();
         g.arc(x + (r() - 0.5) * 70, y + (r() - 0.5) * 50, 1 + r() * 4, 0, 7);
@@ -534,19 +534,20 @@ function paint() {
 /** what is painted, cut into the rock (Oscar, 2026-12-24: "its like a map glued to the wall rather than a carving in the
  *  wall"): a groove under every line, a little wider and rougher than its colour. The light comes from the upper left, so the
  *  groove's upper left side lies in shadow and its lower right lip catches the light; the colour is left deep in it */
-function carve(c, seed, deep = 0.8) {
+export function carve(c, seed, deep = 0.8) {
   const r = dice(seed),
+    { width: wide, height: high } = c,
     tinted = (src, col) => {
-      const t = canvas(W, H),
+      const t = canvas(wide, high),
         h = t.getContext('2d');
       h.drawImage(src, 0, 0);
       h.globalCompositeOperation = 'source-in';
       h.fillStyle = col;
-      h.fillRect(0, 0, W, H);
+      h.fillRect(0, 0, wide, high);
       return t;
     },
     // (the groove: the line thickened, its edge chipped)
-    groove = canvas(W, H),
+    groove = canvas(wide, high),
     q = groove.getContext('2d');
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * 6.283,
@@ -554,13 +555,13 @@ function carve(c, seed, deep = 0.8) {
     q.drawImage(c, Math.cos(a) * d, Math.sin(a) * d);
   }
   q.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 9000; i++) {
+  for (let i = 0; i < (wide * high) / 120; i++) {
     q.globalAlpha = 0.25 + r() * 0.5;
     q.beginPath();
-    q.arc(r() * W, r() * H, 0.6 + r() * 1.6, 0, 7);
+    q.arc(r() * wide, r() * high, 0.6 + r() * 1.6, 0, 7);
     q.fill();
   }
-  const out = canvas(W, H),
+  const out = canvas(wide, high),
     g = out.getContext('2d'),
     light = tinted(groove, '#fff3d6'),
     dark = tinted(groove, '#4f3622'),
