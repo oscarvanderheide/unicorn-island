@@ -845,6 +845,9 @@ export function fairy(S, fair) {
     f.lean = 0;
     f.lift = 0;
   };
+  // (somewhere on the fair from the start: a figure nobody has placed stands at the world's zero, by the village fountain. A game opened
+  // again after the parcels stayed so till she came to the fair)
+  place(AT.after, -1);
   /** one step of somebody along `way` (the set's measure; what is reached is taken off it); true once there */
   const walk = (who, way, v, dt) => {
     let left = v * dt;
