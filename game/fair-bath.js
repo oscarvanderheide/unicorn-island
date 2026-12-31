@@ -836,6 +836,30 @@ export function bath(S, fair) {
   };
   const outside = () => ins.reduce((n, k, i) => n + (!k && !kept[i] ? 1 : 0), 0);
 
+  /** for the tests: the balls that do not lie in the pit or loose on the lawn, and why: [x, y, z] from its middle */
+  const where = () => {
+    const odd = { air: [], cushion: [], hedge: [], steps: [], lawn: [], held: 0, awake: 0 };
+    for (let i = 0; i < N; i++) {
+      const [x, y, z] = P.subarray(i * 3, i * 3 + 3),
+        at = [x, y, z].map(v => +v.toFixed(2)),
+        k = far(x, z),
+        [u, v] = onSteps(x, z);
+      if (kept[i]) odd.held++;
+      else {
+        if (!asleep(i)) odd.awake++;
+        let rests = y < (ins[i] ? FLOOR : k < WIDE ? RIM : 0) + R + 0.04;
+        for (let j = 0; j < N && !rests; j++) rests = j !== i && !kept[j] && P[j * 3 + 1] < y && Math.hypot(P[j * 3] - x, P[j * 3 + 1] - y, P[j * 3 + 2] - z) < R * 2.12;
+        if (!rests) odd.air.push(at);
+        if (ins[i]) continue;
+        if (k < WIDE + 0.01) odd.cushion.push(at);
+        else if (z < 0.6 && z > -4 && k < 1.6 && u < 0.3) odd.hedge.push(at);
+        else if (u > 0.3 && u < 2.7 && Math.abs(v) < 1.2) odd.steps.push(at);
+        else odd.lawn.push(at);
+      }
+    }
+    return odd;
+  };
+
   return {
     step(dt) {
       const white = fair.white();
@@ -926,7 +950,7 @@ export function bath(S, fair) {
     },
     /** for whoever plays along: in the pit's own measure, from its middle */
     pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: is => (hold = is) },
-    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state() }), jump, only: moves.only } },
+    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state() }), jump, only: moves.only, where } },
     spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.9)[0], 0.7, bz + step(0.9)[1]] }
   };
 }
