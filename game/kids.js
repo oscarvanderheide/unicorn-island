@@ -80,7 +80,6 @@ export const WEAR = {
     'zwempak',
     'kwaljurk',
     'onesievos',
-    'onesieegel',
     'bladerjurk'
   ],
   back: ['vleugels', 'vlinder', 'cape']
@@ -2336,7 +2335,7 @@ export function drawWearIcon(g, id) {
       for (const s of [-1, 1])
         for (const [y, a] of [[52, -0.5], [66, 0.35]]) piece(g, WINGS.bij[a < 0 ? 0 : 1], E(60 + s * 33, y, 17, 10, s * a), 0.6);
     if (on.own) {
-      if (on.kind !== 'hog') on.own.tail(g, 74, 84, -0.7);
+      on.own.tail(g, 74, 84, -0.7);
       on.own.behind?.(g, { neck: 44, hem: 92 }, 60, 'front');
       on.own.hoodBehind?.(g, 60, 34, 20, 0);
     }
@@ -3363,7 +3362,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   const wg = wingsOf(wear);
   if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
   if (!back && on?.own) {
-    if (on.kind !== 'hog') on.own.tail(g, cx + 14, o.hem - 14, -1);
+    on.own.tail(g, cx + 14, o.hem - 14, -1);
     on.own.behind?.(g, o, cx, 'front');
   }
   if (!back && dragon) dragonTail(g, cx + 12, o.hem - 12, 1, tailSize(o));

@@ -14,7 +14,10 @@ understood. Everything she owns, from whichever shop, can be put on in every sho
 | Meadow | **built**: `wei.md`, "Areas now" | the ewe | sheep, bumblebee, dungarees with a straw hat |
 | Beach | **built**: `strand.md`, "The outfit shop" | a hermit crab with four houses | shark, swimsuit with a duck ring, jellyfish |
 | The fair | **built**: `regenboog-street.md`, "The outfit shop" | an ostrich who cannot choose between his bow ties | lion, a dress of the girls' own wrapping paper, a cake for a hat |
-| Forest | **built**: `bos.md`, "The boars' glade" | an inchworm who is his own measuring tape | fox, hedgehog, a dress of leaves with an acorn hat |
+| Forest | **built**: `bos.md`, "The boars' glade" | an inchworm who is his own measuring tape | fox, a dress of leaves with an acorn hat; a third to be chosen |
+
+**Clothes and how they are shown:** an outfit is simple, two or three things that say what it is (ears, a tummy, a tail), no face on the hood, and not wider than she is. In the window nothing touches its neighbour
+(`windowClothes`) and the awning hides nobody's head. The cards on the sheet are as large as in the village, however few there are, and the sheet is only as wide as they need.
 
 **What the meadow's taught:** the front turned well towards where she comes from; one bright door; stones to it; a shop's own page in the sheet (`ISLANDS` in `shopui.js`);
 flat cards on a front in the shade need light of their own; check the camera's swing past the shop as a strip.

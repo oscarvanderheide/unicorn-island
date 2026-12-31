@@ -39,7 +39,7 @@ export const PAGES = [
 const ISLANDS = {
   wei: { tab: 'onesieschaap', ids: ['tuinbroek', 'onesieschaap', 'onesiebij'], rewards: [] },
   regenboog: { tab: 'onesieleeuw', ids: ['taarthoed', 'papierjurk', 'onesieleeuw'], rewards: [] },
-  bos: { tab: 'onesievos', ids: ['bladerjurk', 'onesieegel', 'onesievos'], rewards: [] },
+  bos: { tab: 'onesievos', ids: ['bladerjurk', 'onesievos'], rewards: [] },
   strand: { tab: 'onesiehaai', ids: ['zwempak', 'kwaljurk', 'onesiehaai'], rewards: [] }
 };
 /** the pages in the shop of `island`: what it sells, and then together what is hers already from everywhere else, to put on (twelve to a page) */
@@ -62,11 +62,11 @@ const CSS = `
 .shop-mirror img{width:86%;margin-bottom:6%;transform-origin:50% 100%}
 .shop-mirror img.hup{animation:shophup .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes shophup{0%{transform:scale(1)}30%{transform:scale(.92,1.1) translateY(-12px)}60%{transform:scale(1.06,.94)}100%{transform:scale(1)}}
-.shop-grid{display:grid;grid-template-columns:repeat(6,clamp(58px,9.7vw,92px));grid-template-rows:repeat(2,1fr);gap:8px;align-content:center}
-.shop-grid.few{grid-template-columns:repeat(3,clamp(96px,17vw,160px));grid-template-rows:minmax(0,clamp(150px,27vw,230px));justify-content:center;gap:16px;width:calc(6*clamp(58px,9.7vw,92px) + 40px)}
-.shop-grid.few .shop-card img.icon{width:100%;margin:auto}
-.shop-grid.few .shop-cost img{width:26px;height:26px}
-.shop-grid.few .shop-cost span{font-size:24px}
+.shop-grid{--card:clamp(58px,9.7vw,92px);display:grid;grid-template-columns:repeat(var(--n),var(--card));grid-template-rows:repeat(var(--rows),1fr);gap:8px;align-content:center;justify-content:center;
+  width:calc(var(--cols)*(var(--card) + 8px) - 8px)}
+/* a small shop's sheet, one row of cards: they are as large as in the village, and the sheet is only as wide as they are */
+.shop-sheet.small .shop-grid{grid-template-rows:auto}
+.shop-sheet.small .shop-mirror{height:clamp(150px,24vw,230px)}
 .shop-tabs{order:-1;flex:0 0 auto;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .shop-tab{flex:1 1 0;max-height:92px;width:clamp(42px,6.4vw,60px);border:0;border-radius:14px;background:#eadfca;box-shadow:0 3px 0 #d8ccb4;padding:2px;display:grid;place-items:center;cursor:pointer;opacity:.8}
 .shop-tab img{width:100%;aspect-ratio:1}
@@ -112,7 +112,6 @@ export function openShop(o) {
   const veil = document.createElement('div');
   veil.id = 'shopbook';
   veil.className = 'padbook';
-  veil.dataset.cols = 6;
   const sheet = document.createElement('div');
   sheet.className = 'shop-sheet';
   veil.appendChild(sheet);
@@ -198,6 +197,12 @@ export function openShop(o) {
       .map(make)
   );
   const cards = pages.flat();
+  // (every page in one frame, as wide as the fullest one needs: the sheet does not jump when she turns the page)
+  const most = Math.max(...pages.map(p => p.length)),
+    cols = Math.min(6, Math.max(3, most));
+  sheet.classList.toggle('small', most <= 6);
+  grid.style.setProperty('--cols', cols);
+  veil.dataset.cols = cols;
   const tabBtns = PG.map((p, i) => {
     const b = document.createElement('button');
     b.className = 'shop-tab padcard';
@@ -218,7 +223,8 @@ export function openShop(o) {
   function turn(i) {
     page = i;
     veil.dataset.page = i;
-    grid.classList.toggle('few', pages[i].length <= 3);
+    grid.style.setProperty('--n', Math.min(cols, pages[i].length));
+    grid.style.setProperty('--rows', Math.max(1, Math.ceil(most / 6)));
     grid.replaceChildren(...pages[i].map(c => c.b));
     tabBtns.forEach((b, k) => b.classList.toggle('on', k === i));
   }

@@ -14,6 +14,27 @@ const W = 3.5,
   rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 /** a piece of her clothes as a card `size` high (the icons of the shop's sheet) */
 export const clothes = (id, size) => partCard({ w: 120, h: 120, draw: g => drawWearIcon(g, id) }, size, 2);
+/** the same for a shop window: never wider than `wide`, drawing and white rim together, and in the middle of its own place. So
+ *  nothing in a window runs into what hangs beside it, whatever is for sale */
+export function windowClothes(id, size, wide) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 120;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.colour = false;
+  drawWearIcon(g, id);
+  const px = g.getImageData(0, 0, 120, 120).data;
+  let a = 120,
+    b = 0;
+  for (let i = 0; i < 14400; i++)
+    if (px[i * 4 + 3] > 40) {
+      a = Math.min(a, i % 120);
+      b = Math.max(b, i % 120);
+    }
+  const s = Math.min(size, (wide * 120) / (b - a + 11)),
+    m = clothes(id, s);
+  m.geometry.translate(((60 - (a + b) / 2) / 120) * s, (size - s) / 2, 0);
+  return m;
+}
 
 /** the bobble: a tuft of white wool, all ends */
 const BOBBLE = {
@@ -107,7 +128,7 @@ export function meadowShop(S, x, z, y, yaw) {
   block(x1 - x0, 0.04, 0.04, '#7A5A3E', (x0 + x1) / 2, 1.64, F - 0.34);
   ['onesieschaap', 'onesiebij', 'tuinbroek'].forEach((id, i) => {
     const w = (x1 - x0) / 3,
-      m = lit(clothes(id, 1.12));
+      m = lit(windowClothes(id, 1.12, w - 0.05));
     at(m, x0 + w * (i + 0.5), 0.46, F - 0.2 - (i % 2) * 0.05);
   });
   // the awning

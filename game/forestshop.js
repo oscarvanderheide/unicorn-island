@@ -16,7 +16,7 @@ export function forestShop(S, x, z, y, yaw) {
   g.position.set(x, y, z);
   g.rotation.y = yaw;
   S.root.add(g);
-  const q = shopShell(K, { ...BOX, wall: '#A9774D', side: '#8D6A48', trim: CREAM, awn: ['#7E9A52', '#F4ECDC'] });
+  const q = shopShell(K, { ...BOX, wall: '#A9774D', side: '#8D6A48', trim: CREAM, awn: ['#7E9A52', '#F4ECDC'], awnY: 2.36 });
   // logs: a post on every corner, and lying ones up the sides and the back
   for (const s of [-1, 1]) for (const e of [-1, 1]) K.drum(0.13, 0.15, H, 8, '#6B4C33', (s * W) / 2, H / 2, (e * D) / 2);
   for (let i = 0; i < 7; i++) {
@@ -62,8 +62,9 @@ export function forestShop(S, x, z, y, yaw) {
     at: [x, y, z],
     yaw,
     name: 'bladwinkel',
-    ids: ['onesievos', 'onesieegel', 'bladerjurk'],
-    size: 1.0,
+    ids: ['onesievos', 'bladerjurk'],
+    // (with the awning up high, small enough for the fox's ears to show under it)
+    size: 0.8,
     door: ['#D8574F', '#B9443E', '#F2C65C'],
     tapOn: g,
     nod() {

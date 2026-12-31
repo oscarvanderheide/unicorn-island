@@ -6,7 +6,7 @@
 //   shopRoom   the room behind it: the rail with the clothes and the mirror. Its keeper and all else is the room's own
 import { THREE, paper, card, edgeMat, whiteEdge } from './kit.js';
 import { roomShell } from './rooms.js';
-import { clothes, lit } from './meadowshop.js';
+import { clothes, windowClothes, lit } from './meadowshop.js';
 
 const PI = Math.PI;
 export const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -124,7 +124,7 @@ export function shopLife(S, o) {
         hung[i].material.map?.dispose();
         hung[i].geometry.dispose();
       }
-      hung[i] = lit(clothes(o.ids[i], o.size || 1.12));
+      hung[i] = lit(windowClothes(o.ids[i], o.size || 1.12, w - 0.05));
       K.at(hung[i], x0 + w * (i + 0.5), 0.46 + (o.up?.[i] || 0), F - 0.2 - (i % 2) * 0.05);
     };
   o.ids.forEach((_, i) => hang(i));
