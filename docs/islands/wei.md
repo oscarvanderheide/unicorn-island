@@ -169,9 +169,10 @@ the top left beside the coins. With it she can wake the giant, and then comes so
   `spec`, `scale`, `shot`, `hold`, `done`; wider here, he felt it cut off at the sides), the fanfare; then five coins once.
   `gear.bell`, saved; it stays through a new round. Her row shows it right after the coin count (`showCoins`); a tap on it
   there rings it anywhere, and near the giant wakes him. The crystals are gone.
-- **The drawing over the chest** (`giantmural.js`) shows whom the bell is for: the giant asleep as he lies on the meadow, and beside his head a big red bell,
-  the only red in it. Cut into the rock like the drawing in the egg's cave, but always clear to see, since nothing here points at it. It hangs above the
-  chest, so that the open lid hides only a bit of his beard; the front row of rock rises in the middle for it.
+- **The drawing over the chest** (`giantmural.js`) shows whom the bell is for: the giant asleep as he lies on the meadow, and beside his head a small red bell,
+  the only red in it. Both stay modest on the wall, with bare rock round them, and the bell small beside him as it really is: bigger, they were far too large. Cut
+  into the rock like the drawing in the egg's cave, but always clear to see, since nothing here points at it. It hangs a little left above the chest, so
+  that the open lid leaves his head and the bell free; the front row of rock rises a little in the middle for it.
 - **Waking** (`giant.js`; awake he does not stay lying down but gets up, by vanishing and appearing in
   smoke): with the bell any tap on him is the film. She walks to her spot in front of him and
   holds up her hands; the bell flies up over his face, wiggles and rings, and flies back into her row. He twitches, yawns

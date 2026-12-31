@@ -65,13 +65,14 @@ export default {
     ].forEach(([w, h, sd, amp, c, z]) => {
       const pts = wavy(w, h, sd, amp);
       // (the front row rises in the middle, for the drawing to have a bare face of rock)
-      if (c === 'rock2') for (const p of pts) if (p[1]) p[1] += 0.62 * Math.min(1, Math.max(0, (3.3 - Math.abs(p[0])) / 0.9));
+      if (c === 'rock2') for (const p of pts) if (p[1]) p[1] += 0.3 * Math.min(1, Math.max(0, (3.3 - Math.abs(p[0])) / 0.9));
       const m = card(pts, 0.1, P(c), edgeMat);
       m.position.set(0, 0, z);
       root.add(m);
     });
-    const drawing = giantMural(4.6);
-    drawing.g.position.set(0, 0.4, -D / 2 + 0.078);
+    const drawing = giantMural(3.2);
+    // (left of the middle: his head and the bell stay clear of the chest's open lid)
+    drawing.g.position.set(-0.5, 0.5, -D / 2 + 0.078);
     root.add(drawing.g);
     for (const s of [-1, 1]) {
       const m = card(wavy(D + 1.4, 2.3, 5 + s, 0.2), 0.1, P('rock'), edgeMat);

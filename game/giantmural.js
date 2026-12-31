@@ -33,7 +33,7 @@ function paint() {
 
   // the ground he lies on
   line([
-    [40, GROUND + 14],
+    [110, GROUND + 14],
     [420, GROUND + 8],
     [900, GROUND + 14],
     [1470, GROUND + 7]
@@ -189,50 +189,39 @@ function paint() {
     );
   shape(oval(588, 352, 32, 27), 11);
 
-  // the bell beside his head, as big as his face: its bow, its body, the lip, the clapper; and two lines on either side, it rings
-  const bx = 150,
-    by = 206;
-  shape(oval(bx, by + 212, 17, 16), 10, RED);
-  p.fill(oval(bx, by + 212, 11, 10), RED);
+  // the bell beside his head, small beside him as it really is: its bow, its body, the lip, the clapper; and a line on
+  // either side, it rings
+  const bx = 176,
+    by = 306,
+    k = 0.46,
+    at = (x, y) => [bx + x * k, by + y * k];
+  p.fill(oval(...at(0, 212), 8, 7), RED);
   p.fill(
     [
-      [bx, by],
-      [bx + 38, by + 16],
-      [bx + 54, by + 68],
-      [bx + 62, by + 136],
-      [bx + 92, by + 178],
-      [bx, by + 190],
-      [bx - 92, by + 178],
-      [bx - 62, by + 136],
-      [bx - 54, by + 68],
-      [bx - 38, by + 16]
+      at(0, 0),
+      at(38, 16),
+      at(54, 68),
+      at(62, 136),
+      at(92, 178),
+      at(0, 190),
+      at(-92, 178),
+      at(-62, 136),
+      at(-54, 68),
+      at(-38, 16)
     ],
     RED
   );
-  shape(oval(bx - 30, by - 14, 28, 18, 0.4), 10, RED);
-  shape(oval(bx + 30, by - 14, 28, 18, -0.4), 10, RED);
-  for (const s of [-1, 1])
-    for (const [d, h] of [
-      [96, 34],
-      [126, 52]
-    ])
-      line(
-        [
-          [bx + s * d, by + 70 - h],
-          [bx + s * (d + 14), by + 70],
-          [bx + s * d, by + 70 + h]
-        ],
-        9,
-        {},
-        RED
-      );
+  for (const s of [-1, 1]) {
+    p.fill(oval(...at(s * 34, -20), 11, 6, s * -0.4), RED);
+    line([at(s * 120, 26), at(s * 142, 74), at(s * 120, 122)], 9, {}, RED);
+  }
   p.wear(0.2, 26);
   return p.c;
 }
 
 /** the drawing, `wide` steps wide, its bottom middle at the group's own (0, 0); nothing is behind it, so put it just before a
  *  flat wall. draw(): paint it, once, when she comes into the cave */
-export function giantMural(wide = 4.6) {
+export function giantMural(wide = 3.2) {
   const tall = (wide * H) / W,
     blank = document.createElement('canvas');
   blank.width = blank.height = 4;
