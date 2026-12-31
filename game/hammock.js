@@ -252,15 +252,18 @@ export function hammock(S, a, b, y) {
           way = Math.abs(om) > 0.05 ? Math.sign(om) : 1,
           // (a tap anywhere: a push the way it swings; a finger kept down a gentle one)
           byHand = inp.held !== null && inp.held !== undefined,
-          drive = (tapped > 0 ? way * 1.2 : byHand ? (inp.held > 0.4 ? way * 0.5 : 0) : push) * PUSH * Math.cos(th) ** 2;
+          // (tapping rocks her high but never tips her out: over she only goes by wiggling, a finger or the keys to and fro)
+          high = 0.5 * om * om + K * 0.25 * (1 - Math.cos(th)) > K * 0.25 * (1 - Math.cos(TIP * 0.8)),
+          wiggles = !byHand || inp.held > 0.3,
+          drive = (tapped > 0 ? (high ? 0 : way * 1.2) : byHand ? (inp.held > 0.4 ? way * 0.5 : 0) : push) * PUSH * Math.cos(th) ** 2;
         if (inp.tap) tapped = 0.4;
         tapped = Math.max(0, tapped - dt);
         om += (-K * Math.sin(th) * 0.25 - DAMP * om + drive) * dt;
         // (wiggled: each quick turn back, left and right or up and down, is a jerk the way it was going)
         turned += dt;
-        const back = (inp.x && inp.x === -lastX) || (inp.y && inp.y === -lastY);
-        if (inp.x) lastX = inp.x;
-        if (inp.y) lastY = inp.y;
+        const back = wiggles && ((inp.x && inp.x === -lastX) || (inp.y && inp.y === -lastY));
+        if (wiggles && inp.x) lastX = inp.x;
+        if (wiggles && inp.y) lastY = inp.y;
         if (back) {
           if (turned < 0.7) {
             om += (Math.sign(om) || 1) * 0.6;

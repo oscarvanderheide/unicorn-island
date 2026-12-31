@@ -108,3 +108,5 @@ book (`?dev`) the points are called "The fair: ...". What playing it brought up,
 Not to be built on: [regenboog-party-plan.md](regenboog-party-plan.md), `regenboog-party/`, `regenboog-map.jpg` and `regenboog-square.jpg`, and the tests `t-paper-town`, `-party`, `-partytrain`, `-sweetroad`,
 `-cloudwood`, `-paperworks` and `-baycubs`. The game files of that time are listed under "Out of the island" in the plan. The set does not build them any more, but some are still imported elsewhere for a drawing: look before removing one.
 In [characters.md](../characters.md) the candyfloss man, marshmallow sheep, hopscotch child, honey bear with cubs and gummy bear belong to it too. Earlier still: [history/regenboog.md](../history/regenboog.md).
+
+**On and off the rides:** the teacups, the swing ride, the big wheel, the pogo stick, and in the jungle the lion's tail and the bouncing leaves all have the get-off button (`rideoff.js`); a tap beside them is more, never off. The roller coaster and the ball bath end by themselves.

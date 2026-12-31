@@ -5,7 +5,7 @@ const STAR = 'The fair: the star is hers, the sea is open';
 // set or story point, where she stands, how she gets on (a tappable name, or code), what counts as "more" (or null), taps
 const RIDE = {
   schommel: { set: 'dorp', on: `__p.toyDo('swing','board')`, at: [-25.6, -6.6], more: `Math.abs(__p.toy('swing').om)`, wait: 20 },
-  bal: { set: 'dorp', on: `__p.toyDo('skippybal','bring'),__p.toyDo('skippybal','tap')`, at: [-25.6, -6.6] },
+  bal: { set: 'dorp', on: `__p.toyDo('skippybal','bring'),__p.toyDo('skippybal','tap')`, at: [-25.6, -6.6], more: `__p.toy('skippybal').power` },
   wip: { set: 'dorp', at: [-29.5, -6.4], pt: `__p.screen('wip')`, more: `__p.toy('wip').best`, wait: 20 },
   hangmat: { set: 'dorp', at: [4.9, 13.6], pt: `__p.screen('hangmat')`, wait: 25, more: `Math.abs(__p.toy('hangmat').th)` },
   bank: { set: 'dorp', near: `__p.places('dorp').start`, pt: `__p.screen('bank')`, quiet: true },
@@ -15,8 +15,8 @@ const RIDE = {
   picknick: { set: 'bos', near: `__p.places('bos').picnic`, dx: 1.6, dz: 1.4, pt: `(p=>__p.point(p[0]-0.3,0.1,p[1]-1.5))(__p.places('bos').picnic)`, quiet: true },
   stoel: { set: 'boomhut', pt: `(p=>__p.point(p[0]-1.15,0.75,p[1]-0.2))(__p.places('boomhut').start)` },
   trampoline: { set: 'wei', on: `__p.tap('trampoline')`, more: `__p.toy('trampoline').want` },
-  duikelrek: { set: 'wei', on: `__p.tap('duikelrek')` },
-  strosprong: { set: 'wei', on: `__p.tap('strosprong')`, quiet: true },
+  duikelrek: { set: 'wei', on: `__p.tap('duikelrek')`, more: `__p.toy('duikelrek').amp + __p.toy('duikelrek').turns` },
+  strosprong: { set: 'wei', on: `__p.tap('strosprong')`, fast: true },
   sup: { set: 'strand', near: `__p.toy('sup').at`, dx: -1.6, on: `__p.tap('sup')`, wait: 25 },
   badeend: { set: 'strand', near: `__p.toy('badeend').at`, dx: 2, dz: 0.3, on: `__p.tap('badeend')` },
   step: { set: 'verkeer', on: `__p.tap('step')`, near: `__p.places('verkeer').rek` },
@@ -30,7 +30,9 @@ const RIDE = {
   kopjes: { story: STAR, at: [113.45, 63.73], pt: `__p.screenOf(113.45,0.6,60.53)`, wait: 40, out: 60 },
   zweefmolen: { story: STAR, near: `__p.toy('zweefmolen').at`, dx: 1.4, dz: 3.6, on: `__p.tap('zweefmolen')`, wait: 50, out: 60 },
   kermisrad: { story: STAR, at: [135.65, 66.53], pt: `__p.screenOf(135.65,3.2,60.53)`, wait: 50, out: 60 },
-  pogo: { story: 'The fair: the fairy has asked, the stage door is open', at: [172.65, 67.93], pt: `(p=>__p.screenOf(155.05+p[0],0.9,53.53+p[1]))(__p.toy('werkplaats').pogo)`, wait: 20 }
+  pogo: { story: 'The fair: the fairy has asked, the stage door is open', at: [172.65, 67.93], pt: `(p=>__p.screenOf(155.05+p[0],0.9,53.53+p[1]))(__p.toy('werkplaats').pogo)`, wait: 20, more: `Math.abs(__p.toy('werkplaats').pogo[0] - 17)` },
+  staart: { story: 'The fair: alone in the jungle', at: [137.75, 90.73], on: `__p.tap('schommelrank')`, wait: 30 },
+  blad: { story: 'The fair: alone in the jungle', at: [129.15, 89.53], on: `__p.tap('rondblad0')`, wait: 30 }
 };
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
@@ -74,6 +76,13 @@ export default async function (t) {
     if (!(await until('__p.rideOff().shown', r.wait || 14))) {
       ok(false, `${n}: no button. ${JSON.stringify(await t.ev('__p.info()')).slice(0, 300)}`);
       await t.shot(`tmp-shots/off-${n}-x.png`);
+      continue;
+    }
+    if (r.fast) {
+      await t.click(700, 260);
+      ok(await until(`!__p.info().playing`, 10), `${n}: off at once`);
+      await t.sleep(1500);
+      ok(!(await t.ev('__p.info()')).lift, `${n}: and on her feet`);
       continue;
     }
     const hand = await until('__p.rideOff().hand', 4);

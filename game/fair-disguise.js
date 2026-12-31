@@ -493,13 +493,24 @@ export function disguise(S, fair) {
     sfx.boing();
   };
   const bounce = {
+    // (a tap on her is up and on; the button: down off the leaves, rideoff.js)
+    mine: true,
+    get off() {
+      return hop && hop.on >= 0 && hop.grab === undefined && hop.want !== -1
+        ? () => {
+            hop.want = -1;
+            hop.quit = true;
+          }
+        : null;
+    },
+    tip: {},
     look: S.at([-24.7, 35.6]),
     rate: 1.4,
     shot: { ...at2(-24.0, 35.7), span: 11.5, tall: 8.4, rise: 0.17, riseTall: 0.24, ly: 1.7, dof: 0.45, range: 4 },
     step(dt, inp) {
       hop.idle += dt;
       const pushed = !!(inp.x || inp.y || inp.act);
-      if (pushed && !hop.held) {
+      if (pushed && !hop.held && !hop.quit) {
         // (up, to the right, or on her: on; to the left: one back; straight down: off)
         hop.want = inp.y < 0 || inp.x > 0 || inp.act ? 2 : inp.x < 0 ? Math.max(0, hop.on - 1) : -1;
         hop.idle = 0;
@@ -680,6 +691,11 @@ export function disguise(S, fair) {
     girl.drawNow();
   };
   const swinging = {
+    // (rideoff.js; off in the middle of a swing, as when she has waited)
+    get off() {
+      return ride && ride.t > 0.4 && !ride.fly && !ride.gave && !ride.off ? () => (ride.off = true) : null;
+    },
+    tip: {},
     look: S.at([HOOK[0] - 1.4, HOOK[1]]),
     rate: 1.4,
     shot: {
@@ -695,7 +711,7 @@ export function disguise(S, fair) {
     step(dt, inp) {
       ride.t += dt;
       ride.idle += dt;
-      const pushed = !!(inp.x || inp.y || inp.act);
+      const pushed = !!(inp.x || inp.y || inp.act || inp.tap);
       if (ride.fly) {
         // (off it: on with the swing she had, and down on the path)
         const f = ride.fly;
@@ -715,7 +731,7 @@ export function disguise(S, fair) {
         S.stopPlay();
         return void (gave && glad());
       }
-      if (pushed && !ride.held && inp.y > 0 && !inp.x) ride.off = true;
+      if (pushed && !ride.held && inp.y > 0 && !inp.x && !inp.tap && inp.held == null) ride.off = true;
       else if (pushed && !ride.held) {
         // every push is one, whenever it comes: it goes along with the way she swings, or the way she pushes when she hangs still
         const s = Math.abs(spin) > 0.15 ? Math.sign(spin) : Math.sign(inp.x || -ang || 1);

@@ -55,7 +55,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 - The mud kitchen of old planks: four parts, each answers by itself, in any order.
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
 - **The swing:** every tap pushes her the way she is going, most at the bottom, a finger held down gently. The get-off button (`rideoff.js`)
-  flings her off, further the higher she swings. The seesaw, the hammock and the bouncy ball have the same button; a hammock pushed too hard tips her out.
+  flings her off, further the higher she swings. The seesaw, the hammock and the bouncy ball have the same button; taps never tip her out of the hammock, wiggling it to and fro does.
 - **What a good swing leads to** (`swingjokes.js`). A big jump off it ends flat in the sand: a wriggle, up she hops, and her own shape stays
   behind, arms and legs out, until the sand has run back in (some 50 seconds, four shapes at most). She always comes down where the
   whole shape can be seen, not behind the boy, the slide or the seesaw. Swinging really high her shoe flies off, somewhere else every time:

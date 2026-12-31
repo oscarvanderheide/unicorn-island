@@ -140,3 +140,5 @@ The swans and cygnets answer separately. The stable foal uses the village foal s
 Window hinges creak. The clockwork workshop, mill and puzzle cranks have separate sounds for shifting wood and moving gears.
 
 Hide-and-seek hints are silent until she guesses or finds her sister.
+
+**On and off the rides:** the carousel, the swan boat, the warm springs and the conductor's podium have the get-off button (`rideoff.js`). The swan boat sails to the nearest jetty first.

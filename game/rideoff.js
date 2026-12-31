@@ -31,8 +31,8 @@ const drawHand = skin => g => {
   line(g, 'rgba(120,70,50,.35)', 2, [[46, 41], [45, 52]]);
 };
 
-// how long the button stays once she is off
-const LINGER = 0.8;
+// how long the button stays once she is off (also when a ride ends by itself, just as she reaches for it)
+const LINGER = 1.5;
 /** `o`: toy() what she is on, her() where she is on the screen, kid() which sister, draw(w, h, draw) a cut-out canvas */
 export function rideOffButton(o) {
   const btn = document.getElementById('off'),

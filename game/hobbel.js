@@ -239,10 +239,9 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
   };
   const toy = {
     look: [wx + 0.6, wz + 0.3],
-    /** a finger or a click while she rides (Oscar: "a tap on her should push. a tap further away should make us get off"):
-     *  on her or near her it is a push the way it rocks, one per swing, so tapping in rhythm builds it up and tapping fast does
-     *  no more; further off in the room she hops off. (The keys and the stick still push left and right; ✕, Space and down
-     *  brake, then get off) */
+    /** a finger or a click while she rides: anywhere it is a push the way it rocks, one per swing, so tapping in rhythm builds it
+     *  up and tapping fast does no more. The button gets her off (rideoff.js). (The keys and the stick still push left and right;
+     *  ✕, Space and down brake, then get off) */
     get off() {
       return mode === 'rock'
         ? () => {
