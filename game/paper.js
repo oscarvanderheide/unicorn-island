@@ -18,6 +18,7 @@ import {
   whiteEdge,
   inPoly,
   edgeDist,
+  quickOutlines,
   wavyTop,
   cloudPts,
   sunPts,
@@ -2317,6 +2318,7 @@ function* building(name) {
   }
   const group = WORLDS.find(w => w.includes(name)) || [name];
   const built = [];
+  quickOutlines(true);
   for (const n of [name, ...group.filter(n => n !== name && SETS[n])]) {
     const n0 = LATER.length,
       q = buildSet(SETS[n]);
@@ -2325,6 +2327,7 @@ function* building(name) {
     built.push(q);
     yield;
   }
+  quickOutlines(false);
   sets = built;
   const table = sets.find(q => q.table)?.table;
   for (const q of sets) if (q.pets) table?.include(q.name, q.pets);
@@ -8201,23 +8204,36 @@ resize();
    else has to know. A thing that moves as a whole (a tree's crown, a cloud on its thread) is glued the same way inside its
    own group: bake(group) on a live group glues what is in it. */
 const baked = { ms: 0, pieces: 0, meshes: 0 };
-const SA = new THREE.Vector3(),
-  SB = new THREE.Vector3(),
-  SC = new THREE.Vector3();
-/** is the triangle that starts at corner `i` of positions `P` one with no area */
+/** is the triangle that starts at corner `i` of the places `P` (x, y, z, x, ...) one with no area */
 function sliver(P, i) {
-  SA.fromBufferAttribute(P, i);
-  SB.fromBufferAttribute(P, i + 1).sub(SA);
-  SC.fromBufferAttribute(P, i + 2).sub(SA);
-  const long = Math.max(SB.lengthSq(), SC.lengthSq());
-  return SB.cross(SC).lengthSq() <= long * long * 1e-10;
+  const o = i * 3,
+    ax = P[o],
+    ay = P[o + 1],
+    az = P[o + 2],
+    bx = P[o + 3] - ax,
+    by = P[o + 4] - ay,
+    bz = P[o + 5] - az,
+    cx = P[o + 6] - ax,
+    cy = P[o + 7] - ay,
+    cz = P[o + 8] - az,
+    long = Math.max(bx * bx + by * by + bz * bz, cx * cx + cy * cy + cz * cz),
+    x = by * cz - bz * cy,
+    y = bz * cx - bx * cz,
+    z = bx * cy - by * cx;
+  return x * x + y * y + z * z <= long * long * 1e-10;
 }
+/** an attribute's numbers one after the other */
+const plain = a => {
+  if (a.array && !a.isInterleavedBufferAttribute && !a.normalized) return a.array;
+  const out = new Float32Array(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
+  return out;
+};
 /** `still`: the whole of a set, that nothing asks for its corners' colours again: the page's copy of those goes once the chip has them */
 function bake(root, still = false) {
   if (!BAKE) return null;
   const t0 = performance.now(),
     lots = new Map(),
-    v = new THREE.Vector3(),
     nm = new THREE.Matrix3(),
     rel = new THREE.Matrix4();
   root.updateMatrixWorld(true);
@@ -8268,8 +8284,12 @@ function bake(root, still = false) {
       c = lot.c && new Float32Array(lot.n * 3);
     let k = 0;
     for (const [geo, at, from, till, col] of lot.parts) {
-      const { position: P, normal: N, uv: U } = geo.attributes;
-      nm.getNormalMatrix(at);
+      // (plain numbers, no vectors: a million and more corners are glued while the game starts)
+      const P = plain(geo.attributes.position),
+        N = plain(geo.attributes.normal),
+        U = plain(geo.attributes.uv),
+        e = at.elements,
+        f = nm.getNormalMatrix(at).elements;
       for (let i = from; i < till; i++) {
         // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
         // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen)
@@ -8277,11 +8297,32 @@ function bake(root, still = false) {
           i += 2;
           continue;
         }
-        v.fromBufferAttribute(P, i).applyMatrix4(at).toArray(p, k * 3);
-        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(n, k * 3);
-        u[k * 2] = U.getX(i);
-        u[k * 2 + 1] = U.getY(i);
-        if (c) col.toArray(c, k * 3);
+        const a = i * 3,
+          b = k * 3,
+          x = P[a],
+          y = P[a + 1],
+          z = P[a + 2],
+          nx = N[a],
+          ny = N[a + 1],
+          nz = N[a + 2],
+          w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]),
+          tx = f[0] * nx + f[3] * ny + f[6] * nz,
+          ty = f[1] * nx + f[4] * ny + f[7] * nz,
+          tz = f[2] * nx + f[5] * ny + f[8] * nz,
+          l = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1);
+        p[b] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w;
+        p[b + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
+        p[b + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+        n[b] = tx * l;
+        n[b + 1] = ty * l;
+        n[b + 2] = tz * l;
+        u[k * 2] = U[i * 2];
+        u[k * 2 + 1] = U[i * 2 + 1];
+        if (c) {
+          c[b] = col.r;
+          c[b + 1] = col.g;
+          c[b + 2] = col.b;
+        }
         k++;
       }
     }

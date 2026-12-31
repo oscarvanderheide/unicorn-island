@@ -170,6 +170,8 @@ export function footOf(D, v = 0, border = 5) {
   const key = v + '|' + border + '|' + D.w + '|' + D.h;
   if (by.has(key)) return by.get(key);
   probe = probe || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  // (a drawing may leave out what does not reach down to its foot and takes long: a thought's picture, bubble.js)
+  probe.feet = true;
   const under = Math.ceil(D.h * 0.2),
     look = part => {
       const top = Math.floor(D.h * (1 - part)),

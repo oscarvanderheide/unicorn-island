@@ -691,6 +691,9 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
         piece(g, CLOUD2, E(x, y, r, r * 0.9), 0.4);
         ink(g, CLOUD, E(x, y - 1, r * 0.82, r * 0.72));
       }
+      // (where is its foot? With puffs that is the last puff, whatever is in the cloud: so the picture need not be measured
+      // yet. All the bubbles of all the islands were, while the game started)
+      if (g.feet && puffs) return;
       const at = fitInCloud(spec, live ? [...Array(spec.frames).keys()] : [frame]);
       g.save();
       g.translate(cx + at.x, cy + at.y);

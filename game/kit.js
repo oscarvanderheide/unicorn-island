@@ -381,7 +381,7 @@ export function blob(cx, cz, rx, rz, seed, n = 64, wob = 0.07) {
   }
   return out;
 }
-export function inPoly(p, x, z) {
+const inPolySlow = (p, x, z) => {
   let c = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const zi = p[i][1],
@@ -392,9 +392,9 @@ export function inPoly(p, x, z) {
     }
   }
   return c;
-}
-// (squared distances and one root at the end: the sets ask this some hundred thousand times while they are built)
-export function edgeDist(p, x, z) {
+};
+// (squared distances and one root at the end)
+const edgeDistSlow = (p, x, z) => {
   let best = 1e18;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const a = p[j],
@@ -406,6 +406,95 @@ export function edgeDist(p, x, z) {
     // (a corner given twice made the old way of reckoning answer NaN for the whole outline, and the snow island's north-west
     // bank has one: its planting was laid out with that answer, so it stays)
     if (dx === 0 && dz === 0) return NaN;
+    let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
+    t = t > 0 ? (t < 1 ? t : 1) : 0;
+    const ex = ax + dx * t - x,
+      ez = az + dz * t - z,
+      d = ex * ex + ez * ez;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+};
+/* While the world is built the sets ask these two millions of times (is this tuft on the lawn, how far from its edge), and
+   nearly half of the building went into it. So the ground is cut in squares of half a step, and for each square asked about
+   it is kept, per outline, which of its sides can be the nearest to a point in there, and, where no side comes near, whether
+   the square is inside. The answers are the same to the last digit. Only during the building (`quickOutlines`, paper.js):
+   after it the squares are let go. An outline must not be changed once it has been asked about while the building goes on. */
+const SQ = 0.5,
+  WIDE_SQ = 4; // (first in wide squares: a small one then only looks at the sides its wide one kept)
+let outlines = null;
+export function quickOutlines(on) {
+  outlines = on ? new Map() : null;
+}
+/** the sides (from x, from z, along x, along z, ...) that can be nearest to a point in the square of `size` round (mx, mz) */
+const away = [];
+function nearSides(from, mx, mz, size, p) {
+  const reach = size * Math.SQRT1_2 + 1e-6, // (from its middle to its corner)
+    sides = [];
+  let best = Infinity;
+  for (let i = 0; i < from.length; i += 4) {
+    const ax = from[i] - mx,
+      az = from[i + 1] - mz,
+      dx = from[i + 2],
+      dz = from[i + 3],
+      l = dx * dx + dz * dz;
+    let t = l ? -(ax * dx + az * dz) / l : 0;
+    t = t > 0 ? (t < 1 ? t : 1) : 0;
+    const ex = ax + dx * t,
+      ez = az + dz * t,
+      d = ex * ex + ez * ez;
+    away[i >> 2] = d;
+    if (d < best) best = d;
+  }
+  best = Math.sqrt(best);
+  const most = (best + 2 * reach) ** 2;
+  for (let i = 0; i < from.length; i += 4) if (away[i >> 2] <= most) sides.push(from[i], from[i + 1], from[i + 2], from[i + 3]);
+  return { sides, inside: best > reach ? inPolySlow(p, mx, mz) : null, small: null };
+}
+function squareOf(p, x, z) {
+  let o = outlines.get(p);
+  if (!o) {
+    o = { n: p.length, asked: 0, twice: false, all: null, squares: new Map() };
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][0] === p[j][0] && p[i][1] === p[j][1]) o.twice = true;
+    outlines.set(p, o);
+  }
+  // (asked now and then only: not worth the squares. And never where an outline has a corner twice: edgeDistSlow)
+  if (o.twice || o.n !== p.length || ++o.asked < 60) return null;
+  const i = Math.floor(x / WIDE_SQ),
+    k = Math.floor(z / WIDE_SQ);
+  if (!(i > -8000 && i < 8000 && k > -8000 && k < 8000)) return null;
+  const key = (i + 8000) * 16384 + k + 8000;
+  let q = o.squares.get(key);
+  if (!q) {
+    o.all ||= p.flatMap(([bx, bz], n) => {
+      const [ax, az] = p[n ? n - 1 : p.length - 1];
+      return [ax, az, bx - ax, bz - az];
+    });
+    q = nearSides(o.all, (i + 0.5) * WIDE_SQ, (k + 0.5) * WIDE_SQ, WIDE_SQ, p);
+    o.squares.set(key, q);
+  }
+  // (nowhere near a side, and few of them: good enough as it is)
+  if (q.inside !== null && q.sides.length < 40) return q;
+  const a = Math.floor((x - i * WIDE_SQ) / SQ),
+    b = Math.floor((z - k * WIDE_SQ) / SQ),
+    n = a * 16 + b;
+  q.small ||= [];
+  return (q.small[n] ||= nearSides(q.sides, i * WIDE_SQ + (a + 0.5) * SQ, k * WIDE_SQ + (b + 0.5) * SQ, SQ, p));
+}
+export function inPoly(p, x, z) {
+  const q = outlines && squareOf(p, x, z);
+  return q && q.inside !== null ? q.inside : inPolySlow(p, x, z);
+}
+export function edgeDist(p, x, z) {
+  const q = outlines && squareOf(p, x, z);
+  if (!q) return edgeDistSlow(p, x, z);
+  const s = q.sides;
+  let best = 1e18;
+  for (let i = 0; i < s.length; i += 4) {
+    const ax = s[i],
+      az = s[i + 1],
+      dx = s[i + 2],
+      dz = s[i + 3];
     let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
     t = t > 0 ? (t < 1 ? t : 1) : 0;
     const ex = ax + dx * t - x,
