@@ -3422,6 +3422,13 @@ const sfx = {
   hop() {
     tone(440, 0.1, 'sine', 0.07, 1.6);
   },
+  // (cavewall.js: a lump of earth over rock, and the little voice of a drawing that gets up)
+  scratch() {
+    handwork(0.12, 0.07, 2100, k => 1 - k, 0.6);
+  },
+  drawn(low, n = 1) {
+    for (let i = 0; i < n; i++) setTimeout(() => tone(low * (i ? 1.25 : 1), 0.14, 'triangle', 0.07, i ? 1.7 : 1.35), i * 130);
+  },
   // (carebits.js: one long stroke of a brush down a coat)
   brush() {
     handwork(0.6, 0.16, 2100, k => Math.sin(k * Math.PI) ** 0.8, 0.7);

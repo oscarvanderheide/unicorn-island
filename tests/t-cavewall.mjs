@@ -1,31 +1,74 @@
-// The cave's wall where drawings walk (game/cavewall.html), drawn on with a real pointer: tmp-shots/cavewall-<n>.png
-//   ROOD=0 SPEED=1 node cdp.mjs tests/t-cavewall.mjs
-const T = Math.PI * 2, line = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+// The cave where drawings walk, on the meadow's mountain (drawcave.js, cavewall.js): ROOD=0 node cdp.mjs tests/t-cavewall.mjs   Pictures: tmp-shots/tekengrot-*.png
+//   with the egg over the pillars past its mouth (it must not take her in), a tap and in, drawn on past the limit, out again, and up the third wall
 export default async function (t) {
+  const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
+    until = async (e, secs = 12) => { for (let i = 0; i < secs * 5; i++) { if (await t.ev(e)) return true; await t.sleep(200); } return false; },
+    shot = n => t.shot(`tmp-shots/tekengrot-${n}.png`),
+    toy = () => js(`__p.toy('tekengrot')`),
+    girl = () => js('__p.info().girl'),
+    X = 44.15, Z = 1.53, only = (process.env.ONLY || 'egg,baby').split(',');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/${process.env.PAGE || 'game/cavewall.html'}?test`);
-  for (let i = 0; i < 60 && !(await t.ev('!!window.__w')); i++) await t.sleep(200);
-  const mouse = (type, [x, y]) => t.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
-  const draw = async pts => { await mouse('mousePressed', pts[0]); for (const p of pts.slice(1)) await mouse('mouseMoved', p); await mouse('mouseReleased', pts[pts.length - 1]); };
-  const who = () => t.ev(`JSON.stringify(__w.wall.here.map(c => [c.kind, c.state, Math.round(c.x), Math.round(c.y), c.lines.length, c.legs?.length]))`);
-  const lump = i => draw([[338 + i * 64, 288]]);
-  await draw(line(40, u => [100 + u * 190, 120 + Math.sin(u * 15) * 15]));
-  await t.shot('tmp-shots/cavewall-1.png');
-  await t.sleep(1500); await t.shot('tmp-shots/cavewall-2.png');
-  await lump(1); await draw(line(50, u => [400 + Math.cos(u * 14) * (34 - u * 16), 90 + Math.sin(u * 14) * (30 - u * 14)]));
-  await lump(2); await draw(line(8, u => [470 + u * 110, u * 8 % 2 ? 215 : 180]));
-  await lump(3); await draw(line(20, u => [620 + Math.sin(u * 5) * 12, 60 + u * 130])); await draw([[330, 200]]);
-  await t.sleep(2600); await t.shot('tmp-shots/cavewall-3.png'); console.log(await who());
-  // a cat in seven lines
-  await lump(0);
-  const ring = (x, y, a, b) => line(26, u => [x + Math.cos(u * T) * a, y + Math.sin(u * T) * b]);
-  await draw(ring(230, 175, 38, 20)); await draw(ring(278, 150, 17, 15)); await draw([[266, 140], [268, 124], [276, 136]]); await draw([[282, 136], [290, 123], [292, 142]]);
-  await draw([[205, 190], [203, 215]]); await draw([[252, 190], [254, 215]]); await draw(line(14, u => [194 - u * 26, 168 - Math.sin(u * 3) * 34]));
-  await t.sleep(300); await t.shot('tmp-shots/cavewall-4.png'); await t.sleep(2400); await t.shot('tmp-shots/cavewall-5.png'); console.log(await who());
-  // all over the wall
-  await draw(line(260, u => [375 + Math.sin(u * 61) * 310, 148 + Math.sin(u * 47 + 1) * 104]));
-  await t.sleep(2600); await t.shot('tmp-shots/cavewall-6.png'); console.log(await who());
-  // a frame's cost with a full wall
-  console.log('ms a picture', await t.ev(`new Promise(r => { let n = 0, a = performance.now(); const f = () => ++n < 60 ? requestAnimationFrame(f) : r(((performance.now() - a) / 60).toFixed(1)); f(); })`));
-  console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await until('!!window.__p', 20);
+  await t.sleep(1000);
+  const story = async n => { await t.ev(`__p.storyPoint(${JSON.stringify(n)})`); await t.sleep(2500); await until(`!!window.__p && __p.info().set === 'wei' && !__p.info().playing`, 15); await t.sleep(1000); };
+  const tapAt = async (x, y, z) => t.click(...(await js(`__p.point(${x + X}, ${y}, ${z + Z})`)));
+  const touch = (type, p) => t.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
+  const draw = async pts => {
+    const q = [];
+    for (const p of pts) q.push(await js(`__p.call('tekengrot', 'table').at(${p[0]}, ${p[1]})`));
+    await touch('touchStart', q[0]);
+    for (const p of q.slice(1)) await touch('touchMove', p);
+    await touch('touchEnd');
+  };
+  const ring = (x, y, r, n = 14) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / (n - 1)) * 6.4) * r, y + Math.sin((i / (n - 1)) * 6.4) * r]);
+  const LINES = [ring(150, 110, 26), [[230, 60], [240, 110], [232, 170]], [[330, 200], [350, 160], [370, 200], [390, 160], [410, 200], [430, 160]], [[520, 90]], [[500, 190], [560, 180], [640, 192]], ring(600, 90, 20), [[110, 210], [180, 200]], [[300, 70], [380, 80]]]; // prettier-ignore
+  if (only.includes('egg')) {
+    await story('The mountain: the egg up to the nest on the top');
+    await t.ev(`__p.placeAt(${63.4 + X}, ${-11.45 + Z})`);
+    await t.sleep(5000);
+    console.log('stage', JSON.stringify(await js(`[__p.info().stage, __p.info().playing, __p.who(), __p.point(${57.6 + X}, 6.4, ${-10.9 + Z})]`)));
+    await shot('egg0');
+    await tapAt(57.6, 6.4, -10.9);
+    await until(`Math.abs(__p.info().girl[0] - ${57.6 + X}) < 0.5`, 12);
+    await t.sleep(1200);
+    console.log('over the pillars', JSON.stringify(await girl()), JSON.stringify(await toy()));
+    await shot('egg');
+    await t.ev(`__p.tap('tekengrot')`);
+    console.log('in with the egg', await until(`!!document.getElementById('cavewall')`));
+    await t.sleep(1500);
+    await shot('first');
+    await t.sleep(2200);
+    console.log('drew itself', JSON.stringify(await toy()));
+    await shot('egg-in');
+    await t.click(...(await js(`(r => [r.x + r.width / 2, r.y + r.height / 2])(document.querySelector('.cw-x').getBoundingClientRect())`)));
+    await t.sleep(600);
+    await tapAt(57.0, 8.2, -12.0);
+    console.log('up the third wall', await until(`__p.info().girl[2] > 9`, 14), JSON.stringify(await girl()));
+  }
+  if (only.includes('baby')) {
+    await story('The unicorn is out (she can ride her)');
+    await t.ev(`__p.placeAt(${57.4 + X}, ${-10.9 + Z})`);
+    await t.sleep(2500);
+    await shot('mouth');
+    await tapAt(58.45, 7.1, -12.1);
+    console.log('a tap on the mouth', await until(`!!document.getElementById('cavewall')`));
+    await t.sleep(3000);
+    let i = 0;
+    for (const l of LINES) {
+      await draw(l);
+      await t.sleep(500);
+      const h = (await toy()).here;
+      console.log(++i, 'lines:', h.length, 'on the wall,', h.filter(q => q[1] === 'out').length, 'leaving');
+      if (i === 5) (await t.sleep(700), await shot('six'));
+      if (i === 7) await shot('leaving');
+    }
+    await t.sleep(2500);
+    console.log(JSON.stringify(await toy()));
+    await shot('after');
+    await t.ev(`document.querySelector('.cw-x').click()`);
+    await t.sleep(1500);
+    console.log('out', JSON.stringify(await toy()), JSON.stringify(await girl()));
+    await shot('out');
+  }
 }

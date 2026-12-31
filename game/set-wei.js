@@ -96,6 +96,7 @@ import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
 import { hopWay, curtain, waterPaper } from './gorge.js';
 import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
+import { drawCave } from './drawcave.js';
 import { ropeBridge, crags, needles, waterSlide } from './peak.js';
 import { tarnDress } from './tarn.js';
 import { monkeys } from './monkeys.js';
@@ -657,6 +658,9 @@ export default {
       waits: () => !S.gear.bell,
       come: () => toLedge?.()
     });
+    // the cave where drawings walk, one ledge higher, in the rock beside the third climbing wall (drawcave.js)
+    let toPainter = null;
+    const wallCave = drawCave(S, { pts: T3, near: [58.4, -11.9], y: H_T2, come: () => toPainter?.() });
     for (const [pts, h] of TIERS.slice().reverse()) S.floor(h, pts, 0, 0, 0.32);
     for (const { pts, h } of RIDGES.slice().sort((a, b) => b.h - a.h)) S.floor(h, pts, 0, 0, 0.32);
     S.water(H_GRASS, TARN); // the tarn is light water: she swims in it, snorkel or not
@@ -1886,7 +1890,9 @@ export default {
           [56.2, -5.4],
           [64.0, -8.9],
           [57.0, -12.0],
-          [58.2, -13.6]
+          [58.2, -13.6],
+          // (and over the cave's mouth a drawing walks)
+          [58.4, -12.2]
         ];
       turf(S, rocks, (x, z) => WALLS.some(([wx, wz]) => Math.abs(x - wx) < 0.62 && Math.abs(z - wz) < 0.8));
       turf(
@@ -1961,7 +1967,6 @@ export default {
         // and up to the top
         trail(T3, [55.8, -12.6], H_T3, 2, 0),
         trail(T3, [58.9, -12.4], H_T3, 2, 0, 0.9),
-        cushion(T3, [58.2, -12.1], 7.8, 1, 0.9),
         trail(TOPM, [56.6, -13.8], H_TOPM, 3, 2),
         cushion(TOPM, [57.4, -13.6], 10.7, 0, 0.9)
       ]);
@@ -2256,6 +2261,15 @@ export default {
         else if (here() > 1) downTo(1, there);
         else if (!onSide('west', there)) there();
       };
+      // to the second ledge's west half, before the cave where drawings walk
+      toPainter = () => {
+        if (onRidge()) return;
+        const there = () => S.walkThen(58.2 + OX, -11.3 + OZ, () => {}),
+          west = () => onSide('west', there) || there();
+        if (here() < 2) upTo(2, west);
+        else if (here() > 2) downTo(2, west);
+        else west();
+      };
       walls.forEach((w, i) =>
         S.tap(
           w.hit,
@@ -2524,6 +2538,7 @@ export default {
         bridge.step(e);
         troop.step(e);
         bellCave.step(e);
+        wallCave.step(e);
         pillarWay.step(e);
         glide.step(e);
         // (last, so that whoever drinks stays put whatever else moved them)
@@ -2583,6 +2598,7 @@ export default {
         brug: bridge,
         apen: troop,
         bloemengrot: bellCave,
+        tekengrot: wallCave,
         pilaren: pillarWay,
         waterglijbaan: glide,
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }

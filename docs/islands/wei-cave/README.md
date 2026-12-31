@@ -1,6 +1,6 @@
 # A cave with a game, halfway up the mountain
 
-Chosen: the drawings that walk. The wall can be tried by itself (`game/cavewall.html`); the cave is not in the game yet.
+Built: the drawings that walk (`game/drawcave.js` the cave's mouth, `game/cavewall.js` the wall inside, `game/walldraw.js` what a drawing becomes).
 
 ![the mouth](0-entrance.jpg)
 
@@ -21,5 +21,10 @@ The sketches: `sketch.html`, drawn by `tests/tools/cave-sketch.mjs`.
   a round one hops, one with corners scuttles, a tall one strides on stilts. Legs hang under its lowest parts, the face is at the end that goes first.
 - **Several lines are one animal:** it waits 1.1 seconds before it gets up, and lines that begin near it or touch it belong to it. A round drawn beside something larger is its head, and the face goes in it.
 - **A line on somebody who walks** is a hat or a tail. A tap is its own trick.
-- **Too large** and it draws itself in as it gets up. More than ten, and the oldest walks out of the picture.
-- Tests: `node tests/t-walldraw.mjs 20000` (random scribbles), `tests/t-cavewall.mjs` (pictures). A loose page to try: `tests/tools/cavewall-page.mjs`.
+- **Too large** and it draws itself in as it gets up.
+- **Six at once** (`MANY`), those that still lie there too, so that the picture stays calm: with one more the oldest runs off the wall. A new line is never refused.
+- **The first time a line draws itself and gets up,** so she sees what this wall does. Whoever is on the wall is still there when she comes back, as long as the game is open.
+- **Over the mouth a drawing walks on the rock itself:** a red worm, and once she has drawn, the last one that got up inside.
+- **In only by a tap.** The pillars' landing lies right before the mouth, on the way up to the nest: walking past never takes her in.
+- In the picture she stands in what she wears; her unicorn only once she has hatched, her sister only when she is out too.
+- Tests: `node tests/t-walldraw.mjs 20000` (random scribbles), `tests/t-cavewall.mjs` (`ONLY=egg|baby`: the way past it and in, pictures).

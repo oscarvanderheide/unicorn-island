@@ -4,17 +4,19 @@
 //   comes how it walks, legs go under its lowest parts and a face at the end that goes first. So whatever is drawn, something walks.
 //   lines        those begun within WAIT of each other and close together are one animal; a line begun on one that walks is added to it
 //   a tap on one its own trick
+//   too many     at most MANY at once: with one more the oldest runs off the wall. A new line is never refused
 
 /** the wall, in the scene's measure (750 x 313) */
 export const WALL = { x0: 56, x1: 694, y0: 40, y1: 256 };
 /** how long a drawing lies still before it gets up, in seconds: time for the next line of it */
 export const WAIT = 1.1;
+/** so many at once, those that still lie there too; and so many more on their way out */
+export const MANY = 6;
+export const LEAVING = 3;
 /** how far from a drawing a line may begin and still belong to it */
 const NEAR = 44,
   /** and how close its lines must come to another's to be one with it, wherever it began */
   TOUCH = 15,
-  /** at most so many: then the oldest walks out */
-  MANY = 10,
   STEP = 5,
   TALLEST = 186,
   WIDEST = 330,
@@ -147,6 +149,10 @@ function build(c, lines) {
   return c;
 }
 
+/** somebody made of these lines, not on any wall (the one over the cave's mouth, drawcave.js) */
+export const somebodyOf = (lines, cols) =>
+  Object.assign(build({ cols, side: 0, seed: 131 }, lines), { state: 'walk', dir: 1, turn: 1, phase: 0, going: 1, squash: 0, lift: 0, trick: 0 });
+
 /** where a point of it is now, about its own feet, before it is turned to the side it goes */
 export function bend(c, [x, y]) {
   const up = -y / (c.h + c.leg || 1), // (0 at its feet, 1 at its crown)
@@ -238,7 +244,26 @@ export function makeWall({ say = () => {}, dice = Math.random } = {}) {
     }
     c = { id: ++made, state: 'drawn', lines: [line], cols: [pen.col], since: W.clock, hands: 0, side: 0, seed: made * 131 };
     W.here.push(c);
-    return together(c, line);
+    together(c, line);
+    room();
+    return c;
+  };
+  /** too many: the oldest that no finger is busy with hurries off, by the side it is nearest to */
+  const room = () => {
+    let stay = W.here.filter(q => q.state !== 'out');
+    while (stay.length > MANY) {
+      const o = stay.find(q => !q.hands && q !== stay[stay.length - 1]);
+      if (!o) break;
+      if (lying(o)) wake(o);
+      Object.assign(o, { state: 'out', dir: o.x < 375 ? -1 : 1, going: 1, trick: 0, pace: 120 });
+      say('out', o);
+      stay = stay.filter(q => q !== o);
+    }
+    const off = W.here.filter(q => q.state === 'out');
+    if (off.length > LEAVING) {
+      const gone = off.slice(0, off.length - LEAVING);
+      W.here = W.here.filter(q => !gone.includes(q));
+    }
   };
   /** a new line that touches others who still lie there: a head drawn beside its body. They are one */
   const together = (c, line) => {
@@ -310,7 +335,7 @@ export function makeWall({ say = () => {}, dice = Math.random } = {}) {
       }
       c.phase = (c.phase + dt * (v * 0.19 + (jumps ? 0 : 0.6 * c.going))) % (Math.PI * 200);
       c.x += v * c.dir * dt;
-      // at the wall's edge it turns round; the oldest of too many walks on, out of the picture
+      // at the wall's edge it turns round; the oldest of too many runs on, out of the picture
       const half = c.w / 2 + 6,
         out = c.state === 'out';
       if (!out && (c.dir > 0 ? c.x + half > WALL.x1 : c.x - half < WALL.x0)) c.dir = -c.dir;
@@ -318,16 +343,7 @@ export function makeWall({ say = () => {}, dice = Math.random } = {}) {
       c.turn += clamp(c.dir * c.side - c.turn, -dt * 7, dt * 7);
       if (out && (c.x + half < -20 || c.x - half > 770)) c.gone = true;
     }
-    const many = W.here.filter(c => c.state === 'walk');
-    if (many.length > MANY) {
-      const c = many.find(q => !q.hands);
-      if (c) {
-        c.state = 'out';
-        c.dir = c.x < 375 ? -1 : 1;
-        c.pace *= 1.5;
-        say('out', c);
-      }
-    }
+    room();
     if (W.here.some(c => c.gone)) W.here = W.here.filter(c => !c.gone);
   };
   return W;

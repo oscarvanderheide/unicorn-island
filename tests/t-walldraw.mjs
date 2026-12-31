@@ -1,5 +1,5 @@
 // Thousands of scribbles for the wall where drawings walk (game/walldraw.js), in node: node tests/t-walldraw.mjs [how many]
-import { makeWall, bend, WALL, KINDS } from '../game/walldraw.js';
+import { makeWall, bend, WALL, KINDS, MANY, LEAVING } from '../game/walldraw.js';
 const N = +process.argv[2] || 6000;
 let seed = 7;
 const R = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0), seed / 4294967296),
@@ -52,11 +52,12 @@ for (let run = 0; run * 40 < N; run++) {
     if (n) slow = Math.max(slow, (performance.now() - t) / n);
     W.here.filter(c => c.state !== 'drawn').forEach(c => check(c, last));
     most = Math.max(most, W.here.length);
+    if (W.here.filter(c => c.state !== 'out').length > MANY || W.here.length > MANY + LEAVING) fail('too many', last);
   }
   for (const id of [...W.pens.keys()]) W.up(id);
   for (let i = 0; i < 900; i++) { W.step(1 / 30); if (i % 30 === 0) W.here.filter(c => c.state !== 'drawn').forEach(c => check(c, last)); }
   if (W.here.some(c => c.state === 'drawn')) fail('one that never got up', last);
-  if (W.here.filter(c => c.state === 'walk').length > 11) fail('too many', last);
+  if (W.here.some(c => c.state === 'out')) fail('one that never got off the wall', last);
 }
 console.log(`${N} lines, ${woke} times somebody got up`, kinds, said, `at most ${most} at once, slowest step ${slow.toFixed(2)} ms`);
 const none = KINDS.filter(k => !kinds[k]);
