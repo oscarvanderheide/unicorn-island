@@ -21,8 +21,7 @@ export default async function (t) {
       console.log(pic || '', JSON.stringify(await js('__table.state()')));
     },
     pane = i => { const a = ((-102.5 + (i + 0.5) * 25.625) * Math.PI) / 180; return [Math.sin(a) * 153, 186 - Math.cos(a) * 153]; },
-    odd = i => { const a = (i / 8) * 2 * Math.PI; return [-335 + Math.sin(a) * 62, 176 - Math.cos(a) * 62]; },
-    on = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, 186 - Math.cos((deg * Math.PI) / 180) * r];
+    odd = i => { const a = (i / 8) * 2 * Math.PI; return [-335 + Math.sin(a) * 62, 176 - Math.cos(a) * 62]; };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   for (const who of (process.env.WHO || 'anna,fenna').split(',')) {
@@ -32,18 +31,16 @@ export default async function (t) {
     await shot(`${who}-0`);
     if (who === 'anna') {
       await drag([odd(0)]);
-      await drag([pane(5)]);
       await shot('ring');
-      // the light led over four petals
-      await drag([pane(3), on(0, 70), on(45, 70), on(90, 70), on(135, 70, 200)], 'light');
+      await drag([pane(5)]);
+      await shot('colour');
       await drag([odd(2), [-150, 150], [-30, 180]], 'carry');
-      await drag([pane(1)]);
-      await drag([pane(7), on(20, 40), on(140, 40)]);
-      // turned and pulled longer
-      await drag([on(200, 75), on(240, 85), on(280, 98)]);
-      await drag([[0, 186]]);
+      await drag([pane(3)]);
       await drag([odd(1)]);
-      await drag([pane(6), [-120, 150], [-335, 114], [0, 330]]);
+      await drag([pane(0)]);
+      await drag([[0, 186]]);
+      // a finger that slides over the flower turns and changes nothing but the heart
+      await drag([[0, 110], [60, 186], [0, 250]]);
       await shot('full');
       await touch('touchStart', await js('__table.at(280, 150)'));
       await touch('touchEnd');

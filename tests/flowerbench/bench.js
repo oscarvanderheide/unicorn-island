@@ -1,10 +1,11 @@
 // A sketch of the flower table as a place (docs/islands/dorp-flowertable-plan.md): she stands in the glass house, a pot with her flower before
 // her. The sun shines in through an arch of coloured panes, and what its light falls on takes that colour. No words, nothing to get right.
-//   the panes       a tap: the top ring takes that colour. Dragged onto the flower: the light goes along, one petal at a time
-//   the odd flower  every petal another kind: a tap, or dragged over, and a whole ring of them grows on hers
-//   the window      a push, and the wind blows the top ring off
-//   her flower      a ring turns, spins on, and is pulled longer; a tap on the heart: another heart
-//   her hand        tapped, or the flower carried there by its stalk: ready, o.done(word, flower)
+//   the panes       a tap: the newest ring takes that colour, and new petals come in it
+//   the odd flower  every petal another kind: a tap, and a whole ring of them grows on hers (dragged over works too)
+//   the window      a tap, and the wind blows the newest ring off
+//   her flower      a tap: another heart
+//   her hand        a tap, or the flower carried there by its stalk: ready, o.done(word, flower)
+// Every tap does one whole thing. No turning, no pulling, no single petals to colour: that was far too complicated
 // Takes the same o and gives back the same handle as game/flowertable.js
 import { PAPER } from '../../game/kit.js';
 import { piece, ink, line, E, C, P, S, U, TAU } from '../../game/cut.js';
@@ -84,7 +85,7 @@ export function drawFlower(g, f, grow = () => 1, beat = 0) {
     const n = PETALS[r.s].n;
     for (let j = 0; j < n; j++) {
       const u = grow(r, i, j);
-      if (u > 0.02) piece(g, (j % 2 ? SHADE : PAPERS)[r.cs[j]], petal(r.s, 0, 0, r.a + (j / n) * TAU, reach(i, r.l) * K * u), 0.45);
+      if (u > 0.02) piece(g, (j % 2 ? SHADE : PAPERS)[r.wave && j >= r.wave.done ? r.wave.was : r.c], petal(r.s, 0, 0, r.a + (j / n) * TAU, reach(i, r.l) * K * u), 0.45);
     }
   });
   drawHeart(g, f.heart, 0, 0, K * (f.rings.length > 2 ? 0.85 : 1) * (1 + 0.35 * Math.sin(beat * Math.PI)));
@@ -171,13 +172,10 @@ export function openFlowerTable(o) {
   veil.id = 'flowertable';
   x.innerHTML = X;
   veil.append(board, x);
-  const g = board.getContext('2d'),
-    // (for asking whether a point lies on a petal, in the scene's own measure)
-    ask = document.createElement('canvas').getContext('2d');
+  const g = board.getContext('2d');
   g.colour = true;
   let f = left ? left.f : { rings: [], heart: 0 },
     light = left ? left.light : 0,
-    potC = left ? left.potC : null,
     W = WIDE,
     HH = H,
     k = 1,
@@ -195,14 +193,13 @@ export function openFlowerTable(o) {
     laugh = 0,
     look = [0, 0],
     hx = F.x, // where her flower's heart is
-    hy = F.y,
-    paint = null; // the light, led by her finger
+    hy = F.y;
   const loose = [], // petals in the air
     flying = [], // a petal on its way to her flower
-    // the odd flower's petals: which kind, where, what colour the light gave it, how far it has grown back
+    // the odd flower's petals: which kind, where, how far it has grown back
     odd = kinds.map((s, i) => {
       const b = i < 8 ? ODD : SMALL;
-      return { s, b, a: ((i % 8) / Math.min(8, i < 8 ? kinds.length : kinds.length - 8)) * TAU, c: null, u: 1, hop: 0 };
+      return { s, b, a: ((i % 8) / Math.min(8, i < 8 ? kinds.length : kinds.length - 8)) * TAU, u: 1, hop: 0 };
     });
 
   function size() {
@@ -219,11 +216,6 @@ export function openFlowerTable(o) {
     wall = room(W, HH, k);
   }
   const point = e => [(e.clientX / innerWidth) * W - W / 2, (e.clientY / innerHeight) * HH - (HH - H)];
-  const on = (build, x, y) => {
-    ask.beginPath();
-    build(ask);
-    return ask.isPointInPath(x, y);
-  };
   const paneAt = ([px, py]) => {
     const r = Math.hypot(px - F.x, py - F.y),
       a = Math.atan2(px - F.x, F.y - py);
@@ -249,26 +241,23 @@ export function openFlowerTable(o) {
       n = PETALS[r.s].n;
     for (let j = 0; j < n; j++) {
       const a = r.a + (j / n) * TAU;
-      loose.push({ s: r.s, c: r.cs[j], x: hx + Math.sin(a) * 40, y: hy - Math.cos(a) * 40, vx: -170 - Math.random() * 250 + Math.sin(a) * 50, vy: -90 - Math.random() * 130 - Math.cos(a) * 40, a, va: (Math.random() - 0.5) * 9, L: reach(i, r.l) * K * 0.9 }); // prettier-ignore
+      loose.push({ s: r.s, c: r.c, x: hx + Math.sin(a) * 40, y: hy - Math.cos(a) * 40, vx: -170 - Math.random() * 250 + Math.sin(a) * 50, vy: -90 - Math.random() * 130 - Math.cos(a) * 40, a, va: (Math.random() - 0.5) * 9, L: reach(i, r.l) * K * 0.9 }); // prettier-ignore
     }
   };
   const add = s => {
     if (f.rings.length >= MOST) blow(MOST - 1);
     const n = PETALS[s].n;
-    f.rings.push({ s, cs: Array(n).fill(light), a: f.rings.length % 2 ? Math.PI / n : 0, l: 1, v: 0, age: 0, said: 0 });
+    f.rings.push({ s, c: light, a: f.rings.length % 2 ? Math.PI / n : 0, l: 1, age: 0, said: 0 });
     swayV += 1.2;
     sfx.swish(1);
   };
-  /** the whole top ring takes the light's colour, one petal after another */
-  const blush = () => {
-    glow = 1;
-    const r = f.rings[f.rings.length - 1];
-    if (r) r.wave = { t: 0, c: light, done: 0 };
-  };
+  /** the sun comes through pane i, and the newest ring takes its colour, one petal after another */
   const shine = i => {
     light = i;
-    glow = Math.max(glow, 0.6);
     sfx.note(NOTE[i]);
+    glow = 1;
+    const r = f.rings[f.rings.length - 1];
+    if (r && r.c !== i) ((r.wave = { t: 0, was: r.c, done: 0 }), (r.c = i));
   };
   const wind = () => {
     gust = 1;
@@ -280,26 +269,16 @@ export function openFlowerTable(o) {
     if (!f.rings.length) return ((swayV += 2.5), sfx.squeak());
     taken = { t: 0, x: hx, y: hy };
     hold = null;
-    f.rings.forEach(r => (r.v = 0));
     sfx.chime();
   };
-  const word1 = () => {
-    // (a ring's paper: the one most of its petals have)
-    const most = cs => cs.reduce((m, c) => (cs.filter(q => q === c).length > cs.filter(q => q === m).length ? c : m));
-    return word({ heart: f.heart, rings: f.rings.map(r => ({ ...r, c: most(r.cs) })) });
-  };
-
   /* ---------------- the finger ---------------- */
-  const polar = p => ({ a: Math.atan2(p[0] - hx, hy - p[1]), r: Math.hypot(p[0] - hx, p[1] - hy) / K });
   const down = p => {
     if (taken) return;
     look = p;
     const i = paneAt(p),
       q = oddAt(p);
-    if (i >= 0) {
-      shine(i);
-      hold = { what: 'light', p, t: 0, far: 0 };
-    } else if (q === ODD || q === SMALL) {
+    if (i >= 0) shine(i);
+    else if (q === ODD || q === SMALL) {
       laugh = 1.2;
       sfx.giggle();
     } else if (q) {
@@ -308,101 +287,35 @@ export function openFlowerTable(o) {
       sfx.pop();
     } else if (p[0] > WIN.x - 8 && p[0] < WIN.x + WIN.w + 8 && p[1] > WIN.y - 8 && p[1] < WIN.y + WIN.h + 8) wind();
     else if (p[0] > HAND.x - 60 && p[1] > 236) ready();
-    else {
-      const c = polar(p);
-      if (Math.abs(p[0] - hx) < 58 && p[1] > hy + 100) {
-        hold = { what: 'stalk', p, dx: hx - p[0], dy: hy - p[1] };
-        sfx.pop();
-        return;
-      }
-      if (c.r > IN) return;
-      let i = -1;
-      if (c.r > 17) for (let j = f.rings.length - 1; j >= 0 && i < 0; j--) if (c.r < reach(j, f.rings[j].l) + 3) i = j;
-      if (i < 0 && c.r > 17 && f.rings.length) i = f.rings.reduce((m, r, j) => (reach(j, r.l) > reach(m, f.rings[m].l) ? j : m), 0);
-      hold = { what: 'ring', i, c, p, t: performance.now(), click: 0, moved: false };
-      if (i >= 0) f.rings[i].v = 0;
+    else if (Math.abs(p[0] - hx) < 58 && p[1] > hy + 100) {
+      hold = { what: 'stalk', p, dx: hx - p[0], dy: hy - p[1] };
+      sfx.pop();
+    } else if (Math.hypot(p[0] - hx, p[1] - hy) < IN) {
+      f.heart = (f.heart + 1) % 4;
+      beat = 1;
+      swayV += 1;
+      sfx.pop();
     }
   };
   const move = p => {
     look = p;
     if (!hold) return;
-    const d = Math.hypot(p[0] - hold.p[0], p[1] - hold.p[1]);
-    if (hold.what === 'light') {
-      hold.far = Math.max(hold.far, d);
-      if (hold.far < 14) return;
-      const i = paneAt(p);
-      // (along the arch: the next pane. Into the room: the light goes with her finger)
-      if (i >= 0 && !hold.out) {
-        if (i !== light) shine(i);
-        return;
-      }
-      hold.out = true;
-      paint = p;
-      dab(p);
-    } else if (hold.what === 'petal') {
-      hold.far = Math.max(hold.far, d);
+    if (hold.what === 'petal') {
+      hold.far = Math.max(hold.far, Math.hypot(p[0] - hold.p[0], p[1] - hold.p[1]));
       hold.at = p;
-    } else if (hold.what === 'stalk') hold.p = p;
-    else if (hold.i >= 0 && f.rings[hold.i]) {
-      if (!hold.moved && d < 8) return;
-      const c = polar(p),
-        r = f.rings[hold.i],
-        now = performance.now(),
-        dt = Math.max(0.008, (now - hold.t) / 1000);
-      let da = c.a - hold.c.a;
-      if (da > Math.PI) da -= TAU;
-      if (da < -Math.PI) da += TAU;
-      if (hold.moved && c.r > 8) {
-        r.a += da;
-        r.v += (Math.max(-14, Math.min(14, da / dt)) - r.v) * 0.4;
-        r.l = Math.max(0.68, Math.min(1.25, r.l + (c.r - hold.c.r) / 86));
-        if ((hold.click += Math.abs(da)) > TAU / PETALS[r.s].n) ((hold.click = 0), sfx.tick());
-      }
-      hold.moved = true;
-      hold.c = c;
-      hold.t = now;
-    }
-  };
-  /** the light falls at p: what is there takes its colour */
-  const dab = p => {
-    for (let i = f.rings.length - 1; i >= 0; i--) {
-      const r = f.rings[i],
-        n = PETALS[r.s].n;
-      for (let j = n - 1; j >= 0; j--) {
-        if (!on(petal(r.s, hx, hy, r.a + (j / n) * TAU, reach(i, r.l) * K), ...p)) continue;
-        if (r.cs[j] !== light) {
-          r.cs[j] = light;
-          (r.pop ||= [])[j] = 1;
-          sfx.note(NOTE[light] * (1 + (j % 3) * 0.25));
-        }
-        return;
-      }
-    }
-    const q = oddAt(p);
-    if (q && q !== ODD && q !== SMALL && q.c !== light) ((q.c = light), (q.hop = 1), sfx.note(NOTE[light]));
-    if (Math.abs(p[0]) < 44 && p[1] > POT - 8 && potC !== light) ((potC = light), sfx.note(NOTE[light] / 2));
+    } else hold.p = p;
   };
   const up = ok => {
     const h = hold;
-    hold = paint = null;
+    hold = null;
     if (!h || !ok) return;
-    if (h.what === 'light' && !h.out && !h.sent) blush();
-    if (h.what === 'petal' && (h.far < 12 || Math.hypot(h.at[0] - F.x, h.at[1] - F.y) < IN + 24)) {
+    if (h.what === 'petal' && (h.far < 40 || Math.hypot(h.at[0] - F.x, h.at[1] - F.y) < IN + 24)) {
       h.q.u = 0;
       laugh = 1.2;
       flying.push({ s: h.q.s, x: h.at[0], y: h.at[1], a: h.q.a, t: 0, long: h.far < 12 ? 0.42 : 0.14 });
       sfx.giggle();
     }
     if (h.what === 'stalk' && hx > HAND.x - 130) ready();
-    if (h.what === 'ring') {
-      if (h.moved) {
-        if (f.rings[h.i] && performance.now() - h.t > 90) f.rings[h.i].v = 0;
-      } else if (h.c.r <= 19 || !f.rings.length) {
-        f.heart = (f.heart + 1) % 4;
-        beat = 1;
-        sfx.pop();
-      } else if (h.i >= 0) ((f.rings[h.i].v += 5), sfx.tick());
-    }
   };
   let finger = null;
   board.addEventListener('pointerdown', e => {
@@ -432,7 +345,6 @@ export function openFlowerTable(o) {
     ajar += ((gust > 0.25 ? 1 : 0.22 + 0.05 * Math.sin(time * 1.7)) - ajar) * Math.min(1, dt * (gust > 0.25 ? 13 : 4));
     swayV += (-sway * 60 - swayV * 5 - gust * 34) * dt;
     sway = Math.max(-0.5, Math.min(0.5, sway + swayV * dt));
-    if (hold && hold.what === 'light' && !hold.out && hold.far < 14 && !hold.sent && (hold.t += dt) > 0.35) ((hold.sent = true), blush());
     if (taken) {
       taken.t += dt;
       const u = Math.min(1, taken.t / 0.55),
@@ -460,17 +372,11 @@ export function openFlowerTable(o) {
         r.wave.t += dt;
         while (r.wave && r.wave.done < Math.min(n, r.wave.t / 0.05)) {
           const j = r.wave.done++;
-          r.cs[j] = r.wave.c;
           (r.pop ||= [])[j] = 1;
           if (j === n - 1) r.wave = null;
         }
       }
       if (r.pop) r.pop = r.pop.map(v => Math.max(0, v - dt * 3.2));
-      if (!(hold && hold.what === 'ring' && hold.i === i)) {
-        r.a += r.v * dt;
-        r.v *= Math.exp(-0.9 * dt);
-        if (Math.abs(r.v) < 0.03) r.v = 0;
-      }
     });
     for (const q of odd) {
       q.u = Math.min(1, q.u + dt * 1.6);
@@ -528,7 +434,7 @@ export function openFlowerTable(o) {
     for (const q of mine) {
       const u = (1 + 1.9 * (q.u - 1) ** 3 + 0.9 * (q.u - 1) ** 2) * (1 + 0.14 * Math.sin(q.hop * Math.PI)),
         away = hold && hold.what === 'petal' && hold.q === q && hold.far >= 12;
-      if (u > 0.03 && !away) piece(g, q.c == null ? '#fdf7ea' : PAPERS[q.c], petal(q.s, 0, 0, q.a, (BROAD.includes(q.s) ? 62 : 70) * s * u, 25 * s), 0.8);
+      if (u > 0.03 && !away) piece(g, '#fdf7ea', petal(q.s, 0, 0, q.a, (BROAD.includes(q.s) ? 62 : 70) * s * u, 25 * s), 0.8);
     }
     piece(g, '#e9a93c', E(0, 0, 30 * s, 30 * s), 0.8);
     piece(g, '#f6d684', E(0, 0, 26 * s, 26 * s), 0.3);
@@ -617,8 +523,7 @@ export function openFlowerTable(o) {
       g.lineTo(...spot(a + STEP * 0.4, IN + 8));
     });
     g.restore();
-    if (paint) beam(light, paint[0], paint[1], 30, 0.5);
-    else if (!taken) beam(light, F.x, F.y, 98, 0.3 + glow * 0.4);
+    if (!taken) beam(light, F.x, F.y, 98, 0.3 + glow * 0.4);
 
     // the odd flower: one pot, and a second, smaller bloom once there are more than eight
     const bend = -gust * 20;
@@ -653,10 +558,7 @@ export function openFlowerTable(o) {
       g.restore();
     };
     if (!out) flower();
-    const c = potC == null ? '#d08259' : SHADE[potC],
-      c2 = potC == null ? '#de946b' : PAPERS[potC];
-    potOf(F.x, POT, 42, 56, c, c2);
-    if (paint) beam(light, paint[0], paint[1], 30, 0.16);
+    potOf(F.x, POT, 42, 56, '#d08259', '#de946b');
 
     // her hand, the stalk between palm and thumb. Three rings on it: it nods
     const nod = !taken && f.rings.length ? Math.sin(time * 3.4) * (f.rings.length >= MOST ? 6 : 2.5) : 0,
@@ -703,18 +605,17 @@ export function openFlowerTable(o) {
   };
   const esc = e => e.key === 'Escape' && close();
   function finish() {
-    const w = word1(),
-      made = { heart: f.heart, rings: f.rings.map(r => ({ s: r.s, cs: r.cs, a: r.a, l: r.l })) };
+    const made = { heart: f.heart, rings: f.rings.map(({ s, c, a, l }) => ({ s, c, a, l })) };
     f = { rings: [], heart: 0 };
     close(true);
-    left = { f, light, potC };
-    o.done(w, made);
+    left = { f, light };
+    o.done(word(made), made);
   }
   function close(done) {
     if (shut) return;
     shut = true;
-    f.rings.forEach(r => ((r.v = 0), (r.wave = null)));
-    left = { f, light, potC };
+    f.rings.forEach(r => (r.wave = null));
+    left = { f, light };
     veil.remove();
     removeEventListener('keydown', esc);
     removeEventListener('resize', size);
@@ -732,9 +633,9 @@ export function openFlowerTable(o) {
     close,
     add,
     ready,
-    color: i => (shine(i), blush()),
+    color: shine,
     /** (for the tests) where a point of the scene is on the screen */
     at: (px, py) => [((px + W / 2) / W) * innerWidth, ((py + HH - H) / HH) * innerHeight],
-    state: () => ({ rings: f.rings.map(r => ({ s: r.s, cs: r.cs.join(''), a: +r.a.toFixed(2), l: +r.l.toFixed(2) })), heart: f.heart, light, pot: potC, petals: kinds.length, taken: !!taken }) // prettier-ignore
+    state: () => ({ rings: f.rings.map(r => ({ s: r.s, c: r.c })), heart: f.heart, light, petals: kinds.length, taken: !!taken }) // prettier-ignore
   };
 }
