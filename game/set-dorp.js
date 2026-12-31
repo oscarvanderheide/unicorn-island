@@ -2652,7 +2652,10 @@ export default {
           fz: 0.3,
           span: 9.5,
           tall: 7,
-          rise: 0.6,
+          rise: 0.75,
+          // (it goes along with her as soon as she comes south of where it looks, or there is no ground under her to tap
+          // on the way back. tests/t-dorp-tapsouth.mjs)
+          near: 0,
           far: 9.5,
           dof: 0.5,
           range: 3,

@@ -5,7 +5,7 @@
 // (On the first stretch of the lane, in the village's ordinary picture, only she counts.)
 //   node cdp.mjs tests/t-dorp-bridgecam.mjs      (SIZES=phone,desk TAG=after SHOTS=0; TRY='[{"brugwachter":{"yaw":0.3}}]')
 const SIZES = { phone: [750, 313], desk: [1090, 755], square: [930, 826], tall: [390, 780] };
-const SPOTS = [['lane', 10.6, 0.6], ['lane2', 10.5, -2.5], ['lane3', 10.6, -5], ['lane4', 10.3, -7], ['lane5', 10.2, -7.9], ['landing', 10.2, -9], ['keeper', 9.4, -9.0], ['wheel', 7.2, -9.5], ['before', 8.6, -8.5], ['west', 5.6, -9.4], ['swest', 5.2, -7.6], ['south', 7.4, -7.4], ['seast', 9.0, -7.4], ['left', 6.4, -8.8], ['bridge1', 10.2, -10.8], ['bridge2', 10.2, -13], ['bridge3', 10.2, -16.5]];
+const SPOTS = [['lane', 10.6, 0.6], ['lane2', 10.5, -2.5], ['lane3', 10.6, -5], ['lane4', 10.3, -7], ['lane5', 10.2, -7.9], ['landing', 10.2, -9], ['keeper', 9.4, -9.0], ['wheel', 7.2, -9.5], ['before', 8.6, -8.5], ['west', 5.6, -9.4], ['swest', 5.2, -7.6], ['south', 7.4, -7.4], ['seast', 9.0, -7.4], ['left', 6.4, -8.8], ['lane-yard', 10.3, -7.2],  ['bridge1', 10.2, -10.8], ['bridge2', 10.2, -13], ['bridge3', 10.2, -16.5]];
 export default async function (t) {
   const fs = await import('node:fs'), tag = process.env.TAG || 'now', tries = process.env.TRY ? JSON.parse(process.env.TRY) : [null];
   const sizes = (process.env.SIZES || 'phone,desk,square,tall').split(','), only = process.env.SPOTS?.split(',');
