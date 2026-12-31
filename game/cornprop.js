@@ -518,7 +518,6 @@ export function cornProp(S, at, corn) {
         } else if (t < there) {
           f.face = 1;
           frame = two(7, 3.4);
-          if (Math.floor(t * 3.4) !== Math.floor(was * 3.4)) sfx.step?.();
           d = under(0) + (t - AWAY) * SPEED;
         } else if (t < back) {
           // so pleased with himself; and then he hears it

@@ -995,7 +995,7 @@ export function fairy(S, fair) {
     const i = [turn, 1 - turn].find(seen);
     if (i === undefined) return;
     covers[i].stir = 0.55;
-    if (S.audible(covers[i].x, covers[i].z, 9)) sfx.rustle(0.3);
+    if (S.audible(covers[i].x, covers[i].z, 9)) sfx.crumple(0.3);
     turn = 1 - i;
     alone = QUIET - 8 - Math.random() * 5;
   };
@@ -1151,7 +1151,7 @@ export function fairy(S, fair) {
         film.push = v;
         film.run = null;
         q.out = q.up = 0;
-        sfx.rustle(1);
+        sfx.crumple(1);
       }
       const k = (v - film.push) * 2.5,
         end = 1.15 + (tz - z + 0.4) + 1.15 - e * (tx - x);
@@ -1200,7 +1200,7 @@ export function fairy(S, fair) {
       }
       once(0.7, () => {
         c.stir = 0.5;
-        sfx.rustle(0.4);
+        sfx.crumple(0.4);
       });
       // both hands on it...
       once(1.7, () => (girl.poseName = 'hold'));
@@ -1208,7 +1208,7 @@ export function fairy(S, fair) {
       // ...and up it goes
       once(2.7, () => {
         c.held = true;
-        sfx.rustle(1);
+        sfx.crumple(1);
       });
       once(3.9, () => {
         // (somebody, far away; and there she is, from the side of the workshop)
@@ -1314,7 +1314,7 @@ export function fairy(S, fair) {
         beat(0, () => {
           pose('roll');
           f.hopV = 1.8;
-          sfx.rustle(0.8);
+          sfx.crumple(0.8);
         });
         beat(1.1, () => {
           sfx.ding();
@@ -1328,11 +1328,11 @@ export function fairy(S, fair) {
           film.by = null;
           film.idle = 0;
           girl.poseName = 'hold';
-          sfx.rustle(0.5);
+          sfx.crumple(0.5);
         });
         const w = (v + 1.4) % 2.6;
         f.lean = !film.by && !film.held && w < 0.7 ? 0.09 * Math.sin((w / 0.7) * Math.PI * 3) : 0;
-        if (!film.by && !film.held && w - dt < 0) sfx.rustle(0.3);
+        if (!film.by && !film.held && w - dt < 0) sfx.crumple(0.3);
         // (as long as no finger is at it)
         film.idle = film.held ? 0 : film.idle + dt;
         if (film.idle > 15) film.by ??= 'self';
@@ -1344,7 +1344,7 @@ export function fairy(S, fair) {
         [girl.x, girl.z] = W(stand[0] + LONG * p, stand[1]);
         if (Math.floor(p * 5) > (film.heard ?? 0)) {
           film.heard = Math.floor(p * 5);
-          sfx.rustle(0.6);
+          sfx.crumple(0.6);
         }
         if (p >= 1) on();
       } else if (part === 6) {
@@ -1463,7 +1463,7 @@ export function fairy(S, fair) {
         fair.parts.rollTaken = true;
         printRoll();
         girl.poseName = null;
-        sfx.rustle(1);
+        sfx.crumple(1);
       });
       if (t >= 2.3 && t < 2.85) rollTo('her', 'fee', (t - 2.3) / 0.55, 0.25);
       else if (t >= 2.85 && (!hers || hers.length || mine2.length)) rollTo('fee', 'fee', 1, 0);
@@ -1826,7 +1826,7 @@ export function fairy(S, fair) {
     const b = boxes[i];
     b.hopV = 1.7;
     S.confetti(b.x, b.H * 0.8, b.z + 0.1, ['#fbf8f0', '#fbf8f0', ...PARTY], torn[i] > 2 ? 34 : 14, undefined, torn[i] > 2 ? 3 : 2);
-    sfx.rustle(1);
+    sfx.tearOpen();
     if (torn[i] < 3) {
       fair.parts.square?.breath(2);
       b.setFrame(torn[i]);
@@ -2200,7 +2200,7 @@ export function fairy(S, fair) {
       c.stir = 0.5;
       const at = fair.at();
       if (at === 'square') {
-        sfx.rustle(0.4);
+        sfx.crumple(0.4);
         alone = 0;
         return S.walkThen(...W(COVERS[i][0] - (i ? 1 : -1) * 1.12, COVERS[i][1] + 0.5), () => ask(i), 0.5);
       }

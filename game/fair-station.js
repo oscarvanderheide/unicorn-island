@@ -39,7 +39,7 @@ const floorAt = b => {
 export function stationFloors(S) {
   // (each reaches a little past its own edge: whoever stands close before the next step, a flat card turned to us, would have a foot inside it)
   for (let i = 0; i < STEPS; i++)
-    S.floor(DECK - i * RISE, oblong(LEFT, i ? EDGE + (i - 1) * TREAD : NEAR, RIGHT, EDGE + i * TREAD + LIP).map(q => atStation(...q)), 0, 0, i ? 0 : 0.2);
+    S.floor(DECK - i * RISE, oblong(LEFT, i ? EDGE + (i - 1) * TREAD : NEAR, RIGHT, EDGE + i * TREAD + LIP).map(q => atStation(...q)), 0, 0, i ? 0 : 0.2).tread = 'wood';
 }
 
 export function station(S, fair) {

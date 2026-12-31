@@ -123,5 +123,7 @@ where they stand.
 Shared interaction sounds live in `game/recordings.js`. The stage loads them on first audio use. The original cues cover loading and browsers without AAC. Volume follows the existing movement and distance cues. An identical recording already playing cannot start again until it ends.
 
 Shared clicks, pops and squeaks use quiet recordings once decoded. For a recognisable material, use the matching cue in
-`touches` in `game/recordings.js`. For example, turning an album page uses `page`, pulling up a flower uses `pluck`,
+`touches` in `game/recordings.js`. Real paper (a letter, a newspaper, a map, a parcel) and footsteps come from
+`game/paper-sound.js`, made by code: a floor sounds under her feet when it has a `tread` (`S.floor(...).tread = 'wood'`, `'sand'`),
+and wherever `prints` leaves footprints. For example, turning an album page uses `page`, pulling up a flower uses `pluck`,
 and a soap bubble uses `bubblePop`. Keep the timing and pitches of puzzle notes.

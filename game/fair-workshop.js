@@ -977,7 +977,7 @@ export function workshop(S, fair) {
         by(thick(curl) + 0.4, 0.7, f.up);
         girl.poseName = 'hold';
         pushing.walks = true;
-        if (Math.floor(f.t / 0.45) !== Math.floor((f.t - dt) / 0.45)) sfx.rustle(0.6);
+        if (Math.floor(f.t / 0.45) !== Math.floor((f.t - dt) / 0.45)) sfx.crumple(0.8);
         if (curl < WIDE - 0.001) return;
         loosen();
         film = null;
@@ -1009,7 +1009,7 @@ export function workshop(S, fair) {
         by(BIG + 0.4, lerp(0.8, 0.1, ease(k)), f.up);
         girl.poseName = 'hold';
         pushing.walks = true;
-        if (Math.floor(f.t / 0.5) !== Math.floor((f.t - dt) / 0.5)) sfx.rustle(0.5);
+        if (Math.floor(f.t / 0.5) !== Math.floor((f.t - dt) / 0.5)) sfx.crumple(0.7);
         if (k > 0.999) phase('run');
         return;
       }

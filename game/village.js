@@ -511,7 +511,7 @@ export function footbridge(S, a, b, y, wide = 1.1) {
     [bx + nx * (wide / 2), bz + nz * (wide / 2)],
     [ax + nx * (wide / 2), az + nz * (wide / 2)]
   ];
-  S.floor(top, deck);
+  S.floor(top, deck).tread = 'wood';
   return deck;
 }
 
@@ -581,6 +581,7 @@ export function archbridge(S, a, b, y, wide = 1.3, rise = 0.55) {
   const f = S.floor(top, deck),
     wx0 = f.pts[0][0] - deck[0][0],
     wz0 = f.pts[0][1] - deck[0][1];
+  f.tread = 'wood';
   f.fn = (wx, wz) => up((wx - wx0 - ax) * ux + (wz - wz0 - az) * uz);
   return deck;
 }

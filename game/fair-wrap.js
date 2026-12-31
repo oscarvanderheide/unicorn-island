@@ -269,7 +269,7 @@ export function wrapping(S, fair) {
     free(p);
     for (const k of [0.3, 0.6, 0.9]) S.confetti(src.x, y + src.H * k, src.z + 0.1, [...p.cols, WHITE], 13, k > 0.5 ? S.starGeo : undefined, 2.6);
     src.hopV = 2.8;
-    sfx.page();
+    sfx.tearOpen();
     sfx.pop();
     setTimeout(() => sfx.giggle(), 260);
     const b = bows.reduce((a, c) => (c.t < a.t ? c : a));
@@ -317,7 +317,7 @@ export function wrapping(S, fair) {
               home = t > 1 ? inArms() : from;
             flight = [lerp(home.x, c[0], go), lerp(home.y, c[1], go) + Math.sin(go * Math.PI) * 0.2, lerp(home.z, c[2], go)];
             if (Math.floor(t / 0.16) !== Math.floor((t - dt) / 0.16) && t < 1.4) {
-              sfx.rustle(0.6);
+              sfx.crumple(0.8);
               S.confetti(flight[0] + ox, flight[1], flight[2] + oz, [WHITE, ...cols], 2, undefined, 1);
             }
             if (!done && k > 0.55) {
@@ -433,7 +433,7 @@ export function wrapping(S, fair) {
           // (stiff with surprise)
         } else if (t < WRIGGLE) {
           f.lean = Math.sin(t * 24) * 0.09;
-          each(STIFF, 0.5, () => sfx.rustle(0.4));
+          each(STIFF, 0.5, () => sfx.crumple(0.6));
         } else if (t < HOPS) {
           each(WRIGGLE, 0.55, () => {
             f.hopV = 2.3;

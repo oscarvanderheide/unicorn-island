@@ -98,7 +98,7 @@ export default {
       1
     );
     S.floor(H, LAND);
-    S.floor(SHORE, RIM, 0.22);
+    S.floor(SHORE, RIM, 0.22).tread = 'sand';
 
     /* ---------------- the hospital ---------------- */
     const hosp = new THREE.Group();

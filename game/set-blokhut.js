@@ -25,6 +25,7 @@ export default {
       D,
       H,
       floor: '#c9a77c',
+      tread: 'wood',
       boards: '#ad8a60',
       wall: '#a97a4e',
       side: '#9a6e47',

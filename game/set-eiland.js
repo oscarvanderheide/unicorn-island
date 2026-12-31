@@ -203,8 +203,8 @@ export default {
     for (const s of STAIRS) S.floorBox(s.h, s.x0, s.z0, s.x1, s.z1);
     S.floor(H_HILL, HILL);
     S.floor(H_GRASS, GRASS);
-    S.floorBox(JETTY.h, JETTY.x0, JETTY.z0 - 0.4, JETTY.x1, JETTY.z1);
-    S.floor(H_SAND, SAND, 0.22);
+    S.floorBox(JETTY.h, JETTY.x0, JETTY.z0 - 0.4, JETTY.x1, JETTY.z1).tread = 'wood';
+    S.floor(H_SAND, SAND, 0.22).tread = 'sand';
 
     /* ---------------- trees, flowers ---------------- */
     lollipop(-5.1, -1.4, H_GRASS, 0.62, '#93b071', '#b3c98d', 1);

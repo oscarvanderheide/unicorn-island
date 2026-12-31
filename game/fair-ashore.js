@@ -216,8 +216,8 @@ export function ashore(S, fair, BEACH) {
   lie(inset(BEACH, 1.15), LOW + 0.025, 0.02, '#eee0c6');
   const STEP = blob(-26.9, 41.7, 2.5, 1.5, 871, 40, 0.05);
   lie(STEP, LOW / 2, 0.2, '#eadabc');
-  S.floor(LOW / 2, STEP);
-  S.floor(LOW + 0.025, BEACH, 0.3);
+  S.floor(LOW / 2, STEP).tread = 'sand';
+  S.floor(LOW + 0.025, BEACH, 0.3).tread = 'sand';
   // the ripples of the sea's bottom
   for (const [x, z, l, k] of [
     [-2.6, 47.6, 2.6, 1],

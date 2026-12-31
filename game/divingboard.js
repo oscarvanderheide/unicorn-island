@@ -63,7 +63,7 @@ export function divingBoard(S, o) {
     m.castShadow = cast;
     return m;
   };
-  const rectFloor = (h, x0, z0, x1, z1) => S.floor(h, [P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]);
+  const rectFloor = (h, x0, z0, x1, z1) => (S.floor(h, [P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]).tread = 'wood');
   const plat = new THREE.Group(); // (the platform's planks: a tap on them is a tap on the board)
   g.add(plat);
   const planks = (x0, z0, x1, z1, into = g, height = deck) => {

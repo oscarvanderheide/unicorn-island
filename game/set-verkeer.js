@@ -150,7 +150,7 @@ export default {
     root.add(slab(LAND, H, 0.32, P('#a9c98e'), P('#93b178')));
     S.sea({ land: [RIM], x0: -34, x1: 34, z0: -26, z1: 28, deep: [140, 110, 0, 0], fine: 1.8 });
     S.floor(H, LAND);
-    S.floor(SHORE, RIM, 0.22);
+    S.floor(SHORE, RIM, 0.22).tread = 'sand';
 
     /* ---------------- the roads, drawn from the network ---------------- */
     const net = makeNet(NODES, EDGES);
