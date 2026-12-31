@@ -1004,7 +1004,7 @@ export function nest(S, x, y, z, o = {}) {
           }
           shows = t > SHOOK && t < SHOOK + 0.8 ? (Math.floor(t / 0.13) % 2 ? 'shake' : 'shake2') : null;
           if (was < OUT + LEAP_DOWN && t >= OUT + LEAP_DOWN) {
-            sfx.step ? sfx.step() : sfx.click();
+            sfx.click();
           }
           if (was < SHOOK && t >= SHOOK) sfx.rustle();
           if (was < SHOOK + 0.9 && t >= SHOOK + 0.9) {

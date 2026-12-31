@@ -300,7 +300,7 @@ export default {
         const d0 = Math.max(t0, N.tIn),
           drawn = [N.at(d0, -w), N.at(t1, -w), N.at(t1, w), N.at(d0, w)];
         root.add(slab(drawn, h, h + 0.6, paper(N.wood), edgeMat));
-        S.floor(h, pts);
+        S.floor(h, pts).tread = 'wood';
       });
     }
 
@@ -712,7 +712,7 @@ export default {
     archbridge(S, ISLE_BRIDGE[0], ISLE_BRIDGE[1], H_GRASS, 1.3, 0.55);
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, ISLE.GRASS);
-    S.floor(DECK, between(NORTH.z0, NORTH.z1, northPoles.at(-1), northPoles[0], 6 * K, 'z'));
+    S.floor(DECK, between(NORTH.z0, NORTH.z1, northPoles.at(-1), northPoles[0], 6 * K, 'z')).tread = 'wood';
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
       // (the stepping stones and the fish off the cove: tickletoes.js)
@@ -726,7 +726,7 @@ export default {
       S.walkThen(6 * K, south ? NORTH.z1 + 1.35 : NORTH.z0 - 1.6, () => {});
       return true;
     });
-    S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
+    S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x')).tread = 'wood';
     const theCove = cove(S, COVE, H_SAND);
     S.guide((ix, iz, own) => (own ? theCove.way.guide(ix, iz) : null));
     const washed = sandbank(S, BANK, H_SAND);

@@ -56,7 +56,7 @@ export default {
     root.add(slab(LAND, H, 0.32, P('#ece2cc'), P('#d9c9a8')));
     S.sea({ land: [RIM], x0: -16, x1: 16, z0: -13, z1: 13, deep: [120, 100, 0, 0], fine: 1.8 });
     S.floor(H, LAND);
-    S.floor(SHORE, RIM, 0.22);
+    S.floor(SHORE, RIM, 0.22).tread = 'sand';
     const padPts = [];
     for (let i = 0; i < 40; i++) {
       const a = (i / 40) * Math.PI * 2;

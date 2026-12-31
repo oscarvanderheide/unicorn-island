@@ -58,6 +58,7 @@ import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
 import { loadIslandSounds, loadRecordings, recordedEffects } from './recordings.js';
+import { paperEffects } from './paper-sound.js';
 import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -1399,8 +1400,12 @@ function buildSet(def) {
       s.lip = fn;
     },
     floorBox: (h, x0, z0, x1, z1) => {
-      s.floors.push({ h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] });
+      const f = { h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] };
+      s.floors.push(f);
+      return f;
     },
+    /** where on(x, z) holds (the set's measure) her steps sound of `kind`. A whole floor of it: S.floor(...).tread = kind */
+    tread: (kind, on) => (s.treads ??= []).push({ kind, on: (x, z) => on(x - ox, z - oz) }),
     wall: (cx, cz, hx, hz) => {
       const w = [cx + ox, cz + oz, hx, hz];
       s.walls.push(w);
@@ -3846,6 +3851,7 @@ recordedEffects(
   () => ac,
   () => set?.name
 );
+paperEffects(sfx, () => ac);
 
 /* ---------------- gusts of wind ----------------
    Now and then a gust crosses the picture from the left: a few small, thin grey curls you can half see through, turning as they go. Where it passes,
@@ -4082,6 +4088,25 @@ function startWash() {
   g.connect(a.destination);
   src.start();
   wash = { g, lp, near: 0 };
+}
+/** her footsteps, where what she walks on has a sound (paper-sound.js): planks, sand, snow. In the saddle, in the air and in
+ *  the water she has none */
+const trod = { x: 0, z: 0, far: 0 };
+function stepTread() {
+  const d = Math.hypot(girl.x - trod.x, girl.z - trod.z);
+  trod.x = girl.x;
+  trod.z = girl.z;
+  if (!girl.walking || ride.on || flight.on || girl.swimming || (girl.lift || 0) > 0.05 || girl.hop > 0.05 || d > 1.5) {
+    // (the first step after standing still is heard soon)
+    trod.far = 0.45;
+    return;
+  }
+  trod.far += d;
+  if (trod.far < 0.68) return;
+  trod.far = 0;
+  const fl = floorAt(girl.x, girl.z, girl),
+    kind = fl && (fl.f?.tread || fl.set?.treads?.find(q => q.on(girl.x, girl.z))?.kind);
+  if (kind) sfx.tread(kind);
 }
 function stepWater(dt) {
   if (!wash) return;
@@ -10297,6 +10322,7 @@ function frame(now) {
       if (!s.sunk && girl.x > s.box[0] && girl.x < s.box[2] && girl.z > s.box[1] && girl.z < s.box[3])
         footing.settle(s, girl.x, girl.z, who);
   }
+  stepTread();
   // figures: smooth positions, poses that step like stop motion
   // (an island she is not on, and that the camera has not been near for two seconds, sleeps: its figures and its trees are
   // left as they are. Its own step goes on, so whatever happens there while she is away still happens. ?sleep=0 to compare)

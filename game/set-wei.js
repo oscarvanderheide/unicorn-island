@@ -228,7 +228,7 @@ export default {
       ].forEach(([t0, t1, h]) => {
         const pts = [at(t0, -w), at(t1, -w), at(t1, w), at(t0, w)];
         root.add(slab(pts, h, h + 0.6, P(N.wood), edgeMat)); // (of the bridge's own wood, Oscar: "make it the same color as the wooden planks from the bridge")
-        S.floor(h, pts);
+        S.floor(h, pts).tread = 'wood';
       });
     }
 
@@ -610,7 +610,7 @@ export default {
     // the first that holds the spot counts, so she could not walk out to the boat)
     {
       const on = (a, o) => [JETTY[0] + o, JETTY[1] + a];
-      S.floor(-0.12, [on(-0.45, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(-0.45, 0.6)]);
+      S.floor(-0.12, [on(-0.45, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(-0.45, 0.6)]).tread = 'wood';
     }
     S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and

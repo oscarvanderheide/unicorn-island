@@ -158,7 +158,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         kick(l, dx / d, dz / d, 1.4 + R() * 1.4);
         n++;
       }
-      if (n) (kind.sound || S.sfx.rustle)();
+      if (n) (kind.sound || (() => S.sfx.tread('leaves')))();
       return n;
     },
     /** the leaves for which test(x, z) holds are there no longer */
@@ -285,7 +285,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         }
       }
       if (kicked && rustle <= 0) {
-        (kind.sound || S.sfx.rustle)();
+        (kind.sound || (() => S.sfx.tread('leaves')))();
         rustle = 0.35;
       }
       for (const l of leaves) {

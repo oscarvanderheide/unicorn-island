@@ -29,7 +29,7 @@ export function jetty(S, kind, at, dir, h = -0.12, len = 3.2) {
     bos: { plank: '#a97a4e', post: '#6f5a48' }
   }[kind] || { plank: '#c9a878', post: '#8d6a48' };
   {
-    S.floor(h, [p(-0.9, -W), p(len, -W), p(len, W), p(-0.9, W)]);
+    S.floor(h, [p(-0.9, -W), p(len, -W), p(len, W), p(-0.9, W)]).tread = 'wood';
     if (kind === 'bos')
       for (let a = -0.7; a < len; a += 0.3) {
         const lg = m3(

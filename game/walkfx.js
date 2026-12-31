@@ -858,6 +858,8 @@ export function prints(S, o) {
     life = o.life || 30,
     deep = !!o.deep,
     [ox, oz] = S.at([0, 0]);
+  // (where she leaves prints her steps are heard too)
+  if (!o.muddy && !o.walker) S.tread?.(deep ? 'snow' : 'sand', o.on);
   // a shoe print: a rounded sole and a heel; a hoof: a little horseshoe-round
   const sole = [];
   for (let k = 0; k < 14; k++) {

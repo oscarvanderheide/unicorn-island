@@ -201,6 +201,6 @@ The nest can cheep once when she walks within 3.5 steps. It waits until she leav
 
 The pond frog croaks when it hops on her head. Underwater, the carp reacts to tickling. The raccoon chatters softly, and its wrung-out tail springs back with a boing.
 
-The three hanging pans share one brass tap at three pitches. Shutters and oven hinges creak. Fruit taps the wood and lands softly on grass within five steps. The album, letters and wrapping paper have a lighter flick.
+The three hanging pans share one brass tap at three pitches. Shutters and oven hinges creak. Fruit taps the wood and lands softly on grass within five steps. The album has a lighter flick. The postman's letters and father's newspaper have paper sounds made by code (`game/paper-sound.js`).
 
 Hide-and-seek hints are silent until she guesses or finds her sister.

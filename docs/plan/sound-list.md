@@ -14,6 +14,8 @@ Belongs to [sound.md](sound.md): the feel, the style lines, loudness, file kinds
   musical planks. Notes belong to musicians, musical toys and the puzzles that already have them.
 - Who the animals and people are and what they do: [characters.md](../characters.md). Look someone up there before making their sound.
 
+- **✓ by code**: made by `game/paper-sound.js`, no recording needed.
+
 ## core: what is heard everywhere
 
 These replace the general sounds, so they are worth the most time.
@@ -21,11 +23,11 @@ These replace the general sounds, so they are worth the most time.
 | File | Sound | s | × | C | Now |
 | --- | --- | --- | --- | --- | --- |
 | `step-grass` | small bare foot on short grass | 0.2 | 6 | S | none |
-| `step-wood` | small shoe on a plank, hollow | 0.2 | 6 | S | `step` |
-| `step-sand` | foot in dry sand, a little shuffle | 0.25 | 6 | S | none |
-| `step-snow` | small boot in fresh snow, soft creak | 0.3 | 6 | S | none |
+| `step-wood` | small shoe on a plank, hollow | 0.2 | 6 | S | `step` ✓ by code |
+| `step-sand` | foot in dry sand, a little shuffle | 0.25 | 6 | S | none ✓ by code |
+| `step-snow` | small boot in fresh snow, soft creak | 0.3 | 6 | S | none ✓ by code |
 | `step-stone` | soft shoe on cobbles | 0.2 | 6 | S | none |
-| `step-leaves` | foot through dry leaves | 0.35 | 6 | S | `rustle` in `leafpile.js` |
+| `step-leaves` | foot through dry leaves | 0.35 | 6 | S | `rustle` in `leafpile.js` ✓ by code |
 | `step-water` | foot in ankle-deep water | 0.35 | 5 | S | `splash`, softly |
 | `hop` | a light hop: a breath of cloth, soft landing on card | 0.25 | 6 | S | `hop` |
 | `tap` | a finger on thick paper, small and round | 0.1 | 5 | S | `click` ✓ `switcher` |
@@ -241,7 +243,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `dolphin` | a breath through the blowhole and a short friendly click | 0.6 | 3 | N | bridge, sea ✓ `village/dolphin` |
 | `knitting` | two wooden needles, fast | 1.5 | 2 | S | grandma, `scarf.js` |
 | `scarf-burst` | a very long woollen scarf bursts into paper squares: "pfoof", and they come down | 1.4 | 1 | N | `scarf.js` |
-| `newspaper` | a newspaper goes up; two holes are poked in it | 0.6 | 3 | S | father, `folk.js` |
+| `newspaper` | a newspaper goes up; two holes are poked in it | 0.6 | 3 | S | father, `folk.js` ✓ by code |
 | `crumbs` | a hand in a paper bag, crumbs on stone | 0.6 | 3 | S | `pigeonman.js` |
 | `fishing` | reel, a tug, up it comes dripping | 1.2 | 3 | N | fisher, `folk.js` |
 | `rug` | a rug slips from a sill, sails, lands on somebody | 1.6 | 2 | N | `rug.js` |
@@ -249,7 +251,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `sand-dig`, `sand-pat` | spade in sand; a hand pats a heap | 0.4 | 4 | S | `sandkids.js`; also beach ✓ `sandtap` |
 | `sand-fall` | a sand tower slumps | 0.8 | 3 | S | `sandkids.js` |
 | `robot-step` | bucket on his head, a stiff step: tin and shoe | 0.3 | 3 | S | `bleep` |
-| `letter` | an envelope through the air, caught; through a door | 0.6 | 3 | S | `postbag.js`, `villagers.js` |
+| `letter` | an envelope through the air, caught; through a door | 0.6 | 3 | S | `postbag.js`, `villagers.js` ✓ by code |
 | `swing` | two ropes creak on a branch, there and back, loops | 2.4 | 1 | S | `toys.js` |
 | `slide` | down a wooden slide on a cotton dress | 0.9 | 3 | S | `toys.js` |
 | `seesaw` | a plank on its hinge, up, bump | 0.7 | 3 | S | `toys.js` |

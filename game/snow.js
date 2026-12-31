@@ -1544,6 +1544,7 @@ export function santa(S, x, z) {
     toy.g.visible = true;
     toy.hopV = 4.2;
     open = { t: 0 };
+    sfx.tearOpen();
     sfx.boing();
     setTimeout(() => sfx.chime(), 200);
     S.confetti(px, py + 0.5, pz, ['#f2c65c', '#f4a6c4', '#9ed9cf', '#fcf8f1'], 18, S.starGeo, 2.6);

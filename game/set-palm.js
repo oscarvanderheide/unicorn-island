@@ -26,7 +26,7 @@ export default {
     S.sea({ land: [RIM], x0: -16, x1: 16, z0: -13, z1: 13, deep: [120, 100, 0, 0], fine: 1.8 });
     jetty(S, 'palm', [7.1, 1.2], [1, 0.3], -0.2);
     S.floor(H, LAND);
-    S.floor(SHORE, RIM, 0.22);
+    S.floor(SHORE, RIM, 0.22).tread = 'sand';
 
     // the way feet go: from the jetty to the shade
     const way = ribbon([[5.05, 0.8], [3.4, 0.9], [1.2, 0.1], [-0.5, -0.3]], 0.6, 1304);

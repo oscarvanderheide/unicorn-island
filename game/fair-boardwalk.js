@@ -57,13 +57,13 @@ export function boardwalk(S, fair, sand) {
     );
     edge.push([x + 0.2, z]);
   }
-  S.floor(TOP, [[SEA + ROPE, FROM], ...edge, [edge.at(-1)[0], TO - 0.15], [SEA + ROPE, TO - 0.15]]);
+  S.floor(TOP, [[SEA + ROPE, FROM], ...edge, [edge.at(-1)[0], TO - 0.15], [SEA + ROPE, TO - 0.15]]).tread = 'wood';
 
   /* ---------------- the look-out ---------------- */
   root.add(slab(blob(...OUT, 2, 1.9, 5, 40, 0), TOP + 0.005, 0.09, paper('#eab97f'), whiteEdge));
   const ring = r => circlePts(r, 9, 40).map(([x, z]) => [OUT[0] + x, OUT[1] + z]);
   root.add(slab(ring(1.4), TOP + 0.012, 0.02, paper('#fbe3c8'), whiteEdge, [ring(1.25).reverse()]));
-  S.floor(TOP, blob(...OUT, 2, 1.9, 5, 40, 0), ROPE);
+  S.floor(TOP, blob(...OUT, 2, 1.9, 5, 40, 0), ROPE).tread = 'wood';
 
   /* ---------------- the posts it stands on ---------------- */
   for (const z of [13, 16, 22.8]) {

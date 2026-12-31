@@ -356,7 +356,7 @@ export default {
         const pts = west ? rect(x0 + a, z0, x0 + b, z1) : rect(x0, z0 + a, x1, z0 + b);
         root.add(slab(pts, DECK, 0.06, P('plank'), edgeMat));
       }
-      S.floorBox(DECK, x0, z0 - 0.01, x1, z1 + 0.01);
+      S.floorBox(DECK, x0, z0 - 0.01, x1, z1 + 0.01).tread = 'wood';
     };
     deckRun(JT.x0, JT.z0, JT.x1, JT.z1, true);
     deckRun(XT - 0.66, JT.z1, XT + 0.66, UP0);
@@ -396,6 +396,7 @@ export default {
       });
       const f = S.floor(Math.max(...hs), strip(a0, a1, half)),
         o = along === 'x' ? OX : pathZ - ZC;
+      f.tread = 'wood';
       f.fn = (wx, wz) => hs[Math.max(0, Math.min(n - 1, Math.floor(((along === 'x' ? wx : wz) - o - a0) / da)))];
       const tops = []; // (the posts on the south or east side: where a gull can sit)
       for (const side of [-1, 1]) {
@@ -490,7 +491,7 @@ export default {
     stair(UP0, UP1, DECK, H_VIEW, 'z', XT, 0.6);
     const view = rect(XT - 0.9, UP1 - 0.01, XT + 0.9, ZC + 0.8);
     root.add(slab(view, H_VIEW, 0.6, P('plank'), edgeMat));
-    S.floor(H_VIEW, view);
+    S.floor(H_VIEW, view).tread = 'wood';
     S.wall(XT - 0.94, ZC, 0.05, 0.8);
     S.wall(XT, ZC + 0.84, 0.9, 0.05);
     for (const [x, z] of [
@@ -577,7 +578,7 @@ export default {
     stair(crest + 0.8, landing, H_LOOK, H_SAND);
     const lookout = rect(crest - 0.8, ZC - 0.8, crest + 0.8, ZC + 0.8);
     root.add(slab(lookout, H_LOOK, 0.5, P('plank'), edgeMat));
-    S.floor(H_LOOK, lookout);
+    S.floor(H_LOOK, lookout).tread = 'wood';
     for (const z of [ZC - 0.84, ZC + 0.84]) {
       S.wall(crest, z, 0.8, 0.05);
       for (const x of [crest - 0.75, crest, crest + 0.75]) post(x, z, 0.9, H_LOOK + 0.5);
@@ -654,21 +655,21 @@ export default {
     const pool = lagoon(S, { y: WATER_Y, sand: SAND0, x0: -15.3 }); // the lagoon: the sea along the whole south coast, calm and light; anybody swims there (lagoon.js; its water before the sand's floor)
     S.sea({ land: [SAND, SEALROCK, pool.land], x0: -46, x1: 46, z0: -26, z1: 58, deep: [230, 180, 0, 0], fine: 1.8 }); // (the open sea's waves are cut round the bay)
 
-    S.floorBox(DECK, BR.x0, BR.z0, BR.x1, BZ1 + 0.05);
+    S.floorBox(DECK, BR.x0, BR.z0, BR.x1, BZ1 + 0.05).tread = 'wood';
 
-    S.floorBox(DECK, ARM.x0 - 0.05, ARM.z0 - 0.1, ARM.x1 + 0.05, ARM.z1 + 0.1);
-    S.floorBox(DECK, LAND.x0, LAND.z0, LAND.x1, LAND.z1);
-    S.floorBox(DECK, NJ.at(NJ.deck)[0], -0.6, JE, 0.6); // the boat's jetty (its planks are laid with the boat, below)
-    for (const [h, pts] of treads) S.floor(h, pts);
+    S.floorBox(DECK, ARM.x0 - 0.05, ARM.z0 - 0.1, ARM.x1 + 0.05, ARM.z1 + 0.1).tread = 'wood';
+    S.floorBox(DECK, LAND.x0, LAND.z0, LAND.x1, LAND.z1).tread = 'wood';
+    S.floorBox(DECK, NJ.at(NJ.deck)[0], -0.6, JE, 0.6).tread = 'wood'; // the boat's jetty (its planks are laid with the boat, below)
+    for (const [h, pts] of treads) S.floor(h, pts).tread = 'wood';
     S.floor(H_ROCK, ROCK);
     // The ridge has no walking floor except on the boards, even beside the high lookout.
     // (a floor a little wider than the dune: she stops a hand off its foot, not with half of her in the sand; the stair's
     // floors, registered first, win where they cross it)
     S.floor(null, D1);
     S.floor(null, D2);
-    S.floor(H_TOP, DUNETOP);
-    S.floor(H_DUNE, DUNE);
-    S.floor(H_RIDGE, RIDGE);
+    S.floor(H_TOP, DUNETOP).tread = 'sand';
+    S.floor(H_DUNE, DUNE).tread = 'sand';
+    S.floor(H_RIDGE, RIDGE).tread = 'sand';
 
     /* ---------------- paths: boards laid on the sand ---------------- */
     // (only planks, straight on the sand, no strip of paper under them: paths.js. `laid`: where they lie, so nothing grows, lies
@@ -754,7 +755,7 @@ export default {
             [p0[0] - d[1] * w, p0[1] + d[0] * w]
           ];
         root.add(slab(pts, h, h - H_SAND + 0.02, P('#cfac7c'), edgeMat));
-        S.floor(h, pts);
+        S.floor(h, pts).tread = 'wood';
         laid.push(pts);
       });
       run([E(0.2), [-9.15, -4.55], [-9.5, -4.95]], 0.7, 534);

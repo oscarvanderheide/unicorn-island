@@ -292,7 +292,7 @@ export function father(S, x, z) {
       }
       spy = { t: 0, caught: 0 };
       spies++;
-      S.sfx.rustle(1);
+      S.sfx.newspaper(true);
     } else if (spy.t > UP && spy.t < LOOK && spy.caught <= 0) {
       spy.caught = 2.1;
       caughts++;
@@ -331,7 +331,7 @@ export function father(S, x, z) {
       shoe = on;
       if (on) {
         spy = { t: UP + 0.8, caught: 2.1 };
-        S.sfx.rustle(1);
+        S.sfx.newspaper(true);
       } else if (spy) spy.t = Math.max(spy.t, LOOK - 0.6);
     },
     /** the top edge of his newspaper when he holds it up before his face */
@@ -349,7 +349,7 @@ export function father(S, x, z) {
         const was = spy.t;
         spy.t += dt;
         if (shoe && spy.t > LOOK - 1) spy.t = 2.4;
-        if (was < LOOK && spy.t >= LOOK) S.sfx.rustle(0.7);
+        if (was < LOOK && spy.t >= LOOK) S.sfx.newspaper(false);
         if (spy.t > LOOK + 1.1) {
           spy = null;
           t = 0;

@@ -56,9 +56,9 @@ export function treasureMap(S, f, chart) {
     step(dt, inp) {
       const was = t;
       t += dt;
-      if (was < COAT && t >= COAT) S.sfx.rustle();
+      if (was < COAT && t >= COAT) S.sfx.crumple(0.6);
       if (was < ROLL && t >= ROLL) S.sfx.hop();
-      if (was < OPEN && t >= OPEN) S.sfx.page();
+      if (was < OPEN && t >= OPEN) S.sfx.unroll();
       if (was < ZOOM && t >= ZOOM) zoom();
       if (page && (inp.act || inp.x || inp.y)) film.touch();
     }

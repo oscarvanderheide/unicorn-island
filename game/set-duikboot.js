@@ -119,7 +119,7 @@ export default {
     root.add(slab(LAND, H, 0.32, P('#ddd5c4'), P('#c7bda8')));
     S.sea({ land: [RIM], x0: -16, x1: 16, z0: -13, z1: 15, deep: [120, 100, 0, 0], fine: 1.8 });
     S.floor(H, LAND);
-    S.floor(SHORE, RIM, 0.22);
+    S.floor(SHORE, RIM, 0.22).tread = 'sand';
     const RISE = blob(-2.1, -2.7, 3.7, 1.75, 1203, 40, 0.06),
       RH = 0.22;
     root.add(slab(RISE, H + RH, RH, P('#a9b98a'), P('#93a576')));
@@ -132,7 +132,7 @@ export default {
       const w = N0.half - 0.03,
         pts = [at0(t0, -w), at0(t1, -w), at0(t1, w), at0(t0, w)];
       root.add(slab(pts, h, h + 0.6, P(N0.wood), edgeMat));
-      S.floor(h, pts);
+      S.floor(h, pts).tread = 'wood';
     });
 
     /* ---------------- the jetty: dark tarred planks on posts, out south past the submarine ---------------- */
@@ -142,7 +142,7 @@ export default {
       [J + 0.62, J0],
       [J + 0.62, JEND],
       [J - 0.62, JEND]
-    ]);
+    ]).tread = 'wood';
     for (let z = J0; z < JEND - 0.05; z += 0.32)
       root.add(
         slab(

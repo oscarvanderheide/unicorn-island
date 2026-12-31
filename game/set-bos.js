@@ -235,7 +235,7 @@ export default {
       ].forEach(([t0, t1, h]) => {
         const pts = [at(t0, -w), at(t1, -w), at(t1, w), at(t0, w)];
         root.add(slab(pts, h, h + 0.6, paper(N.wood), edgeMat));
-        S.floor(h, pts);
+        S.floor(h, pts).tread = 'wood';
       });
     }
     // the forest floor rises in a low mossy bank behind the cave's rock, where the tallest pines stand (nobody walks on it:

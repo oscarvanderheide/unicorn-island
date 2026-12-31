@@ -173,7 +173,7 @@ export function postBag(S, o) {
           f.lean = Math.sin(t * 13) * 0.025;
           for (const s of [0.15, 0.65, 1.15])
             if (past(s)) {
-              if (act.kind === 'brief') sfx.page();
+              if (act.kind === 'brief') sfx.letter();
               else sfx.rustle();
               const b = f.point(bag);
               S.confetti(b.x, b.y, b.z + 0.1, ['#fcf8f1', '#f4ecdc', '#b4d99e', '#f2a8bc'], 4, undefined, 1.4);
@@ -264,7 +264,7 @@ export function postBag(S, o) {
           if (k >= 1) {
             it.g.visible = false;
             it.lean = 0;
-            if (act.kind === 'brief') sfx.page();
+            if (act.kind === 'brief') sfx.letter();
             else sfx.rustle();
             next('laugh');
           }
