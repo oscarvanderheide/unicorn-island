@@ -216,11 +216,12 @@ export function squareDance(S, mx, mz) {
       S.hands.take(owner, () => {});
       S.hands.free(owner);
       on = true;
+      S.shared.dance = [mx, mz];
       wait = 0;
       last = null;
       down = there = false;
       trio = baby(S.uni);
-      sister = come(S, owner, [mx + 5, mz + 1.6], { far: 7 });
+      sister = come(S, owner, [mx + 4.5, mz + 3.2], { far: 7 });
       for (const f of [girl, sister])
         if (f)
           for (const [name, i] of Object.entries(DANS)) f.prime(i, 'dans', /R$|L$|stamp/.test(name) ? 'front' : 'side');
@@ -293,6 +294,7 @@ export function squareDance(S, mx, mz) {
     end() {
       if (!on) return;
       on = false;
+      S.shared.dance = null;
       free(S.girl);
       if (sister && mine(S, owner)) {
         free(sister);

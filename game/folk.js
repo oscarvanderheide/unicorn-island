@@ -1098,7 +1098,7 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
     // a tap on him or among the dancers hurries him; anywhere else she goes there
     touch(d, px, py) {
       const [x0, y0] = S.onScreen(f.x - 0.5, 1.5, f.z),
-        [x1, y1] = S.onScreen(floor[0] + 1.6, 0, floor[1] + 0.5);
+        [x1, y1] = S.onScreen(floor[0] + 1.6, 0, floor[1] + 1.1);
       if (px < x0 || px > x1 || py < y0 || py > y1) leave(S.groundAt(px, py));
       else hurry();
       return true;

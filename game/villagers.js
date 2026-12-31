@@ -387,7 +387,17 @@ export function postman(S, o) {
           skipped++;
         }
         const listens = sits(o.round[(leg + 1) % o.round.length]) && far < 2.5 && far >= 1.9;
-        if (listens) {
+        // the girls dance on the cobbles his way crosses (squaredance.js): he looks on from where he is until they are done. (Among them already
+        // when they begin, he walks on out of it)
+        const floor = S.shared.dance,
+          near = (x, z) => Math.hypot(x - floor[0], z - floor[1]),
+          crosses =
+            floor &&
+            pause <= 0 &&
+            (near(f.x, f.z) > 1.8 || f.z < floor[1] - 0.8) &&
+            [0.25, 0.5, 0.75, 1].some(k => near(f.x + (o.round[leg][0] - f.x) * k, f.z + (o.round[leg][1] - f.z) * k) < 1.8);
+        if (crosses) f.face = floor[0] < f.x ? -1 : 1;
+        else if (listens) {
           waited += dt;
           f.face = D.x < f.x ? -1 : 1;
         } else if (pause > 0) pause -= dt;

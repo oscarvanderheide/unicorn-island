@@ -18,7 +18,7 @@ export default async t => {
   const opt = { every: +(E.EVERY || 0.19), n: +(E.N || 144), crop: E.CLOSE ? [385, 105, 170, 85] : [290, 95, 300, 130], cols: 8, scale: E.CLOSE ? 1.4 : 0.8, info: "(__p.toy('muzikant').beat ?? -9).toFixed(1) + ' ' + __p.toy('muzikant').mode" };
   await t.ev(`window.__log = []; (function f() { const m = __p.toy('muzikant'), g = __p.dbg.figures.find(f => f.name === 'girl'); if (m.mode === 'play') __log.push([performance.now() / 1000, m.at, m.heard, m.beat, g.frame]); requestAnimationFrame(f); })()`);
   const reel = await film(t, opt);
-  if (E.TAPS) for (let i = 0; i < 4; i++) { await until("['play'].includes(__p.toy('muzikant').mode)"); await t.sleep(900); await t.click(480, 200); }
+  if (E.TAPS) for (let i = 0; i < 4; i++) { await until("['play'].includes(__p.toy('muzikant').mode)"); await t.sleep(900); await t.click(450, 175); }
   else { await t.sleep(5000); await t.shot(`tmp-shots/dance-${name}-a.png`); await t.sleep(6500); await t.shot(`tmp-shots/dance-${name}-b.png`); }
   await reel.save(`tmp-shots/dance-${name}.jpg`);
   await until("!__p.toy('muzikant').mode", 12);
@@ -26,7 +26,7 @@ export default async t => {
     // and off she goes in the middle of a second one, at a tap on the cobbles in front
     await t.sleep(1500); await t.ev("__p.tap('muzikant')");
     await until("__p.toy('muzikant').mode === 'play' && __p.toy('muzikant').beat > 2");
-    await t.click(300, 285); await t.sleep(1800);
+    await t.click(460, 285); await t.sleep(1800);
   }
   console.log(JSON.stringify(await t.ev("(k => ({ toy: __p.stats().toy, mode: k.mode, plays: k.plays, wheezes: k.wheezes, girl: __p.dbg.figures.filter(f => ['girl', 'unicorn', 'zus'].includes(f.name)).map(f => [f.name, f.poseName, f.acting, f.busy, f.lift]) }))(__p.toy('muzikant'))")));
   const L = await t.ev('__log'), H = L.filter(r => r[2] !== null);
