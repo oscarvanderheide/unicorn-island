@@ -429,8 +429,7 @@ export function lawn(S, fair, SAND) {
       let h = ramp(edgeDist(LAND, x, z) - 0.15, 0.6) * ramp(edgeDist(POND, x, z) - 0.55, 0.8);
       for (const [a, b, r] of OPEN) h *= ramp(Math.hypot(x - a, z - b) - r, 1.1);
       // (the ball bath with its hedge)
-      h *= ramp((Math.hypot((x - SPOTS.bath[0]) / 4.3, (z - SPOTS.bath[1]) / 3.5) - 1) * 3.6, 1);
-      if (x > -36.8 && x < -27.6 && z > 18.4 && z < 21) return 0;
+      h *= ramp((Math.hypot((x - SPOTS.bath[0]) / 4.6, (z - SPOTS.bath[1]) / 3.8) - 1) * 3.6, 1);
       h *= fair.onWay(x, z, 0.95) ? 0.72 : 1;
       return h ? 0.45 + h * 0.55 : 0;
     },

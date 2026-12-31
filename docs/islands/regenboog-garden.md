@@ -66,11 +66,10 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Swing ride | Four blossom trees, two on either side, pink and cream, with air and sky between them; flowers at their feet, some petals on the grass. Nothing behind it but low rails and sea. No crown within 4.3 of its middle: there the chairs fly |
 | Teacups | Only the striped tent, open to the south, and a clipped tree in a striped tub on the right of the way in (on its left the rails go by) |
 | Big wheel | Open water with lilies, reeds at the back, one weeping willow west of it |
-| Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
+| Ball bath | A knee-high hedge of separate paper leaves close round its back and both its sides, with an elephant, a giraffe and a snail clipped out of its top, evenly along it |
 | Along the way | One lantern at (-22.6, 15.3), the village's own; a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
-**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth;
-the ball bath's hedge while she is behind it.
+**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth. The ball bath's hedge does not.
 
 White before the surprise, like everything else (`fair.twin`).
 
@@ -90,14 +89,18 @@ Something to come back to: she runs in, and every time something else happens. N
   goes to their foot, hops up block by block, each gives a little under her feet, and off the highest she jumps. She goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister waits on the path till they are free, and comes up them and jumps after her. The blocks stop everybody else, the unicorn too (`S.wall`): they go round. No trampoline and no springboard: the meadow and the beach have those.
 - **The balls are paper:** each a flat round of one plain colour with a cut edge, facing the camera. No stripe or lighter part. They move as real balls do.
   A ball in the air is held by nothing but its weight: where it may come down is decided in the push it gets (`aim`), never by pulling it back on its way. Hops, dives and the elephant aim into the pit; the jump off the steps may throw them on to the lawn.
-- **Balls outside.** What lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
-  is done when she is far away. No net round it: the hedge and the cushion stop most balls, and a net would stand before her.
-- **The elephant in the hedge** (`fair-elephant.js`) is a hedge until she taps it. Then it opens an eye, sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows
-  harder; the third time is too much and it sneezes.
+- **On the cushion** she stands on it: it is ground (a ring nobody sees, `fair-bath.js`). She hops from before it over it, and sinks in only where her whole card is clear of it.
+- **Balls outside.** What lands on the cushion, on the steps or on top of the hedge rolls in again; what lands on the lawn stays there, close by (`LAWN`), to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
+  is done when she is far away. No net round it: the hedge and the cushion stop most balls, and a net would stand before her. No room between hedge and cushion, or balls lie stuck there. A ball that lies on others falls when those go.
+- **The three in the hedge** look at her from the beginning, one calm dark eye each (the snail one on each stalk): without eyes nobody saw that they do anything. Each plays with the balls in a way that comes from how it is built. A tap on one leaves her where she is, so that she sees it.
+  - **The elephant** (`fair-elephant.js`) sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows harder; the third time is too much and it sneezes.
+  - **The giraffe's neck is a slide** (`fair-hedgepals.js`): head down into the bath, up with a ball on it, and it rolls down her neck and along her back and flies off her tail. Tapped on: three, then a pile of nine.
+  - **The snail's house is a wheel**: its head goes in, balls hop on to the rim, round it goes, and off they fly one by one. Tapped on: more and faster, and the third time all at once. Then it looks out with a ball on each eye, dizzy after the wildest turn.
 - **The horn.** While they wade, balls stick on the unicorn's horn. At three it shakes them off.
 - **Sounds:** soft pops, a rustle, a sneeze, a giggle. No notes for what she pushes.
 
-The hedge runs (-36.2, 22.8), (-35.7, 20.7), (-34.3, 19.4), (-28.2, 19.4), 0.72 high; the elephant stands at x -33, the giraffe at -30.55, the snail at -28.9. While she is behind it it sinks away, unless the elephant is busy.
+The hedge follows the pit's edge (`HEDGE`, `pitAt` in `fair-bath.js`): its middle 0.9 out from the pit's inside, 0.72 high, from beside the soft steps in the east round the north to the west. South of the pit it stays open, so that nothing stands before her. It stays standing while she is behind it.
+Its leaves are small folded pieces in four light greens, one drawing for each piece of hedge or animal (`fair-leaves.js`); each animal has a white card edge round it.
 All balls are one drawing; a ball that lies still costs nothing until something touches it.
 
 **Not tried:** a real phone, the sound.

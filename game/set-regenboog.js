@@ -525,9 +525,9 @@ export default {
           zone: [-37, 19, -25.4, 26.4],
           ax: -31,
           az: 22.6,
-          span: 11,
+          span: 13.2,
           rise: 0.46,
-          ly: 0.5,
+          ly: 1.05,
           fx: 0.55,
           fz: 0.6,
           side: SIDE

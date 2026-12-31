@@ -7,11 +7,11 @@
 //             to their foot, hops up them block by block, and jumps off the highest into the balls. She goes right under, balls fly up and come
 //             down round her, and up she comes. Her sister waits on the path, and then comes up them after her. Nobody walks through them
 //   the horn  while her unicorn wades about, a ball sticks on its horn, and another; at three it shakes its head and off they fly
-//   thrown    what lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant
-//             sucks it up too. Nothing goes back by itself while anybody looks: that is done when she is far away
+//   thrown    what lands on the cushion, the steps or the hedge rolls in again; what lands on the lawn stays there, close by, to be kicked about,
+//             and the elephant sucks it up too. Nothing goes back by itself while anybody looks: that is done when she is far away
 // Every ball is a plain round of cut paper that faces us. They move as real balls do: they weigh something, lie on each other, push each other away and even out like water. One that lies still sleeps
 // and costs next to nothing, until somebody or another ball bumps into it. Under the loose ones lies a layer that never moves, so
-// the pit is never empty. The elephant in the hedge (fair-elephant.js) uses what is under
+// the pit is never empty. The animals in the hedge (fair-elephant.js, fair-hedgepals.js) use what is under
 // `pit` at the end. Heights here are measured from the lawn.
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { SPOTS } from './fair.js';
@@ -51,6 +51,14 @@ const TAU = Math.PI * 2,
 /** the pit's outline, `r` wider, in the set's measure: the land has a hole of this shape */
 export const pitOutline = (r = 0, n = 48) => circlePts(1, 41, n).map((_, i) => [SPOTS.bath[0] + Math.cos((i / n) * TAU) * (A + r), SPOTS.bath[1] + Math.sin((i / n) * TAU) * (B + r)]);
 
+/** the hedge round its back and sides (fair-elephant.js): how far out from the pit's inside its middle is, half how thick, how high; from
+ *  where to where it goes, round from the east over the north; and the three who are clipped out of it, evenly along it, with half how wide
+ *  each is and how high, for the balls that fly against them */
+export const HEDGE = { r: 0.9, half: 0.25, high: 0.72, from: 0.235, to: 3.0, at: { slak: 0.89, giraf: 1.6, olifant: 2.31 }, wide: 0.24, tall: 2.1 };
+/** a spot `r` out from the pit's inside, at `a` round from the east over the north, from its middle; and how a card there turns to follow the edge */
+export const pitAt = (a, r) => [Math.cos(a) * (A + r), -Math.sin(a) * (B + r)];
+export const pitTurn = (a, r = HEDGE.r) => Math.atan2((B + r) * Math.cos(a), (A + r) * Math.sin(a)) * -1;
+
 /** `layers` of balls, thrown in: no rows to be seen */
 const heap = (layers, seed) => {
   const list = [];
@@ -73,7 +81,13 @@ export function bath(S, fair) {
     [wx, wz] = S.at(SPOTS.bath),
     // how far out [x, z] from its middle is: 1 is the inside of the cushion
     far = (x, z) => Math.hypot(x / A, z / B),
-    WIDE = 1 + SOFT / 2.9;
+    // the same in steps: 0 is the inside of the cushion, SOFT its outside, below 0 in among the balls
+    past = (x, z) => {
+      const k = far(x, z) || 1e-6;
+      return Math.hypot(x, z) * (1 - 1 / k);
+    },
+    // is somebody in it, or still on the cushion? Below 1: clear of the cushion with the whole of her card, so that it never goes through it
+    inner = (x, z, wide = 0.25) => Math.hypot(x / (A - 0.2 - wide), z / (B - 0.35));
 
   /* ---------------- the pit's wall and floor, and the cushion in pieces of two colours ---------------- */
   const floor = new THREE.Group();
@@ -89,6 +103,14 @@ export function bath(S, fair) {
     bit(0.02, SOFT - 0.06, RIM, 0.06);
   }
   root.add(floor, fair.twin(floor));
+  // (what her feet stand on when they are on it: a ring nobody sees. The cushion itself is there twice, in colour and in white, and what
+  // comes and goes is no ground: her feet went into it)
+  {
+    const none = new THREE.MeshBasicMaterial({ visible: false }),
+      ring = slab(pitOutline(SOFT), RIM, 0.02, none, none, [circlePts(1, 41, 48).map((_, i) => [bx + Math.cos((i / 48) * TAU) * (A - 0.43), bz + Math.sin((i / 48) * TAU) * (B - 0.33)])]);
+    ring.castShadow = ring.receiveShadow = false;
+    root.add(ring);
+  }
   // (what a finger in the balls points at: a sheet nobody sees, level with the lawn. Without it the finger found the pit's floor,
   // and she waded to a spot far behind it. It is a `live` group, or her feet would stand on it)
   {
@@ -220,6 +242,19 @@ export function bath(S, fair) {
     next = new Int32Array(N),
     cell = v => Math.max(0, Math.min(W - 1, Math.floor(v / CELL + W / 2)));
   const asleep = i => still[i] > 0.4;
+  /** does ball `i` lie on another? (asked of those that sleep: what lay under it may be gone, and then it hung in the air) */
+  const borne = i => {
+    const a = i * 3,
+      cx = cell(P[a]),
+      cz = cell(P[a + 2]);
+    for (let gz = Math.max(0, cz - 1); gz <= Math.min(W - 1, cz + 1); gz++)
+      for (let gx = Math.max(0, cx - 1); gx <= Math.min(W - 1, cx + 1); gx++)
+        for (let j = head[gx + W * gz]; j >= 0; j = next[j]) {
+          const b = j * 3;
+          if (j !== i && P[b + 1] < P[a + 1] && (P[a] - P[b]) ** 2 + (P[a + 1] - P[b + 1]) ** 2 + (P[a + 2] - P[b + 2]) ** 2 < (CELL * 1.05) ** 2) return true;
+        }
+    return false;
+  };
   const apart = () => {
     head.fill(-1);
     for (let i = 0; i < N; i++) {
@@ -313,19 +348,103 @@ export function bath(S, fair) {
     V[a] = ((x * most) / k - P[a]) / t;
     V[a + 2] = ((z * most) / k - P[a + 2]) / t;
   };
+  // (the lawn round the bath, from its middle, up to the flowers: no ball gets off it. They rolled on for ever, under the teacups and over the water)
+  // (each a little sooner or later, or they lie there in a row)
+  const LAWN = [-5, -5.2, 6, 3.8],
+    lawn = HOME.map(h => LAWN.map((v, e) => v * (e === 3 ? 0.88 + 0.12 * h.u : 0.88 + 0.12 * ((h.u * 91.7) % 1))));
+  /** the same for one that may fly out on to the lawn: not far, so that she finds it again */
+  const aimNear = i => {
+    const a = i * 3,
+      t = (V[a + 1] + Math.sqrt(V[a + 1] ** 2 + 19.6 * Math.max(0, P[a + 1]))) / 9.8,
+      u = 0.75 + 0.2 * HOME[i].u,
+      in2 = (v, lo, hi) => Math.max(lo * u, Math.min(hi * u, v));
+    if (t < 0.1) return;
+    V[a] = (in2(P[a] + V[a] * t, LAWN[0], LAWN[2] - 0.5) - P[a]) / t;
+    V[a + 2] = (in2(P[a + 2] + V[a + 2] * t, LAWN[1], 3.4) - P[a + 2]) / t;
+  };
   /** ball `i` has just been thrown */
   const thrown = (i, anywhere = false) => {
     aloft[i] = 2;
     still[i] = 0;
     free[i] = anywhere ? 1 : 0;
-    if (!anywhere) aim(i);
+    if (anywhere) aimNear(i);
+    else aim(i);
   };
-  let clack = 0;
+  /** the hedge: is [x, z] along it, and how high is it there? (the three clipped out of it reach higher) */
+  const hedgeAt = (x, z) => {
+    const a = Math.atan2(-z / (B + HEDGE.r), x / (A + HEDGE.r)),
+      b = a < -2 ? a + TAU : a;
+    if (b < 0.15 || b > HEDGE.to + 0.05) return 0;
+    for (const w in HEDGE.at) if (Math.abs(b - HEDGE.at[w]) < HEDGE.wide) return HEDGE.tall;
+    return HEDGE.high;
+  };
+  /** ball `i` over the cushion or the lawn: pushed out of what stands there. How low its middle may be */
+  const outsidePit = i => {
+    const a = i * 3,
+      x = P[a],
+      z = P[a + 2],
+      l = Math.hypot(x, z) || 1,
+      o = past(x, z),
+      from = past(O[a], O[a + 2]),
+      /** along the line from the middle: to `d` out */
+      to = d => {
+        P[a] *= 1 + (d - o) / l;
+        P[a + 2] *= 1 + (d - o) / l;
+      };
+    // (what an animal has just thrown comes over the hedge)
+    const high = aloft[i] > 1 && from > o && P[a + 1] > HEDGE.high + 0.1 ? 0 : hedgeAt(x, z),
+      front = HEDGE.r - HEDGE.half,
+      back = HEDGE.r + HEDGE.half + R;
+    if (high && o > near - R && o < back) {
+      if (P[a + 1] > high - 0.04) return high + R;
+      // (there is no gap between hedge and cushion: whatever is on this side of it is on its way in)
+      if (from < HEDGE.r) to(near - R);
+      else to(back);
+      return from < HEDGE.r ? RIM + R * 0.9 : R;
+    }
+    if (o < SOFT + R * 0.9) {
+      // over the cushion: from above it rolls in; along the lawn it bumps against it, and with a good kick it goes over
+      const into = -(V[a] * x + V[a + 2] * z) / l;
+      if (P[a + 1] < R + 0.06 && into < 1.4 && o > SOFT - 0.12) {
+        to(SOFT + R * 0.9);
+        return R;
+      }
+      return o < SOFT ? RIM + R * 0.9 : R;
+    }
+    // (and the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
+    const [u, v] = onSteps(x, z),
+      w = BLOCKS[2][1] + R,
+      d = HALF + R,
+      top = Math.abs(v) < d ? BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02) : null,
+      // (`q` out, `b` beside)
+      shift = (q, b) => {
+        P[a] += q * out[0] - b * out[1];
+        P[a + 2] += q * out[1] + b * out[0];
+      };
+    if (top && P[a + 1] > top[2] - 0.12) return top[2] + R;
+    if (u > BLOCKS[0][0] - R && u < w && Math.abs(v) < d) {
+      // (the nearest way out: also back to the pit it came from)
+      const ways = [w - u, d - Math.abs(v), u - BLOCKS[0][0] + R],
+        n = ways.indexOf(Math.min(...ways));
+      if (n === 0) shift(ways[0], 0);
+      else if (n === 1) shift(0, (Math.sign(v) || 1) * ways[1]);
+      else shift(-ways[2], 0);
+    }
+    return R;
+  };
+  let clack = 0,
+    turnOf = 0,
+    // how many of them are on their way somewhere outside the pit, or in the air
+    going = 0;
   const roll = (feet, dt) => {
     hit.fill(0);
     let most = 0;
     O.set(P);
     pour();
+    // (a twelfth of the sleepers at a time)
+    turnOf = (turnOf + 1) % 12;
+    for (let i = turnOf; i < N; i += 12)
+      if (!kept[i] && asleep(i) && P[i * 3 + 1] > (ins[i] ? FLOOR : 0) + R + 0.03 && !borne(i)) still[i] = 0;
     for (let i = 0; i < N; i++) {
       if (kept[i]) continue;
       const a = i * 3;
@@ -388,47 +507,29 @@ export function bath(S, fair) {
             }
           }
         } else if (k < edge) ins[i] = 1;
-        else if (k < WIDE) {
-          // over the cushion: from above it rolls in; along the lawn it bumps against it, and with a good kick it goes over
-          const into = -(V[a] * P[a] + V[a + 2] * P[a + 2]) / (Math.hypot(P[a], P[a + 2]) || 1);
-          if (P[a + 1] < RIM + 0.03 && into < 1.4 && k > WIDE - 0.06) {
-            P[a] *= WIDE / k;
-            P[a + 2] *= WIDE / k;
-          } else low = RIM + R * 0.9;
-        } else if (P[a + 2] < -3.12 && P[a + 2] > -3.7 && P[a] > -2.9 && P[a] < 3.5 && P[a + 1] < 0.85) {
-          // (the hedge behind it stops them)
-          P[a + 2] = O[a + 2] >= -3.13 ? -3.12 : Math.min(-3.12, P[a + 2] + dt * 0.8);
-        } else {
-          // (and the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
-          const [u, v] = onSteps(P[a], P[a + 2]),
-            w = BLOCKS[2][1] + R,
-            d = HALF + R,
-            top = Math.abs(v) < d ? BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02) : null,
-            // (`o` out, `b` beside)
-            shift = (o, b) => {
-              P[a] += o * out[0] - b * out[1];
-              P[a + 2] += o * out[1] + b * out[0];
-            };
-          if (top && P[a + 1] > top[2] - 0.12) {
-            low = top[2] + R;
-            if (P[a + 1] < low + 0.02) shift(-0.004, 0);
-          } else if (u > BLOCKS[0][0] && u < w && Math.abs(v) < d) {
-            if (w - u < d - Math.abs(v)) shift(w - u, 0);
-            else shift(0, (Math.sign(v) || 1) * (d - Math.abs(v)));
-          }
+        else {
+          low = outsidePit(i);
+          const [x0, z0, x1, z1] = lawn[i];
+          P[a] = Math.max(x0, Math.min(x1, P[a]));
+          P[a + 2] = Math.max(z0, Math.min(z1, P[a + 2]));
         }
         if (P[a + 1] < low) P[a + 1] = low;
       }
     }
+    going = 0;
     for (let i = 0; i < N; i++) {
       if (kept[i] || asleep(i)) continue;
       const a = i * 3,
         fell = V[a + 1],
-        k = far(P[a], P[a + 2]),
-        soft = !ins[i] && k < WIDE,
-        low = ins[i] ? FLOOR + R : soft ? RIM + R * 0.9 : R,
+        o = ins[i] ? 0 : past(P[a], P[a + 2]),
+        [u, v2] = ins[i] || o < SOFT ? [0, 9] : onSteps(P[a], P[a + 2]),
+        block = Math.abs(v2) < HALF + R && BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02 && P[a + 1] > b[2]),
+        // (on the cushion, on a block or on top of the hedge: from all of those it rolls into the pit)
+        over = !ins[i] && !block && o > HEDGE.r - HEDGE.half - R && o < HEDGE.r + HEDGE.half + R && P[a + 1] > HEDGE.high && hedgeAt(P[a], P[a + 2]),
+        soft = !ins[i] && (o < SOFT || !!block || !!over),
+        low = ins[i] ? FLOOR + R : block ? block[2] + R : over ? over + R : o < SOFT ? RIM + R * 0.9 : R,
         lies = P[a + 1] <= low + 0.006,
-        drag = Math.exp(-(lies ? (ins[i] ? 2.4 : 1.1) : ins[i] && P[a + 1] < 0.1 ? 1.4 : 0.2) * dt);
+        drag = Math.exp(-(lies ? (ins[i] ? 2.4 : soft ? 1.1 : 2.2) : ins[i] && P[a + 1] < 0.1 ? 1.4 : 0.2) * dt);
       for (let e = 0; e < 3; e++) V[a + e] = Math.max(-7, Math.min(7, (P[a + e] - O[a + e]) / dt));
       V[a] *= drag;
       V[a + 2] *= drag;
@@ -451,12 +552,14 @@ export function bath(S, fair) {
       const v = Math.abs(V[a]) + Math.abs(V[a + 2]) + Math.abs(V[a + 1]);
       still[i] = v < 0.24 && !soft ? still[i] + dt : 0;
       if (asleep(i)) V[a] = V[a + 1] = V[a + 2] = 0;
+      else if (!ins[i] || aloft[i]) going++;
       most = Math.max(most, v);
     }
     return most;
   };
   let busy = 0.1,
-    hold = false,
+    // who has balls of it: as long as anybody has, nothing is tidied
+    hold = new Set(),
     jumps = 0;
   // (thrown in, they have settled by the time anybody sees them)
   HOME.forEach((h, i) => {
@@ -534,19 +637,10 @@ export function bath(S, fair) {
       P[i * 3 + 1] += Math.sin(k * Math.PI) * 0.2;
     };
 
-  /* ---------------- how they go about in it ---------------- */
-  const moves = bathMoves(S, {
-    mid: [wx, wz],
-    far,
-    R,
-    WADE,
-    deep,
-    splash,
-    stir,
-    // (one from the top, close to (x, z))
-    grab(x, z) {
+  /** one from the top, close to (x, z): it is hers (or an animal's) till she lets it go. -1: none there */
+  const grab = (x, z, reach = 1) => {
       let best = -1,
-        d0 = 1;
+        d0 = reach;
       for (let i = 0; i < N; i++) {
         const d = Math.hypot(P[i * 3] - x, P[i * 3 + 2] - z) - P[i * 3 + 1] * 0.6;
         if (!kept[i] && ins[i] && d < d0) [best, d0] = [i, d];
@@ -554,10 +648,35 @@ export function bath(S, fair) {
       if (best >= 0) lift(best, 4);
       return best;
     },
-    keep(i, x, y, z, dt) {
+    keep = (i, x, y, z, dt) => {
       busy = Math.max(busy, 1);
       bear(i, [x, y, z], dt);
     },
+    /** an animal behind the pit lets go of ball `i` with speed `v`: wherever it goes, it comes down in the pit */
+    toss = (i, v) => {
+      kept[i] = 0;
+      ins[i] = 0;
+      V.set(v, i * 3);
+      thrown(i);
+      busy = Math.max(busy, 3);
+    };
+
+  /** after a tap on an animal of the hedge: she stays where she is and sees it (a tapped thing has her walk up to it, and behind the
+   *  hedge she saw nothing). From far off she comes and stands before the bath */
+  const watch = () => (Math.hypot(girl.x - wx, girl.z - wz) < 7 ? S.walkThen(girl.x, girl.z, () => {}) : S.walkThen(wx - 0.6, wz + B + 1.3, () => {}));
+
+  /* ---------------- how they go about in it ---------------- */
+  const moves = bathMoves(S, {
+    mid: [wx, wz],
+    far: (x, z) => inner(x, z, S.riding?.() ? 0.45 : 0.25),
+    R,
+    WADE,
+    deep,
+    splash,
+    stir,
+    // (one from the top, close to (x, z))
+    grab,
+    keep,
     let(i, v) {
       kept[i] = 0;
       still[i] = 0;
@@ -842,23 +961,24 @@ export function bath(S, fair) {
     for (let i = 0; i < N; i++) {
       const [x, y, z] = P.subarray(i * 3, i * 3 + 3),
         at = [x, y, z].map(v => +v.toFixed(2)),
-        k = far(x, z),
+        o = past(x, z),
         [u, v] = onSteps(x, z);
       if (kept[i]) odd.held++;
       else {
         if (!asleep(i)) odd.awake++;
-        let rests = y < (ins[i] ? FLOOR : k < WIDE ? RIM : 0) + R + 0.04;
+        let rests = y < (ins[i] ? FLOOR : o < SOFT + 0.02 ? RIM : 0) + R + 0.04;
         for (let j = 0; j < N && !rests; j++) rests = j !== i && !kept[j] && P[j * 3 + 1] < y && Math.hypot(P[j * 3] - x, P[j * 3 + 1] - y, P[j * 3 + 2] - z) < R * 2.12;
         if (!rests) odd.air.push(at);
         if (ins[i]) continue;
-        if (k < WIDE + 0.01) odd.cushion.push(at);
-        else if (z < 0.6 && z > -4 && k < 1.6 && u < 0.3) odd.hedge.push(at);
+        if (o < SOFT + 0.02) odd.cushion.push(at);
+        else if (o < HEDGE.r + HEDGE.half + R && hedgeAt(x, z)) odd.hedge.push(at);
         else if (u > 0.3 && u < 2.7 && Math.abs(v) < 1.2) odd.steps.push(at);
         else odd.lawn.push(at);
       }
     }
-    return odd;
+    return (seen = odd);
   };
+  let seen = null;
 
   return {
     step(dt) {
@@ -879,6 +999,7 @@ export function bath(S, fair) {
         const x = f.x - wx,
           z = f.z - wz,
           k = far(x, z),
+          o = past(x, z),
           old = was.get(f),
           gone = f.away || Math.abs(f.y || 0) > 0.35 || k > 1.6;
         if (gone) {
@@ -888,24 +1009,28 @@ export function bath(S, fair) {
           was.delete(f);
           continue;
         }
-        const now = { x, z, k, s: old?.s || 0 };
+        const wide = f === S.uni || (f === girl && S.riding()) ? 0.45 : 0.25,
+          inn = inner(x, z, wide) < 1,
+          now = { x, z, o, inn, s: old?.s || 0 };
         was.set(f, now);
-        const inn = k < 1,
-          does = f !== S.uni && moves.busy(f),
+        const does = f !== S.uni && moves.busy(f),
           m = f === S.uni ? null : moves.step(f, dt, inn && plays);
         if (m || does) now.s = f.sink;
         if (f === girl && m) pace = m.pace;
         if (f !== girl) f.wade = inn ? 2.3 * (m ? m.pace : 0.8) : undefined;
         if (!jumping && !m) {
-          // (over the cushion with a hop, and down she goes; out of it with a larger one)
-          if (old && old.k > 1.02 && k <= 1.02 && !(f.lift > 0.05)) {
-            f.hopV = 1.9;
+          // (from before the cushion over it with a hop, and down she goes among the balls; out of them with a larger one. Who stops on it
+          // stands on it)
+          const edge = SOFT + 0.14;
+          if (old && old.o > edge && o <= edge && !(f.lift > 0.05)) {
+            f.hopV = 2.7;
             sfx.hop();
-            setTimeout(() => splash(f.x - wx, f.z - wz, 0.3), 380);
-          } else if (old && old.k < 0.99 && k >= 0.99) f.hopV = 2.3;
+          }
+          if (old && !old.inn && inn && !(f.lift > 0.05)) setTimeout(() => splash(f.x - wx, f.z - wz, 0.3), 90);
+          else if (old?.inn && !inn) f.hopV = 2.6;
           const to = inn ? deep(f) : 0;
           if (now.s || to) {
-            now.s += (to - now.s) * Math.min(1, dt * (inn ? 6 : 12));
+            now.s += (to - now.s) * Math.min(1, dt * (inn ? 6 : 18));
             if (!to && now.s < 0.01) now.s = 0;
             f.sink = now.s;
           }
@@ -920,8 +1045,25 @@ export function bath(S, fair) {
       const inside = feet.some(f => f.in);
       if (!jumping && !S.playing() && feet.some(f => f.in && f.f === girl)) S.slow(pace);
       if (inside || feet.some(f => f.v > 0.1)) busy = Math.max(busy, 1.5);
+      if (S.uni?.away && horn.length) {
+        // (it has gone off: they do not stay behind in the air)
+        for (const i of horn) kept[i] = 0;
+        horn.length = 0;
+        busy = Math.max(busy, 3);
+      }
       if (!white) onHorn(dt, S.uni && !S.uni.away ? S.uni : null, feet.find(f => f.in && f.f === S.uni));
-      if (!hold && Math.hypot(girl.x - wx, girl.z - wz) > 17) tidy();
+      if (!hold.size && Math.hypot(girl.x - wx, girl.z - wz) > 17) tidy();
+      // (a tap on the balls right by the cushion: she goes in among them, not on to its edge)
+      const goal = !S.playing() && S.goal();
+      if (goal && !goal[2]) {
+        const x = goal[0] - wx,
+          z = goal[1] - wz,
+          k = inner(x, z, S.riding() ? 0.45 : 0.25);
+        if (k > 0.94 && past(x, z) < -0.2) {
+          S.goal(null);
+          S.walkThen(wx + (x * 0.92) / k, wz + (z * 0.92) / k, () => {});
+        }
+      }
       // (walking on against the lowest step takes her up, as a tap on it does)
       const [px, pz] = S.pushing(),
         [on, beside] = onSteps(girl.x - wx, girl.z - wz),
@@ -944,13 +1086,13 @@ export function bath(S, fair) {
       const n = Math.min(3, Math.max(1, Math.ceil(dt * 70)));
       let most = 0;
       for (let i = 0; i < n; i++) most = roll(feet, Math.min(0.016, dt / n));
-      if (most > 1.2) busy = Math.max(busy, 0.5);
+      if (most > 1.2 || going) busy = Math.max(busy, 0.5);
       if (clack && Math.random() < 0.5) sfx.tick();
       lay();
     },
     /** for whoever plays along: in the pit's own measure, from its middle */
-    pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: is => (hold = is) },
-    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state() }), jump, only: moves.only, where } },
+    pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: (who, is) => void hold[is ? 'add' : 'delete'](who), grab, keep, toss, watch, mid: [wx, wz] },
+    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state(), where: seen }), jump, only: moves.only, where } },
     spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.9)[0], 0.7, bz + step(0.9)[1]] }
   };
 }

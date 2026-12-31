@@ -53,7 +53,7 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **From the air:** she rises over the tent, the wheel, the houses, the barn and the doors (`S.peak` in `set-regenboog.js`). The roller coaster is far too
   high for that: it slides into the sea before she reaches it, as it does for the rowing boat, and comes up again behind her (`fair-ride.js`).
-- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails, and the [bear with his barrel organ](regenboog-garden.md#the-bear-with-his-barrel-organ), who plays musical statues.
+- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant, giraffe and snail in its hedge, maypole, the cart on the rails, and the [bear with his barrel organ](regenboog-garden.md#the-bear-with-his-barrel-organ), who plays musical statues.
 
 Who does what when touched: [characters.md](../characters.md).
 
@@ -85,7 +85,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
   hardly slant, a small mouth; more looks heartbroken). Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a check at each step.
 - **Camera:** one picture per place that glides into the next, no zoom for a toy. Near the workshop's gate the street's picture comes closer and round to it with her own steps (`opens`), so that the way into the narrow alley is no leap. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
-- **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.
+- **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge stays where it is, also while she walks along behind it: there is room enough beside it to tap.
 - **A tap on the way on must reach the way:** what stands beside a gate or a path takes taps only where it is drawn.
 - **Things carried off or going home leave the picture first,** also in the tall picture of a phone held upright.
 
@@ -97,7 +97,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - the theatre: the room is `game/set-schouwburg.js`; `theatre-front`, `theatre-play`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `life` (what they do by themselves), `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
-- garden: `garden`, `organ` (the bear `organ-card`, the organ `organ-case`), `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
+- garden: `garden`, `organ` (the bear `organ-card`, the organ `organ-case`), `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant` (the hedge too; its leaves `leaves`, the giraffe and the snail `hedgepals`)
 - ride and after: `station`, `ride`, `track`, `along`, `cliff`
 
 **Tests:** `t-fair-story` plays the whole story (`UP=1 FINGER=1` upright with touches), `t-fair-phone` every place at phone size, and most pieces have a `t-fair-<piece>` of their own. In the story
