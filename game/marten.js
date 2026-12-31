@@ -70,8 +70,7 @@ export function martenChest(S, { x, z, turn = 0, stand }, { put, box, P }) {
 
   /* ---------------- him: whole on top, in pieces in the drawers ---------------- */
   const f = S.figure('marter', MARTEN),
-    // (a little to the left: his tail stays out of the wall, his head clear of the corner's buttons)
-    home = [-0.08, TOP, 0.02],
+    home = [0, TOP, 0.02],
     // (what is in the set's measure turned with the chest, and then in the world's)
     world = ([a, b, c]) => {
       const [wx, wz] = S.at([x + a * Math.cos(turn) + c * Math.sin(turn), z - a * Math.sin(turn) + c * Math.cos(turn)]);

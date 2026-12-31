@@ -13,7 +13,7 @@ const RIDE = {
   hobbel: { set: 'huis', on: `__p.tap('hobbel')`, more: `Math.abs(__p.toy('hobbel').om)` },
   bosschommel: { set: 'bos', on: `__p.tap('bosschommel')`, near: `__p.places('bos').crossing`, more: `__p.toy('verstoppertje').swing.high` },
   picknick: { set: 'bos', near: `__p.places('bos').picnic`, dx: 1.6, dz: 1.4, pt: `(p=>__p.point(p[0]-0.3,0.1,p[1]-1.5))(__p.places('bos').picnic)`, quiet: true },
-  stoel: { set: 'boomhut', pt: `(p=>__p.point(p[0]-1.15,0.75,p[1]-0.2))(__p.places('boomhut').start)` },
+  stoel: { set: 'boomhut', pt: `(p=>__p.point(p[0]-1.6,0.75,p[1]-0.2))(__p.places('boomhut').start)` },
   trampoline: { set: 'wei', on: `__p.tap('trampoline')`, more: `__p.toy('trampoline').want` },
   duikelrek: { set: 'wei', on: `__p.tap('duikelrek')`, more: `__p.toy('duikelrek').amp + __p.toy('duikelrek').turns` },
   strosprong: { set: 'wei', on: `__p.tap('strosprong')`, fast: true },

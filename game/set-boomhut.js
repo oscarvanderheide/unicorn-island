@@ -20,12 +20,18 @@ import { PAPER } from './kit.js';
 import { martenChest } from './marten.js';
 import { spyglass } from './spyglass.js';
 
-const W = 5.0,
+// Along the back wall, from the left: the open lookout with the telescope, the marten's chest of drawers with its back flat against the
+// planks, the zipline's doorway. The left front is the hanging chair's, wide enough for its whole swing; the floor before the chest and
+// the doorway is open, for walking and for the drawers.
+const W = 6.8,
   D = 3.2,
-  H = 2.6,
-  ZX = 1.5,
-  LX = -0.45,
-  LW = 1.9; // (ZX: where the zipline doorway is in the back wall; LX, LW: the open lookout)
+  H = 2.95,
+  ZX = 2.6,
+  LX = -0.8,
+  LW = 1.9, // (ZX: where the zipline doorway is in the back wall; LX, LW: the open lookout)
+  KX = 1.2, // (the chest of drawers)
+  TX = -0.62, // (the telescope)
+  LANT = 2.85; // (the lantern, right of the doorway in the picture)
 const LEAF = ['#6f9a5e', '#7fa676', '#86ad6e', '#5f8a55'];
 
 export default {
@@ -44,7 +50,7 @@ export default {
       dark: '#3d3430',
       windows: [],
       openings: [
-        [LX, LW, H - 0.2],
+        [LX, LW, H - 0.42],
         [ZX, 0.9, 1.8]
       ],
       sky: '#bfe3ea',
@@ -52,22 +58,24 @@ export default {
       door: 'boomhut'
     });
     // the planks of the back wall, and leaves crowding round outside the window and the doorway
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < Math.round(W / 0.45); i++) {
       const x = -W / 2 + 0.45 * (i + 1);
       if (Math.abs(x - ZX) < 0.5 || Math.abs(x - LX) < LW / 2 + 0.05) continue;
       put(box(0.025, H - 0.05, 0.01, '#a97a4e'), x, H / 2, -D / 2 + 0.045);
     }
     // the lookout: sky behind the leaves, a rail across it on three posts
-    put(new THREE.Mesh(new THREE.PlaneGeometry(LW + 0.6, H - 0.45), P('#bfe3ea')), LX, (H - 0.45) / 2, -D / 2 - 0.9); // (no higher than the wall: from the camera it would show over its top)
+    put(new THREE.Mesh(new THREE.PlaneGeometry(LW + 0.6, H + 0.25), P('#bfe3ea')), LX, (H - 0.65) / 2, -D / 2 - 0.62); // (no higher than the wall: from the camera it would show over its top)
+    // (the deck goes on outside, as it does past the doorway)
+    for (let i = 0; i < 3; i++) put(box(LW + 0.4, 0.05, 0.2, i % 2 ? '#c79a66' : '#d2a774'), LX, 0.0, -D / 2 - 0.15 - i * 0.2);
     for (const y of [0.55, 0.95]) put(box(LW, 0.06, 0.06, '#a97a4e'), LX, y, -D / 2 + 0.05);
     for (const s of [-1, 0, 1]) put(box(0.07, 0.98, 0.07, '#8d6a48'), LX + s * (LW / 2 - 0.04), 0.49, -D / 2 + 0.05);
     for (const [x, y, r, k] of [
-      [-1.2, 1.3, 0.45, 0],
-      [0.1, 1.95, 0.5, 1],
-      [-0.35, 1.0, 0.35, 2],
-      [-0.85, 2.1, 0.4, 3],
-      [-1.35, 0.45, 0.4, 1],
-      [0.3, 0.6, 0.38, 0],
+      [LX - 0.75, 1.3, 0.45, 0],
+      [LX + 0.55, 1.95, 0.5, 1],
+      [LX + 0.1, 1.0, 0.35, 2],
+      [LX - 0.4, 2.1, 0.4, 3],
+      [LX - 0.9, 0.45, 0.4, 1],
+      [LX + 0.75, 0.6, 0.38, 0],
       [ZX - 0.55, 1.6, 0.45, 2],
       [ZX + 0.5, 1.3, 0.5, 0],
       [ZX + 0.2, 2.0, 0.5, 1],
@@ -79,7 +87,7 @@ export default {
     }
     // one of the oak's own boughs, reaching past the lookout
     const bough = new THREE.Group();
-    bough.position.set(0.72, 0.99, -D / 2 - 0.3);
+    bough.position.set(LX + 1.17, 0.99, -D / 2 - 0.3);
     root.add(bough);
     {
       const pts = [
@@ -159,10 +167,10 @@ export default {
     /* ---------------- the telescope in the open side, on its tripod by the rail ---------------- */
     const scope = S.figure('kijker', CARDS3.kijker);
     scope.thing = true;
-    [scope.x, scope.z] = S.at([-0.3, -D / 2 + 0.45]);
+    [scope.x, scope.z] = S.at([TX, -D / 2 + 0.45]);
     scope.face = 1; // (a paper card, as everything is)
-    S.wall(-0.3, -D / 2 + 0.32, 0.25, 0.38);
-    const [sx, sz] = S.at([0.3, -D / 2 + 1.15]);
+    S.wall(TX, -D / 2 + 0.32, 0.25, 0.38);
+    const [sx, sz] = S.at([TX + 0.6, -D / 2 + 1.15]);
     // (the rainbow island only once it has risen from the sea)
     const glass = spyglass(S, {
       isles: () => [
@@ -182,28 +190,25 @@ export default {
        through the bottom, swings it higher (as the playground's swing); any other touch and she climbs out */
     // (Oscar, 2026-12-02: "the hammock in the treehouse when swinging can go into the wall on the left". It hangs a little
     // further from that wall now, and where its basket meets the post there it knocks against it and swings back, thud)
-    const CUT = 50,
-      HX = -1.15,
+    const HX = -1.6, // (its whole swing fits between here and the wall)
       HZ = 0.45,
-      PY = 2.45 - (CUT / 320) * 2.1,
-      LS = 1.62 - (CUT / 320) * 2.1,
+      FAR = 0.75, // (how far it swings at most, to either side)
+      // (the beam hangs high enough that the marten on his chest shows under it)
+      PY = 2.45,
+      LS = 1.62,
       hang = new THREE.Group();
     hang.position.set(HX, PY, HZ);
     hang.userData.live = true;
     root.add(hang);
     // (Oscar, 2026-11-30: "needs to be attached with a rope to the roof or at least not look like its just randomly floating in
-    // mid air": the beam it hung from was above the picture. Its rope is shorter now and the beam lower, in the picture, the
-    // rope tied round it)
+    // mid air": the beam it hung from was above the picture. The beam is in the picture, the rope tied round it)
     {
-      const HS = CARDS3.hangstoel.h - CUT,
+      const HS = CARDS3.hangstoel.h,
         t = new THREE.CanvasTexture(
           cutout(
             CARDS3.hangstoel.w,
             HS,
-            c => {
-              c.translate(0, -CUT);
-              CARDS3.hangstoel.draw(c, 0);
-            },
+            c => CARDS3.hangstoel.draw(c, 0),
             PAPER,
             1.5
           )
@@ -224,14 +229,14 @@ export default {
       om = 0,
       rocks = 0,
       best = 0;
-    const K = (9.8 / 1.62) * 0.8; // (as it swung with its longer rope)
+    const K = (9.8 / 1.62) * 0.8;
     // the basket's middle hangs BD below the beam and is BR wide to either side (the card's drawing: an ellipse 84 across
-    // round 176 below the top, at the card's scale); the furthest it can swing left before its side is at the post under the
+    // round 226 below the top, at the card's scale); the furthest it can swing left before its side is at the post under the
     // beam's end (it stands at the wall, as deep in the room as the chair; its right face is 0.16 in from the wall, and the
     // card's paper rim reaches past the drawn ellipse, so the basket stops 0.1 short of it: at 0.02 it still overlapped the
     // post in the picture. Oscar, again, 2026-12-02)
-    const BD = (176 / 270) * ((CARDS3.hangstoel.size * 270) / 320),
-      BR = (86 / 270) * ((CARDS3.hangstoel.size * 270) / 320),
+    const BD = (226 / 320) * CARDS3.hangstoel.size,
+      BR = (86 / 320) * CARDS3.hangstoel.size,
       TH_WALL = Math.asin(Math.max(-1, (-W / 2 + 0.26 + BR - HX) / BD));
     const chairToy = {
       look: S.at([HX + 0.5, HZ]),
@@ -268,7 +273,7 @@ export default {
         if (q.mode === 'in') {
           // a pendulum: a push in time adds, against it brakes; it sways down by itself
           // (a tap anywhere: a push the way it goes)
-          if (inp.tap && Math.abs(th) < 0.75) om += (Math.sign(om) || 1) * 0.55;
+          if (inp.tap && Math.abs(th) < FAR - 0.13) om += (Math.sign(om) || 1) * 0.55;
           const px = inp.held === null || inp.held === undefined ? inp.x || 0 : 0;
           if (px && Math.abs(th) < 0.35) om += px * (Math.sign(px) === Math.sign(om || px) ? 2.4 : 1.2) * dt;
           om += (-K * Math.sin(th) - 0.25 * om) * dt;
@@ -280,7 +285,11 @@ export default {
               om = -om * 0.35;
             }
           }
-          th = Math.max(-0.9, Math.min(0.9, th));
+          // (at its highest it has no speed left: kept, that sent the empty chair on past it)
+          if (Math.abs(th) > FAR) {
+            th = Math.sign(th) * FAR;
+            om = 0;
+          }
           best = Math.max(best, Math.abs(th));
           hang.rotation.z = th;
           const [x, y] = seat(th);
@@ -338,7 +347,7 @@ export default {
       put(beam, 0, PY + 0.07, HZ); // the chair's rope and the lantern's cord hang from it
       for (const [x, c] of [
         [HX, '#d8c9a8'],
-        [0.75, '#5a4e66']
+        [LANT, '#5a4e66']
       ]) {
         const knot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.19, 0.19), P(c));
         put(knot, x, PY + 0.07, HZ);
@@ -347,7 +356,7 @@ export default {
     } // (and a post under each end, at the walls)
     const LY = PY - 0.5,
       lantern = new THREE.Group();
-    lantern.position.set(0.75, LY, HZ);
+    lantern.position.set(LANT, LY, HZ);
     root.add(lantern);
     // the paper lantern: a card cut from paper, a round of warm paper with ribs and a red rim top and bottom; it glows
     // (the paper glows, the red rims a little less)
@@ -391,7 +400,7 @@ export default {
       lantern.add(c);
     }
     const light = S.lamp(0, '#ffc98a', 7, 1.4);
-    light.position.set(0.75, LY - 0.1, HZ);
+    light.position.set(LANT, LY - 0.1, HZ);
     let lit = true; // (a lamp is placed in the set's own measure)
     S.tap(
       lantern,
@@ -414,13 +423,13 @@ export default {
         slab(blob(RUG[0], RUG[1], 0.85 * k, 0.62 * k, 951 + i, 40, 0.015), 0.012 + i * 0.003, 0.012, P(c), P(c))
       );
     });
-    // the pine marten on his chest of drawers, in the near right corner: he has the witch's tiniest mitten (marten.js)
-    const marten = martenChest(S, { x: 1.82, z: 0.62, turn: -0.12, stand: [0.84, 0.86] }, { put, box, P });
+    // the pine marten on his chest of drawers, its back against the wall: he has the witch's tiniest mitten (marten.js)
+    const marten = martenChest(S, { x: KX, z: -D / 2 + 0.3, stand: [KX - 0.95, -D / 2 + 1.0] }, { put, box, P });
 
     return {
       start: [0, D / 2 - 0.95],
-      // (on the rug: the place at the chest is hers)
-      uni: [-0.75, D / 2 - 0.65],
+      // (on the rug's edge, out of the way of the chest)
+      uni: [-1.0, D / 2 - 0.6],
       shadow: { follow: 20 },
       step({ dt, time }) {
         light.intensity += ((lit ? 1.9 : 0.15) - light.intensity) * Math.min(1, dt * 6);
@@ -447,9 +456,9 @@ export default {
           })
         }
       },
-      shots: [roomShot('boomhut', 7.4, 5.6)],
-      spots: { telescope: [-0.3, 0.62, -D / 2 + 0.45], marten: [1.82, 1.2, 0.62], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - 0.3] },
-      places: { start: [0, D / 2 - 0.95], zipline: [ZX, -D / 2 + 1.0], telescope: [0.3, -D / 2 + 1.15] }
+      shots: [{ ...roomShot('boomhut', 8.6, 6.6), ly: 0.6 }],
+      spots: { telescope: [TX, 0.62, -D / 2 + 0.45], marten: [KX, 0.6, -D / 2 + 0.5], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - 0.3] },
+      places: { start: [0, D / 2 - 0.95], zipline: [ZX, -D / 2 + 1.0], telescope: [TX + 0.6, -D / 2 + 1.15] }
     };
   }
 };

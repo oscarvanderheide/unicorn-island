@@ -1,6 +1,7 @@
 // The treehouse's pine marten and his chest of drawers (marten.js), as contact sheets of the room's right half.
 //   ONLY=play   three taps: dives in, long as he is, chases his tail and comes out with a sock on his head   tmp-shots/marter-1..3.jpg
 //   ONLY=wish   the witch wants the tiniest mitten: the search, the mitten on his tail, a tap on it, the film  tmp-shots/marter-wish*.jpg
+//   ONLY=chair  a push in time, again and again: the chair's whole swing                                        tmp-shots/marter-chair.jpg
 //   ONLY=cards  his drawings and the witch's thought                                                            tmp-shots/marter-cards.png
 //   ONLY=witch  she brings the witch all three: they fly into the pot, and the potion is hers                    tmp-shots/marter-pot.jpg
 //   ONLY=bubble the witch thinks of the marten and the mitten                                                   tmp-shots/marter-bubble.png
@@ -16,7 +17,7 @@ export default async function (t) {
       }
       return false;
     },
-    crop = [320, 0, 330, 290],
+    crop = [300, 0, 330, 290],
     // (the page threw: no use waiting for the rest)
     broken = () => {
       const e = (globalThis.__cdpLogs || []).find(l => l.startsWith('EXC'));
@@ -74,9 +75,23 @@ export default async function (t) {
   await t.sleep(1500);
   await t.shot(`tmp-shots/marter-room-${only || 'all'}.png`);
   const press = async () => {
-    const q = await t.ev(`__p.point(${p[0] + 1.86}, 0.6, ${p[1] + 0.2})`);
+    const q = await t.ev(`__p.point(...__p.dbg.set.spots.marten)`);
     await t.click(q[0], q[1]);
   };
+  if (only === 'chair') {
+    const at = JSON.stringify([p[0] - 1.6, 0.75, p[1] - 0.2]),
+      q = await t.ev(`__p.point(...${at})`);
+    await t.click(q[0], q[1]);
+    ok(await until(`__p.toy('boomkamer').chair === 'in'`, 6), 'she sits in it');
+    const reel = await film(t, { every: 0.3, n: 16, cols: 4, crop: [0, 0, 750, 313] });
+    for (let i = 0; i < 20; i++) {
+      await t.click(400, 60);
+      await t.sleep(90);
+    }
+    await reel.save('tmp-shots/marter-chair.jpg');
+    console.log(JSON.stringify(await t.ev(`__p.toy('boomkamer')`)));
+    return;
+  }
   if (!only || only === 'play')
     for (const [i, want] of [[1, 'third'], [2, 'long'], [3, 'top']]) {
       const reel = await film(t, { every: 0.22, n: i === 3 ? 24 : 16, cols: 6, crop });
