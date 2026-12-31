@@ -108,8 +108,26 @@ export const POSES = [
   'leeg',
   'koud',
   'sup',
-  'schom'
+  'schom',
+  'walsH',
+  'walsV',
+  'walsA',
+  'walsR',
+  'walsL',
+  'walsT',
+  'walsK'
 ];
+/** The waltz (fair-waltz.js). 'walsH': both hands out before her, in somebody else's; 'walsV' one hand ahead, 'walsA' one behind her (a chain); 'walsR' and 'walsL', from the
+ *  front: one hand out to the right or left as we see it, the other at her skirt; 'walsT' a twirl; 'walsK' a curtsy (drawing 1: down).
+ *  GRIP: how high the hands are that hold each other, for both sisters; GRIP_X: how far they are from her middle then, each arm as long as it is */
+export const GRIP = 0.45;
+export const GRIP_X = {
+  H: { anna: 0.245, fenna: 0.262 },
+  V: { anna: 0.245, fenna: 0.262 },
+  A: { anna: 0.225, fenna: 0.23 },
+  R: { anna: 0.255, fenna: 0.265 },
+  L: { anna: 0.255, fenna: 0.265 }
+};
 /** how far a rope of the forest's swing is from her middle, in her drawing (200 to a step) */
 export const SWING_ROPE = 50;
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
@@ -559,7 +577,7 @@ function rig(o, view, pose, f) {
   const ears = pose === 'bal';
   if (ears) pose = view === 'side' ? 'ride' : 'hold';
   const s =
-      f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up' || pose === 'borstel') ? swing(f) : 0,
+      f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up' || pose === 'borstel' || /^wals[HVARL]$/.test(pose)) ? swing(f) : 0,
     sh = o.neck + 12,
     thigh = o.hem - 10,
     L = o.foot - 2 - thigh,
@@ -1066,6 +1084,21 @@ function rig(o, view, pose, f) {
       r.handN = pose === 'liaan' ? on(sh - A * 0.35) : [cx + 30 + A * 1.3, sh + A * 0.12];
       r.shF = [cx - 2, sh];
     }
+    if (/^wals/.test(pose)) {
+      const y = o.foot - GRIP * 200,
+        x = 200 * (GRIP_X[pose[4]] || GRIP_X.H)[o.foot === KID.anna.foot ? 'anna' : 'fenna'];
+      if (pose === 'walsH') {
+        r.handN = [100 + x, y];
+        r.handF = [100 + x - 3, y - 5];
+        r.shF = [cx, sh];
+        r.grip = r.handN;
+      } else if (pose === 'walsV') r.grip = r.handN = [100 + x, y];
+      else if (pose === 'walsA') r.grip = r.handF = [100 - x, y];
+      else {
+        r.handN = [cx + 13 + A * 0.75, sh + A * 0.55];
+        r.handF = [cx - 12 - A * 0.75, sh + A * 0.55];
+      }
+    }
     // ('duwh': the same, her hands a bit higher, for the smallest: they stay clear of her face)
     if (pose === 'duw' || pose === 'duwh') {
       const rise = pose === 'duwh' ? A * 0.3 : 0;
@@ -1222,6 +1255,29 @@ function rig(o, view, pose, f) {
         r['hand' + q] = [cx + a * 21, o.hem - 40];
     if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
+  if (/^wals/.test(pose)) {
+    const y = o.foot - GRIP * 200,
+      skirt = d => [cx + d * (w0 + 17), sh + A * 0.82];
+    r.armsFront = view === 'front';
+    if (pose === 'walsR' || pose === 'walsL') {
+      const x = 200 * GRIP_X.R[o.foot === KID.anna.foot ? 'anna' : 'fenna'];
+      r.handL = pose === 'walsL' ? [100 - x, y] : skirt(-1);
+      r.handR = pose === 'walsR' ? [100 + x, y] : skirt(1);
+      r.grip = pose === 'walsR' ? r.handR : r.handL;
+    } else if (pose === 'walsT') {
+      r.handL = [cx - w0 - A * 0.9, sh + A * 0.35];
+      r.handR = [cx + w0 + A * 0.9, sh + A * 0.35];
+    } else {
+      // (down in her knees, her head a little to one side, her skirt held out)
+      r.handL = skirt(-1);
+      r.handR = skirt(1);
+      r.dance = { hip: 0, shift: 0, dip: f ? 11 : 0, tilt: f ? 0.13 : 0 };
+      r.legs = [
+        [-11, 0],
+        [11, 0]
+      ];
+    }
+  }
   if (pose === 'pluk') {
     const [u, v] = plukAt(f),
       k = u * 0.3 + v * 0.7,
@@ -1360,6 +1416,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
       fists
     };
   }
+  if (r.grip) return { hand: r.grip, hold: r.grip, top, seat };
   if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;

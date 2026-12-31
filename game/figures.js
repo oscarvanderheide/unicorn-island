@@ -529,7 +529,30 @@ const BABY_POSES = {
   },
   // yes: her head up, and down (fair-jetty.js)
   nodUp: { body: [97, 136, 0], legs: LEGS, tail: [40, 118, 0.1], head: [138, 103, -0.2, 'open'] },
-  nodDown: { body: [95, 134, 0.08], legs: LEGS, tail: [39, 112, 0.3], head: [146, 124, 0.34, 'shut'] }
+  nodDown: { body: [95, 134, 0.08], legs: LEGS, tail: [39, 112, 0.3], head: [146, 124, 0.34, 'shut'] },
+  // on her hind legs, her front hooves in somebody's hands (fair-waltz.js), one step and the other. From the front: drawBabyUp
+  dans1: {
+    body: [94, 134, -1.05],
+    legs: [
+      [74, 160, 68, 187],
+      [92, 162, 104, 178],
+      [120, 124, 169, 90],
+      [124, 114, 173, 86]
+    ],
+    tail: [46, 150, 0.1],
+    head: [105, 98, -0.16, 'open']
+  },
+  dans2: {
+    body: [94, 134, -1.05],
+    legs: [
+      [74, 160, 76, 178],
+      [92, 162, 96, 187],
+      [120, 124, 169, 90],
+      [124, 114, 173, 86]
+    ],
+    tail: [44, 146, 0.4],
+    head: [105, 97, -0.05, 'shut']
+  }
 };
 const POSE_LIST = Object.values(BABY_POSES);
 export const POSE_NAMES = Object.keys(BABY_POSES);
@@ -733,6 +756,48 @@ export function frontFace(g, u, cx, look = 'open', side = 0, horned = true, crow
     g.restore();
   }
 }
+/** on her hind legs, seen from the front, a front hoof out to each side (fair-waltz.js) */
+function drawBabyUp(g, second, wing, u, crowned, starred, scarfed) {
+  const cx = 110,
+    l1 = second ? 7 : 0,
+    l2 = second ? 0 : 7;
+  piece(g, u.pink, E(cx + 44, 152, 12, 9, 0.5));
+  piece(g, u.lilac, E(cx + 48, 164, 9, 7, 0.2));
+  if (wing) for (const d of [-1, 1]) piece(g, u.lilac, E(cx + d * 40, 124, 14, 22, d * 0.5), 0.7);
+  for (const [d, l] of [
+    [-1, l1],
+    [1, l2]
+  ]) {
+    piece(g, u.body, C(cx + d * 17, 164, cx + d * 19, 182 - l, 12));
+    piece(g, u.hoof, E(cx + d * 19, 188 - l, 12.5, 7));
+  }
+  piece(g, u.body, E(cx, 140, 38, 40));
+  for (const d of [-1, 1]) {
+    piece(g, u.body, C(cx + d * 24, 118, cx + d * 50, 92, 11, 9.5));
+    piece(g, u.hoof, E(cx + d * 56, 88, 9.5, 8, d * 0.8));
+  }
+  g.save();
+  g.translate(0, -16);
+  frontEars(g, u, cx);
+  if (scarfed)
+    scarfOn(
+      g,
+      [
+        [cx - 34, 122],
+        [cx - 18, 135],
+        [cx + 18, 135],
+        [cx + 34, 122]
+      ],
+      [
+        [cx + 20, 136],
+        [cx + 24, 154],
+        [cx + 22, 170]
+      ]
+    );
+  if (starred) starOn(g, cx, 154, 30, 32, 128);
+  frontFace(g, u, cx, second ? 'shut' : 'open', 0, true, crowned);
+  g.restore();
+}
 /** the baby walking towards us: round chest, big face, two front legs stepping */
 export function drawBabyFront(
   g,
@@ -743,6 +808,7 @@ export function drawBabyFront(
   starred = starNow,
   scarfed = scarfNow
 ) {
+  if (f > WALK) return drawBabyUp(g, f === babyPose('dans2'), wing, u, crowned, starred, scarfed);
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,

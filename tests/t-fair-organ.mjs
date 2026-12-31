@@ -51,8 +51,7 @@ export default async t => {
       await t.sleep(3500);
       await see(`5-on-${k}`);
     }
-    const [x, y] = await js(`__p.screenOf(${O[0] - 33}, 0, ${O[1] + 16.6})`);
-    await t.click(x, y);
+    await t.click(60, 290);
     await t.sleep(2500);
     await see('6-left');
   }
@@ -94,11 +93,31 @@ export default async t => {
     await t.sleep(4500);
     await shot('white-dance');
   }
+  // the waltz of three (fair-waltz.js), all of it, as whoever is the player (WHO=2: the other sister): a strip of each part, and how far the hands that hold each
+  // other are ever apart, in the world
+  if (only.includes('waltz')) {
+    const two = process.env.WHO === '2' ? '-2' : '';
+    if (two) await t.ev(`document.getElementById('who').click()`);
+    await stand(-25, 17);
+    console.log('she is', JSON.stringify((await js('__p.info()')).who ?? ''));
+    await t.click(...(await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`)));
+    await t.ev(`window.__gaps = {}; window.__lost = 0; setInterval(() => { const q = __p.toy('orgelbeer'); if (q.mode !== 'play') return; const k = q.who.replace(/~/g, '');
+      for (const g of q.gaps) window.__gaps[k] = Math.max(window.__gaps[k] || 0, g); }, 30)`);
+    for (let i = 0; i < 40 && (await js(`__p.toy('orgelbeer')`)).mode !== 'play'; i++) await t.sleep(150);
+    // (FROM: from that bar on, EVERY so many seconds: close up)
+    for (let i = 0; i < 300 && (await js(`__p.toy('orgelbeer')`)).bars < +(process.env.FROM || 0); i++) await t.sleep(60);
+    // (the camera has come to rest by now)
+    await t.sleep(process.env.FROM ? 0 : 1500);
+    const [c, d] = await js(`__p.screenOf(${O[0] - 25}, 0.6, ${O[1] + 16.9})`);
+    const reel = await film(t, { every: process.env.EVERY ? +process.env.EVERY : 0.8, n: process.env.EVERY ? 48 : 72, crop: [c - 150, Math.max(0, d - 95), 300, 165], cols: 6, scale: process.env.EVERY ? 1.1 : 1, info: `(q => q.bars.toFixed(1))(__p.toy('orgelbeer'))` });
+    await reel.save(`tmp-shots/organ-waltz${two}${process.env.FROM || ''}.jpg`);
+    console.log('gaps', JSON.stringify(await js('window.__gaps')));
+  }
   // with the recording, unheard but running (SPEED=1): the dance keeps to its clock, and goes on from where he stopped
   if (only.includes('sound')) {
     const say = async n => {
       const q = await js(`__p.toy('orgelbeer')`);
-      console.log(n, JSON.stringify({ mode: q.mode, at: q.at, heard: q.heard, frame: q.frame, turn: q.turn }), JSON.stringify((await js('__music()')).solo));
+      console.log(n, JSON.stringify({ mode: q.mode, at: q.at, heard: q.heard, frame: q.frame, bars: q.bars }), JSON.stringify((await js('__music()')).solo));
     };
     await stand(-25, 17);
     const spot = await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`);
