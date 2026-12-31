@@ -419,7 +419,8 @@ export default {
 
     return {
       start: [0, D / 2 - 0.95],
-      uni: [0.9, D / 2 - 0.85],
+      // (on the rug: the place at the chest is hers)
+      uni: [-0.75, D / 2 - 0.65],
       shadow: { follow: 20 },
       step({ dt, time }) {
         light.intensity += ((lit ? 1.9 : 0.15) - light.intensity) * Math.min(1, dt * 6);

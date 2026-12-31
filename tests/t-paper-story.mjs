@@ -37,7 +37,7 @@ export default async function (t) {
     ok(await t.ev(`document.body.classList.contains('cinema')`), 'film bars');
     await until(`__p.toy('heks').t >= 1.6`, 6); await t.shot('tmp-shots/p-2a-pot-wakes-land.png');
     await until(`__p.toy('heks').t >= 2.9`, 6); await t.shot('tmp-shots/p-2b-out-of-the-pot-land.png');
-    for (const [i, k] of [[0, 'mushroom'], [1, 'mitten'], [2, 'button']]) { await until(`__p.toy('heks').t >= ${29.6 + i * 3.2}`, 40); await t.shot(`tmp-shots/p-2c-thinks-${k}-land.png`); }
+    for (const [i, k] of [[0, 'mushroom'], [1, 'mitten'], [2, 'button']]) { await until(`__p.toy('heks').t >= ${32.2 + i * 3.2}`, 40); await t.shot(`tmp-shots/p-2c-thinks-${k}-land.png`); }
     ok(await until(`__p.toy('heks').mode === null && !__p.info().playing && !document.body.classList.contains('cinema')`, 16), 'the film ends: she is there and the bars are gone');   // (the bars go on the frame after the film's last one)
     ok((await toy('heks')).here, 'the witch stays by her pot');
     // the mushroom: the piglets root it up

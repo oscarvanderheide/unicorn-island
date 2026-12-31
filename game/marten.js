@@ -309,7 +309,7 @@ export function martenChest(S, { x, z, turn = 0, stand }, { put, box, P }) {
       } else if (state === 'offer') {
         // he looks about for it, everywhere but behind him; if she does not see it either he finds it himself, once she is there
         head.show(Math.floor(idle / 1.3) % 3 === 2 ? 3 : 0);
-        if (idle > 9 && !S.playing() && Math.hypot(...S.at(stand).map((v, i) => v - [girl.x, girl.z][i])) < 1.4) hand();
+        if (idle > 20 && !S.playing() && Math.hypot(...S.at(stand).map((v, i) => v - [girl.x, girl.z][i])) < 1.4) hand();
       } else if (state === 'given') {
         if (!film.busy()) run([...CHASE, ...out(false)], HOME);
       } else if (idle > 16) run(state === 'third' ? [...GONE.map(([t, fn]) => [t, fn]), ...out(false)] : [...CHASE, ...out(true)], HOME);

@@ -183,7 +183,6 @@ animal really does, a step further with the next tap, than a prank with a prop; 
 - **Deer**: birds land on its antlers, one per tap, until it is as full as a tree and dares not move; then it breathes out and they fly.
 - **Squirrel 1** forgot where its acorn is: digs up a sock, a stone, a spoon, and finds it in its own cheek.
 - **Squirrel 2** stuffs one acorn in its cheeks per tap until its head does not fit through its hole.
-- **Treehouse squirrel** juggles acorns, one more per tap, until they all come down on its head.
 - **Boar** rubs its behind against a tree: the whole tree shakes and the piglets vanish under leaves; two snouts come out.
 - Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel.
 

@@ -3,6 +3,7 @@
 //   ONLY=wish   the witch wants the tiniest mitten: the search, the mitten on his tail, a tap on it, the film  tmp-shots/marter-wish*.jpg
 //   ONLY=cards  his drawings and the witch's thought                                                            tmp-shots/marter-cards.png
 //   ONLY=witch  she brings the witch all three: they fly into the pot, and the potion is hers                    tmp-shots/marter-pot.jpg
+//   ONLY=bubble the witch thinks of the marten and the mitten                                                   tmp-shots/marter-bubble.png
 import { film } from './film.mjs';
 export default async function (t) {
   const only = process.env.ONLY || '',
@@ -23,6 +24,15 @@ export default async function (t) {
       return !!e;
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  if (only === 'bubble') {
+    await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test`);
+    await until('!!window.__p', 20);
+    ok(await t.ev(`__p.storyPoint('The witch, with the egg (meeting her)')`), 'the story point');
+    await t.sleep(3000);
+    ok(await until(`!!window.__p && __p.toy('heks').t >= 35.4`, 60), 'she thinks');
+    await t.shot('tmp-shots/marter-bubble.png');
+    return;
+  }
   if (only === 'witch') {
     await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test`);
     await until('!!window.__p', 20);
