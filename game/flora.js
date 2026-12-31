@@ -37,6 +37,7 @@ export function scatter(S, n, pick, seed, make) {
     o.position.set(at[0], Math.abs(y - at[1]) < 0.2 ? y : at[1], at[2]);
     S.root.add(o);
   }
+  tops.done();
   return k;
 }
 

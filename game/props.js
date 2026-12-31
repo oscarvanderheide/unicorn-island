@@ -456,7 +456,7 @@ export function groundTops(S) {
     }
     return g;
   };
-  return (x, z, y) => {
+  const tops = (x, z, y) => {
     const wx = x + p.x,
       wz = z + p.z,
       near = ms.filter(q => wx >= q[1] && wx <= q[3] && wz >= q[2] && wz <= q[4]).map(q => over(q[0], wx, wz)).filter(Boolean);
@@ -468,6 +468,9 @@ export function groundTops(S) {
       if (h.face && h.face.normal.y > 0.9 && (top === null || h.point.y - p.y > top)) top = h.point.y - p.y;
     return top;
   };
+  /** all asked: what was kept for it goes */
+  tops.done = () => cut.clear();
+  return tops;
 }
 /** does a thing `w` wide either side of (x, z) stand on one level? Gives that level, or null where it would hang over an edge */
 export function levelUnder(tops, x, z, y, w) {
@@ -536,6 +539,7 @@ export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9
       });
     }
   }
+  tops.done();
   if (!field) return { step() {}, state: () => ({ flowers: 0 }) };
   field.build();
   return field;

@@ -2318,8 +2318,9 @@ function* building(name) {
   }
   const group = WORLDS.find(w => w.includes(name)) || [name];
   const built = [];
-  quickOutlines(true);
   for (const n of [name, ...group.filter(n => n !== name && SETS[n])]) {
+    // (afresh for each set, so that they do not pile up)
+    quickOutlines(true);
     const n0 = LATER.length,
       q = buildSet(SETS[n]);
     // (which island each waiting picture belongs to: hers are drawn first, `drawAhead`)

@@ -45,6 +45,14 @@ All of them, built once at the start (`WORLDS` in `lands.js`: the first test isl
 
 **Firefox and the processor** (2026-12-21; the game lagged in Firefox, the Mac's default browser, while headless Chrome said 60). The village had grown to 500 to 700 draws, and the frame was bound by the main thread, not by pixels: 13 ms of script a frame in Chrome and 20 in Firefox, walking in the village. Making one paper drawing (`cutout`) takes 0.3 ms in Chrome and about 5 in Firefox, and three thousand were made ahead, one or more a frame, for a minute and a half. Since then: `drawAhead` makes the drawings of the island she is on first and the other islands' only in frames with time to spare; an island out of sight dozes (its figures and trees; its own step goes on; `?sleep=0` to compare); a figure standing still keeps the floor it stands on (`groundUnder`). `tests/t-paper-doze.mjs` checks the arriving. Judge smoothness by late frames and script time a frame, in Firefox too, with no other test running: an average of 60 in Chrome says little. Simpler shadows are not worth it: at the fountain in Firefox a frame's script takes about 11.5 ms, still 11 to 12.5 with no shadows from parts smaller than 0.45 (260 draws fewer), and 10 with no shadows at all.
 
+### How long the start takes
+
+`node tests/tools/loadtime.mjs <address> [visits]` times it in an empty Chrome: the files coming in, then the cards to play (`SLOW=1` a phone's line and a slower processor, `PROFILE=1` which functions). Do it more than once and by turns with what you compare: other work on the Mac moves it by a second.
+
+- **It is the building, not the download.** The 415 files are in after half a second (2.4 MB; on a later visit only asked whether they changed). Building all the places then takes the rest.
+- **Sums asked for every tuft of grass are what costs.** `inPoly` and `edgeDist` are asked seven million times; while the world is built they keep, per square of ground, which sides of an outline are near (`quickOutlines` in `kit.js`), so an outline is not changed any more once it has been asked about. Gluing (`bake`) works with plain numbers. A thought's picture is measured when it is first drawn, not at the start.
+- **Faster must not mean different:** compare every piece's corners before and after, with `Math.random` made the same.
+
 ### A cool phone
 
 A phone gets warm from the work done for every picture, also while nobody touches it. `sh tests/tools/safari/heat.sh "http://127.0.0.1:<port>/game/?set=dorp&hz=0&heat=still,base,half"` reads what the Mac's own chip uses while the game runs in Safari's engine in a window as large as the phone's (`heat.js` has the names of what it can switch off). Run it alone and by turns with what you compare it with, look only at runs that keep 58 pictures a second or more, and read differences: it is a Mac, not the phone.
