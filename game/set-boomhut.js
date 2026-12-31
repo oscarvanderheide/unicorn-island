@@ -192,7 +192,7 @@ export default {
     // further from that wall now, and where its basket meets the post there it knocks against it and swings back, thud)
     const HX = -1.6, // (its whole swing fits between here and the wall)
       HZ = 0.45,
-      FAR = 0.75, // (how far it swings at most, to either side)
+      FAR = 0.7, // (how far it swings at most, to either side: just short of the post at the wall)
       // (the beam hangs high enough that the marten on his chest shows under it)
       PY = 2.45,
       LS = 1.62,
