@@ -33,7 +33,7 @@ export default {
       room = shopRoom(S, {
         name: 'bladwinkel',
         island: 'bos',
-        ids: ['onesievos', 'bladerjurk'],
+        ids: ['onesievos', 'bladerjurk', 'onesiebeer', 'kabouterjurk', 'onesielieveheer'],
         room: { W, D, H, floor: '#d9b581', boards: '#c39a66', wall: '#a97b52', side: '#9a6f49', dark: '#3f3a34', skirt: '#6b4c33', mat: '#7e9a52', windows: [] },
         rail: { x: -0.4, w: 2.5, hook: '#7e9a52' },
         mirror: {

@@ -39,7 +39,7 @@ export const PAGES = [
 const ISLANDS = {
   wei: { tab: 'onesieschaap', ids: ['tuinbroek', 'onesieschaap', 'onesiebij'], rewards: [] },
   regenboog: { tab: 'onesieleeuw', ids: ['taarthoed', 'papierjurk', 'onesieleeuw'], rewards: [] },
-  bos: { tab: 'onesievos', ids: ['bladerjurk', 'onesievos'], rewards: [] },
+  bos: { tab: 'onesievos', ids: ['bladerjurk', 'kabouterjurk', 'onesielieveheer', 'onesiebeer', 'onesievos'], rewards: [] },
   strand: { tab: 'onesiehaai', ids: ['zwempak', 'kwaljurk', 'onesiehaai'], rewards: [] }
 };
 /** the pages in the shop of `island`: what it sells, and then together what is hers already from everywhere else, to put on (twelve to a page) */

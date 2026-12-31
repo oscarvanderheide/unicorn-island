@@ -80,6 +80,9 @@ export const WEAR = {
     'zwempak',
     'kwaljurk',
     'onesievos',
+    'onesiebeer',
+    'onesielieveheer',
+    'kabouterjurk',
     'bladerjurk'
   ],
   back: ['vleugels', 'vlinder', 'cape']
@@ -185,7 +188,8 @@ const DRESS = {
   papierjurk: PAPERDRESS,
   zwempak: BEACH_DRESSES.zwempak.cols,
   kwaljurk: BEACH_DRESSES.kwaljurk.cols,
-  bladerjurk: FOREST_DRESSES.bladerjurk.cols
+  bladerjurk: FOREST_DRESSES.bladerjurk.cols,
+  kabouterjurk: FOREST_DRESSES.kabouterjurk.cols
 };
 /* a dress with a print (Oscar 2026-12-20: "more outfits for in the store. the kids like the outfits"): white dots on red,
    daisies on green, gold stars on night blue. The print is drawn inside the dress's own outline */

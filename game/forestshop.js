@@ -62,7 +62,7 @@ export function forestShop(S, x, z, y, yaw) {
     at: [x, y, z],
     yaw,
     name: 'bladwinkel',
-    ids: ['onesievos', 'bladerjurk'],
+    ids: ['onesievos', 'kabouterjurk', 'onesielieveheer'],
     // (with the awning up high, small enough for the fox's ears to show under it)
     size: 0.8,
     door: ['#D8574F', '#B9443E', '#F2C65C'],

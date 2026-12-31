@@ -6,7 +6,7 @@
 //   shopRoom   the room behind it: the rail with the clothes and the mirror. Its keeper and all else is the room's own
 import { THREE, paper, card, edgeMat, whiteEdge } from './kit.js';
 import { roomShell } from './rooms.js';
-import { clothes, windowClothes, lit } from './meadowshop.js';
+import { windowClothes, lit } from './meadowshop.js';
 
 const PI = Math.PI;
 export const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -214,7 +214,7 @@ export function shopRoom(S, o) {
   o.ids.forEach((id, i) => {
     const x = Q.x + (i - (o.ids.length - 1) / 2) * step;
     if (Q.own?.(rail, id, x, i)) return;
-    hung[i] = put(clothes(id, o.size || 1.12), x, Q.y - 1.2, BACK + 0.32 + (i % 2) * 0.02, rail);
+    hung[i] = put(windowClothes(id, o.size || 1.12, step - 0.04), x, Q.y - 1.2, BACK + 0.32 + (i % 2) * 0.02, rail);
     put(box(0.03, 0.2, 0.015, Q.hook), x, Q.y - 0.07, BACK + 0.335, rail);
   });
   const M = o.mirror,
@@ -278,7 +278,7 @@ export function shopRoom(S, o) {
     /** the i-th thing on the rail is drawn anew */
     renew(i) {
       const m = hung[i],
-        n = clothes(o.ids[i], o.size || 1.12);
+        n = windowClothes(o.ids[i], o.size || 1.12, step - 0.04);
       n.position.copy(m.position);
       rail.add(n);
       m.removeFromParent();

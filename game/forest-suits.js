@@ -1,12 +1,20 @@
 // The clothes of the forest's shop, all that is their own; kids.js draws these pieces with her, in every pose (see beach-suits.js).
 //   onesievos    a fox: two pointed ears, a white tummy, a big tail with a white tip, and nothing more
+//   onesielieveheer  a ladybird: two feelers, black dots all over
+//   onesiebeer   a bear: two round ears, a pale tummy, a stub of a tail
+//   kabouterjurk a gnome: a green dress with a belt, and a pointed red hat
 //   bladerjurk   a dress of fallen leaves, one over the other like tiles, and an acorn's cap for a hat
 import { piece, ink, line, E, S, C, P } from './cut.js';
 
 const PI = Math.PI,
   FOX = '#E2803E',
   FOX2 = '#BF6429',
-  WHITE = '#FCF0DC';
+  WHITE = '#FCF0DC',
+  RED = '#D8574F',
+  DARK = '#4B3D3D',
+  BEAR = '#A87850',
+  BEAR2 = '#8D6A48',
+  HONEY = '#F0DDB4';
 const within = (g, shape, draw) => {
   if (!g.colour) return;
   g.save();
@@ -42,6 +50,54 @@ export const FOREST_SUITS = {
         within(g, shape, () => ink(g, WHITE, E(x - d * 28, y - 50, 18, 18)));
       }
     }
+  },
+  onesielieveheer: {
+    kind: 'ladybird',
+    c: RED,
+    c2: '#B9443E',
+    belly: '#F3C9B8',
+    btn: DARK,
+    own: {
+      hoodBehind(g, x, y, r, tilt) {
+        const k = r / 41;
+        for (const s of tilt ? [0.1, 0.8] : [-1, 1]) {
+          piece(g, DARK, C(x + s * 15 * k, y - 36 * k, x + s * 25 * k, y - 60 * k, 2.8 * k), 0.4);
+          piece(g, DARK, E(x + s * 26 * k, y - 63 * k, 7 * k, 7 * k), 0.5);
+        }
+      },
+      hood() {},
+      headBack(g, x, y, r) {
+        for (const [a, b] of [[0, -0.55], [-0.52, -0.02], [0.52, -0.02], [0, 0.42]]) ink(g, DARK, E(x + a * r, y + b * r, r * 0.17, r * 0.17));
+      },
+      belly(g, cx, y0, y1, view) {
+        const h = y1 - y0;
+        for (const [a, b] of view === 'side' ? [[-7, 0.26], [6, 0.52], [-9, 0.8]] : [[-12, 0.24], [12, 0.24], [0, 0.52], [-14, 0.8], [14, 0.8]]) ink(g, DARK, E(cx + a, y0 + h * b, 6.4, 6.4));
+      },
+      tail() {}
+    }
+  },
+  onesiebeer: {
+    kind: 'bear',
+    c: BEAR,
+    c2: BEAR2,
+    belly: HONEY,
+    btn: BEAR2,
+    own: {
+      hoodBehind(g, x, y, r, tilt) {
+        const k = r / 41;
+        for (const [a, b] of tilt ? [[-32, -36], [8, -46]] : [[-31, -37], [31, -37]]) {
+          piece(g, BEAR, E(x + a * k, y + b * k, 15 * k, 15 * k), 0.7);
+          ink(g, HONEY, E(x + a * k, y + b * k, 8 * k, 8 * k));
+        }
+      },
+      hood() {},
+      belly(g, cx, y0, y1, view) {
+        if (view !== 'back') piece(g, HONEY, E(cx + (view === 'side' ? 8 : 0), (y0 + y1) / 2 + 6, view === 'side' ? 9 : 15, (y1 - y0) * 0.36), 0.3);
+      },
+      tail(g, x, y, d) {
+        piece(g, BEAR2, E(x - d * 7, y + 5, 9, 9), 0.5);
+      }
+    }
   }
 };
 
@@ -52,6 +108,16 @@ const leaf = (g, x, y, l, a, c) => {
   line(g, 'rgba(90,50,30,.32)', 1.6, [m(2, 0), m(l * 0.86, 0)]);
 };
 export const FOREST_DRESSES = {
+  kabouterjurk: {
+    cols: ['#7E9A52', '#5F7A3C'],
+    hat: 'kabouterhoed',
+    over(g, o, cx, view, waist) {
+      const y = waist + 3,
+        w = o.boy ? 20 : 23;
+      piece(g, '#7A5A3E', P([[cx - w, y - 5], [cx + w, y - 5], [cx + w + 1, y + 5], [cx - w - 1, y + 5]]), 0.3);
+      if (view !== 'back') piece(g, '#E6B748', P([[cx - 7, y - 7], [cx + 7, y - 7], [cx + 7, y + 7], [cx - 7, y + 7]]), 0.4);
+    }
+  },
   bladerjurk: {
     cols: ['#D98A3A', '#B96A2C'],
     hat: 'eikelhoed',
@@ -73,6 +139,12 @@ export const FOREST_DRESSES = {
   }
 };
 export const FOREST_HATS = {
+  kabouterhoed(g, x, y, r) {
+    const k = r / 41,
+      top = Math.max(y - 86 * k, 7),
+      at = (a, b) => [x + a * k, y + b * k];
+    piece(g, RED, S([at(-46, -14), at(-34, -44), at(-13, -68), [x + 4 * k, top], [x + 12 * k, top + 3], at(22, -64), at(37, -44), at(46, -14), at(22, -23), at(0, -26), at(-22, -23)]), 0.9);
+  },
   eikelhoed(g, x, y, r, side) {
     const k = r / 41,
       top = Math.max(y - 84 * k, 7),

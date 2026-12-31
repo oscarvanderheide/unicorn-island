@@ -1607,6 +1607,9 @@ export const PRICES = {
   onesieleeuw: 22,
   // the forest's
   bladerjurk: 12,
+  kabouterjurk: 14,
+  onesielieveheer: 17,
+  onesiebeer: 19,
   onesievos: 20,
   // the beach's
   zwempak: 10,
