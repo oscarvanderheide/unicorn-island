@@ -340,8 +340,9 @@ export function beachClub(S, guitar) {
     HERS = [-0.52, -4.3],
     SISTER = [0.42, -4.3],
     UNI = [2.35, -4.35];
-  // (measured in the file itself)
-  const BARS = [0.125, 2.494, 4.866, 7.245, 9.625, 12.004, 14.384, 16.767, 19.15, 21.532, 23.915, 26.298, 28.68];
+  // (measured in the file itself: the first kick of each bar. It goes round just before a kick, where it is as good as silent)
+  const BARS = [0.119, 2.487, 4.86, 7.237, 9.618, 11.999, 14.378, 16.764, 19.144, 21.525, 23.91, 26.291, 28.672],
+    ROUND = [BARS[0], BARS.at(-1)].map(s => s - 0.007);
   const partyOwner = { party: true };
   let party = null,
     parties = 0;
@@ -392,7 +393,7 @@ export function beachClub(S, guitar) {
         S.hands.free(partyOwner);
         girl.poseName = null;
         parties++;
-        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false, land: 0, uniLand: 0, song: playSolo(SONG, 'strand', [BARS[0], BARS.at(-1)]) };
+        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false, land: 0, uniLand: 0, song: playSolo(SONG, 'strand', ROUND) };
         party.sister = come(S, partyOwner, S.at([4.6, -3.4]), { far: 7 });
         guitar.gig(party.song);
       },
