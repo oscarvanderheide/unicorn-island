@@ -445,13 +445,13 @@ export function children(S, cx, cz, r = 1.38, y = 0) {
   root.add(strips);
   // (where a child's hand is in each of its drawings: cards3.js drawKind)
   const HANDS = { 3: [126, 58], 4: [146, 92], 5: [146, 92], 6: [112, 176] },
-    /** the hand that holds the ribbon, as it is drawn this very frame, in the ribbons' own measure */
+    /** the hand that holds the ribbon, as it is drawn this very frame (a new pose is drawn only at the next tick), in the ribbons' own measure */
     handOf = f => {
       f.g.position.x = f.x;
       f.g.position.z = f.z;
       f.g.updateMatrixWorld(true);
       return strips.worldToLocal(
-        f.point(f.kid ? kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hand : HANDS[f.frame] || [164, 122])
+        f.point(f.kid ? kidPoints(f.kid, f.view, f.drawnPose || f.poseOf(f.frame), f.frame).hand : HANDS[f.frame] || [164, 122])
       );
     };
   let cheers = 0,
@@ -725,10 +725,10 @@ export function children(S, cx, cz, r = 1.38, y = 0) {
               : 3
           : knot > WIND && knot < WIND + STARE
             ? 6
-            : k.jump > 0
+            : k.jump > 0 && !joined
               ? 3
               : full >= 0
-                ? 0
+                ? 9
                 : still || !k.f.walking
                   ? 9
                   : 10 + (Math.floor(tick / 3) % 2)

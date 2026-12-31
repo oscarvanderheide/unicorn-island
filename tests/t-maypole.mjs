@@ -1,5 +1,5 @@
 // The maypole in the fair's garden: how it stands in the ordinary picture, and the dance as a strip of pictures (tmp-shots/may-*.jpg).
-// PARTS=idle,dance,near (every step of the first laps),leave (away in the middle),knot; WHO=fenna: the other sister (node cdp.mjs tests/t-maypole.mjs)
+// PARTS=idle,gum (the full cheeks),dance,near (every step of the first laps),leave (away in the middle),knot; WHO=fenna: the other sister (node cdp.mjs tests/t-maypole.mjs)
 import { film } from './film.mjs';
 const W = 750,
   H = 313,
@@ -31,12 +31,18 @@ export default async t => {
     await t.sleep(2500);
   }
   if (parts.includes('idle')) await t.shot('tmp-shots/may-idle.png');
+  if (parts.includes('gum')) {
+    const [x, z] = (await toy()).at[1];
+    await t.click(...(await js(`__p.screenOf(${x}, 0.4, ${z})`)));
+    const strip = await film(t, { every: 0.5, n: 9, cols: 3, crop: [225, 0, 300, 313], scale: 1.6 });
+    await strip.save('tmp-shots/may-gum.jpg');
+  }
   if (['dance', 'near', 'leave'].some(p => parts.includes(p))) {
     await tap(-18.6, 1.2, 23.7);
     say(await until(async () => (await toy()).joined ?? (await toy()).dancing, 14), 'the dance begins');
   }
   if (parts.includes('near')) {
-    const strip = await film(t, { every: 0.13, n: 48, cols: 6, crop: [255, 20, 240, 280], scale: 1.1 });
+    const strip = await film(t, { every: +process.env.EVERY || 0.13, n: 48, cols: 6, crop: [255, 20, 240, 280], scale: +process.env.SCALE || 1.1 });
     await strip.save('tmp-shots/may-near.jpg');
   }
   if (parts.includes('leave')) {
