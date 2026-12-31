@@ -79,6 +79,9 @@ What went wrong there, so the next island gets it right the first time:
 - **The camera:** one still shot per area that glides into the next; no camera swinging along behind her. Save turns and
   close-ups for earned moments (the reveal, a character's close-up). The bridge onto an island is low and close: no
   overview of the whole island from it. Name every beat's shot in the plan, and sketch what each shot shows.
+- **She can always walk back towards us by tapping.** A still camera needs ground below her in the picture. The game's
+  rule (`ROOM` in `paper.js`) sees to it; after changing a camera or a floor, tap south out of that spot
+  (`tests/t-south.mjs`, `tests/t-taps-out.mjs`).
 - **Films start when she chooses** (a tap on someone), not the moment she arrives somewhere.
 - **Walking on a phone with taps:** in every area there is ground to tap at every edge, between the buttons, towards
   each way out, and going back takes as few taps as coming (`tests/t-paper-candyexits.mjs` counts them; more than four

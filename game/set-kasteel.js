@@ -735,6 +735,9 @@ export default {
         bloemen: flora
       },
       // (the picture runs ahead of her: `ahead` in paper.js)
+      // (walls, the dragon and the gates stand close in front here, and the camera follows her south by itself: it
+      //  only steps in at the very edge)
+      room: 0.82,
       leads: true,
       shots: [
         // the mill: the dragon, his ball in the tub, the wheel and she herself in one picture, on both sides of the stream

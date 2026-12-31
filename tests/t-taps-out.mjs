@@ -3,6 +3,9 @@
 //   ROOD=0 node cdp.mjs tests/t-taps-out.mjs      (OFF=1: without the camera's rule that keeps ground below her)
 // [set, camera, from which place, to which place]
 const WAYS = { swine: ['bos', 'zwijnen', 'outfits', 'clearing'] };
+// (and straight south from a spot: the ones tests/t-south.mjs found, [set, camera, [x, z]])
+for (const [n, s, at] of [['eik', 'bos', [29.3, -36.7]], ['kruispunt', 'bos', [-8.7, -40.7]], ['vijver', 'dorp', [-22, 9]], ['ooirand', 'wei', [50.4, 6.7]], ['uitzicht', 'wei', [96.4, 4.7]], ['schip', 'strand', [70.3, 32.1]], ['poort', 'kasteel', [166.1, -29.1]], ['stal', 'kasteel', [172.1, -25.1]], ['molen', 'kasteel', [150.1, 8.9]], ['hof', 'kasteel', [158.1, -11.1]]])
+  WAYS[n] = [s, null, at, [at[0], at[1] + +(process.env.FAR || 3.5)]];
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -12,19 +15,23 @@ export default async function (t) {
   if (process.env.OFF) await t.ev('__p.dbg.noRoom(true)');
   const girl = () => t.ev('(g => [g.x, g.z])(__p.dbg.girl())');
   for (const [name, [set, shot, a, b]] of Object.entries(WAYS)) {
-    const z = await t.ev(`__p.dbg.sets().find(s => s.name === '${set}').shots.find(s => s.name === '${shot}').zone`);
+    if (process.env.ONLY && !process.env.ONLY.split(',').includes(name)) continue;
     const places = await t.ev(`__p.dbg.sets().find(s => s.name === '${set}').places`);
-    const start = [places[a][0] + 1, places[a][1] + 0.5];
+    const start = Array.isArray(a) ? a : [places[a][0] + 1, places[a][1] + 0.5];
     await t.ev(`__p.placeAt(${start})`);
     await t.sleep(300);
     await t.ev(`__p.watch('cut')`);
     await t.sleep(1500);
     const from = await girl();
     // the way out, as the game would walk it
-    const way = await t.ev(`__p.walkTo(${places[b]})`);
+    const way = await t.ev(`__p.walkTo(${Array.isArray(b) ? b : places[b]})`);
     await t.ev(`__p.placeAt(${from})`);
     await t.sleep(500);
-    console.log(name, 'zone', z.map(v => v.toFixed(1)).join(' '), 'from', from.map(v => v.toFixed(1)).join(','), 'way', JSON.stringify(way));
+    console.log(name, await t.ev('__p.shots().on'), 'from', from.map(v => v.toFixed(1)).join(','), 'way', JSON.stringify(way));
+    if (!way.length) {
+      console.log('     no way south from here', name);
+      continue;
+    }
     const end = way[way.length - 1];
     let i = 0, tap = 0;
     for (; tap < 10; tap++) {

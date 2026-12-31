@@ -3,8 +3,9 @@
 // the rule moves the camera, whether that puts something before her that was not there.
 //   SETS=dorp,bos ROOD=0 node cdp.mjs tests/t-south.mjs      (no SETS: lists the places)
 export default async function (t) {
+  const fs = await import('node:fs');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=dorp`);
   for (let i = 0; i < 200 && !(await t.ev('!!(window.__p && __p.clock() > 1)')); i++) await t.sleep(300);
   const names = process.env.SETS?.split(',');
   if (!names) {
@@ -12,6 +13,17 @@ export default async function (t) {
     return;
   }
   await t.ev(`(${setup})()`);
+  // (AT='x,z;x,z': pictures of those spots, without the rule and with it)
+  if (process.env.AT) {
+    if (process.env.ROOMS) await t.ev(`Object.entries(${process.env.ROOMS}).forEach(([n, r]) => (__p.dbg.sets().find(s => s.name === n).room = r))`);
+    fs.mkdirSync('tmp-shots', { recursive: true });
+    for (const [i, at] of process.env.AT.split(';').entries())
+      for (const off of [true, false]) {
+        console.log(at, off ? 'without' : 'with   ', await t.ev(`__south.at(${at}, ${off})`));
+        await t.shot(`tmp-shots/south-${i}-${off ? 'a' : 'b'}.png`);
+      }
+    return;
+  }
   const step = +process.env.STEP || 1.5;
   for (const name of names) {
     const n = await t.ev(`__south.points(${JSON.stringify(name)}, ${step})`);
@@ -58,6 +70,12 @@ async function setup() {
     return n / 9;
   };
   window.__south = {
+    async at(x, z, off) {
+      await look(x, z, off);
+      await new Promise(r => setTimeout(r, 700));
+      const m = await look(x, z, off);
+      return JSON.stringify({ shot: m.shot, set: __p.dbg.set.name, her: [+m.x.toFixed(1), +m.z.toFixed(1)], feet: +m.feet.toFixed(2), ground: +m.low.toFixed(2), way: m.way, hidden: hidden(m), cam: m.cam.toArray().map(c => +c.toFixed(1)) });
+    },
     points(name, step) {
       const s = __p.dbg.sets().find(q => q.name === name);
       pts = [];
