@@ -61,7 +61,7 @@ An area wants two or three kinds, one of them that needs no aiming at all. More 
 ## Something she rides, swings or sits on
 
 - A tap anywhere is always more, also on her. Nothing she does by tapping throws her off: a child taps wildly.
-- Getting off is one thing, the same everywhere: the round button with her standing on the grass (`rideoff.js`). Both have to show without
+- Getting off is one thing, the same everywhere: the round button with a red cross (`rideoff.js`; a drawing of her standing on the grass was not clear). Both have to show without
   words: the button is there as long as she can get off, a paper hand taps until she has tapped.
 
 ## Before you build

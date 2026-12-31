@@ -1,28 +1,25 @@
 // Whatever she gets on and stays on until she has had enough: how she gets off it, and what a finger does on it.
-//   the button   bottom right, where her unicorn's own button is: she stands on the grass, arms up. Any toy with
+//   the button   bottom right, where her unicorn's own button is: a red cross of paper. Any toy with
 //                `off` shows it (a getter: what gets her off, or null while she is still getting on or is off already)
 //   the hand     a paper hand that taps, beside her. It comes when nothing has been pushed yet, stays away once she knows, and comes back
 //                after a long while of nothing. A toy says where with `tip`: { at() [x, y] on the screen, beat() 0 .. 1 how far
 //                down the finger is, for what goes by timing, knows() she can do it }. Without `tip` there is no hand
-import { piece, line, ink, E, P, S as curve } from './cut.js';
-import { KID, drawKid } from './kids.js';
+import { piece, line, S as curve } from './cut.js';
+import { KID } from './kids.js';
 
 const PATIENCE = 1.4, // (so long she sits there before it shows)
   AGAIN = 9; // (and so long after her last push)
 
-/** she with both feet on the grass again, arms up */
-const drawOff = who => g => {
-  piece(g, '#7fae5e', curve([[6, 108], [22, 99], [64, 95], [106, 99], [122, 108], [104, 121], [64, 125], [24, 121]]));
-  ink(g, '#9cc57a', E(64, 108, 40, 7));
-  // (her drawing is 200 wide and as high as she is)
-  const k = 110 / (who === 'fenna' ? 276 : 240);
-  g.save();
-  g.translate(64 - 100 * k, 3);
-  g.scale(k, k);
-  drawKid(g, who, { view: 'front', pose: 'up' });
-  g.restore();
-  // (a tuft before her feet: she stands in it)
-  for (const [x, y] of [[36, 112], [92, 113]]) piece(g, '#6b9a4d', P([[x - 8, y + 4], [x - 6, y - 8], [x - 2, y - 1], [x + 1, y - 12], [x + 4, y - 1], [x + 9, y - 7], [x + 8, y + 4]]), 0.5);
+/** a red cross: two strips of paper, one over the other */
+const drawOff = g => {
+  for (const a of [Math.PI / 4, -Math.PI / 4]) {
+    g.save();
+    g.translate(64, 64);
+    g.rotate(a);
+    g.scale(0.82, 0.82);
+    piece(g, '#d9584f', curve([[-46, -10], [0, -11], [46, -10], [50, 0], [46, 10], [0, 11], [-46, 10], [-50, 0]]));
+    g.restore();
+  }
 };
 const drawHand = skin => g => {
   // a hand from below, its first finger out: the tip is at (21, 6)
@@ -50,7 +47,7 @@ export function rideOffButton(o) {
   const learned = new Set();
   const paint = () => {
     who = o.kid();
-    if (btn) btn.style.backgroundImage = `url(${o.draw(128, 128, drawOff(who)).toDataURL()})`;
+    if (btn) btn.style.backgroundImage = `url(${o.draw(128, 128, drawOff).toDataURL()})`;
     hand?.remove();
     hand = o.draw(62, 84, drawHand(KID[who].skin));
     tapper?.prepend(hand);
