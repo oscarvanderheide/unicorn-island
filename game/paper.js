@@ -10968,7 +10968,7 @@ function frame(now) {
     //  comes lower in the picture than `ROOM`, the picture follows her instead. tests/t-south.mjs)
     if (!playing && !FLY && !reveal && !flight.on && !noRoom) {
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)),
-        down = Math.atan2(camH, camDist) + Math.atan(ROOM * half),
+        down = Math.atan2(camH, camDist) + Math.atan((set.room ?? ROOM) * half),
         up = girl.y * cam.fy + 0.5 + cam.ly + camH - girl.y,
         most = camDist - up / Math.tan(down),
         tx = Math.sin(cam.yaw),
