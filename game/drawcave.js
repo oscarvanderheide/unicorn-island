@@ -6,7 +6,7 @@ import { THREE, paper, card, slab, blob, PAPER } from './kit.js';
 import { E, S as SM, piece, ink } from './cut.js';
 import { onFace } from './alpine.js';
 import { somebodyOf } from './walldraw.js';
-import { openCaveWall, strip } from './cavewall.js';
+import { openCaveWall, strip, RED } from './cavewall.js';
 
 const WIDE = 1.12,
   TALL = 1.5,
@@ -112,7 +112,7 @@ export function drawCave(S, { pts, near, y, come }) {
     mat.map = tex;
     mat.needsUpdate = true;
   };
-  show(somebodyOf([LINE], ['#a8432c']));
+  show(somebodyOf([LINE], [RED]));
   walker.position.set(at, UP + BIG * 0.42, 0.05);
   walker.renderOrder = 2;
   walker.userData.live = true;

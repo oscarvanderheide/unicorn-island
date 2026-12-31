@@ -17,6 +17,11 @@ The sketches: `sketch.html`, drawn by `tests/tools/cave-sketch.mjs`.
 
 ## Drawings that walk
 
+![the wall](wall.jpg)
+
+- **The picture is a cave made of card,** as full as the flower table and the ice cream house: three plates of violet rock with ribbed edges and blunt drips, the pale wall they leave free,
+  a strip of sand. A small fire is why the wall is light; a tap and it flares up. The colours are ground earth in four hollow stones. No large empty floor and no plain brown: that looks like a prototype.
+- **On the wall a line is chalk; as it gets up it is cut paper,** with a pale rim and a shadow, like everybody else in the game.
 - **Whatever is drawn comes alive.** The game never guesses what a drawing is, so no drawing can be wrong. It looks at the lines (`game/walldraw.js`): a dot is a flea, a long line a caterpillar,
   a round one hops, one with corners scuttles, a tall one strides on stilts. Legs hang under its lowest parts, the face is at the end that goes first.
 - **Several lines are one animal:** it waits 1.1 seconds before it gets up, and lines that begin near it or touch it belong to it. A round drawn beside something larger is its head, and the face goes in it.

@@ -56,6 +56,10 @@ export default async function (t) {
     await t.sleep(3000);
     let i = 0;
     for (const l of LINES) {
+      // (each with the next colour)
+      const bowl = await js(`__p.call('tekengrot', 'table').at(${404 + (i % 4) * 72}, 295)`);
+      await touch('touchStart', bowl);
+      await touch('touchEnd');
       await draw(l);
       await t.sleep(500);
       const h = (await toy()).here;
