@@ -79,5 +79,6 @@ Ship as often as there is something worth showing. When the task is finished, af
 - `__p.toy(name)` overwrites a field named `on` in a toy's state: call it something else.
 - While a toy plays (`S.play`) a tap never reaches `S.tap`: the toy reads a short push or `act` itself.
 - A test's tap hits whatever card stands in front of the spot (`__p.placeAt` puts the unicorn just north of her). Place her to the side.
+- A figure nobody has placed stands at the world's zero, by the village fountain, and a set's `step` may return before its pieces run (an island still under the sea, a story step that moves nobody): place or hide a figure where it is made.
 - Never rename the save keys `eh-paper-save-<n>`: the girls' games are in them.
 - Git: never reset, amend, `add -A`, bare `stash` or force-push; `.claude/hooks/guard-git.py` blocks them. They have undone other sessions' work.
