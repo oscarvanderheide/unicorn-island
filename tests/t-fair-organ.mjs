@@ -64,8 +64,8 @@ export default async t => {
     await t.sleep(5500);
     const at = async () => js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`),
       [c, d] = await at(),
-      crop = [c - 130, Math.max(0, d - 70), 260, 150];
-    let reel = await film(t, { every: 0.1, n: 20, crop, cols: 5, scale: 1.4 });
+      crop = [c - 170, Math.max(0, d - 80), 260, 150];
+    let reel = await film(t, { every: 0.13, n: 20, crop, cols: 5, scale: 1.4 });
     await t.sleep(1300);
     await t.click(c, d);
     await reel.save('tmp-shots/organ-strip-1.jpg');
@@ -109,7 +109,7 @@ export default async t => {
     // (the tune to its end by itself: he lifts his hat, and she is free)
     await stand(-25, 17);
     await t.click(...(await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`)));
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 130; i++) {
       await t.sleep(400);
       const q = await js(`__p.toy('orgelbeer')`);
       if (q.mode === 'bows') break;

@@ -18,8 +18,8 @@ const TAU = Math.PI * 2,
 /** how many drawings the handle takes to go round */
 export const TURNS = 8;
 /** the wheel's middle on the card */
-export const HUB = [172, 124];
-const REACH = 29;
+export const HUB = [146, 134];
+const REACH = 21;
 const strip = (pts, r0, r1) =>
   U(...pts.slice(1).map((q, i) => C(...pts[i], ...q, r0 + ((r1 - r0) * i) / (pts.length - 1), r0 + ((r1 - r0) * (i + 1)) / (pts.length - 1))));
 /** an arm of always the same length from a to b: the nearer the two, the more it hangs through */
@@ -51,23 +51,23 @@ function drawBear(g, f) {
     bx = turning ? Math.cos(a) * 10 : still ? 2 + sway : 0,
     by = fallen ? 26 : turning ? 4 + Math.sin(a) * 9 : still ? -3 : 0;
   // the wheel on the organ's front, with a wooden knob for a handle: its spokes show that it turns
-  const wheel = E(...HUB, 40, 40);
+  const wheel = E(...HUB, 33, 33);
   piece(g, GOLD, wheel, 0.8);
-  ink(g, CREAM, E(...HUB, 30, 30));
+  ink(g, CREAM, E(...HUB, 24, 24));
   for (let i = 0; i < 3; i++) {
     const b = a + (i / 3) * TAU;
-    line(g, GOLD2, 8, [HUB, [HUB[0] + Math.cos(b) * 34, HUB[1] + Math.sin(b) * 34]]);
+    line(g, GOLD2, 7, [HUB, [HUB[0] + Math.cos(b) * 28, HUB[1] + Math.sin(b) * 28]]);
   }
-  piece(g, ROSE2, E(...HUB, 10, 10), 0.4);
+  piece(g, ROSE2, E(...HUB, 8, 8), 0.4);
   piece(g, WOOD, E(...grip, 9, 9), 0.5);
 
   const X = 78 + bx,
     Y = by,
     up = turning && f % 4 === 1 ? (f === 1 ? 1 : 2) : leg1 ? 1 : 0;
   // his far arm and legs
-  if (bows) piece(g, FUR2, strip(arm([X + 22, 128], [X + 56, 60], 84), 13, 12));
-  else if (fallen) piece(g, FUR2, strip([[X + 24, 152], [X + 48, 128], [X + 54, 106]], 13, 12));
-  else piece(g, FUR2, strip(arm([X + 24, 128 + Y], [grip[0] + 4, grip[1] + 3], 100), 13, 11));
+  if (bows) piece(g, FUR2, strip(arm([X + 22, 128], [X + 54, 62], 75), 13, 12));
+  else if (fallen) piece(g, FUR2, strip([[X + 24, 150], [X + 44, 134], [X + 50, 112]], 13, 12));
+  else piece(g, FUR2, strip(arm([X + 24, 128 + Y], [grip[0] + 4, grip[1] + 3], 66), 13, 11));
   const leg = (x, col, lift) => {
     const x1 = lift ? x + lift * 0.4 : x - sway;
     piece(g, col, C(x, 180 + Y, x1, 204 - lift, 17, 15));
@@ -133,7 +133,7 @@ function drawBear(g, f) {
     piece(g, FUR, strip([[X - 16, 152], [X - 38, 172], [X - 48, 196]], 14, 12));
     return;
   }
-  piece(g, FUR, strip(arm([X + 2, 134 + Y], grip, 106), 14.5, 11.5));
+  piece(g, FUR, strip(arm([X + 8, 130 + Y], grip, 72), 14.5, 11.5));
   piece(g, FUR, E(...grip, 12.5, 11.5), 0.5);
   for (const i of [-1, 0, 1]) line(g, FUR2, 2, [[grip[0] + 3 + i * 4.5, grip[1] - 6], [grip[0] + 4 + i * 4.5, grip[1] + 1]]);
 }

@@ -20,7 +20,7 @@ const TAU = Math.PI * 2,
   DARK = '#33262E';
 export const FRONT = 0.4;
 /** the middle of the big wheel, on the front */
-export const HUB = [-1.17, 0.57];
+export const HUB = [-1.2, 0.51];
 
 /* ---------------- what is painted, each a card of its own on the front ---------------- */
 const flower = (g, x, y, r, c1, c2, heart = GOLD) => {

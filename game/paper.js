@@ -1630,7 +1630,6 @@ function buildSet(def) {
     /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
     leap: (x, z) => flutter(x, z),
     walkBeside,
-    flossTime: FLOSS_T,
     besideSpot,
     faceTo,
     wayFor: (f, x, z) => wayTo(x, z, f),
@@ -4570,9 +4569,7 @@ function flossing(f, dt) {
     if (f.views.front) f.view = 'front';
   }
   if (on) {
-    // (`flossBy`, said anew every frame: whoever plays the music says where in the dance they are, and may hold it still: fair-organ.js)
-    if (f.flossBy) f.flossBy = false;
-    else f.flossClock += dt;
+    f.flossClock += dt;
     f.flossT -= dt;
     // a soft swish at each swing
     const i = Math.floor(f.flossClock / STEP) % FLOSS;
