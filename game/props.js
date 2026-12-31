@@ -626,10 +626,50 @@ export function fountain(S, x, y, z) {
   };
   // folded card: a basin of six panels, a six-sided pillar and bowl, the water a round sheet lying in each
   add(m3(facet(new THREE.CylinderGeometry(0.76, 0.82, 0.36, 6)), '#c9c3d4'), 0, 0.18, 0);
-  g.add(slab(circlePts(0.6, 31, 24), 0.375, 0.02, paper('#7fbcc0'), paper('#6aa9ae')));
+  // (the basin's water in three layers of cut paper: deep along the stone, lighter towards the pillar, each with a wavy edge)
+  const wavy = (r, n, deep, turn) =>
+      Array.from({ length: 72 }, (_, i) => {
+        const a = (i / 72) * Math.PI * 2,
+          q = r + deep * Math.sin(a * n + turn);
+        return [Math.cos(a) * q, Math.sin(a) * q];
+      }),
+    water = (pts, top, col, edge) => {
+      const m = slab(pts, top, 0.012, paper(col), paper(edge));
+      m.castShadow = false;
+      g.add(m);
+    };
+  g.add(slab(circlePts(0.6, 31, 24), 0.375, 0.02, paper('#5a9fae'), paper('#4f8f9d')));
+  water(wavy(0.47, 7, 0.035, 0.4), 0.388, '#7fbcc0', '#dff1f4');
+  water(wavy(0.27, 5, 0.03, 1.3), 0.401, '#a5d9de', '#dff1f4');
   add(m3(facet(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 6)), '#bdb6c9'), 0, 0.7, 0);
   add(m3(facet(new THREE.CylinderGeometry(0.36, 0.17, 0.14, 6)), '#c9c3d4'), 0, 1.08, 0);
   g.add(slab(circlePts(0.27, 32, 18), 1.16, 0.02, paper('#8fd0e0'), paper('#7fbcc0')));
+  // where the drops come down: pale rings of paper that widen in three held steps, slower than the drops
+  const arc = (r, from, to, w) => {
+      const out = [],
+        back = [];
+      for (let i = 0; i <= 10; i++) {
+        const a = from + ((to - from) * i) / 10,
+          h = (w / 2) * Math.sin((Math.PI * i) / 10) ** 0.6;
+        out.push([Math.cos(a) * (r + h), Math.sin(a) * (r + h)]);
+        back.unshift([Math.cos(a) * (r - h), Math.sin(a) * (r - h)]);
+      }
+      return [...out, ...back];
+    },
+    rings = [0, 1, 2].map(ph => {
+      const rg = new THREE.Group();
+      rg.userData.live = true;
+      rg.visible = ph === 0;
+      g.add(rg);
+      for (let a = 0; a < 5; a++) {
+        const mid = (a / 5) * 6.283 + 0.5 + ph * 0.12,
+          m = slab(arc(0.36 + ph * 0.08, mid - 0.34, mid + 0.34, 0.05 - ph * 0.008), 0.412, 0.006, paper('#f6efe2'), paper('#f6efe2'));
+        m.castShadow = false;
+        rg.add(m);
+      }
+      S.glue(rg);
+      return rg;
+    });
   const dropG = new THREE.CircleGeometry(0.038, 8),
     phases = [0, 1, 2].map(ph => {
       const pg = new THREE.Group();
@@ -661,6 +701,10 @@ export function fountain(S, x, y, z) {
         const on = Math.floor(tick / 2) % 3;
         phases.forEach((p, i) => {
           p.visible = i === on;
+        });
+        const wide = Math.floor(tick / 5) % 3;
+        rings.forEach((p, i) => {
+          p.visible = i === wide;
         });
       }
     }
