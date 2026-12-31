@@ -1849,9 +1849,7 @@ export default {
     );
     // (the hedge between the playground's sand and the pond went too: the park's ridge, with its pines, is there)
     // (the kitchen gardens' hedge went on 2026-12-21: the brook's wooded bank stands between them and the square now)
-    // (first her scarf, then the button: once the witch wants that, a tap is for the button)
     const theScarf = longScarf(S, folk.oma);
-    const omaKnoop = buttonFrom(S, folk.oma);
 
     /* ---------------- the village's own life (villagers.js): windows that answer, the window lady, the cat, the postman ---------------- */
     let post = null;
@@ -1896,6 +1894,8 @@ export default {
     lady = rugLady(S, win, [HOUSES.raam.wins[2].at[0] + 0.15, -2.45]);
     // (the cat's own window is in grandma's gable, straight above her bench; from there it goes over the roofs)
     const cat = sillCat(S, gableSill(S, HOUSES.oma), HOUSES);
+    // (after her scarf: once the witch wants the button, a tap on her is for that)
+    const theWool = buttonFrom(S, { oma: folk.oma, cat, pigeons, feeder });
     {
       // his round follows the bent line of doorsteps: out from each door a step, along to the next
       const D = k => HOUSES[k].doorAt,
@@ -2432,7 +2432,7 @@ export default {
         for (const q of Object.values(folk)) q.step(e);
         for (const w of wearers) w.step();
         theScarf.step(e);
-        omaKnoop.step(e);
+        theWool.step(e);
         flipper.step(e);
         thePlane.step(e);
         theLady.step(e);
@@ -2464,6 +2464,7 @@ export default {
         ...flies,
         ...folk,
         sjaal: theScarf,
+        wol: theWool,
         kleed: lady,
         dolfijn: flipper,
         vliegtuig: thePlane,

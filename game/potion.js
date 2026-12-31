@@ -5,7 +5,7 @@
 // stuck on the bridge to the meadow (pumpkin.js). Small things make things small, so her shrinking potion wants:
 //   the mushroom   red with white dots: the boars in the forest dig it up (a tap on them; pigdig.js)
 //   the mitten     the tiniest one, out of the pine marten's chest of drawers up in the treehouse (marten.js)
-//   the button     grandma's smallest, from her knitting basket on the square (a tap on grandma)
+//   the button     grandma's smallest, but her cat runs off with it, wool and all (a tap on grandma, on the square; runwool.js)
 // None of them turns up before the witch has asked for it (Oscar, 2026-11-29: "the things to find for the witch should not
 // be findable before we have encountered the witch"; the mushroom lay in the forest's clearing, where the paths meet, and
 // was found on the way out of the egg's cave before she was ever met). She asks for them one by one in thought bubbles,
@@ -17,6 +17,7 @@ import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { ANIMALS } from './animals.js';
 import { PEOPLE } from './people.js';
 import { mushroom as digUp } from './pigdig.js';
+import { runWool } from './runwool.js';
 import { MITTEN, SITTING } from './martencard.js';
 
 /** a red mushroom with white dots: a round cap over a short pale stem */
@@ -377,41 +378,5 @@ export function giftFilm(S, kind, o = {}) {
 /** the red mushroom: the boars dig it up (pigdig.js) */
 export const mushroom = (S, pigs) => digUp(S, pigs, BITS.paddenstoel, giftFilm);
 
-/** grandma gives her smallest button: wraps grandma's tap (folk.js). Once the witch wants it, a tap on her and she holds one
- *  up out of her knitting basket, and it flies to her row */
-export function buttonFrom(S, oma) {
-  const own = oma.f.onTap,
-    film = giftFilm(S, 'knoop');
-  let t = -1;
-  oma.f.onTap = () => {
-    if (t >= 0 || film.busy()) return;
-    if (!S.bits.wants('knoop')) {
-      if (own) own();
-      return;
-    }
-    S.walkThen(
-      oma.f.x - 0.9,
-      oma.f.z + 0.5,
-      () => {
-        S.girl.face = 1;
-        t = 0;
-        S.sfx.rustle();
-      },
-      1.0
-    );
-  };
-  return {
-    step({ dt }) {
-      if (t < 0) return;
-      t += dt;
-      if (t > 0.5 && t - dt <= 0.5) {
-        oma.f.hopV = 1.6;
-        S.sfx.hello();
-      }
-      if (t > 1.3) {
-        t = -1;
-        film.give(oma.f.x + 0.15, (oma.f.y || 0) + 0.9, oma.f.z + 0.05);
-      }
-    }
-  };
-}
+/** grandma's smallest button: her cat runs off with it, wool and all (runwool.js) */
+export const buttonFrom = (S, who) => runWool(S, who, BITS.knoop, giftFilm(S, 'knoop'));

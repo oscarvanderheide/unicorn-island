@@ -875,8 +875,12 @@ function drawWinkelier(g, f) {
 // striped scarf that hangs from her needles. 0 and 1 knit (the needles cross one way, then the other), 2 looks up and waves,
 // 3 dozes: chin on her chest, eyes shut, glasses slipped, the needles resting in her lap
 // 4 to 6 the pot the cat pushed down is in her lap, and up it goes again on one straight arm, her eyes on her knitting;
-// 7 stares at two bare needles, 8 laughs; 9 and 10 knit like mad
-const OMA_HANDS = {
+// 7 stares at two bare needles, 8 laughs; 9 and 10 knit like mad; 11 and 12 haul a thread in, hand over hand
+const OMA_REST = [
+    [34, 178, 86, 186],
+    [38, 186, 90, 180]
+  ],
+  OMA_HANDS = {
     4: [
       [134, 166],
       [158, 184]
@@ -904,6 +908,15 @@ const OMA_HANDS = {
     10: [
       [134, 174],
       [156, 138]
+    ],
+    // (hand over hand: one far out on the thread, the other one back at her lap with what she has)
+    11: [
+      [168, 138],
+      [126, 164]
+    ],
+    12: [
+      [118, 170],
+      [172, 126]
     ]
   },
   OMA_NEEDLES = {
@@ -931,12 +944,16 @@ const OMA_HANDS = {
       [36, 130, 94, 174],
       [88, 184, 46, 134]
     ],
+    11: OMA_REST,
+    12: OMA_REST,
     10: [
       [42, 186, 90, 130],
       [84, 146, 44, 158]
     ]
   };
 /** where the scarf comes off the needles in each frame, in her drawing */
+/** where the hand is that holds the end of a thread, in the frames that have one (6: up in the air, 5: held out, 4: in her lap, 11 and 12: hauling) */
+export const OMA_THREAD = { 4: [158, 184], 5: [164, 110], 6: [150, 44], 7: [158, 158], 11: [168, 138], 12: [172, 126] };
 export const OMA_KNIT = [
   [150, 154],
   [154, 162],
@@ -948,7 +965,9 @@ export const OMA_KNIT = [
   [140, 160],
   [140, 166],
   [152, 156],
-  [152, 152]
+  [152, 152],
+  [156, 184],
+  [156, 184]
 ];
 function drawOma(g, f, scarfToo = true) {
   const cx = 84,
@@ -970,7 +989,8 @@ function drawOma(g, f, scarfToo = true) {
     pot = f >= 4 && f <= 6, // (one hand knits on, the other is held out, then up: nobody asks for these now, the cat's flower pot is gone)
     look = f === 7,
     laugh = f === 8,
-    mad = f === 9 || f === 10;
+    mad = f === 9 || f === 10,
+    haul = f === 11 || f === 12; // (she pulls the runaway wool in, runwool.js)
   // where her hands are, and the two needles (each from its knob to its tip)
   const H1 = OMA_HANDS[f]
     ? OMA_HANDS[f][0]
@@ -1021,7 +1041,7 @@ function drawOma(g, f, scarfToo = true) {
     dress2,
     sk2,
     [cx + 24, 136],
-    wave ? [cx + 54, 146] : pot || look || laugh || mad ? [(cx + 24 + H2[0]) / 2, (136 + H2[1]) / 2] : [cx + 42, 168],
+    wave ? [cx + 54, 146] : pot || look || laugh || mad || haul ? [(cx + 24 + H2[0]) / 2, (136 + H2[1]) / 2] : [cx + 42, 168],
     H2,
     9,
     9
@@ -1060,7 +1080,7 @@ function drawOma(g, f, scarfToo = true) {
     dress,
     sk,
     [cx - 8, 138],
-    f === 1 ? [cx + 8, 166] : look || laugh || mad ? [cx + 6, 168] : [cx + 4, 174],
+    f === 1 ? [cx + 8, 166] : f === 11 ? [cx + 36, 164] : look || laugh || mad || haul ? [cx + 6, 168] : [cx + 4, 174],
     H1,
     9,
     9
@@ -1111,6 +1131,10 @@ function drawOma(g, f, scarfToo = true) {
             ? 0.3
             : pot
               ? 0.14
+              : haul
+                ? f === 11
+                  ? 0.2
+                  : -0.08
               : mad
                 ? f === 9
                   ? 0.22
@@ -1121,7 +1145,7 @@ function drawOma(g, f, scarfToo = true) {
     {
       skin: [sk, sk2],
       eyes: doze ? 'shut' : laugh ? 'glad' : look ? 'wide' : 'open',
-      mouth: doze ? 'small' : laugh ? 'laugh' : look ? 'oh' : mad ? 'hm' : 'smile',
+      mouth: doze ? 'small' : laugh ? 'laugh' : look ? 'oh' : mad || haul ? 'hm' : 'smile',
       back: (_, r) => {
         piece(g, grey2, E(-10, -6, r + 3, r - 3));
         piece(g, grey, E(-34, -36, 17, 16));
@@ -2113,7 +2137,7 @@ export const PEOPLE = {
     w: 204,
     h: 266,
     draw: drawOma,
-    frames: 11,
+    frames: 13,
     still: true,
     size: 1.33,
     does: [
@@ -2127,7 +2151,9 @@ export const PEOPLE = {
       'bare needles',
       'laughs',
       'knits like mad',
-      'knits like mad'
+      'knits like mad',
+      'hauls in',
+      'hauls in'
     ],
     withoutScarf: (g, f) => drawOma(g, f, false),
     seat: [84, 208]

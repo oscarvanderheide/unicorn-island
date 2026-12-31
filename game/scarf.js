@@ -555,7 +555,7 @@ export function longScarf(S, oma) {
   const v = new THREE.Vector3();
   S.drag(grip, {
     start(x, y) {
-      if (S.playing() || mode !== 'knit' || long < SHORT + 0.2) return false;
+      if (S.playing() || mode !== 'knit' || oma.shown() !== null || long < SHORT + 0.2) return false;
       pull = { x, y, way: 0, from: long, at: S.fingerAt(x, y, v.set(...tip)) };
       return true;
     },

@@ -563,7 +563,7 @@ function drawHaarbloem(g) {
 // on its front paws, 6 sits up very straight, 7 washes a paw, 8 and 9 hang from the sill, hind legs kicking, 10 to 12 stroked:
 // leans over further and further, 13 and 14 walks, 15 and 16 flat on its belly, its eyes going round and stars over its head,
 // 17 to 21 tied up in grandma's wool (runwool.js): 17 sits and squints at the button on its nose, 18 wriggles, 19 slides along on
-// its bottom, 20 has to sneeze, 21 sneezes, and the button is off
+// its bottom, 20 has to sneeze, 21 sneezes, and the button is off; 22 and 23 running for its life on top of the ball
 export const CAT = { cx: 100, sill: 156, unit: 290, w: 262, h: 264 };
 // from the side: the body (its behind, its chest; how thick), the legs (hind, hind, front, front: from, to), the tail, the head
 const CAT_SIDE = {
@@ -668,6 +668,41 @@ const CAT_SIDE = {
       [-66, -92]
     ],
     head: [44, -68]
+  },
+  // (all four feet together on top of the ball of wool, and running)
+  22: {
+    rump: [-26, -50],
+    chest: [16, -44],
+    r: [18, 17],
+    legs: [
+      [-30, -40, -24, -7],
+      [-22, -40, -2, -16],
+      [12, -34, 0, -5],
+      [22, -34, 24, -14]
+    ],
+    tail: [
+      [-38, -60],
+      [-50, -84],
+      [-44, -110]
+    ],
+    head: [38, -70]
+  },
+  23: {
+    rump: [-26, -44],
+    chest: [16, -50],
+    r: [18, 17],
+    legs: [
+      [-32, -34, -10, -5],
+      [-22, -34, -26, -14],
+      [10, -40, 22, -7],
+      [22, -40, 4, -16]
+    ],
+    tail: [
+      [-38, -54],
+      [-58, -74],
+      [-60, -100]
+    ],
+    head: [38, -76]
   }
 };
 /** wool: its colour, a lighter and a darker one, and the lines between the threads */
@@ -721,7 +756,8 @@ function drawDorpskat(g, f) {
     cx = CAT.cx,
     B = CAT.sill,
     splat = f === 15 || f === 16,
-    wool = f >= 17,
+    wool = f >= 17 && f <= 21,
+    runs = f >= 22,
     hang = f === 8 || f === 9,
     side = CAT_SIDE[f],
     lean = { 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74, 18: 0.16, 19: -0.4, 20: -0.2, 21: 0.24 }[f] || 0,
@@ -936,7 +972,9 @@ function drawDorpskat(g, f) {
         ? 'shut'
         : 'squint'
       : side
-        ? 'open'
+        ? runs
+          ? 'wide'
+          : 'open'
         : f === 1 || f === 7 || f >= 10
         ? 'shut'
         : f === 6 || hang
@@ -1532,7 +1570,7 @@ export const PEOPLE3 = {
     w: CAT.w,
     h: CAT.h,
     draw: drawDorpskat,
-    frames: 22,
+    frames: 24,
     still: true,
     size: CAT.h / CAT.unit,
     does: [
@@ -1557,7 +1595,9 @@ export const PEOPLE3 = {
       'wriggles in it',
       'slides along',
       'has to sneeze',
-      'sneezes'
+      'sneezes',
+      'runs on the ball',
+      'runs on the ball'
     ],
     feet: CAT.cx
   }

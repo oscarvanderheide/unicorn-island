@@ -136,6 +136,7 @@ function roofWays(S, sill, { oma, post, muzikant, raam }) {
     before = (hh, d) => hh.out.map(v => v * d);
   return {
     homes,
+    round,
     // (what has to be in the picture before it starts on the end)
     end: [short, homes[0]],
     ways: [
@@ -173,7 +174,7 @@ function roofWays(S, sill, { oma, post, muzikant, raam }) {
 /** the cat on that sill, above grandma's bench, and on the roofs of `houses` (townhouse(), village.js) */
 export function sillCat(S, sill, houses) {
   const f = S.figure('dorpskat', PEOPLE3.dorpskat),
-    { homes, ways, end } = roofWays(S, sill, houses),
+    { homes, ways, end, round } = roofWays(S, sill, houses),
     bubble = S.figure('kat-denkt-vogels', PROPS3.kattengedachte),
     off = (CAT.w / 2 - CAT.cx) / CAT.unit, // (the cat sits left of the middle of its card)
     down = (CAT.h - CAT.sill) / CAT.unit;
@@ -183,7 +184,9 @@ export function sillCat(S, sill, houses) {
   bubble.turns = 0;
   bubble.g.visible = false;
   bubble.mesh.castShadow = false;
-  let mode = 'sit', // sit | go | proud | purr | lean | hang | climb | wash
+  let mode = 'sit', // sit | go | proud | purr | lean | hang | climb | wash | lent
+    stood = null, // where it is: { p, yaw, a }
+    lentTap = null,
     t = 0,
     home = 0, // which of its places it sits on
     way = null, // on its way: { pts, by, i, round }
@@ -211,6 +214,7 @@ export function sillCat(S, sill, houses) {
     f.x = x + lx * Math.cos(yaw);
     f.z = z - lx * Math.sin(yaw);
     f.floatY = f.y = y + ly;
+    stood = { p: [x, y, z], yaw, a };
   };
   // (on a roof its tail hangs down the slope; sitting it keeps itself nearly upright, and a little higher, clear of the tiles)
   const rest = () => {
@@ -245,7 +249,7 @@ export function sillCat(S, sill, houses) {
     if (S.riding() || (to ? inView(homes[to]) : end.every(inView))) off2();
     else S.walkThen(...(to ? homes[to] : homes[3]).look, off2, 0.6);
   };
-  f.onTap = tap;
+  f.onTap = () => (mode === 'lent' ? lentTap() : tap());
   const v = new THREE.Vector3();
   const over = (cx, cy2) => {
     const [hx, hy, hz] = homes[home].p,
@@ -421,6 +425,27 @@ export function sillCat(S, sill, houses) {
     tap,
     /** (for tests) off to the next place at once, whether it is in the picture or not */
     onward: off2,
+    /** somebody borrows it, wherever it is (runwool.js): it does nothing by itself until `back(p)`, when it jumps from p to its
+     *  sill. Null while it hangs in the air or from its sill: ask again */
+    lend(onTap) {
+      if (['hang', 'climb', 'lent'].includes(mode) || (way && ['air', 'fall', 'splat'].includes(beat))) return null;
+      go('lent');
+      way = null;
+      stroke = null;
+      lean = 0;
+      bubble.g.visible = false;
+      lentTap = onTap;
+      return {
+        at: stood,
+        put,
+        back(p) {
+          home = 0;
+          way = { pts: [{ p, yaw: 0, a: 0 }, homes[0]], by: ['leap'], round: { 0: round }, i: 0 };
+          go('go');
+          first();
+        }
+      };
+    },
     legName: () => (way ? `${way.i} ${way.by[way.i]} ${beat}` : ''),
     sillOut: () => sill.out,
     houses: () => Object.values(houses).map(h => h.g),
@@ -436,6 +461,7 @@ export function sillCat(S, sill, houses) {
     busy: () => !calm() && mode !== 'lean',
     step({ dt }) {
       t += dt;
+      if (mode === 'lent') return;
       if (mode === 'go') return f.setFrame(travel(dt));
       let fr = 0;
       if (mode === 'sit') {
