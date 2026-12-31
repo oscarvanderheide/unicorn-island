@@ -32,7 +32,7 @@ const ROUND = (a, r) => [1 + Math.cos(a) * r, Math.sin(a) * r],
   ];
 const GAP = 0.05, // (between two points of the thread)
   WIDE = 0.065,
-  AHEAD = 5.2, // (so far it gets ahead of her before it waits)
+  AHEAD = 3.4, // (so far it gets ahead of her before it waits)
   NEAR = 3.4,
   BACK = 0.5;
 const clamp = (k, a = 0, b = 1) => Math.max(a, Math.min(b, k)),
@@ -107,7 +107,7 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
         u = i * GAP,
         // (never quite straight where nobody pulls)
         off = slack * (Math.sin(u * 2.1) * 0.06 + Math.sin(u * 5.3 + 1) * 0.035) * Math.min(1, u, (s - u) * 2),
-        up = wave ? 0.26 * Math.exp(-(((u - wave.s) / 0.32) ** 2)) : 0,
+        up = wave ? 0.34 * Math.exp(-(((u - wave.s) / 0.36) ** 2)) : 0,
         nx = -q.dz,
         nz = q.dx,
         y = q.y + 0.022 + (1 - slack) * 0.035 + up;
@@ -131,8 +131,8 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
         dx = b[0] - a[0],
         dy = b[1] - a[1] - Math.cos(k * Math.PI) * Math.PI * sag,
         l = Math.hypot(dx, dy) || 1,
-        // (wound so that its front is towards us, whichever way it runs)
-        w = dx < 0 ? -0.034 : 0.034;
+        // (minus: wound so that its front is towards us)
+        w = -0.034;
       for (const [j, m] of [
         [0, -1],
         [1, 1]
@@ -183,7 +183,7 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
   /** beside the cat at grandma's feet, where she hides nothing of it */
   const ASIDE = () => [oma.f.x - 2.25, oma.f.z + 0.75];
   const ripple = home => {
-    wave = home ? { s, v: -15 } : { s: 0, v: 13 };
+    wave = home ? { s: s - 0.5, v: -8.5 } : { s: 0.5, v: 8.5 };
     sfx.swish(1);
   };
 
@@ -341,7 +341,7 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
             sfx.meow();
           }
         }
-        if (mode === 'ring' && t > END / 15 + 0.55) {
+        if (mode === 'ring' && t > 2.1) {
           // (grandma has felt it)
           wave = { s: 0, v: 40 };
           go('taut');
@@ -362,7 +362,7 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
           far = dist(q.x, q.z),
           // (is she behind it? Then it waits for her when the picture gets too small for the two of them)
           behind = dist(h.x, h.z) > Math.hypot(q.x - h.x, q.z - h.z);
-        if (waits ? !behind || far < AHEAD - 1.6 : behind && far > AHEAD) {
+        if (waits ? !behind || far < AHEAD - 1 : behind && far > AHEAD) {
           waits = !waits;
           t = 0;
           if (!waits) sfx.boing();
