@@ -533,6 +533,10 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
       hangV = -9;
       start('well');
     },
+    /** somebody lifts a hat to it: its moustache goes round once and it winks */
+    greet() {
+      if (!show && spin >= 1) spin = 0;
+    },
     /** its two eyes, in the dark (the world's measure, and how much bigger than the others') */
     eyes: () => [[wx, (FOOT + 2.4 + FACE[1] + 0.27) * K, wz + 0.1, 2]],
     step(dt) {

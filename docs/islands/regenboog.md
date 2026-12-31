@@ -95,7 +95,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 - shore, jungle and doors: `ashore`, `jungle`, `lion`, `doors`, `disguise`
 - the theatre: the room is `game/set-schouwburg.js`; `theatre-front`, `theatre-play`
-- street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
+- street and surprise: `street`, `townhall`, `square`, `guests`, `life` (what they do by themselves), `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
 - garden: `garden`, `organ` (the bear `organ-card`, the organ `organ-case`), `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
 - ride and after: `station`, `ride`, `track`, `along`, `cliff`

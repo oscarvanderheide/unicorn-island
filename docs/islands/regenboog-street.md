@@ -53,10 +53,14 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | mole | in the first-floor window of the balloon house, over the gate | lets a basket down to the cart, eats what comes up |
 | elephant | (-3.9, 16.7), looks west | eats from the bucket |
 | giraffe | (1.7, 14.3), against its shop | eats the popcorn the cart brings |
-| hippo | (-6.3, 12.2) | dances before the cake shop |
-| woman on stilts | (-0.6, 17.2) | |
+| hippo | (-6.3, 12.2) | practises her steps before the cake shop, on her toes to the east and back |
+| woman on stilts | (-0.6, 17.2) | strolls round before the town hall and lifts her hat to the clock, which winks |
 | kangaroo and joey | (-7.2, 22.3) | look at the elephant |
-| zebra | (0.1, 21.9) | |
+| zebra | (0.1, 21.9) | trots to the flower tub by the lantern, the only one without a colour, and comes up with a petal on its nose |
+
+**By themselves, all day** (`fair-life.js`, `ONLY=wide|stelten|zebra|nijlpaard node cdp.mjs tests/t-fair-life.mjs`): the woman on stilts, the zebra and the hippo do what the table says, in turns, never more
+than two at a time. It is never what a tap brings, only what leads up to it. They walk with drawn steps as long as the way they go, so that no foot slides, go round whoever stands in their way, and a tap halfway is
+their own joke on the spot. The popcorn cart and the walk on stilts wait for each other, the parade waits till all are home. The elephant, the giraffe and the kangaroo have nothing of their own yet.
 
 **The surprise**, from the dark to the parcels: `regenboog-surprise.md`.
 

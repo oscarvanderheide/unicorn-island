@@ -111,7 +111,7 @@ export function parade(S, fair, { guests, cart }) {
   const near = () => S.where() === 'regenboog' && Math.hypot(girl.x - mid[0], girl.z - mid[1]);
   const may = () => {
     const d = near();
-    return !fair.white() && fair.past('ribbon') && d !== false && d < 6.5 && !S.playing() && cart.free() && guests.every(q => q.way === null && !q.act.state().on);
+    return !fair.white() && fair.past('ribbon') && d !== false && d < 6.5 && !S.playing() && cart.free() && guests.every(q => q.life || (q.way === null && !q.act.state().on));
   };
   const start = () => {
     on = { does: 'line', t: 0, s: 0, beat: -1 };
@@ -150,6 +150,8 @@ export function parade(S, fair, { guests, cart }) {
   return {
     /** the music of the island is soft while they play */
     loud: () => !!on && on.does === 'march',
+    /** they march, or are about to: nobody begins anything else */
+    due: () => !!on || (!held && wait < 3 && may()),
     /** no parade (they are lent out); whoever marched stands at home. `false`: the wait begins anew */
     hold(is) {
       if (on) stop(false);
@@ -168,7 +170,8 @@ export function parade(S, fair, { guests, cart }) {
     step(dt) {
       if (!on) {
         if (held || !may()) return;
-        if ((wait -= dt) <= 0) start();
+        // (whoever is about on something of their own finishes that first: fair-life.js)
+        if ((wait -= dt) <= 0 && !guests.some(q => q.life)) start();
         return;
       }
       // (she has left the island, or it is white again in the story book: they simply stand at home)

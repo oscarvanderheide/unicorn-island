@@ -204,6 +204,8 @@ export function keepers(S, fair, { rope, pop, guest }) {
       p.face = 1;
       show(p, 0);
       if ((next -= dt) > 0 || M.on) return;
+      // (she on stilts is crossing the street there: fair-life.js)
+      if (fair.parts.crossing?.()) return;
       const s = TOURS[turn++ % TOURS.length];
       if (guest(s.who).way !== null) return;
       tour = { s, i: 0, back: false, t: 0 };

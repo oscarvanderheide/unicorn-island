@@ -15,6 +15,7 @@ import { fairPlay } from './fair-play.js';
 import { GUESTS, PARTY, guestActs, leap } from './fair-guests.js';
 import { keepers } from './fair-keepers.js';
 import { parade } from './fair-parade.js';
+import { life } from './fair-life.js';
 
 const ROSE = '#e8798f',
   GOLD = '#f0c04e',
@@ -98,6 +99,8 @@ export function square(S, fair) {
   const staff = keepers(S, fair, { rope: houses.rope, pop: acts.pop, guest: name => guests[GUESTS.findIndex(([n]) => n === name)] });
   // (and now and then all of them march round the street)
   const march = parade(S, fair, { guests, cart: staff.cart });
+  // (and what each of them does all day, by itself)
+  const busy = life(S, fair, { guests, cart: staff.cart, march, clock: houses.hall });
   /* the unwrapping: they all stand round the parcels. They are there when the light comes on (they went in the dark: the eyes come
      nearer), hold their breath while she opens one, and leap for joy, the nearest first. After the hug each goes home again */
   const flags = new THREE.Group();
@@ -254,6 +257,8 @@ export function square(S, fair) {
      *  with way = 0: then it goes home by itself. The parade and the unwrapping leave it alone as long as `way` is Infinity */
     borrow(name) {
       const q = byName(name);
+      // (in the middle of something of its own: it leaves that)
+      if (q?.life && !q.act.state().on) busy.drop(q);
       if (!q || lent || fair.white() || gathered || fair.parts.staged || q.k < 1 || q.way !== null || q.act.state().on || march.loud()) return null;
       q.way = Infinity;
       return q;
@@ -360,6 +365,7 @@ export function square(S, fair) {
       acts.step(dt);
       if (!lent) gather(dt);
       march.step(dt);
+      busy.step(dt);
       // (as long as it is white it is still here: no music on the square, hardly any behind the fronts. It comes back with the colour)
       const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : fair.parts.organ?.loud() ? 0 : march.loud() ? 0.12 : 1;
       if (window.musicSoft !== soft) window.musicSoft = soft;
@@ -390,11 +396,11 @@ export function square(S, fair) {
         if (held && e >= 1 && !q.joy) q.joy = 2.5;
         const does = e >= 1 ? q.act.step(dt) : null;
         if (does !== null) q.f.pose.rotation.y += q.act.me.turn;
-        show(q, e < 0.5 ? 0 : does !== null ? does + 1 : q.joy > 0 && !q.act.me.rest ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.act.me.rest + 1);
+        show(q, e < 0.5 ? 0 : does !== null ? does + 1 : q.pose != null ? q.pose + 1 : q.joy > 0 && !q.act.me.rest ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.act.me.rest + 1);
         if (does !== null) continue;
         q.wob = Math.max(0, q.wob - dt * 0.8);
         // (leaning in to see, everybody towards the parcels)
-        q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob + (gathered ? (q.f.face > 0 ? -1 : 1) * 0.11 * tense : 0);
+        q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob + (gathered ? (q.f.face > 0 ? -1 : 1) * 0.11 * tense : 0) + (q.tip || 0);
       }
       staff.step(dt);
       // now and then one of them cannot hold it
@@ -412,10 +418,11 @@ export function square(S, fair) {
       uitlenen: { state: () => ({ lent: !!lent, seen: [...guests.map(q => q.f), staff.cart.f].filter(f => f.g.visible).length }), lend },
       ...staff.toys,
       optocht: march.toy,
+      bezig: busy.toy,
       plein: {
         // (`reveal`, for tests: how far the surprise has come up the street)
         reveal: now => houses.reveal.set(now),
-        state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
+        state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()) })
       }
     },
     spots: { ...play.spots, ...staff.spots, ...houses.hall.spots }

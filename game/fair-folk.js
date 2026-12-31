@@ -314,7 +314,8 @@ const drawKangoeroe = (g, f) => {
 
 /* ---------------- the zebra: the only one who stayed black and white ---------------- */
 // 0 black stripes; 1..5 more and more of them in colour, from the nose on; 6 dots; 7 and 8 shakes; 9 all of it round its ankles;
-// 10 the same, looking the other way; 11 glad
+// 10 the same, looking the other way; 11 glad; 12..15 half a trot (the other half looks the same); 16 its nose in the flowers;
+// 17 a petal on its nose
 const GAY = ['#E8798F', '#EE9A5C', '#EBC04F', '#8CC27E', '#6FB9D6', '#A98BE0'];
 const drawZebra = (g, f) => {
   const c = '#FBF5EA',
@@ -322,17 +323,22 @@ const drawZebra = (g, f) => {
     ink0 = '#4B3D47',
     bare = f === 9 || f === 10,
     shake = f === 7 ? 1 : f === 8 ? -1 : 0,
+    trot = f >= 12 && f <= 15 ? (f - 12) / 4 : -1,
+    sniff = f === 16,
     gay = f >= 1 && f <= 5 ? f * 3 : f === 6 || shake ? 99 : 0,
     col = i => (i < gay ? GAY[i % 6] : ink0);
   const socks = (x, y0) => {
     for (let i = 0; i < 4; i++) piece(g, GAY[(i + (x > 100 ? 2 : 0)) % 6], E(x, y0 - i * 7, 16 - i * 1.4, 6), 0.4);
   };
   const leg = (x, body, far) => {
-    const s = shake * (far ? -5 : 5),
-      shape = C(x, 124, x + s, 182, 11, 9);
+    // (two legs across from each other stand and go back under it, the other two swing forward)
+    const stands = far === x > 100,
+      s = trot >= 0 ? (stands ? 1 : -1) * (20 - 40 * trot) : shake * (far ? -5 : 5),
+      up = trot >= 0 && !stands ? Math.sin(trot * PI) * 9 : 0,
+      shape = C(x, 124, x + s, 182 - up, 11, 9);
     piece(g, body, shape);
     if (!bare) within(g, shape, () => [140, 156, 170].forEach((y, i) => ink(g, f === 6 ? 'rgba(0,0,0,0)' : col(9 + i * 2), P([[x - 16, y], [x + 16, y - 3], [x + 16, y + 4], [x - 16, y + 7]]))));
-    piece(g, '#6B5A68', P([[x + s - 10, 180], [x + s + 10, 180], [x + s + 12, 194], [x + s - 11, 194]]), 0.5);
+    piece(g, '#6B5A68', P([[x + s - 10, 180 - up], [x + s + 10, 180 - up], [x + s + 12, 194 - up], [x + s - 11, 194 - up]]), 0.5);
     if (bare) socks(x, 184);
   };
   // the tail
@@ -340,7 +346,7 @@ const drawZebra = (g, f) => {
   piece(g, bare ? c2 : col(16), E(23, 136, 7, 12), 0.5);
   leg(72, c2, true);
   leg(134, c2, true);
-  const body = U(E(98, 106, 56, 32), S([[112, 118], [112, 84], [134, 48], [162, 44], [164, 74], [150, 112]]));
+  const body = U(E(98, 106, 56, 32), S(sniff ? [[112, 118], [108, 84], [138, 60], [172, 60], [176, 88], [150, 116]] : [[112, 118], [112, 84], [134, 48], [162, 44], [164, 74], [150, 112]]));
   piece(g, c, body);
   within(g, body, () => {
     if (bare) return;
@@ -355,18 +361,18 @@ const drawZebra = (g, f) => {
       return [x + p * Math.cos(t) - q * Math.sin(t), y + p * Math.sin(t) + q * Math.cos(t)];
     }))));
   });
-  leg(60, c);
-  leg(122, c);
+  leg(60, c, false);
+  leg(122, c, false);
   // the mane, cut like a brush
   for (let i = 0; i < 7; i++) {
     const x = 152 - i * 7.4,
       y = 26 + i * i * 1.15 + i * 3;
-    piece(g, bare ? c2 : i % 2 ? '#EFE4D2' : col(i), E(x + shake * 3 - 3, y - 2, 8, 13, -0.5 - i * 0.07), 0.4);
+    piece(g, bare ? c2 : i % 2 ? '#EFE4D2' : col(i), E(x + shake * 3 - 3 + (sniff ? 11 - i * 1.6 : 0), y - 2 + (sniff ? 17 - i * 2.4 : 0), 8, 13, -0.5 - i * 0.07), 0.4);
   }
   // the head
   g.save();
-  g.translate(160, 54);
-  g.rotate(shake * 0.16 + (f === 10 ? 0.12 : 0));
+  g.translate(sniff ? 171 : 160, sniff ? 73 : 54);
+  g.rotate(shake * 0.16 + (f === 10 ? 0.12 : sniff ? 0.3 : 0));
   piece(g, c, E(-10, -28, 7, 13, -0.25), 0.6);
   ink(g, '#F0BFC8', E(-10, -27, 3.4, 8, -0.25));
   const head = S([[-22, -4], [-16, -24], [6, -28], [24, -14], [42, 2], [44, 18], [28, 26], [4, 24], [-16, 16]]);
@@ -378,14 +384,16 @@ const drawZebra = (g, f) => {
   });
   piece(g, '#8B7385', E(35, 13, 15, 13), 0.6);
   ink(g, '#5B4654', E(42, 7, 2.4, 2.2));
-  look(g, 9, -5, 5, shake ? 'shut' : f === 11 || f === 5 || f === 6 ? 'glad' : 'open');
+  look(g, 9, -5, 5, shake || sniff ? 'shut' : f === 11 || f === 17 || f === 5 || f === 6 ? 'glad' : 'open');
   cheek(g, 10, 10, bare ? 10 : 7, bare ? 7 : 5);
   if (bare) ink(g, '#8A3D4C', E(38, 19, 3, 3));
+  if (f === 17) piece(g, '#F08FB0', S([[30, 4], [33, -8], [44, -10], [52, -1], [46, 8], [36, 9]]), 0.5);
   g.restore();
 };
 
 /* ---------------- she who walks on stilts ---------------- */
-// 0 stands high up, 1 and 2 one leg lifted, swaying left and right, 3 4 5 down she comes, 6 as small as anybody, 7 waves, 8 glad, high up
+// 0 stands high up, 1 and 2 one leg lifted, swaying left and right, 3 4 5 down she comes, 6 as small as anybody, 7 waves, 8 glad, high up,
+// 9..12 half a stride (the other half looks the same), 13 her hat in the air
 const DROP = [0, 0, 0, 60, 120, 172, 186, 186, 0];
 const drawStelten = (g, f) => {
   const sk = '#C99168',
@@ -396,7 +404,9 @@ const drawStelten = (g, f) => {
     drop = DROP[f] ?? 0,
     low = f === 6 || f === 7,
     sway = f === 1 ? -1 : f === 2 ? 1 : 0,
-    top = 192 + drop;
+    stride = f >= 9 && f <= 12 ? (f - 9) / 4 : -1,
+    hat = f === 13,
+    top = 192 + drop + (stride >= 0 ? Math.abs(Math.cos(stride * PI)) * 5 : 0);
   // the trousers, as long as she is high; low down they lie in folds
   const trouser = (x, side) => {
     const lifted = sway && side === sway,
@@ -415,8 +425,24 @@ const drawStelten = (g, f) => {
     }
     piece(g, PLUM, U(E(fx + 7, fy, 20, 9), P([[fx - 13, fy - 8], [fx + 9, fy - 8], [fx + 9, fy + 8], [fx - 13, fy + 8]])), 0.6);
   };
-  trouser(82, -1);
-  trouser(112, 1);
+  // (walking she is seen from the side: one stilt stands and goes back under her, the other swings past it)
+  const step = (x, dx, up) => {
+    const fx = 97 + dx,
+      fy = 414 - up,
+      t = P([[x - 18, top - 4], [x + 18, top - 4], [fx + 14, fy - 6], [fx - 14, fy - 6]]);
+    piece(g, CREAM, t);
+    within(g, t, () => {
+      for (const d of [-9, 5]) ink(g, ROSE, P([[x + d - 2, top - 10], [x + d + 6, top - 10], [fx + d + 6, fy], [fx + d - 2, fy]]));
+    });
+    piece(g, PLUM, U(E(fx + 7, fy, 20, 9), P([[fx - 13, fy - 8], [fx + 9, fy - 8], [fx + 9, fy + 8], [fx - 13, fy + 8]])), 0.6);
+  };
+  if (stride >= 0) {
+    step(101, -42 + 84 * stride, Math.sin(stride * PI) * 16);
+    step(93, 42 - 84 * stride, 0);
+  } else {
+    trouser(82, -1);
+    trouser(112, 1);
+  }
   g.save();
   g.translate(97, top);
   g.rotate(sway * -0.1);
@@ -429,7 +455,7 @@ const drawStelten = (g, f) => {
   // the tails of her coat, and the arm at the back
   piece(g, coat2, P([[-30, -30], [30, -30], [36, 34], [18, 24], [0, 4], [-18, 24], [-36, 34]]));
   if (sway || (drop && !low)) arm(coat2, [22, -56], [50, -66 - sway * 14], [74, -62 - sway * 26]);
-  else if (up) arm(coat2, [22, -56], [46, -76], [54, -108]);
+  else if (up || hat) arm(coat2, [22, -56], [46, -76], [54, -108]);
   else arm(coat2, [22, -56], [42, -36], [46, -10]);
   piece(g, coat, S([[-26, -72], [26, -72], [32, -30], [28, 8], [-28, 8], [-32, -30]]));
   piece(g, WHITE, P([[-7, -70], [21, -70], [9, -34]]), 0.4);
@@ -443,7 +469,7 @@ const drawStelten = (g, f) => {
   piece(g, sk2, E(-24, 8, 6, 8), 0.5);
   piece(g, sk, E(2, 0, 36, 35));
   piece(g, hair, U(...[[-22, -22], [-6, -30], [12, -31], [27, -22]].map(([x, y]) => E(x, y, 12, 9))), 0.6);
-  const glad = up || sway;
+  const glad = up || sway || hat;
   look(g, 23, 2, 4.6, glad ? 'glad' : 'open');
   look(g, 4, 2, 4.2, glad ? 'glad' : 'open');
   ink(g, sk2, E(15, 9, 3.4, 2.6));
@@ -451,6 +477,11 @@ const drawStelten = (g, f) => {
   cheek(g, 29, 13, 5, 4);
   if (drop && !low) ink(g, '#8A3D4C', E(14, 20, 5, 6));
   else smile(g, 14, 13, 8.5, 2.4);
+  if (hat) {
+    // (all her curls; and the hat by its brim in her hand)
+    piece(g, hair, U(...[[-14, -34], [3, -39], [20, -34]].map(([x, y]) => E(x, y, 13, 11))), 0.6);
+    g.translate(50, -2);
+  }
   g.rotate(-0.06);
   piece(g, PLUM, P([[-20, -30], [26, -30], [31, -76], [-25, -76]]), 0.8);
   piece(g, ROSE, P([[-21, -36], [27, -36], [28, -47], [-22, -47]]), 0.4);
@@ -464,8 +495,8 @@ export const FOLK = {
   giraf: { w: 204, h: 400, size: 2.55, frames: 19, still: true, draw: drawGiraf },
   nijlpaard: { w: 206, h: 236, size: 1.42, frames: 7, still: true, draw: drawNijlpaard },
   kangoeroe: { w: 196, h: 280, size: 1.7, frames: 7, still: true, draw: drawKangoeroe },
-  zebra: { w: 216, h: 206, size: 1.3, frames: 12, still: true, draw: drawZebra },
-  stelten: { w: 200, h: 432, size: 2.75, frames: 9, still: true, draw: drawStelten }
+  zebra: { w: 216, h: 206, size: 1.3, frames: 18, still: true, draw: drawZebra },
+  stelten: { w: 200, h: 432, size: 2.75, frames: 14, still: true, draw: drawStelten }
 };
 
 /* ---------------- what they throw about: an apple, a melon, a piece of popcorn, a bubble ---------------- */
