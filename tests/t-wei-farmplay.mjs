@@ -1,5 +1,5 @@
 // What she does in the meadow's farm: ONLY=plants (every plant stands on the field's soil), catapult (the catapult:
-// SHOTS=1 for pictures), soup (a vegetable into the pan by the field), flute (the animals come out to the flute player),
+// SHOTS=1 for pictures), soup (a vegetable into the pan by the field), flute (the animals walk along behind the flute player; the whole round: t-wei-fluitwalk.mjs),
 // field (what stands in the field, the sprinkler out of the barn and into the field; SHOTS=1), row (a vegetable from the back
 // row into the pan and into the catapult, the can on three holes at once), holes (every hole lies on the drawn soil, in numbers), yard (the hen house and the table, round it, the hay), mud (prints out of the
 // pigs' mud), bottle (the bottle from its table, always full), cake (the baker's cake starts the picnic)
@@ -239,10 +239,10 @@ export default async function (t) {
           `__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).map(f => [f.name, +(f.x - ${O[0]}).toFixed(1), +(f.z - ${O[1]}).toFixed(1)])`
         );
     const all = await until(
-      `__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).every(f => f.z > ${O[1]} + 6)`,
+      `__p.toy('fluitist').row.every(q => q[1] === 'row')`,
       50
     );
-    ok(all, 'the animals come out to him: ' + JSON.stringify(await at()));
+    ok(all, 'the animals walk along behind him: ' + JSON.stringify(await at()));
     await t.sleep(1500);
     await shot('flute');
   }

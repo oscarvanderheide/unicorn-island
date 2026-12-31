@@ -1595,6 +1595,7 @@ export function musician(S, name, spec, note, x, z, o) {
       mode = gigging ? 'play' : song === 'bow' ? 'end' : null;
       t = 0;
       next = 0.2;
+      return tune;
     },
     state: () => ({
       frame: f.frame,

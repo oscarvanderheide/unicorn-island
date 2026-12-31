@@ -450,19 +450,14 @@ export default async function (t) {
     await t.ev(`__p.walkTo(${pl.one[0]}, ${pl.one[1]})`); await until(`Math.abs(__p.info().girl[0] - ${pl.one[0]}) < .6`, 12); await t.ev(`__p.walkTo(${pl.start[0] - 3.3}, ${pl.start[1]})`);   /* (the way out, in the left wall) */   /* (room by room: a walk is found only a few steps beyond where it goes) */ ok(await until(`__p.info().set === 'bos'`, 26), 'and out into the forest again'); await t.sleep(1200); const w2 = await t.ev('__p.who()'), g2 = await t.ev('__p.info()'); ok(Math.hypot(w2.egg[0] - g2.girl[0], w2.egg[1] - g2.girl[1]) < 2.6, 'the egg came out with her'); await t.shot('tmp-shots/y-egg-forest-land.png');
   }
 
-  /* ---------------- the other musicians: guitar on the beach, harp hidden in the forest, flute on the hill, the herald at the castle ---------------- */
+  /* ---------------- the other musicians: guitar on the beach, harp hidden in the forest, the herald at the castle (the flute player walks: t-wei-fluitwalk.mjs) ---------------- */
   if (!only || only === 'music') {
     await open('?set=wei', LAND); await t.sleep(1500); await t.ev('__p.open()');
     const toy = n => t.ev(`__p.toy('${n}')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
-    for (const [n, dx, dz] of [['fluitist', 1.6, 1.0], ['gitarist', 1.8, 1.2], ['trompetter', 1.3, 2.5]]) {
+    for (const [n, dx, dz] of [['gitarist', 1.8, 1.2], ['trompetter', 1.3, 2.5]]) {
       const [x, z] = await at(n); ok(await t.ev(`__p.canReach(${x + dx}, ${z + dz})`), `she can walk to the ${n}`); await t.ev(`__p.placeAt(${x + dx}, ${z + dz})`); await t.sleep(2500);
       ok(!(await toy(n)).playing, `the ${n} is silent until asked`); await t.ev(`__p.tap('${n === 'gitarist' ? 'luisterdoek' : n}')`); ok(await until(`__p.toy('${n}').sitting && __p.toy('${n}').playing`, 6), `a tap: she sits down to listen, and the ${n} plays`); await t.sleep(1500); ok((await toy(n)).notes > 0, 'notes float up');
       await t.sleep(8000); const m = await toy(n); ok(m.playing && m.plays >= 1 && m.guests > 0, `the ${n} plays a whole song and keeps playing (${m.plays} runs), and the animals of the island come and sit round (${m.guests})`); await t.shot(`tmp-shots/y-${n}-land.png`);
-      if (n === 'fluitist') {   // on the east lawn by the giant (once on the hill: they half vanished at its edge), none sunk in (Oscar: they half vanished at its edge); the otter stays in its pool
-        ok(await until(`__p.toy('fluitist').guests === __p.toy('fluitist').invited`, 20), 'every guest gets to its seat round him');
-        const sunk = await t.ev(`(() => { const top = __p.dbg.figures.find(f => f.name === 'fluitist').y; return __p.toy('fluitist').who.map(([q]) => __p.dbg.figures.find(f => f.name === q)).filter(f => Math.abs(f.y - top) > .08).map(f => f.name + ' ' + f.y.toFixed(2)); })()`);
-        ok(Array.isArray(sunk) && sunk.length === 0, `all of them stand at the flute player's height, none sunk in (${JSON.stringify(sunk)})`);
-        ok(!(await toy('fluitist')).who.some(([q]) => q === 'otter'), 'the otter stays in its pool'); await t.shot('tmp-shots/y-fluitist-all-land.png'); }
       await t.ev(`__p.keys(['d'])`); await t.sleep(150); await t.ev('__p.keys([])'); ok(await until(`!__p.toy('${n}').playing && !__p.toy('${n}').sitting`, 3), 'she moves: the music ends');
     }
     // the harp: she sits down to listen; he plays on until she is touched; the forest's animals come and listen too

@@ -601,10 +601,13 @@ function drawHarpist(g, fr) {
 /* ---------- the flute player ---------- */
 // a shepherd boy of the flower meadow, standing: a brown felt hat with a red feather, straw hair, a short blue cloak over a cream tunic,
 // a wooden flute held sideways. 0 and 1 play (the flute level, then lifted; a finger up on one hand, then on the other),
-// 2 the flute lowered and a big breath: cheeks round, 3 waves, the flute in his other hand
+// 2 the flute lowered and a big breath: cheeks round, 3 waves, the flute in his other hand; 4 and 5 are 0 and 1 with his legs apart, walking,
+// 6 and 7 the same with the other leg in front (fluitwalk.js; between two strides he stands, 0 or 1)
 const FLUIT = { cx: 82, dy: 6 };
-function drawFluitist(g, f) {
-  const cx = FLUIT.cx,
+function drawFluitist(g, frame) {
+  const f = frame > 3 ? frame % 2 : frame,
+    stride = frame > 3 ? (frame < 6 ? 1 : -1) : 0,
+    cx = FLUIT.cx,
     [sk, sk2] = SKIN.rose,
     tunic = CREAM,
     shirt = '#D8574F',
@@ -643,8 +646,15 @@ function drawFluitist(g, f) {
         ];
   const H1 = play ? at(44) : breath ? [cx + 30, 202] : [cx - 46, 236],
     H2 = play ? at(76) : breath ? [cx + 76, 192] : [cx + 88, 86];
-  leg(g, tr2, shoe2, [cx - 14, 250], [cx - 14, 272], [cx - 14, 291], 11);
-  leg(g, tr, shoe, [cx + 12, 250], [cx + 12, 272], [cx + 12, 292], 11);
+  if (!stride) {
+    leg(g, tr2, shoe2, [cx - 14, 250], [cx - 14, 272], [cx - 14, 291], 11);
+    leg(g, tr, shoe, [cx + 12, 250], [cx + 12, 272], [cx + 12, 292], 11);
+  } else {
+    // (the leg in front straight, the one behind bent, up on its toes)
+    const far = stride < 0;
+    leg(g, tr2, shoe2, [cx - 8, 250], far ? [cx + 12, 270] : [cx - 14, 272], far ? [cx + 27, 291] : [cx - 38, 286], 11);
+    leg(g, tr, shoe, [cx + 6, 250], far ? [cx - 6, 272] : [cx + 18, 270], far ? [cx - 30, 287] : [cx + 32, 292], 11);
+  }
   // the cloak down his back
   piece(
     g,
@@ -1626,9 +1636,10 @@ export const PEOPLE2 = {
     w: 226,
     h: 328,
     draw: moved(0, FLUIT.dy, drawFluitist),
-    frames: 4,
+    frames: 8,
+    still: true,
     size: 1.64,
-    does: ['play', 'play', 'breath', 'wave'],
+    does: ['play', 'play', 'breath', 'wave', 'walk', 'walk', 'walk', 'walk'],
     note: [FLUIT.cx + 122, 127 + FLUIT.dy],
     mouth: [FLUIT.cx + 22, 122 + FLUIT.dy],
     feet: FLUIT.cx + 5

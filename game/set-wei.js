@@ -65,6 +65,7 @@ import { balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
+import { fluteWalk } from './fluitwalk.js';
 import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
 import { sprinkler } from './sprinkler.js';
@@ -1726,6 +1727,7 @@ export default {
           q =>
             !abed.has(q) &&
             !pen.has(q) &&
+            !stroll.has(q) &&
             !q.f.perched &&
             !q.f.away &&
             inPoly(PASTURE, q.f.x - ox, q.f.z - oz) &&
@@ -1781,6 +1783,7 @@ export default {
       cow: field.koe,
       can: q =>
         !abed.has(q) &&
+        !stroll.has(q) &&
         !q.f.perched &&
         !q.f.away &&
         !q.busy?.() &&
@@ -1788,7 +1791,7 @@ export default {
         !q.joke?.state?.().phase &&
         !calfBottle.still(q.f) &&
         inPoly(PASTURE, q.f.x - S.at([0, 0])[0], q.f.z - S.at([0, 0])[1]),
-      may: () => home() && !ezelkind.playing() && S.eve() < 0.4 && !calfBottle.state().held && !stormNight?.dark()
+      may: () => home() && !stroll.on() && !ezelkind.playing() && S.eve() < 0.4 && !calfBottle.state().held && !stormNight?.dark()
     });
     const home = () => eweGap.state().phase === 'home',
       abed = bedtime(
@@ -1807,6 +1810,57 @@ export default {
         ],
         calfBottle
       );
+    // the flute player's walk: up the path, along the lane past the pasture's gate, round between the bale and the play lawn
+    // and home; the animals wait beside it where he comes by (fluitwalk.js)
+    const stroll = fluteWalk(S, {
+      player: folk.fluitist,
+      // (west of the lavender beside the path, and not as far as the tumble bar)
+      way: [
+        [17, 10.3],
+        [19.3, 10],
+        [21.1, 8.7],
+        [22.4, 6.6],
+        [22.1, 4.6],
+        [22.0, 2.6],
+        [22.1, 0.8],
+        [23.2, -0.7],
+        [25.6, -1],
+        [29.4, -0.9],
+        [31.9, -0.8],
+        [32.75, -0.15],
+        [32.2, 0.65],
+        [31.2, 1.3],
+        [29.5, 1.75],
+        [27.5, 1.4],
+        [24.6, 1.2],
+        [22.8, 1.2],
+        [22.0, 2.4],
+        [22.0, 4.5],
+        [22.2, 6.5],
+        [21.0, 8.6],
+        [19.2, 9.9],
+        [17, 10.3]
+      ],
+      row: [
+        { q: field.piglet, at: [23.5, 5.6], say: () => S.sfx.oink(), v: 2.6 },
+        { q: field.piglet2, at: [23.6, 4.6], say: () => S.sfx.squeak(), v: 2.6 },
+        { q: herd.lam, at: [23.4, 0.7], say: () => S.sfx.lamb(), v: 2.4 },
+        { q: herd.schaap, at: [24.9, -2.2], say: () => S.sfx.bleat(), v: 2.2 },
+        { q: herd.schaap2, at: [26.6, -2.0], say: () => S.sfx.bleat(), v: 2.2 }
+      ],
+      can: q =>
+        !abed.has(q) &&
+        !pen.has(q) &&
+        !stormNight?.has(q) &&
+        !q.f.perched &&
+        !q.f.away &&
+        q.f.g.visible &&
+        !calfBottle.still(q.f) &&
+        ((q !== herd.schaap && q !== herd.lam) || home()),
+      may: () => S.eve() < 0.4 && !stormNight?.dark(),
+      still: g => calfBottle.still(g),
+      busy: () => feast.has(folk.fluitist.f)
+    });
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back, never in a row and never at the
     // rock; none along the south shore (there they stand between the camera and her); a few tufts at their feet
     const LONE = [
@@ -2496,7 +2550,8 @@ export default {
         bars.step(e);
         jump.step(e);
         for (const q of Object.values(field))
-          if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
+          if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !stroll.has(q) && !feast.has(q.f))
+            q.step(e);
         corncobs.step(e);
         rollBale.step(e);
         for (const b of yardBales) b.step(e);
@@ -2529,6 +2584,7 @@ export default {
             !abed.has(q) &&
             !stormNight.has(q) &&
             !pen.has(q) &&
+            !stroll.has(q) &&
             !feast.has(q.f)
           )
             q.step(e);
