@@ -132,7 +132,7 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
         dy = b[1] - a[1] - Math.cos(k * Math.PI) * Math.PI * sag,
         l = Math.hypot(dx, dy) || 1,
         // (wound so that its front is towards us, whichever way it runs)
-        w = dx < 0 ? 0.034 : -0.034;
+        w = dx < 0 ? -0.034 : 0.034;
       for (const [j, m] of [
         [0, -1],
         [1, 1]
@@ -303,6 +303,8 @@ export function runWool(S, { oma, cat, pigeons, feeder }, KNOP, film) {
           Math.sin(t * 9) * 0.16
         );
         oma.show(t < 2.4 ? 7 : 5);
+        // (she turns to look after it)
+        if (!girl.walking && !S.playing() && Math.abs(girl.x - q.x) > 0.5) S.faceTo(q.x, q.z);
         shoo(q.x, q.z);
         if (Math.floor(t * 2.6) !== Math.floor((t - dt) * 2.6)) sfx.swish(1);
         if (at(1.2, dt) || at(4.2, dt)) sfx.meow();

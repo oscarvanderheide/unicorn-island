@@ -50,7 +50,12 @@ export default async function (t) {
     // out again by the zipline (the mitten is in her row, so it comes along)
     await t.ev(`__p.placeAt(${bos.start[0]}, ${bos.start[1]})`); await t.sleep(2000); ok((await t.ev('__p.ride()')).feathers !== undefined, '(back outside)');
     // grandma's button
-    const o = await at('oma'); await t.ev(`__p.placeAt(${o[0] - 1.4}, ${o[1] + 1.0})`); await t.sleep(2600); await clickOn('oma'); await t.sleep(3500); ok((await t.ev('__p.dbg.figures.length')) && true, '(grandma tapped)'); await t.shot('tmp-shots/p-6-button-land.png');
+    const o = await at('oma'); await t.ev(`__p.placeAt(${o[0] - 1.4}, ${o[1] + 1.0})`); await t.sleep(2600); await clickOn('oma');
+    // (her cat runs off with it: along the thread to the shop, a tap on the cat, and back to grandma; t-dorp-wool.mjs looks at it closely)
+    const wool = async m => { for (let i = 0; i < 100; i++) { if (JSON.parse(await t.ev(`JSON.stringify(__p.toy('wol'))`)).mode === m) return true; await t.sleep(300); } return false; };
+    ok(await wool('tied'), 'the cat ran off with the wool');
+    await t.ev(`__p.placeAt(${o[0] - 17.4}, ${o[1] - 0.8})`); await t.sleep(1500); await clickOn('dorpskat'); ok(await wool('haul'), 'grandma hauls it in');
+    await t.ev(`__p.placeAt(${o[0] - 2.3}, ${o[1] + 0.8})`); ok(await wool('sneeze'), 'it is back at her feet'); await t.sleep(1800); await t.shot('tmp-shots/p-6-button-land.png');
     // to the witch: in they go, she brews, tastes, and her hat shrinks
     await toWitch(); await clickOn('heks'); ok(await until(`__p.toy('heks').on || __p.info().playing`, 6), 'a tap on the witch: she walks up to the pot'); await t.sleep(1700); await t.shot('tmp-shots/p-6b-into-the-pot-land.png'); ok(await until(`__p.toy('heks').mode === 'brew'`, 10), 'one by one the three fly into the pot, and she brews');
     ok(await until(`__p.toy('heks').mode === 'hat'`, 5), 'she takes off her hat and puts it on the ground'); await t.sleep(1300); await t.shot('tmp-shots/p-7-hat-land.png');

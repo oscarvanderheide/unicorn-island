@@ -116,7 +116,7 @@ a second agent's ideas were turned down. What was decided, and what was built th
   pumpkins, as big as a house, sits on the bridge to the meadow (`pumpkin.js`; the brambles are gone). Her **shrinking
   potion** wants **the red mushroom with white dots** (the forest's boar piglets root it up; it first stood in the clearing), **something only in the
   treehouse** (the tiniest mitten, out of the pine marten's chest of drawers in the treehouse room) and grandma's smallest
-  button (`potion.js`, three new cards). What she finds flies into her row by the coins (it survives doors and saves); a
+  button, with which her cat rolls off on a ball of wool (`runwool.js`; `potion.js`, three new cards). What she finds flies into her row by the coins (it survives doors and saves); a
   tap on the witch and in it goes. She brews, tastes, and her own hat shrinks to a thimble for a while (`story.js`, four
   more witch frames). Poured over the pumpkin: it shrinks with a squeak and hops to the side of the bridge.
 - **The hatching: putting the sun to bed**: a nest on the meadow hill's top glows while the egg is still to be
