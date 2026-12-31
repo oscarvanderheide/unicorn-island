@@ -10,6 +10,8 @@ import { vendor } from './beach2.js';
 import { paper } from './kit.js';
 import { partCard } from './cardfield.js';
 import { POMPOM_TOP } from './sweetcards.js';
+import { POLE, maypoleRibbons, weave } from './maypole.js';
+import { kidPoints } from './kids.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
 const facet = geo => {
@@ -386,17 +388,21 @@ function poleTex(THREE) {
 
 /** two children dancing round a maypole at (`cx`, `cz`), each holding a ribbon from its top (Oscar, 2026-12-01: "the two kids
  *  with curly hair running in circles ... they arent running around anything"). When she comes near they cheer; a tap on
- *  them or on the pole and they jump. Two more ribbons hang loose from the top and sway */
-export function children(S, cx, cz, r = 1.35, y = 0) {
+ *  them or on the pole and they jump. Two more ribbons hang loose from the top and sway: the sisters', who braid the pole with them (maypole.js) */
+export function children(S, cx, cz, r = 1.38, y = 0) {
   const { girl, sfx, THREE, root } = S,
     [ox, oz] = S.at([cx, cz]),
     [bx, bz] = S.at([0, 0]),
-    TOP = 2.05,
-    HAND = 0.5,
+    TOP = POLE.top,
+    // (where they stand to begin: none of them straight before the pole or behind it, and a quarter round from the next)
+    // (so they pass each other beside the pole, and straight before and behind it: anywhere else a ribbon lies across a face)
+    A0 = Math.PI / 4,
+    ROUND = Math.PI * 4,
+    IN = 0.34,
     kids = [0, 1].map(i => {
       const f = S.figure('kind' + (i ? '2' : ''), CARDS3.kind);
       if (i) f.g.scale.setScalar(0.9);
-      return { f, a: i * Math.PI, jump: 0 };
+      return { f, a: A0 + i * Math.PI, jump: 0 };
     });
   // the pole: a striped stick on a round cream foot, a pink pompom on top with a little lilac collar the ribbons hang from
   const pole = new THREE.Group();
@@ -406,7 +412,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   // folded paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): a six-sided striped stick on a
   // six-sided foot, the pompom a round card of wool turned to the camera
   const stick = new THREE.Mesh(
-    facet(new THREE.CylinderGeometry(0.055, 0.07, TOP, 6)),
+    facet(new THREE.CylinderGeometry(POLE.r, POLE.r + 0.015, TOP, 8)),
     paper('#ffffff', { map: poleTex(THREE) })
   );
   stick.position.y = TOP / 2;
@@ -416,38 +422,38 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   foot.position.y = 0.06;
   foot.castShadow = foot.receiveShadow = true;
   pole.add(foot);
-  const collar = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 6)), paper('#bba6ea'));
+  const collar = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.21, 0.16, 0.09, 8)), paper('#bba6ea'));
   collar.position.y = TOP - 0.02;
   collar.castShadow = true;
   pole.add(collar);
-  const ball = partCard(POMPOM_TOP, 0.4);
+  const ball = partCard(POMPOM_TOP, 0.52);
   ball.position.y = TOP - 0.05;
   pole.add(ball);
   S.solid({ x: cx, z: cz, r: 0.3 });
-  // the ribbons: thin paper strips from the collar, stretched to where each one ends every frame
-  const strips = new THREE.Group();
-  strips.userData.live = true;
+  // the ribbons: the children's go round one way, the sisters' the other
+  const band = maypoleRibbons(
+      [
+        { colour: '#e98f8f', at: A0, dir: -1 },
+        { colour: '#7fcdc1', at: A0 + Math.PI, dir: -1 },
+        { colour: '#f2cf55', at: A0 + Math.PI / 2, dir: 1 },
+        { colour: '#a78fe6', at: A0 + Math.PI * 1.5, dir: 1 }
+      ],
+      ROUND
+    ),
+    strips = band.group;
+  strips.position.set(cx, y, cz);
   root.add(strips);
-  const UP = new THREE.Vector3(0, 1, 0),
-    geo = new THREE.CylinderGeometry(0.022, 0.022, 1, 6).translate(0, 0.5, 0),
-    ribbons = ['#e98f8f', '#9ed9cf', '#f2d86b', '#bba6ea'].map(c => {
-      const m = new THREE.Mesh(geo, mat(c));
-      m.castShadow = true;
-      strips.add(m);
-      return m;
-    });
-  const from = new THREE.Vector3(),
-    to = new THREE.Vector3(),
-    dir = new THREE.Vector3();
-  const stretch = (m, ang, x, y, z, top = TOP - 0.04) => {
-    from.set(cx + Math.cos(ang) * 0.12, pole.position.y + top, cz + Math.sin(ang) * 0.12);
-    to.set(x, y, z);
-    dir.subVectors(to, from);
-    const L = dir.length();
-    m.position.copy(from);
-    m.quaternion.setFromUnitVectors(UP, dir.divideScalar(L || 1));
-    m.scale.set(1, L, 1);
-  };
+  // (where a child's hand is in each of its drawings: cards3.js drawKind)
+  const HANDS = { 3: [126, 58], 4: [146, 92], 5: [146, 92], 6: [112, 176] },
+    /** the hand that holds the ribbon, as it is drawn this very frame, in the ribbons' own measure */
+    handOf = f => {
+      f.g.position.x = f.x;
+      f.g.position.z = f.z;
+      f.g.updateMatrixWorld(true);
+      return strips.worldToLocal(
+        f.point(f.kid ? kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hand : HANDS[f.frame] || [164, 122])
+      );
+    };
   let cheers = 0,
     near = false,
     t = 0;
@@ -463,7 +469,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   // the first child runs the wrong way round, the second the right way: the ribbons wind round the pole and end in one enormous bow.
   // Both look at it, everybody turns back, and it comes undone
   const bow = partCard(KNOOP, 1.25);
-  bow.position.set(cx, y + 0.5, cz + 0.12);
+  bow.position.set(cx, y + TOP - 1.55, cz + 0.16);
   bow.visible = false;
   root.add(bow);
   const WIND = 3.2,
@@ -474,7 +480,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     knots = 0,
     wound = 0; // 0 not, 1 all of it round the pole
   const tangle = () => {
-    if (knot >= 0 || dancing || full >= 0) return;
+    if (knot >= 0 || dancing || full >= 0 || turn > 0) return;
     // (she stands where they would run, or the two are not across from each other just now: the cheer)
     // (they start from wherever they are in their round, opposite each other)
     if (
@@ -503,7 +509,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     nextGum = 0,
     spat = 0;
   const hello = () => {
-    if (knot >= 0 || dancing || full >= 0) return;
+    if (knot >= 0 || dancing || full >= 0 || turn > 0) return;
     full = 0;
     kids[1].jump = 0;
     kids[1].f.walking = false;
@@ -548,13 +554,14 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   };
   let dancing = false,
     joined = false,
+    still = false,
     rounds = 0,
     sister,
     danceT = 0,
     lastBeat = -1,
-    kidsTurn = 0,
-    kidsWeave = 0,
-    kidsBob = 0;
+    turn = 0, // (how far they have gone round, all four: the braid is as long as this says)
+    held = 0, // (the sisters' ribbons, from hanging loose, 0, to in their hands, 1)
+    bob = 0;
   // ("In and Out the Dusty Bluebells", the old ring game of weaving in and out under the arms, Oscar 2026-12-18: "use
   //  another song"; its first lines and the "tippy tippy tappy" ending, a note a beat)
   const TUNE = [
@@ -563,11 +570,49 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       523, 523
     ],
     BEAT = 0.3,
-    DANCE = TUNE.length * BEAT;
+    // (they braid it on the tune's first two lines, hop before it on the third, and it comes undone on the first two again)
+    LINES2 = 32,
+    BACK2 = TUNE.length,
+    DANCE = (BACK2 + LINES2) * BEAT;
+  /** how far round after `b` beats: once past somebody every four beats, softly off and softly to a stop */
+  const roundAt = b => {
+    const n = LINES2,
+      e = 2,
+      u = b < n ? Math.max(0, b) : b < BACK2 ? n : Math.max(0, BACK2 + n - b);
+    return (ROUND * (u < e ? (u * u) / (2 * e) : u > n - e ? n - e - (n - u) ** 2 / (2 * e) : u - e / 2)) / (n - e);
+  };
+  /** a dancer's place: `from` where she began, `dir` which way round */
+  const goes = (f, from, dir) => {
+    const a = from + dir * turn,
+      rr = r - 0.16 * (turn / ROUND) + IN * dir * weave(turn);
+    f.x = ox + rr * Math.cos(a);
+    f.z = oz + rr * Math.sin(a);
+    return a;
+  };
+  /** a sister, her ribbon in the hand on the pole's side of her */
+  const holds = (f, a, dir) => {
+    const right = Math.cos(a) < 0,
+      vx = -Math.sin(a) * dir,
+      vz = Math.cos(a) * dir,
+      // (standing before it they look at us)
+      side = !still && Math.abs(vx) > Math.abs(vz);
+    f.walking = false;
+    if (side) f.face = vx > 0 ? 1 : -1;
+    f.poseName = side ? (vx > 0 === right ? 'walsV' : 'walsA') : right ? 'walsR' : 'walsL';
+    f.acting = {
+      view: side ? 'side' : still || vz > 0 ? 'front' : 'back',
+      frame: still ? 0 : 1 + 3 * (Math.floor((danceT / BEAT) * 2) % 4)
+    };
+    f.lift = 0.12 * bob;
+  };
   /** the dance is over: at its end, or because she wants to go somewhere (`to`, in the world) */
   const over = to => {
-    // (the two children run on from where they are)
-    if (joined) kids.forEach((k, i) => (k.a = i * Math.PI + kidsTurn));
+    // (is it braided still, then the two children run it undone: step)
+    for (const f of [girl, sister]) {
+      f.acting = null;
+      f.poseName = null;
+    }
+    still = false;
     dancing = joined = false;
     danceT = 0;
     lastBeat = -1;
@@ -585,11 +630,11 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
         [, y1] = S.onScreen(ox, y + TOP + 0.4, oz),
         [x1] = S.onScreen(ox + 0.5, y, oz),
         pole = Math.abs(px - x0) < Math.abs(x1 - x0) && py > y1 && py < y0;
-      if (at && !pole && Math.hypot(at[0] - ox, at[1] - oz) > r + 0.6) over(at);
+      if (at && !pole && Math.hypot(at[0] - ox, at[1] - oz) > r + 0.7) over(at);
       return true;
     },
     look: [ox, oz],
-    shot: { span: 9.8, tall: 7, fy: 1, ly: 0.2, rise: 0.53 },
+    shot: { span: 10.6, tall: 7.4, fy: 1, ly: 1.05, rise: 0.42 },
     rate: 2,
     step(dt, inp) {
       // (and so does pushing her that way)
@@ -597,8 +642,8 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       if (S.uni && !S.uni.away) {
         S.uni.busy = true;
         const u = S.uni;
-        const dx = ox + 1.07 - u.x,
-          dz = oz + 1.99 - u.z,
+        const dx = ox + 1.9 - u.x,
+          dz = oz + 1.75 - u.z,
           k = Math.min(1, (dt * 3) / Math.max(0.01, Math.hypot(dx, dz)));
         u.x += dx * k;
         u.z += dz * k;
@@ -606,10 +651,11 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       }
       if (!joined) {
         // Wait outside the circle for the loose ends to reach the sisters.
-        const ready = run(sister, ox, oz - r, dt, 5);
-        if (knot < 0 && full < 0 && Math.abs(kids[0].a) < 0.01 && Math.abs(kids[1].a - Math.PI) < 0.01) {
-          const dx = ox - girl.x,
-            dz = oz + r - girl.z,
+        const [ga, za] = [A0 + Math.PI / 2, A0 + Math.PI * 1.5],
+          ready = run(sister, ox + r * Math.cos(za), oz + r * Math.sin(za), dt, 5);
+        if (knot < 0 && full < 0 && turn === 0 && kids.every((k, i) => Math.abs(off(k, i)) < 0.01)) {
+          const dx = ox + r * Math.cos(ga) - girl.x,
+            dz = oz + r * Math.sin(ga) - girl.z,
             d = Math.hypot(dx, dz),
             step = Math.min(1, (dt * 2) / Math.max(0.01, d));
           girl.x += dx * step;
@@ -620,39 +666,30 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
         if (joined) {
           danceT = 0;
           lastBeat = -1;
-          kidsTurn = kidsWeave = 0;
           cheer();
         }
         return;
       }
-      // the dance (Oscar, 2026-12-18: "the girls and two boys dont really do a dance when interacting with the may pole"; it
-      // was one quick lap): three laps each to a tune (as quick as the two laps of the first, shorter tune), the sisters round one way and the boys the other, weaving in and out past
-      // each other as the ribbons go over and under, a hop on every beat, and on the last note all four jump
+      // the dance, as it really goes round a maypole: the sisters one way and the boys the other, in and out past each other, and the
+      // ribbons braid down the pole. A hop on every beat. Then back the same way, and on the last note it is undone and all four jump
       danceT += dt;
-      const beat = Math.floor(danceT / BEAT),
-        lap = Math.min(DANCE, danceT) / DANCE;
-      if (beat !== lastBeat && beat < TUNE.length) {
+      const b = danceT / BEAT,
+        beat = Math.floor(b);
+      if (beat !== lastBeat && beat < BACK2 + LINES2) {
+        if (lastBeat < LINES2 && beat >= LINES2)
+          S.confetti(ox, 2.6, oz, ['#e98f8f', '#f2cf55', '#7fcdc1', '#a78fe6'], 10, S.starGeo, 1.6);
         lastBeat = beat;
-        sfx.note(TUNE[beat]);
+        sfx.note(TUNE[beat % TUNE.length]);
       }
-      const turn = lap * Math.PI * 6,
-        weave = Math.sin(danceT * Math.PI * 1.6) * 0.34,
-        bob = Math.abs(Math.sin((danceT / BEAT) * Math.PI));
-      for (const [i, f] of [girl, sister].entries()) {
-        const a = turn + Math.PI * (0.5 + i),
-          rr = r + weave;
-        f.x = ox + rr * Math.cos(a);
-        f.z = oz + rr * Math.sin(a);
-        f.walking = true;
-        f.view = 'side';
-        f.face = Math.sin(a) > 0 ? -1 : 1;
-        f.lift = 0.16 * bob;
-      }
-      kidsTurn = -turn;
-      kidsWeave = -weave;
-      kidsBob = bob;
+      turn = roundAt(b);
+      still = b >= LINES2 && b < BACK2;
+      bob = Math.abs(Math.sin(b * Math.PI));
+      const dir = b < BACK2 ? 1 : -1;
+      holds(girl, goes(girl, A0 + Math.PI / 2, 1), dir);
+      holds(sister, goes(sister, A0 + Math.PI * 1.5, 1), dir);
       if (danceT >= DANCE) {
         rounds++;
+        turn = 0;
         over();
         cheer();
       }
@@ -692,10 +729,30 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
               ? 3
               : full >= 0
                 ? 0
-                : 1 + (Math.floor(tick / 3) % 2)
+                : still || !k.f.walking
+                  ? 9
+                  : 10 + (Math.floor(tick / 3) % 2)
       );
   }
+  /** how far a child still is from where it begins the dance */
+  const off = (k, i) => Math.atan2(Math.sin(A0 + i * Math.PI - k.a), Math.cos(A0 + i * Math.PI - k.a));
+  const loose = new THREE.Vector3();
+  /** somebody stands where they run: they go round the outside of her, not through her */
+  const past = (a, rr) => {
+    for (const f of [girl, S.uni, S.zus()]) {
+      if (!f || f.away || f.out === false) continue;
+      const dx = f.x - ox,
+        dz = f.z - oz,
+        d = Math.hypot(dx, dz);
+      if (d > r + 0.6 || d < 0.3) continue;
+      const da = Math.atan2(dz, dx) - a,
+        w = soft(Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(da), Math.cos(da))) / 1.0));
+      rr += Math.max(0, d + 0.6 - rr) * w;
+    }
+    return rr;
+  };
   const place = (k, rr = r) => {
+    rr = past(k.a, rr);
     k.f.x = ox + Math.cos(k.a) * rr;
     k.f.z = oz + Math.sin(k.a) * rr;
   };
@@ -711,6 +768,9 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       knot: knot >= 0,
       bow: bow.visible,
       full: full >= 0,
+      joined,
+      still,
+      turn: +turn.toFixed(2),
       spat,
       at: kids.map(k => [k.f.x, k.f.z])
     }),
@@ -720,6 +780,9 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       const close = Math.hypot(girl.x - ox, girl.z - oz) < r + 2;
       if (close && !near) cheer();
       near = close;
+      // (she went away in the middle of it: the two of them run it undone)
+      if (!joined && turn > 0) turn = Math.max(0, turn - dt * 2.3);
+      held = Math.max(0, Math.min(1, held + (joined ? dt : -dt) / 0.45));
       rollGums(dt);
       if (full >= 0) {
         const was = full;
@@ -778,39 +841,45 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
           // (the other one stands and looks at it)
           k.f.walking = false;
           if (!i) k.f.face = kids[1].f.x > k.f.x ? 1 : -1;
-        } else if (joined || k.jump <= 0 || (close && !joined)) {
+        } else if (joined || turn > 0) {
+          const from = A0 + i * Math.PI,
+            back = !joined || danceT / BEAT >= BACK2;
+          k.a = goes(k.f, from, -1);
+          if (!joined) place(k, Math.hypot(k.f.x - ox, k.f.z - oz));
+          k.f.lift = joined ? 0.12 * bob : 0;
+          k.f.walking = !still;
+          // (he goes the way he looks; behind the pole, once he is past it, he looks at it, or his ribbon would lie across his face)
+          const right = Math.cos(k.a) < 0,
+            vx = Math.sin(k.a) * (back ? -1 : 1);
+          k.f.face = !still && Math.sin(k.a) > 0.92 ? (vx > 0 ? 1 : -1) : right ? 1 : -1;
+        } else if (k.jump <= 0 || close) {
           if (!dancing && !close) k.a += dt * 0.9;
-          else if (!joined) {
-            const goal = i * Math.PI;
-            const delta = Math.atan2(Math.sin(goal - k.a), Math.cos(goal - k.a));
-            k.a = goal - delta + Math.sign(delta) * Math.min(Math.abs(delta), dt * 2.8);
-          } else k.a = i * Math.PI + kidsTurn;
-          if (!joined) kidsWeave *= Math.exp(-6 * dt);
-          place(k, r + kidsWeave);
-          if (joined) k.f.lift = 0.16 * kidsBob;
-          else k.f.lift = 0;
-          // (going round the pole: west of it they run towards the camera, east of it away; she faces the way she runs)
-          k.f.face = -Math.sin(k.a) >= 0 !== joined ? 1 : -1;
-          k.f.walking = joined || !close || Math.abs(k.a - i * Math.PI) > 0.02;
+          else {
+            const d = off(k, i);
+            k.a += Math.sign(d) * Math.min(Math.abs(d), dt * 2.8);
+          }
+          place(k);
+          k.f.lift = 0;
+          k.f.walking = !close || Math.abs(off(k, i)) > 0.02;
+          k.f.face = Math.cos(k.a) < 0 ? 1 : -1;
+          if (k.f.walking && Math.sin(k.a) > 0.7) k.f.face = -1;
         }
-        // her ribbon ends in her hand, on the pole's side of her
-        const hx = k.f.x - Math.cos(k.a) * 0.14 - bx,
-          hz = k.f.z - Math.sin(k.a) * 0.14 - bz,
-          hy = (k.f.y || 0) + HAND * (i ? 0.9 : 1);
-        // (wound round the pole, it comes off lower down, out of the bow)
-        stretch(ribbons[i], k.a, hx, hy, hz, TOP - 0.04 - wound * (TOP - 1.1));
+        // his ribbon ends in his hand (wound round the pole, it comes off lower down, out of the bow)
+        band.lay(i, joined || turn > 0 ? turn : 0, handOf(k.f), {
+          a0: joined || turn > 0 ? null : k.a,
+          drop: wound * 0.95,
+          tail: 0.32 * (1 - turn / ROUND) + 0.05
+        });
       });
-      // the two loose ones hang down the pole, swaying a little
+      // the sisters': in their hands, or hanging down the pole, swaying a little
       for (const j of [2, 3]) {
-        if (joined) {
-          const f = j === 2 ? girl : sister,
-            a = Math.atan2(f.z - oz, f.x - ox);
-          stretch(ribbons[j], a, f.x - bx, y + 0.56 + f.lift, f.z - bz);
-          continue;
-        }
-        const a = j * 1.9 + Math.sin(t * 1.3 + j) * 0.3,
-          out = 0.2 + Math.sin(t * 1.7 + j * 2) * 0.05;
-        stretch(ribbons[j], a, cx + Math.cos(a) * out, y + 0.22 + j * 0.08, cz + Math.sin(a) * out);
+        const at = A0 + Math.PI * (j - 1.5),
+          a = at + turn + Math.sin(t * 1.3 + j) * 0.3,
+          out = 0.24 + Math.sin(t * 1.7 + j * 2) * 0.05,
+          k = soft(held);
+        loose.set(Math.cos(a) * out, 0.24 + j * 0.05, Math.sin(a) * out);
+        if (k > 0 && sister) loose.lerp(handOf(j === 2 ? girl : sister), k);
+        band.lay(j, turn, loose, { a0: at, tail: k * (0.32 * (1 - turn / ROUND) + 0.05), slack: 0.03 * k });
       }
     }
   };

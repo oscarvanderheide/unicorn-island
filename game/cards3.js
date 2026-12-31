@@ -1499,7 +1499,9 @@ function drawKind(g, f) {
     dung2 = '#5FA89C',
     shoe = '#E8505B',
     shoe2 = '#C93C48';
-  const s = f === 1 || f === 7 ? 1 : f === 2 || f === 8 ? -1 : 0,
+  const s = f === 1 || f === 7 || f === 10 ? 1 : f === 2 || f === 8 || f === 11 ? -1 : 0,
+    // (a ribbon of the maypole in his hand: standing, and two of running)
+    ribbon = f >= 9,
     jump = f === 3,
     full = f === 4 || f === 5,
     puzzled = f === 6,
@@ -1517,7 +1519,7 @@ function drawKind(g, f) {
   }
   if (jump) arm(g, shirt2, sk2, [cx + 16, 128], [cx + 30, 100], [cx + 36, 70], 8.5, 8.5);
   else if (full) arm(g, shirt2, sk2, [cx + 16, 128], [cx + 44, 122], [cx + 56, 92], 8.5, 8.5);
-  else if (hands) arm(g, shirt2, sk2, [cx + 16, 128], [cx + 44, 136], [cx + 74, 122], 8.5, 8.5);
+  else if (hands || ribbon) arm(g, shirt2, sk2, [cx + 16, 128], [cx + 44, 136], [cx + 74, 122], 8.5, 8.5);
   else arm(g, shirt2, sk2, [cx + 16, 128], [cx + 20 + s * 6, 152], [cx + 22 + s * 12, 176], 8.5, 8.5);
   piece(
     g,
@@ -2178,9 +2180,9 @@ export const CARDS3 = {
     w: 180,
     h: 260,
     draw: drawKind,
-    frames: 9,
+    frames: 12,
     size: 1.1,
     person: true,
-    does: ['stand', 'walk', 'walk', 'cheer', 'cheeks full', 'a gumball', 'puzzled', 'hands out', 'hands out']
+    does: ['stand', 'walk', 'walk', 'cheer', 'cheeks full', 'a gumball', 'puzzled', 'hands out', 'hands out', 'a ribbon', 'a ribbon', 'a ribbon']
   }
 };

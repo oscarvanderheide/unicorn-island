@@ -102,6 +102,19 @@ All balls are one drawing; a ball that lies still costs nothing until something 
 
 **Not tried:** a real phone, the sound.
 
+## The maypole
+
+Two children run round it with a ribbon each; two more hang loose, for the sisters. A tap on the pole and the four of them dance (`candy.js` `children`), and the ribbons braid down the pole as they do in the real dance (`maypole.js`).
+
+- **The braid is what the dancers do.** The sisters go round one way, the children the other, in and out past each other. Whoever passes on the outside has the upper ribbon at that crossing. One number, how far round they are, says where everybody is and how long the braid is, so running it back undoes it.
+- **The order:** two rounds on the tune's first two lines, and the braid is there; on the third line they stand still and hop before it; then the same way back, and on the last note it is undone. Once past somebody every four beats.
+- **She may go at any moment.** Then the two children run the braid undone by themselves.
+- **Big enough to see:** a pole of 3.05, as wide as a hand and more, wide ribbons with a white edge, and the braid above everybody's head. Four dancers give a good pattern.
+- **Hands:** a ribbon ends in the hand on the pole's side. They pass each other straight before the pole, straight behind it and beside it: anywhere else a ribbon hangs before a face for longer than a moment.
+- The children run round the outside of whoever stands in their way.
+
+The test is `t-maypole.mjs`.
+
 ## The big wheel
 
 Every ride goes differently, so there is a reason to get in again (`fair-wheel.js`).
