@@ -643,7 +643,10 @@ export function fountain(S, x, y, z) {
   water(wavy(0.27, 5, 0.03, 1.3), 0.401, '#a5d9de', '#dff1f4');
   add(m3(facet(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 6)), '#bdb6c9'), 0, 0.7, 0);
   add(m3(facet(new THREE.CylinderGeometry(0.36, 0.17, 0.14, 6)), '#c9c3d4'), 0, 1.08, 0);
-  g.add(slab(circlePts(0.27, 32, 18), 1.16, 0.02, paper('#8fd0e0'), paper('#7fbcc0')));
+  // (and the bowl's the same, in fewer and bolder waves: it is small, and seen almost from its side)
+  g.add(slab(circlePts(0.27, 32, 18), 1.16, 0.02, paper('#5a9fae'), paper('#4f8f9d')));
+  water(wavy(0.195, 5, 0.022, 0.9), 1.173, '#7fbcc0', '#dff1f4');
+  water(wavy(0.105, 4, 0.016, 0.2), 1.186, '#dff1f4', '#f6efe2');
   // where the drops come down: pale rings of paper that widen in three held steps, slower than the drops
   const arc = (r, from, to, w) => {
       const out = [],
