@@ -2644,20 +2644,22 @@ export default {
         }, // the bridge to the forest: low and close behind her, the wood a wall ahead (Oscar, 2026-12-19: "when walking on the bridge to the forest, right now camera zooms out to show forest overview. but thats exactly what i dont want anymore")
         {
           name: 'brugwachter',
-          zone: [6.4, -11.9, 11.7, -8.1],
+          zone: [4.6, -11.9, 11.7, -6.8],
           ax: 9.7,
           az: -10.6,
-          fx: 0.12,
+          fx: 0.75,
           fz: 0.3,
           span: 9.5,
           tall: 7,
-          rise: 0.24,
+          rise: 0.6,
           far: 9.5,
           dof: 0.5,
           range: 3,
           play: false,
-          ahead: 0.7
-        }, // the drawbridge's keeper and winch: as low and close as on the bridge, so grandma's house stays out of the picture
+          ahead: 0.7,
+          // (never towards us: the houses stand there)
+          aheadNear: 0
+        }, // the drawbridge's keeper and winch, and all the yard round them: close, and high enough to look over the roofs behind her
         // (`far`, here and on the bridge: in a squarer window than a phone the camera stood behind that house, its roof
         // before the winch and her. Oscar, 2026-12-23. tests/t-dorp-bridgecam.mjs. The bridge and the lane have their ax, az
         // here too, though at fx = fz = 1 they do nothing: from 0, 0 the glide swung west through that house and back. And the
