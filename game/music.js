@@ -125,17 +125,38 @@ export function prepareSolo(name) {
 export function soloPlaying(name) {
   return solo?.name === name;
 }
-export function playSolo(name, island) {
+/** `round`: [from, to] in seconds: the song goes round between those two until it is stopped. Its tempo then changes at once, `at()` says
+ *  where in the song we are (for a dance on its beat), and its memory is given back when it ends */
+export function playSolo(name, island, round = null) {
   // Sitting down during the waking tune joins the same performance.
   if (soloPlaying(name)) return solo;
   solo?.stop();
-  let src, gain, speed = 1;
+  let src,
+    gain,
+    speed = 1,
+    // (at `t0` on the sound's own clock the song was at `p0`)
+    t0 = 0,
+    p0 = 0;
   const song = {
     name, island,
     done: false,
     hurry(rate) {
+      if (src && round) {
+        p0 += (ac.currentTime - t0) * speed;
+        t0 = ac.currentTime;
+        speed = rate;
+        src.playbackRate.setValueAtTime(rate, t0);
+        return;
+      }
       speed = rate;
       if (src) src.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.08);
+    },
+    /** the second of the song that is heard now (a little below 0 just before it starts), or null: it does not sound (yet) */
+    at() {
+      if (!src || song.done) return null;
+      // (what is played now is heard a moment later: over a wireless speaker a long one)
+      const p = p0 + (ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) - t0) * speed;
+      return round && p >= round[1] ? round[0] + ((p - round[0]) % (round[1] - round[0])) : p;
     },
     stop() {
       if (song.done) return;
@@ -148,6 +169,7 @@ export function playSolo(name, island) {
   };
   function finish() {
     song.done = true;
+    if (round) delete buffers[name];
     if (solo !== song) return;
     solo = null;
     if (src) {
@@ -167,6 +189,10 @@ export function playSolo(name, island) {
     src = ac.createBufferSource();
     src.buffer = buffers[name];
     src.playbackRate.value = speed;
+    if (round) {
+      src.loop = true;
+      [src.loopStart, src.loopEnd] = round;
+    }
     gain = ac.createGain();
     gain.gain.value = VOL;
     src.connect(gain).connect(ac.destination);
@@ -179,7 +205,8 @@ export function playSolo(name, island) {
       gain.disconnect();
       finish();
     };
-    src.start(t + 0.25);
+    t0 = t + (round ? 0.05 : 0.25);
+    src.start(t0);
   }
   const timeout = setTimeout(() => song.stop(), 8000);
   begin().catch(finish).finally(() => clearTimeout(timeout));
@@ -215,7 +242,8 @@ function step() {
     now = { name: want, p: playOnce(want, t + 0.05, FADE) };
     // (a track is up to 50 MB: on a long trip those of islands farther back go, or an iPhone runs out of memory. The one she just left
     // stays: unpacked again at every step to and fro between two islands, they piled up to hundreds of MB before the browser cleared them)
-    for (const n of new Set(Object.values(TRACKS))) if (n !== want && n !== left) delete buffers[n];
+    // (and a musician's own song goes too)
+    for (const n of Object.keys(buffers)) if (n !== want && n !== left && n !== solo?.name) delete buffers[n];
     return;
   }
   // the same island: the next play starts a little before (a loop) or a while after (a piece) this one ends

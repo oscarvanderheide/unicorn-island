@@ -132,8 +132,10 @@ when tapped. A tap on the bar or its glass: she
 walks up, drinks a glass and puts it back.
 **Joining the party:** a tap on the guitarist and the girl flosses on the plank floor, her sister comes running and flosses beside her,
 the two dancers put their drinks down and really dance, the unicorn hops on the beat at the floor's edge. The guitarist again: faster,
-faster still, then confetti and back to the first speed. Nothing holds her there: a tap on the sand, the stick or a drink ends it, and
-the camera does nothing special. To sit and listen, with the crab and the turtle: the towel. Test: `t-strand-party`; the drawings:
+faster still, then confetti and back to the first speed. The music is a recording, Sand Stomp, and everybody dances where the song is at that
+moment: arms all the way out on every kick of the drum, whoever hops lands on one (`beachclub.js`; its bars are measured, so another song
+needs its own `BARS`). On the towel she still plays her own quiet tune. Nothing holds her there: a tap on the sand, the stick or a drink ends it, and
+the camera does nothing special. To sit and listen, with the crab and the turtle: the towel. Test: `t-strand-party`, and `t-strand-stomp` for the beat; the drawings:
 `t-strand-floss-sheet`.
 
 **2026-12-22** The jetty is a third shorter, and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").

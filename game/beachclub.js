@@ -1,6 +1,7 @@
 import { piece, ink, line, E, P, C, S, U } from './cut.js';
 import { come, mine, run, home } from './sister.js';
 import { FLOSS } from './kids.js';
+import { playSolo, prepareSolo } from './music.js';
 import { head, leg, hand, hairTop, put, SKIN } from './people2.js';
 const ivory = '#fff0cc',
   melon = '#e76d57',
@@ -328,19 +329,35 @@ export function beachClub(S, guitar) {
   // Joining the party. A tap on the guitarist: the girl walks onto the plank floor and flosses, her sister comes running and flosses
   // beside her, the two of the bar put their drinks down and really dance, her unicorn hops along on the beat. It is no toy that
   // holds her: whatever takes her away (a tap on the sand, the stick, a drink) ends it, and every tap means what it always does.
-  // The guitarist again: faster, faster still, then one big cheer and back to the first speed. Everybody keeps to the song's beat.
+  // The guitarist again: faster, faster still, then one big cheer and back to the first speed.
+  // The song is a recording, Sand Stomp (music/CREDITS.md), and everybody dances where that is at this moment (`party.beat`): their arms
+  // are all the way out on every kick of the drum, one side and then the other, and whoever hops lands on one.
   // (To sit and listen: the towel beside her, set-strand.js)
-  const SONG = 'oldmac',
-    BEATS = 32,
-    BEAT = 0.36,
-    PACE = [1.08, 1.34, 1.62],
+  const SONG = 'sandstomp',
+    BEATS = 48,
+    BEAT = 0.595,
+    PACE = [1, 1.12, 1.25],
     HERS = [-0.52, -4.3],
     SISTER = [0.42, -4.3],
     UNI = [2.35, -4.35];
+  // (measured in the file itself)
+  const BARS = [0.125, 2.494, 4.866, 7.245, 9.625, 12.004, 14.384, 16.767, 19.15, 21.532, 23.915, 26.298, 28.68];
   const partyOwner = { party: true };
   let party = null,
     parties = 0;
-  const strum = from => guitar.gig(SONG, 'guitar', PACE[party.pace], from);
+  /** the beat of the song at second `s` of it: BARS are where its bars of four begin, as measured; the last is where it goes round */
+  const beatAt = s => {
+    let i = 0;
+    while (i < BARS.length - 2 && s >= BARS[i + 1]) i++;
+    return (Math.max(0, i * 4 + (4 * (s - BARS[i])) / (BARS[i + 1] - BARS[i]))) % BEATS;
+  };
+  /** which of the eight drawings of one swing to and fro (two beats): quickly across, and longer with the arms out, on the beat */
+  const drawingAt = beat => {
+    const k = (beat / 2 + 0.25) % 1;
+    return Math.floor((k + (0.5 * Math.sin(4 * Math.PI * k)) / (4 * Math.PI)) * 8 + 1e-6) % 8;
+  };
+  /** the beat somebody who hops off now with speed `v` comes down on */
+  const landsOn = v => Math.floor(party.beat + ((v / 7) * PACE[party.pace]) / BEAT) % BEATS;
   const joinIn = () => {
     const { girl, sfx } = S;
     if (S.playing()) return;
@@ -354,11 +371,13 @@ export function beachClub(S, guitar) {
           S.confetti(wx, (girl.y || 0) + 1.7, wz, ['#f8c64e', '#e76d57', '#4ba79c', '#fff0cc'], 14, undefined, 2.4);
         }
       }
-      strum(party.beat * BEAT);
+      party.song.hurry(PACE[party.pace]);
       return;
     }
     if (music()) return;
     guitar.f.hopV = 2;
+    // (it is fetched while she walks)
+    prepareSolo(SONG);
     S.walkThen(
       ...S.at(HERS),
       () => {
@@ -373,9 +392,9 @@ export function beachClub(S, guitar) {
         S.hands.free(partyOwner);
         girl.poseName = null;
         parties++;
-        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false };
+        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false, land: 0, uniLand: 0, song: playSolo(SONG, 'strand', [BARS[0], BARS.at(-1)]) };
         party.sister = come(S, partyOwner, S.at([4.6, -3.4]), { far: 7 });
-        strum(0);
+        guitar.gig(party.song);
       },
       0.35
     );
@@ -384,9 +403,9 @@ export function beachClub(S, guitar) {
     const { girl, uni } = S,
       z = party.sister;
     if (girl.poseName === 'floss') girl.flossT = Math.min(girl.flossT, 0.01);
-    girl.toMusic = false;
+    girl.toMusic = girl.flossBy = false;
     if (z) {
-      z.toMusic = false;
+      z.toMusic = z.flossBy = false;
       if (mine(S, partyOwner)) {
         z.flossT = 0;
         home(S, partyOwner, 1);
@@ -397,14 +416,19 @@ export function beachClub(S, guitar) {
       uni.lean = 0;
       uni.walking = false;
     }
+    // (a song that never sounded has nothing to stop, and his bow stops the others)
     party = null;
     guitar.gig('bow');
   };
   /** flossing on the beat: one swing to and fro is two beats (kids.js draws it, paper.js shows it) */
   const flossOn = f => {
-    f.toMusic = true;
+    f.toMusic = f.flossBy = true;
     f.flossT = 0.4;
-    if (f.poseName === 'floss') f.flossClock = ((party.beat / 2) % 1) * (FLOSS / 12) + 1e-4;
+    if (f.poseName !== 'floss') return;
+    const i = drawingAt(party.beat);
+    f.flossClock = (i / FLOSS) * S.flossTime + 1e-4;
+    // (at once: the drawings change twelve times a second by themselves, and that is too late for a drum)
+    f.setFrame(i, f.view);
   };
   const partyStep = dt => {
     const { girl, uni } = S;
@@ -418,13 +442,12 @@ export function beachClub(S, guitar) {
       Math.hypot(girl.x - party.at[0], girl.z - party.at[1]) > 0.12
     )
       return partyOver();
-    const was = Math.floor(party.beat);
-    party.beat += (dt * PACE[party.pace]) / BEAT;
-    const n = Math.floor(party.beat);
-    if (party.beat >= BEATS) {
-      party.beat -= BEATS;
-      strum(0);
-    }
+    const at = party.song.at();
+    // (no sound on this device, or the song could not be fetched: they dance all the same. Not there yet: they wait, arms out)
+    party.own = at === null && party.song.done;
+    if (at !== null) party.beat = beatAt(at);
+    else if (party.own) party.beat = (party.beat + (dt * PACE[party.pace]) / BEAT) % BEATS;
+    guitar.f.setFrame(strumAt());
     flossOn(girl);
     const z = party.sister;
     if (z && mine(S, partyOwner)) {
@@ -447,16 +470,28 @@ export function beachClub(S, guitar) {
         uni.face = Math.sign(dx) || uni.face;
       } else {
         uni.walking = false;
-        uni.lean = Math.sin(party.beat * Math.PI) * 0.1;
-        if (n !== was) {
+        uni.lean = Math.cos(party.beat * Math.PI) * 0.1;
+        const n = landsOn(2.1);
+        if (n !== party.uniLand) {
+          party.uniLand = n;
           if (n % 2 === 0) uni.hopV = 2.1;
           if (n % 8 === 0) uni.face = -uni.face;
         }
       }
     }
-    if (n !== was) for (const [i, f] of pair.entries()) if (acts[i] === null && n % 4 === i * 2) f.hopV = 1.7;
+    const n = landsOn(1.7);
+    for (const [i, f] of pair.entries())
+      if (acts[i] === null) {
+        f.setFrame(DANCE + drawingAt(party.beat));
+        if (n !== party.land && n % 4 === i * 2) f.hopV = 1.7;
+      }
+    party.land = n;
   };
   guitar.f.onTap = joinIn;
+  /** her hand: down on the beat, up between two */
+  const strumAt = () => Math.floor(party.beat * 2) % 2,
+    act = guitar.f.act;
+  guitar.f.act = tick => (party ? guitar.f.setFrame(strumAt()) : act(tick));
   function place(name, spec, x, z) {
     const f = S.figure(name, spec);
     [f.x, f.z] = S.at([x, z]);
@@ -550,7 +585,7 @@ export function beachClub(S, guitar) {
     let frame = 0;
     f.act = tick => {
       const t = acts[i];
-      if (t === null && party) frame = DANCE + (Math.floor((party.beat / 2) * 8) % 8);
+      if (t === null && party) frame = DANCE + drawingAt(party.beat);
       else if (t === null) frame = (Math.floor(tick / (music() ? 3 : 6)) + i) % 4;
       else if (i === 0) frame = t < 1.9 ? 4 : t < 3.6 ? 5 : 2;
       else frame = t < 1.35 ? 4 : t < 3.3 ? 5 : 2;
@@ -622,6 +657,6 @@ export function beachClub(S, guitar) {
   };
   return {
     step,
-    state: () => ({ party: party && { beat: party.beat, pace: party.pace, sister: party.sister?.poseName }, parties, music: music(), drinks, sip, acts: [...acts] })
+    state: () => ({ party: party && { beat: party.beat, pace: party.pace, at: party.song.at(), own: !!party.own, frames: [S.girl, party.sister, ...pair, guitar.f].map(f => f?.frame), sister: party.sister?.poseName }, parties, music: music(), drinks, sip, acts: [...acts] })
   };
 }

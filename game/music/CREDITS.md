@@ -23,6 +23,9 @@ generated for the game with Suno. It has an ending: a breath of silence, and it 
 
 `harp.m4a` is [Behind the Beech](https://suno.com/song/d565ca2c-67b6-4780-9c45-92b5ed8bb6a9), take 1, generated for the game with Suno v6.1.
 
+`sandstomp.m4a` is [Sand Stomp — Low Tide](https://suno.com/song/f393ebfd-9600-4403-830b-f75fc6a999cb), generated for the game with Suno v6.1:
+the dance at the beach bar.
+
 The CC0 designation above applies only to the island tracks in the table.
 
 ## Paper sounds

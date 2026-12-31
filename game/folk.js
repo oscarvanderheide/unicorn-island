@@ -1587,11 +1587,12 @@ export function musician(S, name, spec, note, x, z, o) {
      *  another meaning */
     hear,
     /** play `song` without her sitting down to listen: in a film (cakefeast.js) or for a dance (beachclub.js); 'rest': he stops a
-     *  moment, null: it is over, 'bow': it is over, and the last drawing is `o.end`. `speed`, `from`: as in S.sfx.song */
+     *  moment, null: it is over, 'bow': it is over, and the last drawing is `o.end`. `speed`, `from`: as in S.sfx.song. Or `song` is a
+     *  recording that plays already (music.js: playSolo): stopping it is then all there is to do here */
     gig(song, inst = 'flute', speed = 1, from = 0) {
       if (tune && tune.stop) tune.stop(gigging && song ? 0.08 : undefined);
       gigging = !!song && song !== 'rest' && song !== 'bow';
-      tune = gigging ? S.sfx.song(song, inst, speed, from) : null;
+      tune = !gigging ? null : song.stop ? song : S.sfx.song(song, inst, speed, from);
       mode = gigging ? 'play' : song === 'bow' ? 'end' : null;
       t = 0;
       next = 0.2;
