@@ -1,6 +1,8 @@
 // The flute player of the meadow goes for a walk (docs/islands/wei.md, "Just to play"). A tap: a big breath, he plays, and off
 // he goes, up the path, along the lane past the pasture's gate, round and home again. The two piglets, the lamb and the
 // sheep come out of the pasture, wait beside his way, and fall in behind him one by one.
+// His tune is a recording, Come Along (music/CREDITS.md), and the walk goes by it: a step of his on every beat, the row bobs along on
+// the same beats, and he is home on the last note.
 //   a tap on him on the way   a trill and a hop, and the hop runs down the whole row
 //   a tap on one of them      it hops and says something
 //   she                       walks about as she likes. Whoever finds her (or a bale) on the way goes round
@@ -8,9 +10,16 @@
 // At night the animals sleep, and he plays for her alone, sitting down as he always did (folk.js musician). The feast at the
 // long table goes first: it asks him to play (`gig`), and the walk is over.
 import { THREE } from './kit.js';
+import { playSolo, prepareSolo } from './music.js';
 
-const PACE = 1.3, // (a step to every note)
-  STEP = 0.25, // (half a stride: legs apart, together, apart the other way, together)
+// the tune, as measured in the file: its first beat, how long a beat is, the beat he sets off on, the last note's, and the one it is over by
+const SONG = 'flute',
+  FIRST = 0.433,
+  BEAT = 0.5129,
+  OFF = 1,
+  LAST = 85,
+  OVER = 86;
+const STEP = 0.25, // (half a stride: legs apart, together, apart the other way, together)
   LOOK = 0.12;
 
 /** o: { player: folk.js musician, way: [[x, z], ...] from his place round to it again, row: [{ q: the animal's toy, at: where it waits
@@ -28,8 +37,9 @@ export function fluteWalk(S, o) {
   let mode = null, // breath | walk | bye | back (home by himself, after something came between)
     t = 0,
     s = 0,
-    v = 0,
-    song = 0,
+    // (which beat it is, null as long as he does not play)
+    song = null,
+    beat = null,
     said = false,
     walks = 0,
     toots = [];
@@ -132,7 +142,7 @@ export function fluteWalk(S, o) {
     g.act = tick => {
       if (!w.mode) return own.act(tick);
       g.tilt = 0;
-      g.setFrame(g.walking || g.hop > 0 ? 1 + (Math.floor(w.gone / 0.22) % 2) : 0);
+      g.setFrame(g.walking || g.hop > 0 ? 1 + (Math.floor(inStep(w) ? beat * 2 : w.gone / 0.22) % 2) : 0);
     };
     g.onTap = (...a) => {
       if (!w.mode) return own.tap?.(...a);
@@ -142,6 +152,9 @@ export function fluteWalk(S, o) {
     r.q.strolling = () => !!w.mode;
     return w;
   });
+  const inStep = w => w.mode === 'row' && beat !== null,
+    /** up between two beats, down on each */
+    bob = () => Math.abs(Math.sin(beat * Math.PI));
   const begin = w => {
     w.q.relocate?.();
     w.f.relocate?.();
@@ -212,7 +225,8 @@ export function fluteWalk(S, o) {
       else if (trot(w, ...w.back, w.v * 0.8, dt)) return free(w);
     }
     w.gone += Math.hypot(g.x - x0, g.z - z0);
-    g.lift = g.walking ? Math.abs(Math.sin((w.gone / 0.44) * Math.PI)) * 0.05 : 0;
+    g.lift = !g.walking ? 0 : inStep(w) ? bob() * 0.075 : Math.abs(Math.sin((w.gone / 0.44) * Math.PI)) * 0.05;
+    if (inStep(w)) g.act(0);
   };
   /** everybody home, the last of the row first */
   const part = () => {
@@ -226,13 +240,29 @@ export function fluteWalk(S, o) {
 
   /* ---------------- him ---------------- */
   const play = () => {
-    const tune = gig('jacques');
-    song = (tune?.dur || 12) + 0.35;
+    song = playSolo(SONG, 'wei');
+    gig(song);
+    beat = -FIRST / BEAT;
+  };
+  const hush = () => (song = beat = null);
+  /** where the tune is now. No sound on this device: he walks on by a clock of his own, just as fast; not there yet: he waits */
+  const listenTo = dt => {
+    const at = song.where();
+    if (at !== null) beat = (at - FIRST) / BEAT;
+    else if (!song.loading()) beat += dt / BEAT;
+  };
+  /** how far along his way he is at this beat: a beat to get going, and one to come to a stop */
+  const farAt = b => {
+    const r = 1 / (LAST - OFF),
+      u = Math.min(1, Math.max(0, (b - OFF) * r));
+    return (L * (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - (1 - u) ** 2 / (2 * r) : u - r / 2)) / (1 - r);
   };
   const start = () => {
     if (mode === 'back' || S.playing()) return void (f.hopV = 1.6);
     mode = 'breath';
-    t = s = v = 0;
+    t = s = 0;
+    hush();
+    prepareSolo(SONG);
     said = false;
     walks++;
     me.side = me.want = 0;
@@ -244,14 +274,16 @@ export function fluteWalk(S, o) {
     });
   };
   const toot = () => {
-    sfx.tune('G5 A5 G5 E5 G5:2', 'flute', 0.11, 0.8);
+    // (in the key of the tune he is playing)
+    sfx.tune('A#5 D#6 A#5 F#5 A#5:2', 'flute', 0.11, 0.8);
     f.hopV = 2.6;
-    toots = row.filter(w => w.mode === 'row').map((w, i) => ({ w, t: 0.16 * (i + 1) }));
+    toots = row.filter(w => w.mode === 'row').map((w, i) => ({ w, t: ((Math.ceil(beat * 2) - beat * 2 + i) * BEAT) / 2 }));
   };
   /** something else comes first: he walks home by himself, and so do they */
   const drop = () => {
     if (!mode || mode === 'back') return;
     mode = 'back';
+    hush();
     f.walking = false;
     f.lift = 0;
     me.path = null;
@@ -266,8 +298,9 @@ export function fluteWalk(S, o) {
   f.act = tick => {
     if (mode === 'breath' && t < 0.55) return f.setFrame(2);
     if (!f.walking || !mode) return act(tick);
-    const k = Math.floor(me.gone / STEP) % 4,
-      arms = Math.floor(tick / 3) % 2;
+    // (his foot comes down on the beat)
+    const k = Math.floor(beat === null ? me.gone / STEP : beat * 2) % 4,
+      arms = Math.floor(beat === null ? tick / 3 : beat) % 2;
     // (4-7: legs apart, one way and the other, each with both his ways of holding the flute; between them he stands)
     f.setFrame(mode === 'back' ? [4, 0, 6, 0][k] : k % 2 ? arms : 4 + k + arms);
   };
@@ -281,6 +314,8 @@ export function fluteWalk(S, o) {
     walk: mode,
     walks,
     along: +(s / L).toFixed(3),
+    beat: beat === null ? null : +beat.toFixed(2),
+    heard: song?.where() != null,
     row: row.map(w => [w.f.name, w.mode, +w.f.x.toFixed(2), +w.f.z.toFixed(2)])
   });
   m.step = e => {
@@ -296,24 +331,24 @@ export function fluteWalk(S, o) {
     t += dt;
     if (mode === 'breath' || mode === 'walk') {
       for (const w of row) if (!w.mode && s < L * 0.7 && o.can(w.q)) begin(w);
-      if (mode === 'walk' || t > 0.55) if ((song -= dt) <= 0) play();
+      if (song) listenTo(dt);
+      else if (t > 0.55) play();
     }
-    if (mode === 'breath' && t > 1.7) mode = 'walk';
+    if (mode === 'breath' && beat >= OFF) mode = 'walk';
     if (mode === 'walk' && !o.still(f)) {
-      // (he sets off and comes to a stop, no jerk)
-      v += Math.sign(PACE - v) * Math.min(Math.abs(PACE - v), 1.6 * dt);
-      s = Math.min(L, s + Math.min(v, 0.25 + (L - s) * 1.6) * dt);
+      // (held up on the way, he catches up with his tune)
+      s += Math.min(farAt(beat) - s, 2 * dt);
       along(me, s, dt);
-      f.walking = true;
+      f.walking = s < L - 0.01;
       if (!said && row.every(w => w.mode === 'row')) {
         said = true;
         S.coins.reward('luister-fluitist', f.x, (f.y || 0) + 1.6, f.z);
         S.confetti(f.x, (f.y || 0) + 1.4, f.z, ['#f4a6c4', '#f8dde4', '#f2c65c'], 10, undefined, 2);
       }
-      if (s >= L - 0.01) {
+      if (s >= L - 0.01 && beat >= OVER) {
+        hush();
         mode = 'bye';
         t = 0;
-        song = 0;
         f.walking = false;
         f.face = face;
         f.hopV = 1.2;
@@ -329,7 +364,9 @@ export function fluteWalk(S, o) {
       f.face = face;
     }
     me.gone += Math.hypot(f.x - x0, f.z - z0);
-    f.lift = mode && f.walking ? Math.abs(Math.sin((me.gone / (STEP * 2)) * Math.PI)) * 0.035 : 0;
+    // (at once: the drawings change twelve times a second by themselves, and that is too late for a beat)
+    if (beat !== null && f.walking) f.act(0);
+    f.lift = mode && f.walking ? (beat === null ? Math.abs(Math.sin((me.gone / (STEP * 2)) * Math.PI)) : bob()) * 0.035 : 0;
     for (const q of toots) {
       q.t -= dt;
       if (q.t <= 0 && q.w.mode) {

@@ -66,6 +66,7 @@ import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
 import { fluteWalk } from './fluitwalk.js';
+import { playSolo } from './music.js';
 import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
 import { sprinkler } from './sprinkler.js';
@@ -1243,7 +1244,7 @@ export default {
       fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 17.0, 10.3, {
         // (on the west lawn, south of the rabbits: when he plays, the animals come out of the pasture, over the way and down to him)
         rim: [16.0, 10.7, 2.0, 1.2],
-        sound: () => S.sfx.song('jacques', 'flute'),
+        sound: () => playSolo('flute', 'wei'),
         play: [0, 1],
         rest: 2,
         end: 3,

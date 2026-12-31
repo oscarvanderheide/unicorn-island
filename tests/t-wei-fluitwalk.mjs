@@ -1,5 +1,6 @@
 // The flute player's walk (fluitwalk.js): his row as strips of pictures, a picture every so often, she walking along with it.
 //   ONLY=walk (the whole round)   sheet (his drawings beside her, close)   feast (the cake feast begins in the middle of a walk)
+//   beat (SPEED=1: with the tune itself, every picture written down: is his foot down on each beat, and is he home on the last note?)
 import { film } from './film.mjs';
 export default async function (t) {
   const only = process.env.ONLY || 'walk',
@@ -24,15 +25,36 @@ export default async function (t) {
       document.body.append(c); return 1; })`);
     return void (await t.shot('tmp-shots/fluit-sheet.png'));
   }
-  await t.go(`${base}?test&set=wei&dof=0`);
+  await t.go(`${base}?test&set=wei&dof=0${only === 'beat' ? '&music' : ''}`);
   await until('!!window.__p', 20);
   await t.sleep(1000);
   await t.ev(`__p.placeAt(${18.8 + O[0]}, ${11.6 + O[1]})`);
   await t.sleep(2000);
+  if (only === 'beat') {
+    await t.click(375, 290);
+    await t.sleep(800);
+    await t.ev(`{ const f = __p.dbg.figures.find(q => q.name === 'fluitist'), L = (window.__log = []);
+      window.__along = setInterval(() => { const g = __p.info().girl; if (Math.hypot(g[0] - f.x, g[1] - f.z) > 2.6) __p.walkTo(f.x - 1.2, f.z + 1.3); }, 700);
+      (function w() { const q = __p.toy('fluitist'); if (q.walk) L.push([performance.now() / 1000, q.beat, q.heard, f.frame, f.x, f.z, f.walking, q.walk, q.row.filter(r => r[1] === 'row').length, q.along]); requestAnimationFrame(w); })(); 1 }`);
+  }
   await t.ev(`__p.tap('fluitist')`);
   ok(await until(`__p.toy('fluitist').walk === 'walk'`, 8), 'a tap, and off he goes');
   if (bad)
     return console.log(JSON.stringify(await toy()), JSON.stringify(await t.ev('__p.info()')), JSON.stringify(t.logs.slice(0, 8)));
+  if (only === 'beat') {
+    ok(await until(`__p.toy('fluitist').walk === 'bye'`, 60), 'round, and home');
+    const L = await t.ev('__log'), W = L.filter(r => r[7] === 'walk' && r[6]);
+    ok(W.every(r => r[2]), `the tune itself leads (${W.length} pictures, ${JSON.stringify(await t.ev('__music()'))})`);
+    // (4 to 7: a foot down in front; 0 and 1: legs together)
+    ok(W.every(r => { const k = r[1] % 1; return k < 0.08 || k > 0.92 || Math.abs(k - 0.5) < 0.08 || (k < 0.5) === r[3] > 3; }), 'a foot down on every beat');
+    let most = 0, d = 0;
+    for (let i = 1; i < W.length; i++) { const l = Math.hypot(W[i][4] - W[i - 1][4], W[i][5] - W[i - 1][5]); d += l; most = Math.max(most, l / Math.max(0.016, W[i][0] - W[i - 1][0])); }
+    console.log(`way ${d.toFixed(1)}, a step ${(d / 84).toFixed(2)}, fastest ${most.toFixed(2)} a second`);
+    ok(Math.abs(W.at(-1)[1] - 85) < 1, 'home on the last note: beat ' + W.at(-1)[1]);
+    console.log('all five in the row at beat', L.find(r => r[8] === 5)?.[1]);
+    await t.shot('tmp-shots/fluit-bye.png');
+    return console.log(bad ? bad + ' FAILED' : 'all ok', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 4)));
+  }
   if (only === 'close') {
     // him close by, every 0.12 s: going right (the lane) and left (the way home)
     await t.ev(`{ const f = __p.dbg.figures.find(q => q.name === 'fluitist'); window.__along = setInterval(() => __p.walkTo(f.x - 0.4, f.z + 2.2), 400); __p.tuneShot('wei', { span: 5, tall: 3.4 }); 1 }`);
