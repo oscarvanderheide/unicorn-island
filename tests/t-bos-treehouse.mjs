@@ -2,6 +2,7 @@
 //   ONLY=play   three taps: dives in, long as he is, chases his tail and comes out with a sock on his head   tmp-shots/marter-1..3.jpg
 //   ONLY=wish   the witch wants the tiniest mitten: the search, the mitten on his tail, a tap on it, the film  tmp-shots/marter-wish*.jpg
 //   ONLY=cards  his drawings and the witch's thought                                                            tmp-shots/marter-cards.png
+//   ONLY=witch  she brings the witch all three: they fly into the pot, and the potion is hers                    tmp-shots/marter-pot.jpg
 import { film } from './film.mjs';
 export default async function (t) {
   const only = process.env.ONLY || '',
@@ -22,6 +23,23 @@ export default async function (t) {
       return !!e;
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  if (only === 'witch') {
+    await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test`);
+    await until('!!window.__p', 20);
+    ok(await t.ev(`__p.storyPoint('The witch: mushroom, mitten, button found')`), 'the story point');
+    await t.sleep(3000);
+    await until('!!window.__p', 20);
+    await t.sleep(2000);
+    console.log(JSON.stringify(await t.ev(`__p.gear({}) && 1`)), JSON.stringify(await t.ev(`__p.places('bos').witch`)));
+    await t.shot('tmp-shots/marter-witch0.png');
+    const q = await t.ev(`__p.screen('heks')`);
+    await t.click(q[0], q[1]);
+    const reel = await film(t, { every: 0.6, n: 24, cols: 6 });
+    await t.sleep(200);
+    await reel.save('tmp-shots/marter-pot.jpg');
+    ok(await until(`!!__p.toy('heks').potion`, 25), 'the potion is hers');
+    return;
+  }
   await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test&set=boomhut`);
   await until('!!window.__p', 20);
   await t.sleep(2000);
