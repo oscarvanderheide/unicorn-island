@@ -48,6 +48,8 @@
       noloose: [() => { const R = __p.gfx().renderer, o0 = (R.rbd0 = R.renderBufferDirect); R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!o.isInstancedMesh && !m.transparent && (m.isMeshStandardMaterial || m.isMeshDepthMaterial) && !o.isSkinnedMesh && g.attributes.position.count < 1500) return; return o0.call(this, c, sc, g, m, o, gr); }; }, () => { const R = __p.gfx().renderer; R.renderBufferDirect = R.rbd0; }],
       // (glued pieces gone past one by one again: still.js, glueAside)
       noaside: [() => (__p.gfx().aside.on = false), () => (__p.gfx().aside.on = true)],
+      // (the soft focus from half as many samples)
+      blur12: [() => { const p = __p.gfx().post; p.taps0 = [p.defines.TAPS, p.fragmentShader]; p.defines.TAPS = 12; p.fragmentShader = p.fragmentShader.replace('/24.)', '/12.)'); p.needsUpdate = true; }, () => { const p = __p.gfx().post; [p.defines.TAPS, p.fragmentShader] = p.taps0; p.needsUpdate = true; }],
       noscene: [() => { for (const c of g.scene.children) c.layers && c.isGroup; g.scene.visible = false; }, () => (g.scene.visible = true)]
     };
     for (const name of list) {
