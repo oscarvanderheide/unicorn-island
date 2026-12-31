@@ -74,7 +74,16 @@ export const ownPaper = {
   }
 };
 /** another one for every other paper: whoever keeps a drawing of the dress makes it anew when this changes */
-export const paperSign = () => JSON.stringify(ownPaper.hers());
+let seen = [],
+  sheets = 0;
+export const paperSign = () => {
+  const { prints, base } = ownPaper.hers() || {};
+  if (prints !== seen[0] || base !== seen[1]) {
+    seen = [prints, base];
+    sheets++;
+  }
+  return sheets;
+};
 /** inside the outline `body` of a dress or a shirt: the prints */
 export function paperPrint(g, body, cx, y0, y1) {
   if (!g.colour) return;

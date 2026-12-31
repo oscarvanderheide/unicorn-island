@@ -113,6 +113,6 @@ export function fairShop(S, fair) {
       shop.renew(1);
     },
     toy: { state: shop.state },
-    spots: { feestwinkel: shop.front }
+    spots: { feestwinkel: [shop.front[0], 0.1, shop.front[1]] }
   };
 }

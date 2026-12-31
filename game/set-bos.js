@@ -1789,9 +1789,10 @@ export default {
         {
           name: 'zwijnen',
           zone: [bx - 7.4, bz - 3.4, bx + 2.4, bz + 2.4],
-          ax: bx - 1.5,
+          // (it hardly goes along to the east: the owl's nest is a secret, and stood in the picture there)
+          ax: bx - 2.4,
           az: bz + 0.3,
-          fx: 0.3,
+          fx: 0.12,
           fz: 0.3,
           span: 12.5,
           tall: 5.5,

@@ -1,9 +1,9 @@
 // An island's outfit shop on the phone lying down.   ROOD=0 SHOP=fair|forest|beach ONLY=white|out|in node cdp.mjs tests/shops/shop.mjs -> tmp-shots/shop-*.png
 import { film } from '../film.mjs';
 const SHOPS = {
-  fair: { set: 'regenboog', room: 'feestwinkel', toy: 'strikjesdoos', wear: 'papierjurk', count: 3, story: 'The fair: together again', white: 'The fair: ', out: 'feesthuis', views: [['square', 150.6, 76.6], ['far', 152, 71], ['door', 147.6, 77.9]], tap: [145.9, 1.4, 78.0], walk: [146.0, 77.4] },
-  forest: { set: 'bos', room: 'bladwinkel', toy: 'meetrups', wear: 'bladerjurk', count: 5, out: 'bladhut', views: [['boars0', -16.6, -51.6], ['glade', -19.3, -50.5], ['way', -18.4, -48.6], ['boars', -16.6, -51.6], ['west', -21.6, -50.2]], tap: [-22.0, 1.2, -52.2] },
-  beach: { set: 'strand', room: 'badwinkel', toy: 'krabbenhuizen', wear: 'kwaljurk', count: 5, out: 'badhuis', views: [['bar', 63.8, 29.6], ['shop', 66.7, 30.4], ['ship', 70.4, 31.2]], tap: [67.1, 1.4, 27.4] }
+  fair: { set: 'regenboog', room: 'feestwinkel', toy: 'strikjesdoos', wear: 'papierjurk', count: 3, story: 'The fair: together again', white: 'The fair: ', out: 'feesthuis', views: [['square', 150.6, 76.6], ['far', 152, 71], ['door', 147.6, 77.9]], tap: [145.9, 1.4, 78.0], walk: [146.2, 77.35], foot: [147.6, 77.9, 146.2, 77.0] },
+  forest: { set: 'bos', room: 'bladwinkel', toy: 'meetrups', wear: 'bladerjurk', count: 5, out: 'bladhut', views: [['boars0', -16.6, -51.6], ['glade', -19.3, -50.5], ['way', -18.4, -48.6], ['boars', -16.6, -51.6], ['west', -21.6, -50.2]], tap: [-22.0, 1.2, -52.2], foot: [-20.6, -51.6, -21.3, -53.1] },
+  beach: { set: 'strand', room: 'badwinkel', toy: 'krabbenhuizen', wear: 'kwaljurk', count: 5, out: 'badhuis', views: [['bar', 63.8, 29.6], ['shop', 66.7, 30.4], ['ship', 70.4, 31.2]], tap: [67.1, 1.4, 27.4], foot: [68.1, 28.9, 68.1, 27.3] }
 };
 export default async function (t) {
   const base = `http://127.0.0.1:${process.env.SERVE || 8765}/game/`, part = process.env.ONLY || 'out', name = process.env.SHOP || 'fair', D = SHOPS[name];
@@ -29,6 +29,9 @@ export default async function (t) {
       ok(await until(`__p.info().set === '${D.room}'`, 12), 'a tap on the shop brings her in'); await t.sleep(1500); await shot('entered');
       const m = await t.ev(`__p.places('${D.room}')`); await t.ev(`__p.walkTo(${m.start[0]}, ${m.start[1] + 1.2})`);
       ok(await until(`__p.info().set === '${D.set}'`, 8), 'and out again'); await t.sleep(1500); await shot('outagain');
+      // (and on foot: from a step before the door towards it)
+      await t.ev(`__p.placeAt(${D.foot[0]}, ${D.foot[1]})`); await t.sleep(900); await t.ev(`__p.walkTo(${D.foot[2]}, ${D.foot[3]})`);
+      ok(await until(`__p.info().set === '${D.room}'`, 8), 'on foot through the door');
     }
   } else if (part === 'paper') {
     // the dress of her own wrapping paper: bought, then the paper is printed anew

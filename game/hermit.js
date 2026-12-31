@@ -35,9 +35,12 @@ function draw(g, f = 0) {
   piece(g, RED, E(X, Y, 44, 32), 0.9);
   const glad = f === WAVES;
   for (const s of [-1, 1]) {
-    piece(g, '#F6D9C4', E(X + s * 15, Y - 50, 10.5, 10.5), 0.6);
-    if (glad) line(g, '#3E3029', 2.8, [[X + s * 15 - 5, Y - 48], [X + s * 15, Y - 53], [X + s * 15 + 5, Y - 48]]);
-    else ink(g, '#3E3029', E(X + s * 15 + 1.5, Y - 50, 4, 4.8));
+    piece(g, RED, E(X + s * 15, Y - 48, 9, 9.5), 0.6);
+    if (glad) line(g, '#3E3029', 2.8, [[X + s * 15 - 4.5, Y - 46], [X + s * 15, Y - 51], [X + s * 15 + 4.5, Y - 46]]);
+    else {
+      ink(g, '#33262E', E(X + s * 15 + 0.5, Y - 49, 4.8, 5.8));
+      ink(g, '#FCF8F1', E(X + s * 15 + 2, Y - 51, 1.4, 1.4));
+    }
     ink(g, bare ? 'rgba(200,40,60,.5)' : 'rgba(240,120,150,.5)', E(X + s * 25, Y + 4, bare ? 11 : 8, bare ? 8 : 6));
   }
   if (bare) piece(g, '#8A3A24', E(X, Y + 11, 5, 6), 0.2);
