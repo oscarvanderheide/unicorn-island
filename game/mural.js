@@ -533,8 +533,9 @@ function paint() {
 
 /** what is painted, cut into the rock (Oscar, 2026-12-24: "its like a map glued to the wall rather than a carving in the
  *  wall"): a groove under every line, a little wider and rougher than its colour. The light comes from the upper left, so the
- *  groove's upper left side lies in shadow and its lower right lip catches the light; the colour is left deep in it */
-export function carve(c, seed, deep = 0.8) {
+ *  groove's upper left side lies in shadow and its lower right lip catches the light; the colour is left deep in it (`lip`: how
+ *  bright that lip is) */
+export function carve(c, seed, deep = 0.8, lip = 0.85) {
   const r = dice(seed),
     { width: wide, height: high } = c,
     tinted = (src, col) => {
@@ -566,7 +567,7 @@ export function carve(c, seed, deep = 0.8) {
     light = tinted(groove, '#fff3d6'),
     dark = tinted(groove, '#4f3622'),
     floor = tinted(groove, '#8a6644');
-  g.globalAlpha = 0.85;
+  g.globalAlpha = lip;
   g.drawImage(light, 2.6, 3.4);
   g.globalAlpha = 1;
   g.drawImage(dark, 0, 0);

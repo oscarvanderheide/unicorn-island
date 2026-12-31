@@ -1,222 +1,308 @@
 // The old drawing on the wall of the bell's cave (set-grot.js): the giant of the meadow asleep, and the bell beside his head,
-// so that she sees whom the bell in the chest is for. Cut into the rock like the drawing in the egg's cave (mural.js), with
-// the same earth paint. He lies as he does on the meadow (GIANT in giant.js): his head in the west with the woolly hat and
-// its pompom, the round nose, the beard, flowers on his belly, his toe out of his boot. Only the bell is red.
+// so that she sees whom the bell in the chest is for. It has to look thousands of years old, like the drawing in the egg's
+// cave (mural.js): somebody drew it with a burnt stick and rubbed ochre into it with a hand. So: few lines, thick and thin,
+// that do not quite meet, gone over twice, no even outline, nothing a pen or a computer would draw (no buttons, bows or
+// lines round a ringing bell), and much of it worn away. He lies on his back as on the meadow, his head in the west, from the
+// side: the cap with its pompom, the nose up, the beard in strokes, the big belly, his feet up. (No flowers on
+// his belly here: drawn like this they were arrows stuck in him.)
 import { THREE } from './kit.js';
 import { pigment, carve } from './mural.js';
 
 const W = 1500,
   H = 520,
-  COAL = '#5a3d28',
-  RED = '#d8371f',
-  GROUND = 486;
-
-/** a round of points: middle, half its size, its turn */
-const oval = (x, y, a, b, turn = 0) =>
-  [...Array(14)].map((_, i) => {
-    const t = (i / 14) * 2 * Math.PI,
-      [u, v] = [Math.cos(t) * a, Math.sin(t) * b];
-    return [x + u * Math.cos(turn) - v * Math.sin(turn), y + u * Math.sin(turn) + v * Math.cos(turn)];
-  });
+  COAL = '#3f2c22',
+  OCHRE = '#9a5a30',
+  RED = '#a83a20';
 
 function paint() {
-  const p = pigment(11, W, H, false),
-    g = p.g,
-    line = (pts, w = 13, o = {}, col = COAL) => p.line(pts, w, col, o),
-    /** a line all round, and nothing of what lies behind it seen through it */
-    shape = (pts, w = 13, col = COAL, o = {}) => {
-      g.globalCompositeOperation = 'destination-out';
-      p.fill(pts, '#000');
-      g.globalCompositeOperation = 'source-over';
-      line(pts, w, { closed: true, ...o }, col);
-    };
-
-  // the ground he lies on
-  line([
-    [110, GROUND + 14],
-    [420, GROUND + 8],
-    [900, GROUND + 14],
-    [1470, GROUND + 7]
-  ]);
-
-  // his boots, toes up, the far one behind; the near one with his big toe out
-  const boot = (x, y) => [
-    [x, y],
-    [x + 2, y - 130],
-    [x + 40, y - 204],
-    [x + 92, y - 214],
-    [x + 124, y - 160],
-    [x + 126, y]
-  ];
-  shape(boot(1262, GROUND - 14));
-  // his legs
-  shape([
-    [1010, GROUND],
-    [1010, 352],
-    [1120, 338],
-    [1330, 352],
-    [1340, GROUND]
-  ]);
-  shape(oval(1410, 262, 21, 25), 10);
-  shape(boot(1316, GROUND));
-  line(
-    [
-      [1318, GROUND - 26],
-      [1440, GROUND - 26]
-    ],
-    9
-  );
-
-  // his big round belly, with the flowers that grow on it
-  for (const [x, y, h, lean] of [
-    [790, 128, 52, -14],
-    [886, 104, 62, 4],
-    [986, 132, 52, 16]
-  ]) {
-    line(
-      [
-        [x, y + 14],
-        [x + lean, y - h + 14]
-      ],
-      7
-    );
-    for (let i = 0; i < 5; i++) {
-      const t = i * 1.257 - 1.57;
-      p.fill(oval(x + lean + Math.cos(t) * 13, y - h + Math.sin(t) * 13, 4, 4), COAL);
+  const { c, g, wear } = pigment(11, W, H, false);
+  let n = 77;
+  const r = () => {
+    n = (n * 16807) % 2147483647;
+    return n / 2147483647;
+  };
+  const speck = (x, y, s) => {
+    g.beginPath();
+    g.ellipse(x, y, s, s * (0.5 + 0.5 * r()), r() * 3, 0, 7);
+    g.fill();
+  };
+  /** a smooth way through the points, a point every 3 or so */
+  const through = p => {
+    const out = [],
+      at = i => p[Math.max(0, Math.min(p.length - 1, i))];
+    for (let i = 0; i < p.length - 1; i++) {
+      const [a, b, d, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)],
+        m = Math.max(2, Math.round(Math.hypot(d[0] - b[0], d[1] - b[1]) / 3));
+      for (let k = 0; k < m; k++) {
+        const t = k / m;
+        out.push(
+          [0, 1].map(
+            j =>
+              0.5 *
+              (2 * b[j] +
+                (d[j] - a[j]) * t +
+                (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t +
+                (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t * t * t)
+          )
+        );
+      }
     }
-  }
-  shape([
-    [640, GROUND],
-    [652, 330],
-    [716, 186],
-    [820, 122],
-    [940, 116],
-    [1046, 176],
-    [1104, 320],
-    [1112, GROUND]
-  ]);
-  // his arm, the hand on his belly
-  line([
-    [742, 420],
-    [800, 352],
-    [856, 300]
-  ]);
-  line([
-    [800, 452],
-    [856, 388],
-    [902, 336]
-  ]);
-  shape(oval(896, 298, 42, 34, -0.5), 11);
-  for (const [x, y] of [
-    [912, 284],
-    [920, 302]
-  ])
-    line(
-      [
-        [x, y],
-        [x + 20, y - 8]
-      ],
-      6
-    );
+    return out;
+  };
+  /** a burnt stick drawn over rough rock: it shakes, presses now harder and now softer, and skips where the rock dips */
+  const stick = (p, w = 15, col = COAL, passes = 2) => {
+    const q = through(p);
+    g.fillStyle = col;
+    for (let pass = 0; pass < passes; pass++) {
+      const [a, b, d, e] = [r() * 9, r() * 9, r() * 9, r() * 9],
+        off = pass ? 5 : 0,
+        from = pass ? Math.floor(q.length * r() * 0.25) : 0,
+        to = pass ? Math.ceil(q.length * (0.7 + r() * 0.3)) : q.length;
+      for (let i = from; i < to; i++) {
+        const near = Math.min(i - from, to - 1 - i),
+          press = (0.62 + 0.3 * Math.sin(i * 0.061 + a) + 0.2 * Math.sin(i * 0.17 + b)) * Math.min(1, 0.35 + near * 0.07),
+          x = q[i][0] + Math.sin(i * 0.05 + d) * 3.5 + Math.sin(i * 0.19 + e) * 1.6 + off * Math.sin(i * 0.03 + a),
+          y = q[i][1] + Math.sin(i * 0.057 + e) * 3.5 + Math.sin(i * 0.23 + d) * 1.6 + off * Math.cos(i * 0.035 + b),
+          half = (w / 2) * (0.55 + 0.6 * press) * (pass ? 0.7 : 1);
+        for (let k = 0; k < 9; k++) {
+          g.globalAlpha = 0.25 + 0.65 * r() * press;
+          const u = (r() + r() - 1) * half * 1.25;
+          speck(x + u + (r() - 0.5) * 2, y + (r() + r() - 1) * half * 1.25, 1 + r() * 2.6);
+        }
+      }
+    }
+    g.globalAlpha = 1;
+  };
+  /** ochre rubbed on with a hand: thick here, bare there; `where(x, y)`: how much of it, 0 to 1 */
+  const rub = (x0, y0, x1, y1, col, many, where) => {
+    g.fillStyle = col;
+    for (let i = 0; i < many; i++) {
+      const x = x0 + r() * (x1 - x0),
+        y = y0 + r() * (y1 - y0),
+        cloud = 0.5 + 0.3 * Math.sin(x * 0.021 + y * 0.013) + 0.3 * Math.sin(y * 0.034 - x * 0.011);
+      if (r() > where(x, y) * cloud) continue;
+      g.globalAlpha = 0.12 + r() * 0.3;
+      speck(x, y, 1.5 + r() * r() * 7);
+    }
+    g.globalAlpha = 1;
+  };
+  const round = (cx, cy, a, b) => (x, y) => Math.max(0, 1 - ((x - cx) / a) ** 2 - ((y - cy) / b) ** 2) ** 0.4;
 
-  // his head, looking up
-  shape(oval(520, 356, 122, 116));
-  // the beard, a cloud over his chin and down his chest, its locks all combed one way (short curls in it looked like a second
-  // sleeping face)
-  shape([
-    [556, 486],
-    [560, 440],
-    [584, 404],
-    [622, 398],
-    [650, 372],
-    [692, 372],
-    [716, 392],
-    [756, 396],
-    [774, 424],
-    [806, 440],
-    [806, 474],
-    [770, 490],
-    [660, 492]
-  ]);
-  for (const [x, y, l] of [
-    [628, 432, 62],
-    [664, 410, 74],
-    [650, 462, 86]
-  ])
-    line(
-      [
-        [x, y],
-        [x + l * 0.5, y + 5],
-        [x + l, y + 16]
-      ],
-      7
-    );
-  // the woolly hat pulled over the crown of his head, its brim and its pompom
-  shape([
-    [470, 222],
-    [400, 226],
-    [346, 274],
-    [326, 344],
-    [350, 420],
-    [410, 470],
-    [462, 482]
-  ]);
-  p.fill(
+  // the ochre first: his belly (most of it along its back and foot), his legs, his cap
+  const belly = round(850, 470, 270, 335);
+  rub(580, 120, 1130, 476, OCHRE, 9000, (x, y) => (y < 476 ? belly(x, y) * (0.45 + 0.6 * Math.abs((x - 850) / 270)) : 0));
+  rub(1080, 370, 1330, 476, OCHRE, 1900, round(1200, 425, 150, 62));
+  rub(270, 250, 470, 480, RED, 4200, round(372, 366, 98, 112));
+
+  // his belly, a hill of one long line, and the line of his back, that stops and goes on
+  stick(
     [
-      [462, 214],
-      [494, 212],
-      [508, 340],
-      [484, 484],
-      [448, 488],
-      [462, 350]
+      [618, 452],
+      [640, 330],
+      [712, 202],
+      [838, 132],
+      [964, 160],
+      [1052, 262],
+      [1088, 372]
     ],
-    COAL
+    27
   );
-  p.fill(oval(300, 352, 27, 27), COAL);
-  // shut eyes, and the big round nose: open, since filled in it is an animal's
-  for (const [x, y] of [
-    [550, 286],
-    [612, 296]
-  ])
-    line(
-      [
-        [x - 20, y - 6],
-        [x - 9, y + 9],
-        [x + 8, y + 9],
-        [x + 20, y - 5]
-      ],
-      9
-    );
-  shape(oval(588, 352, 32, 27), 11);
-
-  // the bell beside his head, small beside him as it really is: its bow, its body, the lip, the clapper; and a line on
-  // either side, it rings
-  const bx = 176,
-    by = 306,
-    k = 0.46,
-    at = (x, y) => [bx + x * k, by + y * k];
-  p.fill(oval(...at(0, 212), 8, 7), RED);
-  p.fill(
+  stick(
     [
-      at(0, 0),
-      at(38, 16),
-      at(54, 68),
-      at(62, 136),
-      at(92, 178),
-      at(0, 190),
-      at(-92, 178),
-      at(-62, 136),
-      at(-54, 68),
-      at(-38, 16)
+      [560, 480],
+      [700, 488],
+      [860, 482]
     ],
+    14,
+    COAL,
+    1
+  );
+  stick(
+    [
+      [930, 486],
+      [1100, 480],
+      [1290, 486]
+    ],
+    15,
+    COAL,
+    1
+  );
+  // his legs, and his feet up
+  stick(
+    [
+      [1078, 376],
+      [1180, 366],
+      [1296, 384]
+    ],
+    17
+  );
+  stick(
+    [
+      [1296, 388],
+      [1310, 322],
+      [1342, 284],
+      [1364, 306],
+      [1370, 400],
+      [1354, 482]
+    ],
+    20
+  );
+  stick(
+    [
+      [1384, 338],
+      [1410, 298],
+      [1430, 324],
+      [1432, 416],
+      [1416, 476]
+    ],
+    15,
+    COAL,
+    1
+  );
+  // his arm over his belly, three fingers
+  stick(
+    [
+      [668, 420],
+      [748, 366],
+      [836, 300]
+    ],
+    20
+  );
+  for (const [x, y] of [
+    [866, 262],
+    [886, 288],
+    [878, 318]
+  ])
+    stick(
+      [
+        [832, 302],
+        [x, y]
+      ],
+      9,
+      COAL,
+      1
+    );
+  // his head from the side, looking up: brow, the big nose, the lip
+  stick(
+    [
+      [440, 256],
+      [476, 262],
+      [496, 254],
+      [512, 226],
+      [542, 220],
+      [566, 242],
+      [562, 270],
+      [584, 288]
+    ],
+    15
+  );
+  stick(
+    [
+      [436, 470],
+      [500, 484],
+      [556, 474]
+    ],
+    14,
+    COAL,
+    1
+  );
+  // his shut eye
+  stick(
+    [
+      [462, 300],
+      [474, 324],
+      [500, 322]
+    ],
+    11,
+    COAL,
+    1
+  );
+  // the beard: many strokes down from his chin
+  for (const [x, y, u, v] of [
+    [582, 292, 634, 306],
+    [562, 292, 640, 330],
+    [548, 312, 632, 366],
+    [536, 336, 622, 402],
+    [524, 362, 604, 436],
+    [512, 390, 578, 460]
+  ])
+    stick(
+      [
+        [x, y],
+        [(x + u) / 2 + 5, (y + v) / 2 - 7],
+        [u, v]
+      ],
+      11,
+      COAL,
+      1
+    );
+  // the cap over the crown of his head, and its pompom
+  stick(
+    [
+      [446, 246],
+      [372, 254],
+      [300, 306],
+      [276, 372],
+      [314, 446],
+      [430, 482]
+    ],
+    18
+  );
+  stick(
+    [
+      [444, 240],
+      [424, 330],
+      [434, 480]
+    ],
+    20
+  );
+  rub(222, 332, 284, 398, COAL, 700, round(252, 366, 30, 30));
+
+  // the bell beside his head: a bow of a line, its lip, the clapper, red rubbed into it
+  rub(96, 296, 204, 430, RED, 2600, (x, y) => (Math.abs(x - 150) < 14 + (y - 296) * 0.3 ? 1 : 0));
+  stick(
+    [
+      [100, 424],
+      [122, 380],
+      [130, 322],
+      [150, 298],
+      [172, 324],
+      [180, 382],
+      [204, 420]
+    ],
+    12,
     RED
   );
-  for (const s of [-1, 1]) {
-    p.fill(oval(...at(s * 34, -20), 11, 6, s * -0.4), RED);
-    line([at(s * 120, 26), at(s * 142, 74), at(s * 120, 122)], 9, {}, RED);
+  stick(
+    [
+      [92, 428],
+      [150, 434],
+      [210, 424]
+    ],
+    12,
+    RED
+  );
+  rub(138, 436, 164, 464, RED, 260, round(151, 450, 13, 13));
+
+  // the years: flakes of rock gone, and cracks that run right through it
+  wear(0.26, 46);
+  g.globalCompositeOperation = 'destination-out';
+  for (const [x, y, a, l] of [
+    [700, 90, 1.25, 430],
+    [1120, 300, 2.0, 230],
+    [330, 230, 0.75, 210],
+    [900, 330, 0.25, 300]
+  ]) {
+    let [u, v, t] = [x, y, a];
+    for (let i = 0; i < l; i += 4) {
+      t = a + (t - a) * 0.94 + (r() - 0.5) * 0.5;
+      u += Math.cos(t) * 4;
+      v += Math.sin(t) * 4;
+      g.globalAlpha = 0.9;
+      speck(u, v, 1.5 + r() * 2.5);
+    }
   }
-  p.wear(0.2, 26);
-  return p.c;
+  return c;
 }
 
 /** the drawing, `wide` steps wide, its bottom middle at the group's own (0, 0); nothing is behind it, so put it just before a
@@ -230,7 +316,7 @@ export function giantMural(wide = 3.2) {
   map.anisotropy = 4;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(wide, tall),
-    new THREE.MeshStandardMaterial({ map, roughness: 0.95, transparent: true, depthWrite: false, opacity: 0.7 })
+    new THREE.MeshStandardMaterial({ map, roughness: 0.95, transparent: true, depthWrite: false, opacity: 0.8 })
   );
   m.position.y = tall / 2;
   m.renderOrder = 1;
@@ -245,7 +331,18 @@ export function giantMural(wide = 3.2) {
     draw() {
       if (drawn) return;
       drawn = true;
-      map.image = carve(paint(), 43, 0.9);
+      // (only a breath of a groove under it: a bright lip all round made it a sticker)
+      const flat = paint(),
+        cut = carve(flat, 43, 0, 0.45),
+        out = document.createElement('canvas');
+      out.width = W;
+      out.height = H;
+      const q = out.getContext('2d');
+      q.globalAlpha = 0.45;
+      q.drawImage(cut, 0, 0);
+      q.globalAlpha = 1;
+      q.drawImage(flat, 0, 0);
+      map.image = out;
       map.dispose();
       map.needsUpdate = true;
     }
