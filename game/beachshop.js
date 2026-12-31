@@ -1,4 +1,4 @@
-// The beach's outfit shop, at the east end of the bar: a tall bathing house of painted boards with a life ring in its gable. The room is set-badwinkel.js.
+// The beach's outfit shop, in the sea behind Captain Ko's landing, on piles: a tall bathing house of painted boards with a life ring in its gable. The room is set-badwinkel.js.
 import { THREE } from './kit.js';
 import { shopKit, shopShell, shopLife, saddle, gable } from './shops.js';
 

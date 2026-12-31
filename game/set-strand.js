@@ -280,7 +280,10 @@ export default {
     // "could be extended and perhaps branch and we can have the seal with the ball there"; the pier in the south went)
     const JE = 22.6, // (the jetty's end, where the boat lies)
       ARM = { x0: 18.85, x1: 20.15, z0: -5.2, z1: -0.6 },
-      LAND = { x0: 18, x1: 21, z0: -6.7, z1: -5.2 };
+      LAND = { x0: 18, x1: 21, z0: -6.7, z1: -5.2 },
+      // (north of it the outfit shop on piles in the sea, with boards before its door: beachshop.js. The landing itself stays the seal's and the ball's)
+      SHOP = [19.5, -9.35],
+      PORCH = { x0: 18.05, x1: 20.95, z0: -8.45, z1: -6.7 };
     // the bridge from the meadow (this set's, all the way)
     // (the bridge is broken in the middle, brokenbridge.js. Her baby unicorn leaps it with her on its back, gear.js)
     const GAP = [-16.2, -14.2],
@@ -335,6 +338,8 @@ export default {
     };
     planks(ARM);
     planks({ ...LAND, x0: LAND.x0 - 0.05, x1: LAND.x1 + 0.05 });
+    planks({ ...PORCH, z0: SHOP[1] - 1.1 });
+    for (const x of [PORCH.x0 + 0.05, PORCH.x1 - 0.05]) for (const z of [SHOP[1] - 1.0, SHOP[1], PORCH.z0]) post(x, z);
     for (const z of [-1.7, -3.4]) for (const x of [ARM.x0 + 0.05, ARM.x1 - 0.05]) post(x, z);
     const perch = [
       [LAND.x0, LAND.z0 + 0.1],
@@ -659,6 +664,7 @@ export default {
 
     S.floorBox(DECK, ARM.x0 - 0.05, ARM.z0 - 0.1, ARM.x1 + 0.05, ARM.z1 + 0.1).tread = 'wood';
     S.floorBox(DECK, LAND.x0, LAND.z0, LAND.x1, LAND.z1).tread = 'wood';
+    S.floorBox(DECK, PORCH.x0, PORCH.z0, PORCH.x1, PORCH.z1 + 0.1).tread = 'wood';
     S.floorBox(DECK, NJ.at(NJ.deck)[0], -0.6, JE, 0.6).tread = 'wood'; // the boat's jetty (its planks are laid with the boat, below)
     for (const [h, pts] of treads) S.floor(h, pts).tread = 'wood';
     S.floor(H_ROCK, ROCK);
@@ -727,9 +733,6 @@ export default {
     ];
     // the plank floor before the bar, where they dance
     laid.push(rect(-2.5, -6.15, 2.5, -4.35));
-    // (the outfit shop and the boards before its door)
-    const SHOP = [3.85, -7.23];
-    laid.push(rect(SHOP[0] - 1.4, SHOP[1] - 1.1, SHOP[0] + 1.4, SHOP[1] + 2.1));
     for (let k = 0; k < 6; k++) wood.put([0, -6.0 + k * 0.3, 0, 1, 2.42, 0.135], k + 2);
     for (const i of [2, 0, 1]) run(WAYS[i], i === 2 ? 0.85 : 0.8, [535, 536, 531][i]);
     // west: up onto the green dune, two treads at its edge, and across it to the foot of the kite's top
@@ -1027,9 +1030,8 @@ export default {
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: lostStar.x - 5, z: lostStar.z + 3.2 }); // (over the sunk island, just before the star: where it rises under the boat, at the end of the film after the last ring)   // what she meets on the way (voyage.js)
     const club = beachClub(S, guitar);
-    // the outfit shop at the bar's east end (beachshop.js); the ship lies clear of it
-    const outfits = beachShop(S, ...SHOP, H_SAND, 0);
-    const ship = [8.0, -4.7];
+    const outfits = beachShop(S, ...SHOP, DECK, 0);
+    const ship = [7.6, -4.7];
     const ko = captain(S, ship[0], H_SAND, ship[1], {
       sand: SAND,
       lagoon: pool.land,
@@ -1486,12 +1488,14 @@ export default {
         },
         {
           name: 'pier',
-          zone: [15.6, -7, 23.4, 0.7],
+          zone: [15.6, -8.6, 23.4, 0.7],
           when: () => !ko.calling() || S.girl.z < S.at([0, -1.1])[1],
           // out on Ko's landing: looking down on the water, the gull and the seal
-          span: 13.5,
+          // and the outfit shop behind it, with its roof
+          span: 16,
           tall: 8,
-          rise: 0.4
+          rise: 0.36,
+          ly: 1.3
         },
         // before Captain Ko: low and close, so his ship towers over her
         {

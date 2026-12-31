@@ -3,7 +3,7 @@ import { film } from '../film.mjs';
 const SHOPS = {
   fair: { set: 'regenboog', room: 'feestwinkel', toy: 'strikjesdoos', wear: 'papierjurk', count: 3, story: 'The fair: together again', white: 'The fair: ', out: 'feesthuis', views: [['square', 150.6, 76.6], ['far', 152, 71], ['door', 147.6, 77.9]], tap: [145.9, 1.4, 78.0], walk: [146.2, 77.35], foot: [147.6, 77.9, 146.2, 77.0] },
   forest: { set: 'bos', room: 'bladwinkel', toy: 'meetrups', wear: 'bladerjurk', count: 5, out: 'bladhut', views: [['boars0', -16.6, -51.6], ['glade', -19.3, -50.5], ['way', -18.4, -48.6], ['boars', -16.6, -51.6], ['west', -21.6, -50.2]], tap: [-22.0, 1.2, -52.2], foot: [-20.6, -51.6, -21.3, -53.1] },
-  beach: { set: 'strand', room: 'badwinkel', toy: 'krabbenhuizen', wear: 'kwaljurk', count: 5, out: 'badhuis', views: [['bar', 63.8, 29.6], ['shop', 66.7, 30.4], ['ship', 70.4, 31.2]], tap: [67.1, 1.4, 27.4], foot: [68.1, 28.9, 68.1, 27.3] }
+  beach: { set: 'strand', room: 'badwinkel', toy: 'krabbenhuizen', wear: 'kwaljurk', count: 5, out: 'badhuis', views: [['arm', 83.1, 30.2], ['jetty', 80, 33.5], ['landing', 82.6, 27.9], ['porch', 83.0, 26.3], ['bar', 63.8, 29.6], ['ship', 69.4, 31.2]], tap: [83.1, 1.0, 25.2], foot: [83.75, 26.5, 83.75, 25.2] }
 };
 export default async function (t) {
   const base = `http://127.0.0.1:${process.env.SERVE || 8765}/game/`, part = process.env.ONLY || 'out', name = process.env.SHOP || 'fair', D = SHOPS[name];

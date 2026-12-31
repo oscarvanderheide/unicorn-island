@@ -2,7 +2,12 @@
 // of it that is in the picture, again and again, until she is there.
 //   ROOD=0 node cdp.mjs tests/t-taps-out.mjs      (OFF=1: without the camera's rule that keeps ground below her)
 // [set, camera, from which place, to which place]
-const WAYS = { swine: ['bos', 'zwijnen', 'outfits', 'clearing'] };
+const WAYS = {
+  swine: ['bos', 'zwijnen', 'outfits', 'clearing'],
+  // (the beach's outfit shop in the sea: off to the ship and to the boat)
+  badhuis: ['strand', 'pier', [83, 26], 'captain'],
+  badhuisboot: ['strand', 'pier', [83, 26], [85.8, 33.5]]
+};
 // (and straight south from a spot: the ones tests/t-south.mjs found, [set, camera, [x, z]])
 for (const [n, s, at] of [['eik', 'bos', [29.3, -36.7]], ['kruispunt', 'bos', [-8.7, -40.7]], ['vijver', 'dorp', [-22, 9]], ['ooirand', 'wei', [50.4, 6.7]], ['uitzicht', 'wei', [96.4, 4.7]], ['schip', 'strand', [70.3, 32.1]], ['poort', 'kasteel', [166.1, -29.1]], ['stal', 'kasteel', [172.1, -25.1]], ['molen', 'kasteel', [150.1, 8.9]], ['hof', 'kasteel', [158.1, -11.1]]])
   WAYS[n] = [s, null, at, [at[0], at[1] + +(process.env.FAR || 3.5)]];
