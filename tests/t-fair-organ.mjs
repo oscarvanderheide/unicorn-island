@@ -14,7 +14,7 @@ export default async t => {
       await t.sleep(4200);
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${only.includes('sound') ? '&music' : ''}`);
   for (let i = 0; i < 80 && !(await t.ev('!!(window.__p && __p.info)').catch(() => false)); i++) await t.sleep(250);
   await t.sleep(1500);
   await t.ev(`__p.story('The fair: the star is hers, the sea is open')`);
@@ -93,6 +93,32 @@ export default async t => {
     await t.click(...(await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`)));
     await t.sleep(4500);
     await shot('white-dance');
+  }
+  // with the recording, unheard but running (SPEED=1): the dance keeps to its clock, and goes on from where he stopped
+  if (only.includes('sound')) {
+    const say = async n => {
+      const q = await js(`__p.toy('orgelbeer')`);
+      console.log(n, JSON.stringify({ mode: q.mode, at: q.at, heard: q.heard, frame: q.frame, turn: q.turn }), JSON.stringify((await js('__music()')).solo));
+    };
+    await stand(-25, 17);
+    const spot = await js(`__p.screenOf(${O[0] - 26.9}, 0.7, ${O[1] + 14.9})`);
+    await t.click(...spot);
+    for (let i = 0; i < 6; i++) {
+      await t.sleep(1200);
+      await say('plays');
+    }
+    await t.click(...spot);
+    await t.sleep(700);
+    await say('stopped');
+    await t.sleep(900);
+    await t.click(...spot);
+    for (let i = 0; i < 4; i++) {
+      await t.sleep(500);
+      await say('on');
+    }
+    await t.click(60, 290);
+    await t.sleep(900);
+    await say('left');
   }
   if (only.includes('leave')) {
     await stand(-25, 17);

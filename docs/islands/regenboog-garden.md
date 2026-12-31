@@ -137,19 +137,19 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 The island's one musician (`fair-organ.js`). An organ grinder stands where people come past: on the grass beside the wide way, by the lantern, between the paths to the swings and to the wheel. In no ride's own picture, and away
 from the maypole, which has a tune of its own.
 
-- **Silent until he is tapped.** He turns the wheel, her sister comes, and the two of them waltz on the grass before him: hand in hand, round and round, three steps to a bar, slow while they are side by side and quick where one is behind the other. No floss dance here. The
+- **Silent until he is tapped.** He turns the wheel, her sister comes, and the two of them waltz on the grass before him: hand in hand, round and round, once in three bars, slow while they are side by side and quick where one is behind the other. No floss dance here. The
   unicorn hops once a bar beside them. The island's own music is still meanwhile.
 - **Musical statues.** A tap while he plays: he stops dead, and everybody stays exactly as they are, the unicorn in the air. A tap, or a little while, and the waltz goes on from that very note. The first time he only holds his breath, the second time he
   sways on one leg, the third time he sways too far, sits down on his bottom, and everybody laughs.
-- **A tap away from them** and she goes there. After two times the tune he lifts his hat and she is free.
+- **A tap away from them** and she goes there. After the tune he lifts his hat and she is free.
 - **The organ is the big thing, the bear is about as tall as the girls.** It is folded card (`fair-organ-case.js`), a painted case on four wheels with a small stage on it: gold pipes that go up and down, a mouse that conducts, a hedgehog that drums, a rabbit with
   bells. They move with the beat and stop dead with everybody else.
 - **Bear and big wheel are one drawing** (`fair-organ-card.js`), so his paw is on the wheel in every one. He stands close to it: his arms stay as short as a bear's. The wheel goes round once a bar. Nothing is drawn on the organ behind it, because that shows beside the wheel from the camera.
 - In the white fair he and the organ are blank and silent.
 - No hurrying him with taps: that is the accordion man's joke.
-- The tune is "Ach du lieber Augustin", note by note on a made-up organ (`PLAY.organ`), until there is a recording. A recording has to be able to stop and go on from the same spot.
+- **The tune is a recording** (`music/organ.m4a`, about a minute): a small street organ's waltz, quick and sweet, with wooden pipes. All that moves follows its bars (`BARS` in `fair-organ.js`); another recording needs its own.
 
-**Not tried:** a real phone, the sound.
+**Not tried:** a real phone.
 
 ## The boardwalk
 

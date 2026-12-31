@@ -26,6 +26,8 @@ generated for the game with Suno. It has an ending: a breath of silence, and it 
 `sandstomp.m4a` is [Sand Stomp — Low Tide](https://suno.com/song/f393ebfd-9600-4403-830b-f75fc6a999cb), generated for the game with Suno v6.1:
 the dance at the beach bar.
 
+`organ.m4a` is [The bear's street organ waltz](https://suno.com/song/98b48050-5803-48fa-ad43-428490b73a22), take 2, generated for the game with Suno v6.1. Mono, to save an iPhone's memory.
+
 The CC0 designation above applies only to the island tracks in the table.
 
 ## Paper sounds

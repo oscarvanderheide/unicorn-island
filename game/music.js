@@ -126,8 +126,9 @@ export function soloPlaying(name) {
   return solo?.name === name;
 }
 /** `round`: [from, to] in seconds: the song goes round between those two until it is stopped. Its tempo then changes at once, `at()` says
- *  where in the song we are (for a dance on its beat), and its memory is given back when it ends */
-export function playSolo(name, island, round = null) {
+ *  where in the song we are (for a dance on its beat), and its memory is given back when it ends.
+ *  `from`: where in the song it starts, in seconds (the fair's organ stops and goes on from there) */
+export function playSolo(name, island, round = null, from = 0) {
   // Sitting down during the waking tune joins the same performance.
   if (soloPlaying(name)) return solo;
   solo?.stop();
@@ -136,10 +137,14 @@ export function playSolo(name, island, round = null) {
     speed = 1,
     // (at `t0` on the sound's own clock the song was at `p0`)
     t0 = 0,
-    p0 = 0;
+    p0 = from;
   const song = {
     name, island,
     done: false,
+    /** the same as `at`, but null in a test, which has no sound and runs at a pace of its own */
+    where: () => (QUIET ? null : song.at()),
+    /** still on its way: fetched or unpacked */
+    loading: () => !src && !song.done,
     hurry(rate) {
       if (src && round) {
         p0 += (ac.currentTime - t0) * speed;
@@ -194,7 +199,7 @@ export function playSolo(name, island, round = null) {
       [src.loopStart, src.loopEnd] = round;
     }
     gain = ac.createGain();
-    gain.gain.value = VOL;
+    gain.gain.value = from ? 0 : VOL;
     src.connect(gain).connect(ac.destination);
     const t = ac.currentTime;
     const level = master.gain.value;
@@ -205,8 +210,13 @@ export function playSolo(name, island, round = null) {
       gain.disconnect();
       finish();
     };
-    t0 = t + (round ? 0.05 : 0.25);
-    src.start(t0);
+    t0 = t + (round || from ? 0.05 : 0.25);
+    // (in the middle of a note it comes in softly, or it clicks)
+    if (from) {
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(VOL, t0 + 0.05);
+    }
+    src.start(t0, from);
   }
   const timeout = setTimeout(() => song.stop(), 8000);
   begin().catch(finish).finally(() => clearTimeout(timeout));

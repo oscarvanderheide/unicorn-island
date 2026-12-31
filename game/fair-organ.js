@@ -4,31 +4,41 @@
 //                       the first time he only holds his breath
 //                       the second time he stands on one leg, and sways, and sways
 //                       the third time he sways too far and sits down on his bottom, and everybody laughs
-//   a tap elsewhere   she has had enough and goes there. After two times the tune he lifts his hat
+//   a tap elsewhere   she has had enough and goes there. After the tune he lifts his hat
 // Silent until he is tapped; the island's own music is still meanwhile (fair-square.js: `loud`). His drawings: fair-organ-card.js
 import { ORGANBEAR, TURNS, HUB as WHEEL } from './fair-organ-card.js';
 import { organCase, HUB, FRONT } from './fair-organ-case.js';
 import { SPOTS } from './fair.js';
+import { playSolo, prepareSolo } from './music.js';
 import { come, run, home, mine } from './sister.js';
 
-// a waltz: "Ach du lieber Augustin", old and free. (A stand-in: there is no recording of an organ yet)
-const BEAT = 0.4,
-  BAR = 3 * BEAT,
-  A = 'G5:1.5 A5:.5 G5:.5 F5:.5 E5 C5 C5 D5 G4 G4 ',
-  TUNE = `${A}E5 C5 C5 ${A}C5:3 D5 G4 G4 E5 C5 C5 D5 G4 G4 E5 C5 C5 ${A}C5:3`,
-  CHORDS = 'CCGCCCGCGCGCCCGC',
-  play3 = by => [...CHORDS].map(c => by[c]).join(' '),
-  UNDER = [play3({ C: 'C3 R:2', G: 'G3 R:2' }), play3({ C: 'R E4:.6 R:.4 E4:.6 R:.4', G: 'R F4:.6 R:.4 F4:.6 R:.4' }), play3({ C: 'R G4:.6 R:.4 G4:.6 R:.4', G: 'R B3:.6 R:.4 B3:.6 R:.4' })],
-  LONG = CHORDS.length * BAR,
-  ROUNDS = 2,
+// The recording (music/organ.m4a): where each of its bars begins, in seconds. A small organ does not keep time like a clock, so all that moves follows these
+// prettier-ignore
+const BARS = [
+  0.51, 1.53, 2.54, 3.53, 4.52, 5.5, 6.48, 7.46, 8.45, 9.44, 10.42, 11.41, 12.39, 13.38,
+  14.37, 15.36, 16.36, 17.35, 18.34, 19.32, 20.31, 21.29, 22.28, 23.27, 24.25, 25.24, 26.23, 27.22,
+  28.2, 29.19, 30.18, 31.18, 32.18, 33.17, 34.15, 35.14, 36.12, 37.1, 38.08, 39.06, 40.04, 41.02,
+  42.0, 42.98, 43.96, 44.94, 45.92, 46.9, 47.88, 48.86, 49.84, 50.83, 51.82, 52.82, 53.83, 54.85
+];
+const LAST = BARS.length - 1,
+  /** how many bars into the waltz `s` seconds is (before its first bar: below 0) */
+  barsAt = s => {
+    if (s < BARS[0]) return s - BARS[0];
+    if (s >= BARS[LAST]) return LAST + s - BARS[LAST];
+    let i = 0;
+    while (BARS[i + 1] <= s) i++;
+    return i + (s - BARS[i]) / (BARS[i + 1] - BARS[i]);
+  },
+  // (its last chord has died away)
+  LONG = 56.3,
   COLOURS = ['#f6b8cd', '#bfe0d4', '#ffd76a', '#b9d9f2', '#c9b3e6'],
   // how long he stands still, each of the three times; when he falls, and how long he sits
   HOLD = [2.4, 3.2],
   FALLS = 1.7,
   SITS = 2.2,
-  // the waltz: how far each is from the middle between them (hand in hand), how many bars once round takes, and the drawings of a walk (two steps)
+  // the waltz: how far each is from the middle between them (hand in hand), how many bars once round takes, and the drawings of a walk (two steps, one bar)
   APART = 0.29,
-  ROUND = 2,
+  ROUND = 3,
   WALK = 12,
   TAU = Math.PI * 2;
 
@@ -65,28 +75,23 @@ export function organ(S, fair) {
   let mode = null, // null | 'play' | 'still' | 'sits' | 'bows'
     t = 0,
     at = 0, // how far the waltz is, in seconds
-    rounds = 0,
     stops = 0, // how often he has stood still
     plays = 0,
-    songs = [],
+    song = null,
+    bars = 0, // the same in bars
     sister = null,
     there = false, // (her sister has come)
     turn = 0, // how many bars they have danced together
     bare = null,
     picture = 0;
 
-  const hush = fade => {
-    for (const s of songs) s.stop(fade);
-    songs = [];
-  };
-  const sound = () => {
-    const from = Math.round(at / BEAT) * BEAT;
-    at = from;
-    songs = [sfx.tune(TUNE, 'organ', BEAT, 1, from), ...UNDER.map(u => sfx.tune(u, 'organ', BEAT, 0.42, from))];
+  const hush = () => {
+    song?.stop();
+    song = null;
   };
   const dancers = () => [girl, there && sister && mine(S, dance) && sister].filter(Boolean);
   const done = () => {
-    hush(0.3);
+    hush();
     mode = null;
     for (const d of [girl, sister])
       if (d) {
@@ -106,7 +111,7 @@ export function organ(S, fair) {
   };
   const kind = () => (stops - 1) % 3;
   const stop = () => {
-    hush(0.04);
+    hush();
     stops++;
     mode = 'still';
     t = 0;
@@ -115,7 +120,8 @@ export function organ(S, fair) {
   const on = () => {
     mode = 'play';
     t = 0;
-    sound();
+    // (on from the very note where he stopped)
+    song = playSolo('organ', 'regenboog', null, at);
   };
   const fall = () => {
     mode = 'sits';
@@ -151,14 +157,16 @@ export function organ(S, fair) {
   };
   f.onTap = () => {
     if (mode || fair.white() || S.playing()) return;
+    // (it loads while she walks to him)
+    prepareSolo('organ');
     S.walkThen(
       ...HERS,
       () => {
         if (mode || S.playing()) return;
         S.play(dance);
         plays++;
-        rounds = stops = 0;
-        at = 0;
+        stops = 0;
+        at = bars = 0;
         sister = come(S, dance, [ZUS[0] - 6, ZUS[1] + 0.7], { far: 8 });
         there = false;
         turn = 0;
@@ -172,21 +180,21 @@ export function organ(S, fair) {
   /** on one leg, to the organ and back; the third time further back each time, till he goes */
   const sways = () => (kind() === 2 && t > FALLS - 0.35 ? 16 : [11, 14, 11, 15][Math.floor(t / (kind() === 2 ? 0.2 : 0.3)) % 4]);
 
-  /** the two of them hand in hand, round the middle between them, three steps to a bar: low on the one, up on two and three. Whoever is nearer to us shows her
+  /** the two of them hand in hand, round the middle between them, low on the one, up on two and three. Whoever is nearer to us shows her
    *  back, the other her face. Until her sister is there she only sways; when all of them laugh they let go */
   const waltz = dancing => {
     const pair = there && mine(S, dance);
     if (!pair) {
       girl.walking = false;
       girl.face = -1;
-      girl.lean = dancing ? Math.sin((at / BAR) * Math.PI) * 0.07 : 0;
+      girl.lean = dancing ? Math.sin(bars * Math.PI) * 0.07 : 0;
       return;
     }
     const even = (turn / ROUND) * TAU,
       // (slow while they are side by side, quick where one is behind the other)
       a = even - Math.sin(even * 2) * 0.36,
       rise = Math.sin((turn % 1) * Math.PI) * 0.06,
-      frame = 1 + (Math.floor(turn * WALK * 1.5) % WALK);
+      frame = 1 + (Math.floor(turn * WALK) % WALK);
     for (const [d, s] of [
       [girl, 1],
       [sister, -1]
@@ -207,14 +215,14 @@ export function organ(S, fair) {
   };
 
   /** they dance where the waltz is; standing still they stay exactly as they are */
-  const move = dt => {
+  const move = (dt, step) => {
     const going = mode === 'play',
       u = S.uni;
     if (sister && !there && mine(S, dance)) {
       if (going || mode === 'sits') there = run(sister, ...ZUS, dt, 3.4);
       else sister.walking = false;
     }
-    if (there && going) turn += dt / BAR;
+    if (there && going) turn += step;
     waltz(going || mode === 'still');
     if (!u || u.away) return;
     u.busy = true;
@@ -233,7 +241,7 @@ export function organ(S, fair) {
     u.walking = false;
     u.face = 1;
     // (caught in the middle of a hop it hangs there)
-    const want = going ? Math.abs(Math.sin((at / BAR) * Math.PI)) * 0.34 : mode === 'still' ? 0.34 : 0;
+    const want = going ? Math.abs(Math.sin(bars * Math.PI)) * 0.34 : mode === 'still' ? 0.34 : 0;
     u.lift = mode === 'still' || going ? (Math.abs(want - (u.lift || 0)) < dt * 4 ? want : (u.lift || 0) + Math.sign(want - (u.lift || 0)) * dt * 4) : Math.max(0, (u.lift || 0) - dt * 2.4);
   };
 
@@ -248,17 +256,19 @@ export function organ(S, fair) {
       if (mode) {
         if (S.playing() !== dance || S.where() !== 'regenboog') return done();
         t += dt;
+        const was = bars;
         if (mode === 'play') {
-          at += dt;
+          // the sound leads: nobody begins before it is there, and all keep to its clock. Without sound (it did not load, a test) it goes by ours
+          const heard = song?.where() ?? null;
+          if (heard !== null) at = Math.max(at, at + dt + (heard - at - dt) * Math.min(1, dt * 8));
+          else if (!song?.loading()) at += dt;
+          bars = barsAt(at);
           if (at >= LONG) {
-            at -= LONG;
-            hush(0.3);
-            if (++rounds >= ROUNDS) {
-              mode = 'bows';
-              t = at = 0;
-              sfx.cheer();
-              S.confetti(f.x + 1.4, 2.6, f.z + 0.1, COLOURS, 16, undefined, 1.4);
-            } else sound();
+            song = null;
+            mode = 'bows';
+            t = 0;
+            sfx.cheer();
+            S.confetti(f.x + 1.4, 2.6, f.z + 0.1, COLOURS, 16, undefined, 1.4);
           }
         } else if (mode === 'still') {
           if (kind() === 2 ? t > FALLS : t > HOLD[kind()]) kind() === 2 ? fall() : on();
@@ -267,11 +277,11 @@ export function organ(S, fair) {
           for (const k of [0.75, 1.3]) if (t >= k && t - dt < k) for (const d of dancers()) d.hopV = 1.8;
           if (t > SITS) up();
         } else if (t > 1.8) return leave();
-        if (mode) move(dt);
+        if (mode) move(dt, Math.max(0, bars - was));
       }
       picture =
         mode === 'play'
-          ? 1 + (Math.floor((at / BAR) * TURNS + 1e-6) % TURNS)
+          ? 1 + (((Math.floor(bars * TURNS + 1e-6) % TURNS) + TURNS) % TURNS)
           : mode === 'still'
             ? kind()
               ? sways()
@@ -284,11 +294,11 @@ export function organ(S, fair) {
                 ? 13
                 : 0;
       if (f.frame !== picture) f.setFrame(picture);
-      works.pose(w ? bareQs : qs, at / BEAT, mode === 'play' || mode === 'still');
+      works.pose(w ? bareQs : qs, Math.max(0, bars * 3), mode === 'play' || mode === 'still');
     },
     toys: {
       orgelbeer: {
-        state: () => ({ mode, at: +at.toFixed(2), frame: f.frame, stops, plays, rounds, sister: there, lift: +(S.uni?.lift || 0).toFixed(2) }),
+        state: () => ({ mode, at: +at.toFixed(2), frame: f.frame, stops, plays, turn: +turn.toFixed(2), heard: song?.where() ?? null, sister: there, lift: +(S.uni?.lift || 0).toFixed(2) }),
         tap: () => (mode ? tapped() : f.onTap())
       }
     }

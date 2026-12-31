@@ -217,7 +217,7 @@ Codex makes single notes, and the game plays the tunes with them, as it does now
 - For each instrument in the list: **C and G in every octave it uses**, plus E for the harp and the music box. The game shifts them at most a few steps.
 - One note, played softly, let ring until it is gone (bowed and blown instruments: 3 seconds held). No vibrato at the start, no room.
 - **Exactly in tune**: measure each one and correct it. A note that is off by more than 5 cents is wrong.
-- The tunes stay: A Tip of the Cap (accordion), Behind the Beech (harp), Twinkle Twinkle (music box), Frère Jacques (flute), Ach du lieber Augustin (the fair's barrel organ), Old MacDonald (guitar), Ode to Joy
+- The tunes stay: A Tip of the Cap (accordion), Behind the Beech (harp), Twinkle Twinkle (music box), Frère Jacques (flute), The bear's street organ waltz (the fair's barrel organ), Old MacDonald (guitar), Ode to Joy
   and the fanfare (trumpet), and the new Candy Island's parade (trumpet, accordion).
 - The forest's toadstools and harp and the royal orchestra are puzzles: do not change their pitches or their order.
 
