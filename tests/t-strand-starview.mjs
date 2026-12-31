@@ -72,7 +72,7 @@ export default async function (t) {
     await t.shot(`tmp-shots/starview-up-${v}.png`);
   }
   await until(async () => (await light()).mode === 'found', 20);
-  console.log('found', await t.ev('__p.gear().star'));
+  console.log('found', await t.ev('__p.gear().star'), 'lamp from base', await t.ev(`(v => +(v.phi - v.base).toFixed(2))(__p.toy('vuurtoren'))`), 'sister', (await light()).sister);
   for (const a of (process.env.PART === 'strip' ? [] : [3, 6, 9, 13, 21])) {
     await until(async () => (await light()).t >= a || (await light()).mode !== 'found');
     await t.shot(`tmp-shots/starview-found-${a}.png`);

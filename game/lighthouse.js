@@ -4,8 +4,8 @@
 // tower in one slow turn, past the windows, lit one by one as they climb; evening falls. At the top a little house with
 // two doors stands on the gallery, the way in and out up there, light inside: out they come. The big lamp is hers to turn:
 // it looks where her finger points, out over the sea. Where its light falls on the lost star, that comes up out of the waves
-// and shines: nothing gave it away before. Her sister comes up after them, the two wonder how to get there, and think of a
-// boat (Oscar, 2026-12-23). The boat itself is not shown: they find it on the beach.
+// and shines: nothing gave it away before. Her sister is up there with them from the start that first time (she comes out
+// of the doors after them); the two wonder how to get there, and think of a boat (Oscar, 2026-12-23). The boat itself is not shown: they find it on the beach.
 // Down again: once the star has been seen, a tap on nearly anything (not on the lamp, the star or the baby) and they walk
 // back in at the lit doors. A finger that drags turns the lamp. Before that, the lit doors take them down.
 // She can go up as often as she likes and play with the lamp.
@@ -602,6 +602,7 @@ export function lighthouse(S, x, y, z) {
     NEAR = P(-1.08, -0.8),
     BEFORE = P(TOPDOOR[0], -0.97),
     WITHIN = P(TOPDOOR[0], 0),
+    DEEP = P(TOPDOOR[0], 0.45),
     BESIDE = P(0.66, -1.24);
   /* her baby is the first to know whose star that is. joy: the drawing it holds (figures.js, BABY_POSES), or null: as ever */
   let joy = null,
@@ -672,7 +673,7 @@ export function lighthouse(S, x, y, z) {
       if (hit(5.5)) leap('start', 2.6);
       if (hit(6)) leap('start', 1.8);
       if (hit(6.6)) joy = 'peer';
-      // her sister comes out: there, there it is!
+      // to her sister: there, there it is!
       if (hit(10.9)) leap('start', 2.6, 1);
       if (hit(11.4)) leap('start', 2.6);
       if (hit(11.9)) joy = 'peer';
@@ -700,7 +701,8 @@ export function lighthouse(S, x, y, z) {
     film.cinema = true;
     film.steer = false;
     aim = finger = null;
-    phi = base - 0.6;
+    // (with her sister up there too the lamp swings less far round, so that she does not stand at the handle in her)
+    phi = base - (freshly && S.zus() ? 0.35 : 0.6);
     far = 18;
     turned = held = idle = found = knock = open2 = wantOpen2 = 0;
     down2 = sisterUp = false;
@@ -847,6 +849,17 @@ export function lighthouse(S, x, y, z) {
     if (mode === 'round') {
       // out of the doors, and round to where they look out to sea
       both(f => (f.floatY = f.y = Y));
+      // (the first time her sister is up there too: behind the shut doors, a little further in than the others, and out after
+      // the girl)
+      if (freshly && hit(0.02)) {
+        const q = sisterCome(S, ME, WITHIN);
+        if (q) {
+          [q.x, q.z] = DEEP;
+          up(q);
+          q.view = 'front';
+          q.outside = false;
+        }
+      }
       if (freshly && s) {
         s.peek(0);
         s.shine(0.2);
@@ -855,6 +868,11 @@ export function lighthouse(S, x, y, z) {
       const at = withUni() ? 1.5 : 0.5;
       if (hit(at)) girl.g.visible = true;
       there = walkOut(girl, handle(), 1.5, dt, t > at) && there;
+      const z = sis();
+      if (z) {
+        z.floatY = z.y = Y;
+        there = walkOut(z, BESIDE, 1.5, dt, t > at + 0.8) && there;
+      }
       if ((there && t > 3) || t > 8) {
         set('lamp');
         film.cinema = false;
@@ -970,23 +988,12 @@ export function lighthouse(S, x, y, z) {
         wantOpen2 = 0;
       }
       if (hit(6.8)) glide(THINK, 4.6);
-      // up comes her sister, to see what it is
-      if (hit(9.4 + LATE)) {
-        const [a, b] = WITHIN,
-          z = sisterCome(S, ME, [a, b]);
-        if (z) {
-          [z.x, z.z] = [a, b];
-          up(z);
-          z.view = 'front';
-          z.outside = false;
-        }
-        wantOpen2 = 1;
-        sfx.hinge();
-      }
+      // her sister has been up all along: she sees it too, and hops
       const z = sis();
       if (z) {
         z.floatY = z.y = Y;
-        if (walkOut(z, BESIDE, 1.5, dt, t > 9.9 + LATE) && t < 12.6 + LATE) z.view = 'back';
+        z.view = 'back';
+        if (hit(0.6) || hit(3.3)) z.hopV = 2.2;
       }
       // how do they get there? They think, and think ... a boat!
       if (hit(12.6 + LATE)) {
@@ -1010,6 +1017,9 @@ export function lighthouse(S, x, y, z) {
         idle = 0;
         film.cinema = false;
         aim = null;
+        // (the doors open again, for the way down)
+        wantOpen2 = 1;
+        sfx.hinge();
       }
       return;
     }

@@ -659,8 +659,10 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
      the light leaves. It never grows, jumps or flashes. After 15 s without finding it its own light breathes, slowly a little stronger. Then
      the camera comes a little nearer to the three of them, the star small behind them: it stays small and far away.
      **Her baby** knows whose star it is: it rears and kicks, runs to her and nudges her, runs back and leaps at the rail; then it
-     gazes, leaps again when her sister comes, and once more at the boat.
-   - **The idea:** her sister comes up after them. One cloud over both: dots, the star on the
+     gazes, leaps again towards her sister, and once more at the boat.
+   - **Her sister** is up there from the start that first time: she comes out of the doors after them and is standing at the
+     rail before the star is found (the lamp then swings a little less far to her side). Later visits are without her.
+   - **The idea:** one cloud over both: dots, the star on the
      waves, a boat beside the star (`TO_THE_STAR`).
    - **Down:** a little house with two doors stands on the gallery, light inside: the way they came out. Once the star is seen, one
      tap on nearly anything takes them back in at those doors; only the lamp, the star and the baby answer for themselves, and a
