@@ -77,7 +77,8 @@ Later, when the witch has asked for it:
   the lagoon, clear of the swimmers, the duck and the board. A tap on it out there calls it home to its pool; a tap in the pool sends it
   out again. A tap on the open gap: she throws the heap back in, and what stands in the pool slowly sinks away. Shut out, the boat waits
   at the mouth. Without the spade she thinks of it. She digs no other holes in the channel, so it keeps its shape.
-- The seal's ball, the frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
+- **The seal's ball** is one ball of one size all the way: off her toe, onto his nose, back to her feet. From anywhere but his own side she walks round it and kicks it to him.
+- The frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
 - **Two pirates before Captain Ko's ship** (`pegjig.js`), only in the outfit from the [palm island](palm.md): he knocks on his rail with his wooden
   leg when they come by. A tap on him: he peers at them through his telescope, knocks, she answers with her wooden leg, her sister with
   hers, and they dance, faster and faster (a tap: faster at once), the ship rocking. All three legs up, one great stamp, and his goes

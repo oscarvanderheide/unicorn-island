@@ -2509,6 +2509,8 @@ export default {
         zandkinderen: theKids,
         maaier: theMower,
         ball: {
+          // (for a test: it lies there)
+          put: (x, z) => Object.assign(theBall, { x, z, vx: 0, vz: 0, vy: 0, lift: 0 }),
           state: () => ({
             at: [theBall.x, theBall.z],
             lift: theBall.lift,

@@ -76,11 +76,15 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
     };
   };
   const plan = () => {
-    const [dx, dz] = b.wants?.(b.x - girl.x, b.z - girl.z) || [b.x - girl.x, b.z - girl.z],
+    const want = b.wants?.(b.x - girl.x, b.z - girl.z),
+      [dx, dz] = want || [b.x - girl.x, b.z - girl.z],
       a = Math.atan2(dz, dx),
-      h = S.heightAt(b.x, b.z) ?? 0;
-    for (const q of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.5, -2.5, Math.PI]) {
-      const p = stand(Math.cos(a + q), Math.sin(a + q)),
+      h = S.heightAt(b.x, b.z) ?? 0,
+      // (not straight into something: it would come back through her at once)
+      open = q => want || [0.4, 0.8, 1.2].every(d => S.free(b.x + Math.cos(q) * d, b.z + Math.sin(q) * d, h)),
+      turns = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.5, -2.5, Math.PI].map(q => a + q);
+    for (const q of [...turns.filter(open), ...turns]) {
+      const p = stand(Math.cos(q), Math.sin(q)),
         ph = S.heightAt(...p.at);
       if (ph !== null && Math.abs(ph - h) < 0.15 && S.clear(...p.at, h)) return p;
     }
