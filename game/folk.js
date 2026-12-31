@@ -6,10 +6,11 @@
 //                 barrow walks about on his boots. A full watering can, and up he shoots, hat in the air, and waves sleepily
 //   the fisherman  a tap and something bites: a fish, a bigger orange fish, a boot. The fish goes back into the water
 //   the painter  every tap she paints on: first strokes, a rainbow, a little unicorn (and is proud); then a clean sheet
-//   the accordion player  silent until tapped; she sits for a single tune, and he tips his cap
+//   the accordion player  silent until tapped; she and her sister dance to a single tune (squaredance.js), and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
 import { prepareSolo, playSolo } from './music.js';
+import { squareDance, beatAt, LONG } from './squaredance.js';
 import { PEOPLE3 } from './people3.js';
 import { THREE, paper, card, slab, facet, PAPER } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
@@ -1034,12 +1035,13 @@ export function painter(S, x, z) {
   };
 }
 
-/** One performance on his doorstep. Hurrying him changes the live recording's rate
- *  gently. His arms do most of the speeding up, so the reeds never get shrill. */
+/** One performance on his doorstep, and the girls dance to it on the cobbles before him (squaredance.js). Hurrying him changes the live
+ *  recording's rate gently. His arms do most of the speeding up, so the reeds never get shrill. */
 const SPEEDS = [1, 1.08, 1.16, 1.25];
-export function player(S, x, z, dog = null) {
+export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
   const { sfx } = S,
-    f = make(S, 'muzikant', PEOPLE.muzikant, x, z);
+    f = make(S, 'muzikant', PEOPLE.muzikant, x, z),
+    dance = squareDance(S, ...floor);
   const notes = [0, 1, 2].map(i => {
     const n = S.figure('noot' + i, PROPS.noot);
     n.g.visible = false;
@@ -1047,8 +1049,9 @@ export function player(S, x, z, dog = null) {
     n.act = () => n.setFrame(i % 2);
     return { n, t: -1, side: 1 };
   });
-  let mode = null, // 'play' | 'wheeze' | 'fold' | 'bow'
+  let mode = null, // 'ready' (her sister is on her way) | 'play' | 'wheeze' | 'fold' | 'bow'
     t = 0,
+    at = 0, // the second of the tune
     plays = 0,
     next = 0,
     sent = 0,
@@ -1057,60 +1060,80 @@ export function player(S, x, z, dog = null) {
     song = null,
     wheezes = 0,
     singer = false;
-  function leave() {
+  /** she stops: at the end, or because she wants to (`to`, a place of the world) */
+  function leave(to = null) {
     song?.stop();
     song = null;
-    mode = 'bow';
+    const bowed = mode === 'bow';
+    if (mode && !bowed) {
+      mode = 'bow';
+      t = 0;
+      f.hopV = 1.2;
+    }
+    if (S.playing() === listen) {
+      S.stopPlay();
+      dance.end();
+      if (to) S.walkThen(...to, () => {});
+    }
+  }
+  /** a tap while he plays: faster, faster, faster, and then he has no breath left */
+  function hurry() {
+    if (mode !== 'play') return;
+    f.hopV = 1;
+    if (++gear < SPEEDS.length) {
+      speed = SPEEDS[gear];
+      song?.hurry(speed);
+      return;
+    }
+    song?.stop();
+    song = null;
+    mode = 'wheeze';
     t = 0;
-    f.hopV = 1.2;
-    if (S.playing() === listen) S.stopPlay();
+    wheezes++;
+    sfx.wheeze();
   }
   const listen = {
     rest: true,
-    look: [f.x, f.z],
-    lets: obj => f.g.getObjectById(obj.id) === obj,
+    look: dance.look,
+    // a tap on him or among the dancers hurries him; anywhere else she goes there
+    touch(d, px, py) {
+      const [x0, y0] = S.onScreen(f.x - 0.5, 1.5, f.z),
+        [x1, y1] = S.onScreen(floor[0] + 1.6, 0, floor[1] + 0.5);
+      if (px < x0 || px > x1 || py < y0 || py > y1) leave(S.groundAt(px, py));
+      else hurry();
+      return true;
+    },
     step(dt, inp) {
-      if (inp.act || inp.x || inp.y) return leave();
-      S.girl.poseName = 'sit';
+      if (Math.hypot(inp.x || 0, inp.y || 0) > 0.5) return leave();
+      if (inp.act) hurry();
     }
   };
   f.onTap = () => {
-    if (mode === 'play') {
-      f.hopV = 1;
-      if (++gear < SPEEDS.length) {
-        speed = SPEEDS[gear];
-        song.hurry(speed);
-        return;
-      }
-      song.stop();
-      song = null;
-      mode = 'wheeze';
-      t = 0;
-      wheezes++;
-      sfx.wheeze();
-      return;
-    }
     if (mode || S.playing()) return;
     prepareSolo('accordion');
-    S.walkBeside(f.x, f.z, () => {
-      if (mode || S.playing()) return;
-      S.play(listen);
-      S.girl.poseName = 'sit';
-      plays++;
-      gear = 0;
-      speed = 1;
-      mode = 'play';
-      t = 0;
-      next = 0.25;
-      song = playSolo('accordion', 'dorp');
-      callDog();
-    }, 1.32);
+    S.walkThen(
+      ...dance.hers(),
+      () => {
+        if (mode || S.playing()) return;
+        dance.begin();
+        S.play(listen);
+        plays++;
+        gear = 0;
+        speed = 1;
+        at = 0;
+        mode = 'ready';
+        t = 0;
+        next = 0.25;
+        callDog();
+      },
+      0.3
+    );
   };
   function callDog() {
     if (!dog || singer || !dog.f.follows || Math.hypot(dog.f.x - f.x, dog.f.z - f.z) > 6) return;
     let sat = false;
-    // (between him and his door: on his other side the fountain hides it; there only when she stands on this one herself)
-    const side = Math.hypot(S.girl.x - f.x - 1.05, S.girl.z - f.z - 0.3) < 0.9 ? -1 : 1;
+    // (between him and his door: on his other side the fountain hides it)
+    const side = 1;
     singer = dog.errand({
       name: 'howl',
       secs: 60,
@@ -1138,14 +1161,16 @@ export function player(S, x, z, dog = null) {
       mode === 'play'
         ? gear === 3
           ? [4, 1, 2, 1][Math.floor(tick / 1) % 4]
-          : [0, 1, 2, 1][Math.floor((tick * (1 + gear * 0.55)) / 3) % 4]
+          : [0, 1, 2, 1][(((Math.floor(beatAt(at) * (gear ? 4 : 2)) % 4) + 4) % 4)]
         : mode === 'wheeze'
           ? 5
           : mode === 'fold'
             ? 6
             : mode === 'bow'
               ? 3
-              : 2
+              : mode === 'ready' && t % 1 > 0.5
+                ? 1
+                : 2
     );
   return {
     f,
@@ -1156,7 +1181,10 @@ export function player(S, x, z, dog = null) {
       mode,
       gear,
       speed,
-      sitting: S.playing() === listen,
+      dancing: S.playing() === listen,
+      at,
+      heard: song?.at() ?? null,
+      ...dance.state(),
       wheezes,
       notes: notes.filter(q => q.t >= 0).length
     }),
@@ -1176,8 +1204,31 @@ export function player(S, x, z, dog = null) {
       f.lean = mode === 'play' && gear ? Math.sin(t * 9 * speed) * 0.018 * gear : 0;
       if (!mode) return;
       t += dt;
-      if (mode === 'play') {
-        if (S.playing() !== listen || song.done) return leave();
+      // (something else has her now: a film, another island)
+      if (dance.on() && S.playing() !== listen) {
+        dance.end();
+        if (mode !== 'bow') return leave();
+      }
+      if (mode === 'ready') {
+        if (dance.gather(dt)) {
+          mode = 'play';
+          t = 0;
+          song = playSolo('accordion', 'dorp');
+        }
+      } else if (mode === 'play') {
+        // the sound leads: nobody begins before it is there. Without sound (it did not load, a test) they go by our own clock
+        const heard = song?.where() ?? null,
+          step = dt * speed;
+        if (heard !== null) at = Math.max(at, at + step + (heard - at - step) * Math.min(1, dt * 8));
+        else if (!song?.loading()) at += step;
+        dance.step(dt, at);
+        if (at >= LONG) {
+          song = null;
+          mode = 'bow';
+          t = 0;
+          f.hopV = 1.2;
+          return;
+        }
         next -= dt * speed;
         if (next <= 0) {
           next = 0.95;
@@ -1189,6 +1240,7 @@ export function player(S, x, z, dog = null) {
           }
         }
       } else if (mode === 'wheeze') {
+        dance.flop(dt, t);
         // (two small puffs of dust out of the tired bellows; he looks at it a good while)
         if (t > 0.35 && t - dt <= 0.35)
           S.confetti(f.x + f.face * 0.4, f.y + 0.45, f.z + 0.12, ['#e2d6c1', '#cfc0a4'], 7, S.circleGeo, 0.9);
@@ -1198,8 +1250,15 @@ export function player(S, x, z, dog = null) {
           sfx.squeak();
         }
       } else if (mode === 'fold') {
+        dance.flop(dt, 9);
         if (t > 1.3) leave();
-      } else if (t > 1.4) mode = null;
+      } else if (t <= 1.4) {
+        if (dance.on()) dance.step(dt, (at += dt));
+      } else {
+        // (they stood there hand in hand while he tipped his cap)
+        leave();
+        mode = null;
+      }
     }
   };
 }

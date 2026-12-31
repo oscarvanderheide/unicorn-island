@@ -146,15 +146,14 @@ export function playSolo(name, island, round = null, from = 0) {
     /** still on its way: fetched or unpacked */
     loading: () => !src && !song.done,
     hurry(rate) {
-      if (src && round) {
+      if (src) {
+        // (from here on at the new pace, so that `at` never leaps)
         p0 += (ac.currentTime - t0) * speed;
         t0 = ac.currentTime;
-        speed = rate;
-        src.playbackRate.setValueAtTime(rate, t0);
-        return;
+        if (round) src.playbackRate.setValueAtTime(rate, t0);
+        else src.playbackRate.setTargetAtTime(rate, t0, 0.08);
       }
       speed = rate;
-      if (src) src.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.08);
     },
     /** the second of the song that is heard now (a little below 0 just before it starts), or null: it does not sound (yet) */
     at() {

@@ -30,6 +30,7 @@ export const KID = {
     hem: 204,
     foot: 222,
     arm: 36,
+    palm: 52,
     pony: 24
   },
   fenna: {
@@ -49,6 +50,7 @@ export const KID = {
     hem: 226,
     foot: 258,
     arm: 46,
+    palm: 57,
     pony: 56
   }
 };
@@ -115,7 +117,8 @@ export const POSES = [
   'walsR',
   'walsL',
   'walsT',
-  'walsK'
+  'walsK',
+  'dans'
 ];
 /** The waltz (fair-waltz.js). 'walsH': both hands out before her, in somebody else's; 'walsV' one hand ahead, 'walsA' one behind her (a chain); 'walsR' and 'walsL', from the
  *  front: one hand out to the right or left as we see it, the other at her skirt; 'walsT' a twirl; 'walsK' a curtsy (drawing 1: down).
@@ -147,6 +150,13 @@ export function kickToe(who) {
     a = SCHOPS[SCHOP.hit][1];
   return [(r.footN[0] + 15 * Math.cos(a) - 100) / 200, (o.foot + 11 - r.footN[1] + 15 * Math.sin(a)) / 200];
 }
+/** the dance with the accordion man (squaredance.js), 'dans': the drawings of it. From the side, two girls facing each other: hands on her
+ *  knees, her own clap, her palms on her sister's (they stay joined for the gallop), just off them, and the gallop's two steps. From the
+ *  front: her inner hand in her sister's (`R`: the one on the right of the picture), the same with the other arm flung up, a knee up to stamp, stamped */
+export const DANS = { knees: 0, clap: 1, palms: 2, off: 3, wide: 4, close: 5, joinR: 6, joinL: 7, hoorayR: 8, hoorayL: 9, kneeL: 10, kneeR: 11, stamp: 12 };
+/** how far from her middle her hand is when it meets her sister's (`palm`), and how high above her soles: as high for both, whoever is taller */
+const PALM_UP = 90;
+export const palmOf = who => KID[who].palm / 200;
 /** how far a rope of the forest's swing is from her middle, in her drawing (200 to a step) */
 export const SWING_ROPE = 50;
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
@@ -1195,6 +1205,26 @@ function rig(o, view, pose, f) {
         n = Math.sin(HEAD_UP);
       r.head = { px, py, to: ([x, y]) => [px + (x - px) * c + (y - py) * n, py - (x - px) * n + (y - py) * c] };
     }
+    if (pose === 'dans') {
+      const d = o.palm,
+        y = o.foot - PALM_UP;
+      r.shF = [cx - 2, sh];
+      if (f === DANS.knees) {
+        r.handN = [cx + 27, o.hem - 22];
+        r.handF = [cx + 20, o.hem - 26];
+      } else if (f === DANS.clap) {
+        r.handN = [cx + 34, sh + A * 0.22];
+        r.handF = [cx + 34, sh + A * 0.1];
+      } else {
+        // (her card's middle is at 100, not at `cx`)
+        const x = 100 + d - (f === DANS.off ? 11 : 0);
+        r.handN = [x, y + 3];
+        r.handF = [x, y - 6];
+        const w = f === DANS.wide ? 17 : f === DANS.close ? 3 : 8;
+        r.footN = [cx + w, o.foot - 2];
+        r.footF = [cx - w, o.foot - 2];
+      }
+    }
     // the floss seen from the side: the swing goes towards us and away, so what shows is one arm in front of her belly
     // and the other behind her back, changing over
     if (pose === 'floss') {
@@ -1362,6 +1392,32 @@ function rig(o, view, pose, f) {
       r.handL = [cx - w0 - A * 0.82 + w, sh - A * 1.02];
       r.handR = [cx + w0 + A * 0.82 + w, sh - A * 1.02];
     }
+  }
+  if (pose === 'dans') {
+    const d = o.palm,
+      y = o.foot - PALM_UP,
+      joined = f >= DANS.joinR && f <= DANS.hoorayL,
+      right = f === DANS.joinR || f === DANS.hoorayR,
+      hooray = f === DANS.hoorayR || f === DANS.hoorayL,
+      low = [w0 + A * 0.75, A * 0.62];
+    r.handL = [cx - low[0], sh + low[1]];
+    r.handR = [cx + low[0], sh + low[1]];
+    if (joined) {
+      r[right ? 'handR' : 'handL'] = [cx + (right ? d : -d), y];
+      if (hooray) r[right ? 'handL' : 'handR'] = [cx + (right ? -1 : 1) * (w0 + A * 1.05), sh - A * 0.8];
+    }
+    if (hooray) r.yell = true;
+    if (f === DANS.kneeL || f === DANS.kneeR) {
+      r.legs = [
+        [-10, f === DANS.kneeL ? L * 0.8 : 0],
+        [10, f === DANS.kneeR ? L * 0.8 : 0]
+      ];
+      r.k = f === DANS.kneeL ? 5 : -5;
+    } else if (f === DANS.stamp || hooray)
+      r.legs = [
+        [-14, 0],
+        [14, 0]
+      ];
   }
   // the floss from the front or the back: both arms straight and side by side, swung out past one hip; her hips to the other
   // side, her feet apart on the ground. `front` is the arm drawn over her dress: from the front the one crossing her belly,

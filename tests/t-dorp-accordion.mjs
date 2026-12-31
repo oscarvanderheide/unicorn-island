@@ -21,14 +21,14 @@ export default async function (t) {
   } else await t.ev('__p.placeAt(3.6, -1.6)');
   await t.sleep(2000);
   const tap = async () => t.click(...await t.ev("(f => __p.point(f.x, 1, f.z))(__p.dbg.figures.find(f => f.name === 'muzikant'))"));
-  const seated = "__p.toy('muzikant').sitting && __music().solo === 'accordion' && __music().loaded.includes('accordion') && __music().vol === 0";
+  const seated = "__p.toy('muzikant').dancing && __music().solo === 'accordion' && __music().loaded.includes('accordion') && __music().vol === 0";
   const back = "!__p.toy('muzikant').mode && !__music().solo && __music().playing === 'dorp' && __music().vol > 0.2";
   await tap();
   await until(seated);
   await t.sleep(1600);
-  await t.shot('tmp-shots/accordion-seat.png');
+  await t.shot('tmp-shots/accordion-dance.png');
   if (process.env.DOG) await until("__p.toy('dog').job === 'howl' && __p.toy('dog').frame === 3");
-  await until("__p.toy('muzikant').mode === 'bow'", 30);
+  await until("__p.toy('muzikant').mode === 'bow'", 34);
   await t.shot('tmp-shots/accordion-cap.png');
   await until(back);
   if (await t.ev("__p.toy('muzikant').plays !== 1")) throw Error('Unexpected repeat');
