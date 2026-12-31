@@ -6,6 +6,7 @@
 //   the telescope    on its tripod in the open side, looking out over the rail. A tap: she walks over and looks through it, and the picture is far out over another island, a
 //                    different one each time; a moment later (or a touch) she is back
 //   the chair        a hanging basket chair: a tap and she climbs in; it swings left and right, pushes in time swing it higher
+//   the marten       on his chest of drawers at the right: marten.js
 //   the lantern      a tap: on or off
 //   the zipline door in the back wall stands open: the cable goes past outside and its red bar hangs in the doorway.
 //                    Walking through it she takes hold of the bar and whizzes down to the village (treehouse.js)
@@ -16,9 +17,8 @@ import { CARDS3 } from './cards3.js';
 import { cutout } from './figures.js';
 import { E, piece, ink } from './cut.js';
 import { PAPER } from './kit.js';
-import { acornStore } from './potion.js';
+import { martenChest } from './marten.js';
 import { spyglass } from './spyglass.js';
-import { ANIMALS } from './animals.js';
 
 const W = 5.0,
   D = 3.2,
@@ -77,10 +77,9 @@ export default {
       const c = new THREE.Mesh(new THREE.CircleGeometry(r, 16), P(LEAF[k]));
       put(c, x, y, -D / 2 - 0.4 - k * 0.05);
     }
-    // one of the oak's own boughs, reaching past the lookout: the squirrel leaps onto it (potion.js acornStore)
+    // one of the oak's own boughs, reaching past the lookout
     const bough = new THREE.Group();
     bough.position.set(0.72, 0.99, -D / 2 - 0.3);
-    bough.userData.live = true;
     root.add(bough);
     {
       const pts = [
@@ -101,8 +100,6 @@ export default {
       ])
         put(new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), P(LEAF[k])), lx, ly, 0.05, bough);
     }
-    let bend = 0,
-      bendV = 0;
     // outside the doorway: a bit of the deck, the cable going down past it, and the bar hanging in the doorway. A tap on any of
     // it (or walking into the doorway) and she is out on the bar
     const out = new THREE.Group();
@@ -417,41 +414,8 @@ export default {
         slab(blob(RUG[0], RUG[1], 0.85 * k, 0.62 * k, 951 + i, 40, 0.015), 0.012 + i * 0.003, 0.012, P(c), P(c))
       );
     });
-    // the grey squirrel in the near right corner: the witch's potion wants its tiniest acorn (potion.js)
-    const store = acornStore(S, W / 2 - 0.63, D / 2 - 0.67, ANIMALS.grijzeEekhoorn, [
-      // (into the hanging chair, which swings; out onto the bough, which bends; by its feet from the zipline's grip, head
-      // down; and home)
-      {
-        at: () => [HX + Math.sin(th) * (LS + 0.05), PY - Math.cos(th) * (LS + 0.05), HZ + 0.06],
-        face: 1,
-        land: d => {
-          om += 0.9 * (d || 1);
-          sfx.squeak();
-        }
-      },
-      {
-        at: () => [0.14, 1.02 + bend * 0.6, -D / 2 - 0.24],
-        face: 1,
-        land: () => {
-          bendV = -1.3;
-          sfx.rustle();
-        }
-      },
-      {
-        at: () => [
-          bar.position.x + Math.sin(bar.rotation.z) * 0.6,
-          bar.position.y - Math.cos(bar.rotation.z) * 0.6,
-          bar.position.z + 0.05
-        ],
-        face: -1,
-        hang: true,
-        land: () => {
-          rock = 0.34;
-          sfx.squeak();
-        }
-      }
-    ]);
-    let rock = 0; // (how far the zipline's bar still swings from its landing)
+    // the pine marten on his chest of drawers, in the near right corner: he has the witch's tiniest mitten (marten.js)
+    const marten = martenChest(S, { x: 1.82, z: 0.62, turn: -0.12, stand: [0.84, 0.86] }, { put, box, P });
 
     return {
       start: [0, D / 2 - 0.95],
@@ -461,13 +425,9 @@ export default {
         light.intensity += ((lit ? 1.9 : 0.15) - light.intensity) * Math.min(1, dt * 6);
         glow.emissiveIntensity = lit ? 1.2 : 0.1;
         glass.step();
-        store.step({ dt });
+        marten.step({ dt });
         lantern.rotation.z = Math.sin(time * 1.3) * 0.05;
-        rock *= Math.exp(-dt * 0.7);
-        bar.rotation.z = Math.sin(time * 1.1) * 0.05 + Math.sin(time * 4.2) * rock;
-        bendV += (-60 * bend - 5 * bendV) * dt;
-        bend += bendV * dt;
-        bough.rotation.z = -bend * 0.7;
+        bar.rotation.z = Math.sin(time * 1.1) * 0.05;
         if (S.playing() !== chairToy) {
           om += (-K * Math.sin(th) - 0.6 * om) * dt;
           th += om * dt;
@@ -475,7 +435,7 @@ export default {
         } // (empty, it sways to a stop)
       },
       toys: {
-        voorraad: store,
+        marter: marten,
         boomkamer: {
           state: () => ({
             ...glass.state(),
@@ -487,7 +447,7 @@ export default {
         }
       },
       shots: [roomShot('boomhut', 7.4, 5.6)],
-      spots: { telescope: [-0.3, 0.62, -D / 2 + 0.45], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - 0.3] },
+      spots: { telescope: [-0.3, 0.62, -D / 2 + 0.45], marten: [1.82, 1.2, 0.62], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - 0.3] },
       places: { start: [0, D / 2 - 0.95], zipline: [ZX, -D / 2 + 1.0], telescope: [0.3, -D / 2 + 1.15] }
     };
   }

@@ -5623,7 +5623,7 @@ const HINTS = {
   nacht: THOUGHTS.nacht,
   pompoen: THOUGHTS.pompoen,
   paddenstoel: WISH.paddenstoel,
-  eikel: WISH.eikel,
+  wantje: WISH.wantje,
   knoop: WISH.knoop,
   nest: LOST.NEST,
   vuurtoren: LOST.LIGHTHOUSE,
@@ -8649,7 +8649,8 @@ function restoreSave(sv) {
     if (!gear.fair) delete gear.fair;
   }
   gear.feathers = [...(gear.feathers || [])];
-  gear.bits = [...(gear.bits || [])];
+  // (a save from when the treehouse gave an acorn)
+  gear.bits = (gear.bits || []).map(b => (b === 'eikel' ? 'wantje' : b));
   if (gear.bits.length || gear.potion) gear.metWitch = true;
   // (a first game from before the drawbridge that has been in the forest already: it stays open)
   if (quest.stage === 'zoek' && !gear.sawCave && !gear.cycle && (gear.forestHeard || gear.forestAwake))
@@ -8957,7 +8958,7 @@ const T0 = { potion: true, metWitch: true },
   T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true },
   T3 = { ...T2, fair: { step: 'done', prints: [] } },
   T4 = { ...T3, wings: true };
-const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
+const BITS3 = ['paddenstoel', 'wantje', 'knoop'];
 const STORY_POINTS = [
   [
     'The beginning',
@@ -8988,7 +8989,7 @@ const STORY_POINTS = [
       ],
       ['The pumpkin on the bridge', { stage: 'ei', at: ['dorp', 'thorns'], seen: ['ei'] }],
       [
-        'The witch: mushroom, acorn, button found',
+        'The witch: mushroom, mitten, button found',
         { stage: 'ei', gear: { bits: BITS3, metWitch: true }, at: ['bos', 'witch'], seen: ['ei'] }
       ],
       ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],

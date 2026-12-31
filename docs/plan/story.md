@@ -115,7 +115,7 @@ a second agent's ideas were turned down. What was decided, and what was built th
 - **The giant pumpkin**: the witch's growing potion went wrong in the night and one of her
   pumpkins, as big as a house, sits on the bridge to the meadow (`pumpkin.js`; the brambles are gone). Her **shrinking
   potion** wants **the red mushroom with white dots** (the forest's boar piglets root it up; it first stood in the clearing), **something only in the
-  treehouse** (the tiniest acorn, which the squirrel picks out of its store in the treehouse room) and grandma's smallest
+  treehouse** (the tiniest mitten, out of the pine marten's chest of drawers in the treehouse room) and grandma's smallest
   button (`potion.js`, three new cards). What she finds flies into her row by the coins (it survives doors and saves); a
   tap on the witch and in it goes. She brews, tastes, and her own hat shrinks to a thimble for a while (`story.js`, four
   more witch frames). Poured over the pumpkin: it shrinks with a squeak and hops to the side of the bridge.
@@ -212,14 +212,14 @@ lights up one star at a time; the unicorn thinks of wings; cuter wings):
 **Meeting the witch, 2026-11-29**:
 
 - **Nothing for the potion before she has met the witch** (`gear.metWitch`, saved first, cleared each new round; an old save
-  with a find or the potion counts as met). Before that, the piglets only squeal, the squirrel only hops, grandma only waves,
+  with a find or the potion counts as met). Before that, the piglets only squeal, the marten only plays, grandma only waves,
   and a bonk on the pumpkin made her think of the witch, not of a potion she has never seen (since 2026-12-24 she thinks
   "...", see "The drawing in the cave" at the end).
 - **The first meeting is a little film** (`folk.js` witch, mode `meet`, about 14 seconds): dark film bars slide in and the
   buttons step aside (any toy with `cinema: true`, `paper.js` `filmBars`); she walks to the front of the pot; the house's
   window glows and the chimney puffs lilac; the cold pot lights itself, bubbles, and six notes rise; pop, the witch jumps out
   of the pot and lands beside it, glad to see the egg; the camera steps back and she thinks of the three things one bubble at
-  a time, **each thing beside who has it** (`potion.js` WISH: the mushroom and a piglet, the acorn and the squirrel, the
+  a time, **each thing beside who has it** (`potion.js` WISH: the mushroom and a piglet, the mitten and the marten, the
   button and grandma).
 - **The mushroom** is dug up by the boars (`pigdig.js`, about 19 seconds, in the glade's own picture, no camera of its own): a tap on
   one of them and she walks up; the mother sniffs it out, digs, a clod lands on the piglet behind her, it shakes it off and comes

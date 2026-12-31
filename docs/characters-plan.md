@@ -193,7 +193,7 @@ a tap, no prank with a prop, and the camera never moves. So all five differ from
 - Deer: no birds on its antlers (it is a fawn): it leaps over fern, hazel and trunk on its glade's back rim. Away from the glade it bounds on the spot.
 - Squirrel 1: no sock or spoon: nothing, a leaf, the acorn. Squirrel 2: it is not stuck: it empties its cheeks into its hole. Both pick a digging
   spot with nobody in front (`clearSpot`). Their old forage is the fourth tap. The travelling squirrel's hop became a leap.
-- Treehouse squirrel: no juggling. The lookout has no branches, so it goes chair, bough, zipline grip, home.
+- Treehouse squirrel: gone; a pine marten lives there (`marten.js`).
 - Boar: a golden tree of its own to rub on (new); running a circle is gone.
 - Picnic, harp, tower of animals and films go first: a joke whose animal is asked away ends there (`take`).
 - **Ladybirds and caterpillars** (2026-12-23, `bosbugs.js`). Each does something of its own, so that it is fun to find a new one. Still

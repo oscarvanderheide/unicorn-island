@@ -43,8 +43,8 @@ Bubble = what is in the thought bubble.
    it must go! Both are glad. Then the girl walks to the bridge on the drawing and points: it turns red. *Her bubble: the pumpkin on
    the bridge.* The joy is gone, her sister comes down to her. *Then "..." over each: they do not know what to do about it yet.*
 5. **The witch** comes flying in on her broom, glad about the egg. *Bubbles, both girls: the pumpkin. The witch: "...", then aha,
-   then three, one at a time, each with who has it:* the red mushroom (the piglets), the tiniest acorn (the squirrel in the
-   treehouse), the smallest button (grandma, in [the village](dorp.md)). None of these can be found before she has asked.
+   then three, one at a time, each with who has it:* the red mushroom (the piglets), the tiniest mitten (the pine marten in the
+   treehouse, out of his chest of drawers: it ends up on the tip of his tail, and she sees it before he does), the smallest button (grandma, in [the village](dorp.md)). None of these can be found before she has asked.
 6. **The potion.** All three in the pot. Off to the pumpkin.
 
 Later, with the baby unicorn:

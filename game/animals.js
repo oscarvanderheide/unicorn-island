@@ -637,12 +637,10 @@ function drawUil(g, f) {
 }
 
 // the squirrel: russet with a big curled tail. 0 sits up, 1-2 run (stretched out, then gathered), 3 sits holding an acorn
-// (two coats: the forest's red squirrels, and the grey one in the treehouse who keeps the acorns the witch wants. Oscar: "give
-// the squirrel we need the acorn from another color", so her thought bubble shows which one)
-const RED = { r: '#C9743F', r2: '#A85C30', li: '#E3A56C' },
-  GREY = { r: '#8A8798', r2: '#6E6B7E', li: '#BDB9CA' };
-function drawEekhoorn(g, f, coat = RED) {
-  const { r, r2, li } = coat,
+function drawEekhoorn(g, f) {
+  const r = '#C9743F',
+    r2 = '#A85C30',
+    li = '#E3A56C',
     c = '#F4ECDC',
     // (12, 13: running with its cheeks full; 16, 17: half full; 14, 15: digging with something in them)
     run = f === 1 || f === 2 || f === 12 || f === 13 || f === 16 || f === 17,
@@ -1393,14 +1391,6 @@ export const ANIMALS = {
   egel: { w: 136, h: 90, draw: drawEgel, frames: 4, size: 0.45, does: ['stand', 'walk', 'walk', 'ball'] },
   uil: { w: 156, h: 138, draw: drawUil, frames: 3, size: 0.7, does: ['awake', 'asleep', 'hoot'] },
   eekhoorn: { w: 160, h: 124, draw: drawEekhoorn, frames: 18, size: 0.6, does: EEK },
-  grijzeEekhoorn: {
-    w: 160,
-    h: 124,
-    draw: (g, f) => drawEekhoorn(g, f, GREY),
-    frames: 12,
-    size: 0.6,
-    does: EEK
-  },
   hert: {
     w: 200,
     h: 220,

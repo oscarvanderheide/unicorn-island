@@ -4,7 +4,7 @@
 // treehouse"; then "giant pumpkin sounds fun"). Her growing potion went wrong overnight: a pumpkin as big as a house is
 // stuck on the bridge to the meadow (pumpkin.js). Small things make things small, so her shrinking potion wants:
 //   the mushroom   red with white dots: the boars in the forest dig it up (a tap on them; pigdig.js)
-//   the acorn      the tiniest one, from the squirrel's store up in the treehouse (a tap: the squirrel picks it out for her)
+//   the mitten     the tiniest one, out of the pine marten's chest of drawers up in the treehouse (marten.js)
 //   the button     grandma's smallest, from her knitting basket on the square (a tap on grandma)
 // None of them turns up before the witch has asked for it (Oscar, 2026-11-29: "the things to find for the witch should not
 // be findable before we have encountered the witch"; the mushroom lay in the forest's clearing, where the paths meet, and
@@ -17,6 +17,7 @@ import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { ANIMALS } from './animals.js';
 import { PEOPLE } from './people.js';
 import { mushroom as digUp } from './pigdig.js';
+import { MITTEN, SITTING } from './martencard.js';
 
 /** a red mushroom with white dots: a round cap over a short pale stem */
 function drawPaddenstoel(g) {
@@ -83,44 +84,6 @@ function drawPaddenstoel(g) {
     ink(g, '#FFF8EE', E(x, y, r, r * 0.9));
   ink(g, 'rgba(255,255,255,.35)', E(26, 24, 7, 3.6, -0.6));
 }
-/** the tiniest acorn: a smooth brown nut in a little bumpy cup, with a stalk */
-function drawEikel(g) {
-  piece(
-    g,
-    '#B9874F',
-    SM([
-      [12, 30],
-      [14, 46],
-      [25, 58],
-      [36, 46],
-      [38, 30]
-    ])
-  );
-  ink(g, '#D2A266', E(19, 40, 3.6, 8, 0.2));
-  piece(
-    g,
-    '#7A5636',
-    SM([
-      [8, 30],
-      [10, 20],
-      [25, 14],
-      [40, 20],
-      [42, 30],
-      [25, 34]
-    ])
-  );
-  for (const [x, y] of [
-    [14, 24],
-    [21, 21],
-    [29, 21],
-    [36, 25],
-    [18, 29],
-    [26, 28],
-    [33, 29]
-  ])
-    ink(g, '#5E4128', E(x, y, 2.2, 1.8));
-  piece(g, '#6A4A2E', C(25, 16, 28, 6, 2.6));
-}
 /** grandma's smallest button: round and pink, four holes, a thread through them */
 function drawKnoop(g) {
   piece(g, '#F08FB2', E(30, 30, 22, 22));
@@ -145,18 +108,18 @@ function drawKnoop(g) {
 }
 export const BITS = {
   paddenstoel: { w: 90, h: 104, draw: drawPaddenstoel, frames: 1, size: 0.32, thing: true },
-  eikel: { w: 50, h: 64, draw: drawEikel, frames: 1, size: 0.16, thing: true },
+  wantje: MITTEN,
   knoop: { w: 60, h: 60, draw: drawKnoop, frames: 1, size: 0.14, thing: true }
 };
 /** the witch's wishes, for her thought bubbles: each thing beside who has it */
 export const WISH = {
   paddenstoel: wishOf(BITS.paddenstoel, ANIMALS.zwijn, 3),
-  eikel: wishOf(BITS.eikel, ANIMALS.grijzeEekhoorn, 3),
+  wantje: wishOf(BITS.wantje, SITTING, 0),
   knoop: wishOf(BITS.knoop, PEOPLE.oma, 0, 1.1)
 };
 
 /** what goes in a thought bubble when the witch asks for a thing: the thing, big, and beside it, smaller, who has it (the
- *  piglet rooting, the squirrel with its acorn, grandma knitting), so a child who cannot read knows where to look */
+ *  piglet rooting, the marten sitting up, grandma knitting), so a child who cannot read knows where to look */
 function wishOf(thing, who, frame, k = 1) {
   // (Oscar, 2026-12-17: "the animals/items in her thinking bubble are not nicely placed ... not like centered": the thing was
   // pinned to the left edge and who has it to the right edge, so both sat in the cloud's corners. Now the two stand side by
@@ -307,9 +270,9 @@ export function giftFilm(S, kind, o = {}) {
     f = S.figure('gift-' + kind, o.spec || BITS[kind]);
   f.thing = true;
   f.g.visible = false;
-  f.g.scale.setScalar(o.scale || { paddenstoel: 1.5, eikel: 2.6, knoop: 2.8 }[kind] || 2);
+  f.g.scale.setScalar(o.scale || { paddenstoel: 1.5, wantje: 2.6, knoop: 2.8 }[kind] || 2);
   // the thing is the star of its film: drawn over everything, so a lantern or a beam between it and the camera never hides
-  // it (Oscar, 2026-11-30: in the treehouse "the lamp is in front of the acorn"). Its material goes back to the pool as usual
+  // it (the treehouse's lamp hung in front of it). Its material goes back to the pool as usual
   f.mat.depthTest = false;
   f.mesh.renderOrder = 20;
   const dispose = f.dispose;
@@ -413,110 +376,6 @@ export function giftFilm(S, kind, o = {}) {
 
 /** the red mushroom: the boars dig it up (pigdig.js) */
 export const mushroom = (S, pigs) => digUp(S, pigs, BITS.paddenstoel, giftFilm);
-
-/** the squirrel in the treehouse, with its acorns (Oscar, 2026-11-30: the crate of acorns it sat in front of was annoying).
- *  A tap: it leaps to the next of `perches`, one further every time, and from the last one home again (docs/characters-plan.md,
- *  section 6). Once the witch wants an acorn, a tap brings it home first if it is out, she walks over, it turns its acorn
- *  round in its paws, and gives her the tiniest one, in a little film (giftFilm). `x, z`: the set's measure. A perch:
- *  { at() its [x, y, z] now (the set's measure; it may swing), face, hang (by its feet, head down), land(): what gives when it comes down there } */
-export function acornStore(S, x, z, squirrelSpec, perches) {
-  const { girl, sfx } = S,
-    film = giftFilm(S, 'eikel');
-  const sq = S.figure('eekhoorn-huis', squirrelSpec),
-    [ox, oz] = S.at([0, 0]);
-  [sq.x, sq.z] = S.at([x, z]);
-  sq.floatY = sq.y = 0;
-  sq.face = -1;
-  const stops = [{ at: () => [x, 0, z], face: -1 }, ...perches];
-  let busy = -1,
-    given = 0,
-    on = 0, // which stop it is at, or leaping to
-    leap = null, // { t, from }
-    wants = false; // (she asked for the acorn while it was out)
-  const ease = k => k * k * (3 - 2 * k);
-  const goTo = i => {
-    leap = { t: 0, from: [sq.x - ox, sq.y || 0, sq.z - oz], hung: stops[on].hang };
-    on = i;
-    wants = false;
-    sfx.swish(1);
-  };
-  const give = () => {
-    const [wx, wz] = S.at([x, z]);
-    S.walkThen(
-      wx - 0.76,
-      wz - 0.1,
-      () => {
-        if (on || leap) return;
-        girl.face = 1;
-        girl.view = 'back';
-        busy = 0;
-        sfx.rustle();
-      },
-      0.5
-    );
-  };
-  sq.onTap = () => {
-    if (S.playing() || busy >= 0 || film.busy() || leap) return;
-    if (S.bits.wants('eikel')) {
-      if (!on) give();
-      else {
-        goTo(0);
-        wants = true;
-      }
-    } else goTo((on + 1) % stops.length);
-  };
-  sq.act = tick => sq.setFrame(leap ? (leap.t < 0.16 ? 4 : 10) : on && Math.floor(tick / 40) % 4 === 3 ? 6 : 0);
-  return {
-    state: () => ({ given, busy: busy >= 0 || film.busy(), on, leaping: !!leap }),
-    step({ dt }) {
-      // (she climbs into the chair, or looks through the telescope: it makes room)
-      if (on && !leap && S.playing()) goTo(0);
-      const s = stops[on],
-        [px, py, pz] = s.at();
-      sq.with = undefined;
-      if (leap) {
-        leap.t += dt;
-        const k = Math.max(0, Math.min(1, (leap.t - 0.16) / 0.72)),
-          [x0, y0, z0] = leap.from;
-        sq.x = ox + x0 + (px - x0) * k;
-        sq.z = oz + z0 + (pz - z0) * k;
-        sq.floatY = sq.y = y0 + (py - y0) * k + Math.sin(k * Math.PI) * (s.hang ? 0.05 : 0.26);
-        sq.face = Math.sign(px - x0) || 1;
-        // (to hang by its feet it turns over as it gets there, and back as it lets go)
-        sq.lean = Math.PI * (s.hang ? ease(Math.max(0, k * 2 - 1)) : leap.hung ? 1 - ease(Math.min(1, k * 2)) : 0);
-        if (k >= 1) {
-          leap = null;
-          sq.face = s.face;
-          if (s.land) s.land(Math.sign(px - x0));
-          else sfx.hop();
-          if (wants) {
-            wants = false;
-            give();
-          }
-        }
-        return;
-      }
-      sq.x = ox + px;
-      sq.z = oz + pz;
-      sq.floatY = sq.y = py;
-      if (busy < 0) {
-        sq.tilt = 0;
-        return;
-      }
-      busy += dt;
-      sq.tilt = busy < 1.0 ? Math.sin(busy * 22) * 0.12 : 0; // turning it round in its paws
-      if (busy >= 1.0 && busy - dt < 1.0) {
-        sq.hopV = 2.6;
-        sfx.hello();
-      }
-      if (busy >= 1.4) {
-        busy = -1;
-        given++;
-        film.give(sq.x, 0.35, sq.z + 0.05);
-      }
-    }
-  };
-}
 
 /** grandma gives her smallest button: wraps grandma's tap (folk.js). Once the witch wants it, a tap on her and she holds one
  *  up out of her knitting basket, and it flies to her row */

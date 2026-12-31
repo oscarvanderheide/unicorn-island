@@ -66,7 +66,6 @@ export const BACKS = {
   lollyslak: { back: [0.4, 0.06], belly: [0.4, 0.08], frames: { 2: { back: [0.42, 0.06] } } },
   suikervogel: { back: [0.5, 0.04], belly: [0.5, 0.05], frames: { 1: { back: { at: [0.5, 0.43] } } } }
 };
-BACKS.grijzeEekhoorn = BACKS.eekhoorn;
 BACKS.baaivogel = BACKS.suikervogel;
 BACKS.baaislak = BACKS.lollyslak;
 
@@ -87,7 +86,6 @@ export const WEIGHT = {
   lollyslak: 1.5,
   egel: 2,
   eekhoorn: 2,
-  grijzeEekhoorn: 2,
   kip: 2.5,
   eend: 2.5,
   konijn: 3,

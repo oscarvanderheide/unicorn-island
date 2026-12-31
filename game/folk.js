@@ -1802,7 +1802,7 @@ export function witch(S, x, z, house = null) {
   S.glue(pot);
   S.solid({ x: px, z: pz, r: 0.5 * POT + 0.05 });
   const COLS = ['#bfe9c9', '#f6e3a0', '#f8c6d8', '#f4a6c4'],
-    have = { paddenstoel: false, eikel: false, knoop: false };
+    have = { paddenstoel: false, wantje: false, knoop: false };
   // the wish cards: what her shrinking potion wants (potion.js)
   const wishes = Object.fromEntries(Object.keys(have).map(k => [k, S.figure('heks' + k, BITS[k])]));
   for (const w of Object.values(wishes)) {
@@ -1811,7 +1811,7 @@ export function witch(S, x, z, house = null) {
     w.z = wpz + 0.08;
   }
   wishes.paddenstoel.g.scale.setScalar(1.5);
-  wishes.eikel.g.scale.setScalar(2.6);
+  wishes.wantje.g.scale.setScalar(2.6);
   wishes.knoop.g.scale.setScalar(2.8);
   let feed = [],
     feedT = 0,
@@ -2072,7 +2072,7 @@ export function witch(S, x, z, house = null) {
     sfx.hello();
   };
   // the first meeting (a little film), her thought bubbles one by one, and the cards that fly into the pot
-  const ORDER = ['paddenstoel', 'eikel', 'knoop'],
+  const ORDER = ['paddenstoel', 'wantje', 'knoop'],
     home = [f.x, f.z];
   const wishBub = Object.fromEntries(ORDER.map(k => [k, bubbleOver(S, 'heks-wens-' + k, WISH[k], 0, 1.9)]));
   // the meeting's new parts (Oscar, 2026-11-30): she flies in on her broom; both girls think of the giant pumpkin; she gasps,
@@ -2118,7 +2118,7 @@ export function witch(S, x, z, house = null) {
     })
   );
   flyers.paddenstoel.g.scale.setScalar(1.5);
-  flyers.eikel.g.scale.setScalar(2.6);
+  flyers.wantje.g.scale.setScalar(2.6);
   flyers.knoop.g.scale.setScalar(2.8);
   const RISE = [440, 523, 659, 784, 880, 1047];
   const base = S.heightAt(f.x, f.z) ?? 0; // (her ground: while she jumps out of the pot her own y is up in the air)   // the notes that rise out of the pot as it wakes

@@ -2,7 +2,7 @@
 // really does, at its own place, and a next tap goes a step further, as the cat goes from roof to roof (Oscar, 2026-12-23).
 // The deer leaps over a fern, then a bush, then a log, and back over all three; the squirrel at the oak digs for its acorn;
 // the other fills its cheeks with the oak's acorns and pops them into its hollow in the trunk; the boar rubs its side on the tree and the
-// leaves come down on the piglets. (The squirrel in the lookout: potion.js acornStore.)
+// leaves come down on the piglets.
 // Who else has an animal goes first: a picnic, the harp, the tower of animals, any film. A joke takes over the animal's own
 // step only while it runs (`take`), moves it with `lift` and never with a height of its own (`floatY` belongs to those who
 // ask it along), and puts it back as it was (`off`) the moment its step is no longer asked for.
