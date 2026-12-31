@@ -29,7 +29,17 @@ export default async function (t) {
     await t.sleep(500);
     console.log(name, await t.ev('__p.shots().on'), 'from', from.map(v => v.toFixed(1)).join(','), 'way', JSON.stringify(way));
     if (!way.length) {
-      console.log('     no way south from here', name);
+      // (the game names no way: then simply a finger low in the picture, under her and a little to either side)
+      let best = 0;
+      for (const px of [375, 300, 450]) {
+        await t.ev(`__p.placeAt(${a})`);
+        await t.sleep(1500);
+        const was = await girl();
+        await t.click(px, 264);
+        for (let w = 0; w < 30 && (await t.sleep(200), await t.ev('!!__p.goal()')); w++);
+        best = Math.max(best, (await girl())[1] - was[1]);
+      }
+      console.log(best > 0.4 ? 'ok  ' : 'FAIL', name, 'a finger low in the picture took her', best.toFixed(1), 'south');
       continue;
     }
     const end = way[way.length - 1];

@@ -5,7 +5,7 @@
 export default async function (t) {
   const fs = await import('node:fs');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=dorp`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=${process.env.SET || process.env.SETS?.split(',')[0] || 'dorp'}`);
   for (let i = 0; i < 200 && !(await t.ev('!!(window.__p && __p.clock() > 1)')); i++) await t.sleep(300);
   const names = process.env.SETS?.split(',');
   if (!names) {
