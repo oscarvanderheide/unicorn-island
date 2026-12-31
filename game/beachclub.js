@@ -331,7 +331,7 @@ export function beachClub(S, guitar) {
   // holds her: whatever takes her away (a tap on the sand, the stick, a drink) ends it, and every tap means what it always does.
   // The guitarist again: faster, faster still, then one big cheer and back to the first speed.
   // The song is a recording, Sand Stomp (music/CREDITS.md), and everybody dances where that is at this moment (`party.beat`): their arms
-  // are all the way out on every kick of the drum, one side and then the other, and whoever hops lands on one.
+  // are all the way out on every kick of the drum, and whoever hops lands on one.
   // (To sit and listen: the towel beside her, set-strand.js)
   const SONG = 'sandstomp',
     BEATS = 48,
@@ -352,9 +352,10 @@ export function beachClub(S, guitar) {
     while (i < BARS.length - 2 && s >= BARS[i + 1]) i++;
     return (Math.max(0, i * 4 + (4 * (s - BARS[i])) / (BARS[i + 1] - BARS[i]))) % BEATS;
   };
-  /** which of the eight drawings of one swing to and fro (two beats): quickly across, and longer with the arms out, on the beat */
-  const drawingAt = beat => {
-    const k = (beat / 2 + 0.25) % 1;
+  /** which of the eight drawings of one swing to and fro: quickly across, and longer with the arms out, on the beat. The two of the bar
+   *  take two beats for it; the girls floss twice as fast, out to one side on the kick and to the other halfway to the next */
+  const drawingAt = (beat, beats = 2) => {
+    const k = (beat / beats + 0.25) % 1;
     return Math.floor((k + (0.5 * Math.sin(4 * Math.PI * k)) / (4 * Math.PI)) * 8 + 1e-6) % 8;
   };
   /** the beat somebody who hops off now with speed `v` comes down on */
@@ -426,7 +427,7 @@ export function beachClub(S, guitar) {
     f.toMusic = f.flossBy = true;
     f.flossT = 0.4;
     if (f.poseName !== 'floss') return;
-    const i = drawingAt(party.beat);
+    const i = drawingAt(party.beat, 1);
     f.flossClock = (i / FLOSS) * S.flossTime + 1e-4;
     // (at once: the drawings change twelve times a second by themselves, and that is too late for a drum)
     f.setFrame(i, f.view);

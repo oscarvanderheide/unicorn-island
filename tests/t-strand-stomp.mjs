@@ -22,10 +22,10 @@ export default async function (t) {
   await until(`(l => l.length > 2 && l.some((r, i) => i && l[i - 1][2] - r[2] > 20))(__log)`, 35); await t.sleep(1500);
   const L = await t.ev('(window.__stop = 1, __log)');
   ok(L.length > 100 && L.every(r => r[3] === false && r[1] !== null), `the song itself drives it (${L.length} pictures, ${(L.length / (L.at(-1)[0] - L[0][0])).toFixed(0)} a second)`);
-  // (drawings 1 and 2: arms out to one side, 5 and 6: to the other)
-  const wrong = L.filter(r => { const k = r[2] % 2, near = (a, w) => Math.abs(k - a) < w || Math.abs(k - a - 2) < w; return (near(0, 0.2) && ![1, 2].includes(r[4])) || (near(1, 0.2) && ![5, 6].includes(r[4])); });
+  // (drawings 1 and 2: arms out to one side, on the beat; 5 and 6: to the other, halfway to the next)
+  const wrong = L.filter(r => { const k = r[2] % 1, near = (a, w) => Math.abs(k - a) < w || Math.abs(k - a - 1) < w; return (near(0, 0.1) && ![1, 2].includes(r[4])) || (near(0.5, 0.1) && ![5, 6].includes(r[4])); });
   ok(!wrong.length, 'arms out on every beat ' + JSON.stringify(wrong.slice(0, 3)));
-  ok(L.every(r => r[6] === undefined || r[6] < 6 || r[6] - 6 === r[4]), 'the two of the bar in step with her');
+  ok(L.every(r => { const k = r[2] % 2; return r[6] < 6 || ((k > 0.2 && k < 1.8) || [7, 8].includes(r[6])) && (Math.abs(k - 1) > 0.2 || [11, 12].includes(r[6])); }), 'the two of the bar too, half as fast');
   let back = 0, worst = 0;
   for (let i = 1; i < L.length; i++) { const d = (L[i][2] - L[i - 1][2] + 48) % 48; if (d > 24) back++; else worst = Math.max(worst, d - ((L[i][0] - L[i - 1][0]) * 1.25) / 0.595); }
   const seam = L.findIndex((r, i) => i && L[i - 1][2] - r[2] > 20);
