@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Glass house flowers</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: #a6bb55;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #row {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 92%;
+  }
+  #row canvas {
+    height: 88%;
+    min-width: 0;
+    margin: 0 -1.2%;
+  }
+</style>
+<!-- What is made stands in the grass. A tap on the grass: another -->
+<div id="row"></div>
+<script type="module" src="./try.js"></script>
