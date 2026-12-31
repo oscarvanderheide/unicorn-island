@@ -193,10 +193,9 @@ watch.excuse(2, 'the page starts');
 // how many pixels the picture may have, in millions: a phone lying down draws about one, a laptop's window at x2 five or more,
 // and soft focus, shadows and the film pass are paid per pixel. Over the budget the picture is drawn a little coarser and
 // stretched (it is soft and grainy anyway). ?px=4 sets another budget, ?px=0 none; ?dpr=1 fixes the pixels per point instead
-// a phone gets warm from every picture drawn: thirty a second while nobody walks, plays or touches, as many as the screen asks for otherwise (`lively`).
-// ?hz=0 always as many as the screen asks for, ?hz=30 never more than so many; ?cull=0 leaves nothing out (still.js): to see what each saves
-const CALM = !ASK.has('hz') || ASK.get('hz') === 'calm',
-  HZ = CALM ? 30 : +ASK.get('hz') || 0,
+// a phone gets warm from every picture drawn, so the game draws thirty a second: half the power of sixty, and it looks smooth enough.
+// ?hz=0 as many as the screen asks for, ?hz=60 another number; ?cull=0 leaves nothing out (still.js): to see what each saves
+const HZ = ASK.has('hz') ? +ASK.get('hz') || 0 : 30,
   CULL = ASK.get('cull') !== '0';
 const BUDGET = ASK.has('px') ? +ASK.get('px') * 1e6 : 3e6;
 // ...and the budget follows the machine: when frames keep coming late it shrinks a step, after a long smooth while it grows
@@ -2445,8 +2444,9 @@ function drawAhead(now) {
   for (let n = 0; n < 4; n++) {
     const t0 = performance.now(),
       spent = t0 - now,
-      room = spent + drawCost < 12,
-      job = room ? next() : !n && drawWait >= 4 ? next(['walks']) : null;
+      // (at thirty pictures a second there is twice the time in each)
+      room = spent + drawCost < (HZ && HZ <= 30 ? 24 : 12),
+      job = room ? next() : !n && drawWait >= (HZ && HZ <= 30 ? 2 : 4) ? next(['walks']) : null;
     if (!job) return;
     job();
     drawWait = 0;
@@ -9781,12 +9781,10 @@ const fit = { gaps: [], t0: 0, calm: 0, need: 10, up: -1e9, resize: false };
 function fitPixels(gap, now) {
   // (a tab coming back after a while, and the first seconds of loading, are not the machine's pace)
   if (!FIT || document.hidden || gap > 250 || time < 4 || mapCam) return;
-  // (thirty a second on purpose is not late)
-  if (restful(now)) return;
   fit.gaps.push(gap);
   if (!fit.t0) fit.t0 = now;
   if (now - fit.t0 < 2000 || fit.gaps.length < 40) return;
-  const late = fit.gaps.filter(g => g > (HZ && !CALM ? Math.max(20, 1200 / HZ) : 20)).length / fit.gaps.length,
+  const late = fit.gaps.filter(g => g > (HZ ? Math.max(20, 1200 / HZ) : 20)).length / fit.gaps.length,
     px = innerWidth * innerHeight * DPR * DPR;
   fit.gaps = [];
   fit.t0 = now;
@@ -9857,25 +9855,11 @@ let mapCam = null,
   // (dev mode's 2× button, devbar.js: how many times as fast she gets about, on foot, swimming, riding and flying, and whoever comes along)
   pace = 1;
 // when something last moved that has to move smoothly, when somebody last touched, and where she and the camera were in the last picture
-let livelyAt = 0,
-  touchedAt = 0;
-const wasAt = [0, 0, 0, 0, 0, 0, 0];
-if (CALM)
-  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
-    addEventListener(ev, () => (touchedAt = performance.now()), { capture: true, passive: true });
-/** is something going on that has to move smoothly: she walks, plays, flies, a film runs, the camera glides */
-function lively() {
-  const at = [girl.x, girl.y, girl.z, girl.lift || 0, camPos.x, camPos.y, camPos.z],
-    moved = at.some((v, i) => Math.abs(v - wasAt[i]) > (i < 4 ? 0.002 : 0.004));
-  at.forEach((v, i) => (wasAt[i] = v));
-  return !!(moved || playing || target || hold || dragging || through || flight.on || homeTrip || reveal || opening?.isConnected);
-}
-/** may the pictures come thirty a second just now (what a tap sets going gets three seconds; a test that runs the clock faster needs every picture) */
-const restful = now => CALM && testSpeed === 1 && now - livelyAt > 700 && now - touchedAt > 3000;
 function frame(now) {
   if (pageLeft) return;
   // (between two refreshes of the screen that are too near each other nothing is done at all)
-  if (HZ && now - last < 1000 / HZ - 4 && (!CALM || restful(now))) return void requestAnimationFrame(frame);
+  // (a test that runs the clock faster needs every picture)
+  if (HZ && testSpeed === 1 && now - last < 1000 / HZ - 4) return void requestAnimationFrame(frame);
   // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
   // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
   if (fit.resize) {
@@ -10321,7 +10305,7 @@ function frame(now) {
   wear.step();
   stepSeaLife(dt);
   // what is drawn is solid: worked out bit by bit after the start, and what moves again wherever it comes to rest
-  footing.step(sets, set, time < 3 ? 8 : 2);
+  footing.step(sets, set, time < 3 ? 8 : 4);
   stepShutIn();
   if (stepped && tick % 2 === 0) {
     const who = [
@@ -11089,7 +11073,6 @@ function frame(now) {
   drawAhead(now);
   if (++SHOWN.frame % 60 === 0) letPicturesGo();
   measure(now);
-  if (CALM && lively()) livelyAt = now;
   requestAnimationFrame(frame);
 }
 function drawStage() {
@@ -11144,7 +11127,7 @@ function drawStage() {
         if (!c.cut) cutPiece(c);
       }
       // (a piece she has long sailed away from is let go, and cut again when she is back)
-      else if (c.cut && drawn - c.seen > 1800) {
+      else if (c.cut && drawn - c.seen > 900) {
         c.m.geometry.dispose();
         c.m.geometry = new THREE.BufferGeometry();
         c.cut = false;

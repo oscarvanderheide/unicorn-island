@@ -31,7 +31,7 @@ export const SHOWN = { px: 0, frame: 0, all: new Set() };
  *  `most` pixels, those longest out of sight go (never one seen in the last half minute); they are drawn again when she comes back */
 export function letPicturesGo(most = 40e6) {
   if (SHOWN.px <= most) return;
-  const old = [...SHOWN.all].filter(p => SHOWN.frame - p.seen > 1800).sort((a, b) => a.seen - b.seen);
+  const old = [...SHOWN.all].filter(p => SHOWN.frame - p.seen > 900).sort((a, b) => a.seen - b.seen);
   for (const p of old) {
     if (SHOWN.px <= most) return;
     p.go();
