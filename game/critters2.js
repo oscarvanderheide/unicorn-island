@@ -3,7 +3,7 @@
 // and gives back { f, step, state }.
 //   the meadow   sheep (a tap puffs it up, a second tap and the wool flies: shorn, until it grows back), the lamb (leaps),
 //                the otter in the tarn (a tap: it dives, and comes down the mountain's water slide)
-//   the beach    the crab (dances, digs in), the gull (flaps up, lands), the turtle (tucks in), the seal (claps, balances a ball)
+//   the beach    the crab (dances, digs in), the gull (flaps up, lands), the turtle (tucks in), the seal (claps, asks for the ball)
 import { THREE } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { STORY } from './story.js';
@@ -672,7 +672,8 @@ export function turtle(S, x, z, spots, loads = () => false) {
     }
   };
 }
-/** the seal on its rock (`y`: the top of the rock). A tap: it claps its flippers. A tap on the clapping seal: a ball on its nose */
+/** the seal on its rock (`y`: the top of the rock). A tap: it claps its flippers. A tap on the clapping seal: its nose up,
+ *  calling for the ball that lies on the pier (sealBall in beach2.js) */
 export function seal(S, x, z, y) {
   const { sfx } = S,
     f = make(S, 'zeehond', x, z);
@@ -691,7 +692,7 @@ export function seal(S, x, z, y) {
       t = 0;
       balls++;
       f.hopV = 2;
-      sfx.boing();
+      sfx.seal();
     } else if (!mode) {
       mode = 'clap';
       t = 0;

@@ -128,6 +128,25 @@ export const GRIP_X = {
   R: { anna: 0.255, fenna: 0.265 },
   L: { anna: 0.255, fenna: 0.265 }
 };
+/** kicking a ball (dog.js), five drawings: her leg going back, all the way back, the toe on the ball, swung through, coming down.
+ *  Her near leg from the side; from the front and from behind the one on the right as we look at her */
+export const SCHOP = { back: 0, high: 1, hit: 2, through: 3, down: 4 };
+// (from the side: her thigh and her shin, how far forward from straight down, how far she leans forward, her near and her far
+//  hand from their shoulders in arm's lengths)
+const SCHOPS = [
+  [-0.35, -0.7, 0.05, [0.45, 0.8], [-0.6, 0.7]],
+  [-0.4, -1.5, 0.12, [0.85, 0.45], [-0.95, 0.15]],
+  [0.9, 0.9, -0.07, [-0.45, 0.85], [0.95, 0.35]],
+  [1.4, 1.4, -0.17, [-0.85, 0.45], [1.15, -0.05]],
+  [0.5, 0.5, -0.05, [-0.2, 0.95], [0.5, 0.75]]
+];
+/** the tip of her shoe on the ball, from her middle: [ahead, up from the ground], in the world's measure */
+export function kickToe(who) {
+  const o = KID[who],
+    r = rig(o, 'side', 'schop', SCHOP.hit),
+    a = SCHOPS[SCHOP.hit][1];
+  return [(r.footN[0] + 15 * Math.cos(a) - 100) / 200, (o.foot + 11 - r.footN[1] + 15 * Math.sin(a)) / 200];
+}
 /** how far a rope of the forest's swing is from her middle, in her drawing (200 to a step) */
 export const SWING_ROPE = 50;
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
@@ -1058,6 +1077,28 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 20, sh + A * 1.05];
       r.handF = [cx + 12, sh + A * 1.05];
     }
+    if (pose === 'schop') {
+      const [thighA, shinA, bend, near, far] = SCHOPS[f] || SCHOPS[0],
+        l = (L + 16) / 2,
+        px = cx,
+        py = o.hem - 14,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([u, v]) => [px + (u - px) * c - (v - py) * n, py + (u - px) * n + (v - py) * c];
+      r.hipN = [cx + 6, thigh];
+      r.kneeN = [r.hipN[0] + l * Math.sin(thighA), thigh + l * Math.cos(thighA)];
+      r.footN = [r.kneeN[0] + l * Math.sin(shinA), r.kneeN[1] + l * Math.cos(shinA)];
+      // (her toe over the ground, not in it)
+      r.footN[1] = Math.min(r.footN[1], o.foot - 2 - 9 * Math.abs(Math.sin(shinA)));
+      r.turnN = Math.PI / 2 - shinA;
+      r.hipF = [cx - 3, thigh];
+      r.footF = [cx - 3, o.foot - 2];
+      r.handN = [r.shN[0] + A * near[0], sh + A * near[1]];
+      r.handF = [r.shF[0] + A * far[0], sh + A * far[1]];
+      r.pony = [2, 5, -4, -7, -2][f];
+      r.hinge = { px, py, bend, dip: 0, to };
+      r.at = { near: to(r.handN), far: to(r.handF) };
+    }
     if (pose === 'sprong') {
       r.footN = [cx + 14 + L * 0.9, o.hem + 6];
       r.footF = [cx - 16 - L * 0.9, o.hem + 4];
@@ -1377,6 +1418,21 @@ function rig(o, view, pose, f) {
     ];
     r.handL = [cx - w0 - A * 1.12, sh - A * 0.5 + w];
     r.handR = [cx + w0 + A * 1.12, sh - A * 0.38 - w];
+  }
+  // kicking a ball away from us or towards us (`sole`: her foot towards us, over her dress)
+  if (pose === 'schop') {
+    const back = view === 'back',
+      out = [0.3, 0.8, 0.75, 0.95, 0.4][f],
+      up = [0.85, 0.45, 0.5, 0.15, 0.8][f],
+      lift = (back ? [8, L * 0.75, 7, L * 0.7, 5] : [5, L * 0.6, 0, L * 0.75, 3])[f];
+    r.legs = [
+      [-8, 0],
+      [10, lift]
+    ];
+    if (f === (back ? SCHOP.high : SCHOP.through)) r.sole = [cx + (back ? 11 : 13), o.foot - 2 - lift];
+    r.handL = [cx - w0 - 4 - A * out, sh + A * up];
+    r.handR = [cx + w0 + 4 + A * out * 0.8, sh + A * Math.min(1, up + 0.2)];
+    r.k = [2, 5, -3, -6, -2][f];
   }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
@@ -3114,8 +3170,9 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk, C(...R.hipN, ...R.kneeN, legR));
       piece(g, sk, C(...R.kneeN, ...R.footN, legR));
     } else piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    if (wear.sock && !R.upF) sock(g, o, R.footN, R.toe || R.kneel, R.turn);
-    else if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
+    const turn = R.turnN ?? R.turn;
+    if (wear.sock && !R.upF) sock(g, o, R.footN, R.toe || R.kneel, turn);
+    else if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, turn);
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
@@ -3452,10 +3509,21 @@ function kidFB(g, o, R, wear, eyes, back) {
       }
     },
     untip = () => (D || tilt) && g.restore();
+  // (a kick: her leg out towards us, the sole of her shoe before it)
+  const soleUp = () => {
+    const [x, y] = R.sole,
+      top = [cx + 9, back ? o.hem - 4 : o.hem - 12];
+    if (wear.dress === 'piraat' && !back) return pegLeg(g, o, top, [x, y + 6], o.skin);
+    piece(g, on ? on.c : o.skin, C(...top, x, y, legR));
+    if (boy) shortLeg(g, top, [x, y], back);
+    piece(g, o.shoe, E(x, y + 2, 10, 13));
+    ink(g, o.shoe2, E(x, y + 2, 6, 9));
+  };
   if (D) legsApart(g, o, R, wear, back);
   // legs: the one that steps lifts its foot a little
   else
     for (const [i, [sx, l]] of R.legs.entries()) {
+      if (R.sole && i === 1) continue; // (soleUp)
       if (R.kick?.i === i) {
         const { top, foot } = R.kick;
         if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
@@ -3505,6 +3573,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     dragonTail(g, cx + 2, o.hem - 10, 1, tailSize(o), on.c);
   }
   if (hip) g.restore();
+  if (R.sole) soleUp();
   for (const [dx, up] of R.soles || []) {
     const y = o.hem - 2 - up;
     piece(g, on ? on.c : o.skin, C(cx + dx, o.foot, cx + dx, y + 6, legR));

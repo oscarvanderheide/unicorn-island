@@ -16,7 +16,7 @@ import { starPast } from './loststar.js';
 import { paper } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
 import { KID, SKINS, lookOf, GRAAF, kidPoints } from './kids.js';
-import { ANIMALS2 } from './animals2.js';
+import { ANIMALS2, SEAL_NOSE } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
 import { glued } from './gifts.js';
@@ -1068,93 +1068,120 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   };
 }
 
-/** the seal's ball: a beach ball at `ballAt` (the set's measure, height `y`), and the seal it is kicked to */
+/** the seal's ball: a beach ball at `ballAt` (the set's measure, height `y`), and the seal it is kicked to. It is one ball all
+ *  the way: it flies to him, rests on his nose, and he tosses the same one back. */
 export function sealBall(S, theSeal, ballAt, y) {
   const { girl, sfx } = S,
     b = ball(S, ballAt[0], y, ballAt[1], undefined, 'strandbal'),
-    sf = theSeal.f;
-  let kicks = b.kicks,
-    mode = null,
+    sf = theSeal.f,
+    f = b.f,
+    H0 = y,
+    home = [b.x, b.z],
+    R = f.H * 0.4, // (its middle above his nose: the paper of both cards just touches)
+    HOLD = 1.5,
+    NOD = 0.2;
+  let mode = null,
     t = 0,
     from = null,
     to = null,
     catches = 0,
-    H0 = y;
+    roll = 0,
+    tilt = 0; // (his card as it is drawn now: he gives with the ball, keeps it up, dips and tosses)
   const own = sf.act;
   sf.act = tick => {
-    if (mode === 'fly' || mode === 'hold') sf.setFrame(mode === 'hold' ? 2 : 0);
-    else if (mode === 'back') sf.setFrame(1);
-    else own(tick);
+    if (!mode) return own(tick);
+    tilt = 0;
+    if (mode === 'fly') sf.setFrame(t > 0.4 ? 2 : 0);
+    else if (mode === 'hold') {
+      sf.setFrame(2);
+      tilt = t < 0.17 ? -0.07 : t < HOLD ? Math.sin(t * 5) * 0.03 : t < HOLD + NOD ? -0.09 : 0.1;
+    } else {
+      sf.setFrame(t < 0.3 ? 2 : Math.floor(t / 0.2) % 2);
+      tilt = t < 0.2 ? 0.1 : 0;
+    }
+    sf.tilt = tilt;
   };
-  const nose = () => [sf.x + sf.face * sf.W * 0.3, sf.z + 0.05, (sf.y || 0) + sf.H * 0.95];
+  /** the ball's middle when it rests on his nose, as he is drawn now */
+  const nose = () => {
+    const p = sf.point(SEAL_NOSE);
+    return [p.x, p.z + 0.04, p.y + R];
+  };
+  const put = (x, z, h) => {
+    f.x = b.x = x;
+    f.z = b.z = z;
+    f.floatY = H0;
+    f.lift = b.lift = h - f.H / 2 - H0;
+    f.tilt = b.roll;
+  };
+  const toHim = () => {
+    const [nx, nz] = nose();
+    return [nx - b.x, nz - b.z];
+  };
+  const start = m => {
+    mode = m;
+    t = 0;
+    from = [b.x, b.z, H0 + b.lift + f.H / 2];
+  };
+  // (a kick from anywhere but his own side goes to him: she walks round it for that)
+  b.wants = (dx, dz) => {
+    const [ex, ez] = toHim(),
+      d = Math.hypot(ex, ez);
+    return d < 7 && (dx * ex + dz * ez) / (d * (Math.hypot(dx, dz) || 1)) > -0.2 ? [ex, ez] : null;
+  };
+  // (by the way she kicks it: a moment later it may have bounced off the pail beside it)
+  b.onKick = (ux, uz) => {
+    const [ex, ez] = toHim(),
+      d = Math.hypot(ex, ez);
+    if (mode || d > 7 || (ux * ex + uz * ez) / d < 0.55) return;
+    b.busy = true;
+    start('fly');
+  };
   return {
     ball: b,
-    state: () => ({ mode, catches, kicks: b.kicks, at: [b.x, b.z] }),
+    state: () => ({ mode, catches, kicks: b.kicks, at: [b.x, b.z], h: b.lift + f.H / 2 + H0, frame: sf.frame, size: f.g.visible ? f.H : 0 }),
     step({ dt }) {
-      if (!mode) {
-        b.step(dt);
-        if (b.kicks !== kicks) {
-          kicks = b.kicks;
-          const [nx, nz] = nose(),
-            dx = nx - b.x,
-            dz = nz - b.z,
-            d = Math.hypot(dx, dz),
-            v = Math.hypot(b.vx, b.vz) || 1;
-          if (d < 7 && (b.vx * dx + b.vz * dz) / (v * d) > 0.55) {
-            mode = 'fly';
-            t = 0;
-            from = [b.x, b.z, b.lift + H0];
-            sfx.boing();
-          }
-        } // towards him: it flies to his nose
-        return;
-      }
+      if (!mode) return b.step(dt);
+      b.swing(dt);
       t += dt;
-      const f = b.f;
-      if (mode === 'fly' || mode === 'back') {
-        const T = mode === 'fly' ? 0.9 : 1.1,
-          k = Math.min(1, t / T),
-          [nx, nz, ny] = nose();
-        if (mode === 'fly') to = [nx, nz, ny];
-        const x = from[0] + (to[0] - from[0]) * k,
-          z = from[1] + (to[1] - from[1]) * k,
-          hy = from[2] + (to[2] - from[2]) * k + Math.sin(k * Math.PI) * 1.4;
-        f.x = b.x = x;
-        f.z = b.z = z;
-        f.floatY = H0;
-        f.lift = b.lift = hy - H0;
-        f.tilt = b.roll -= dt * 9;
-        f.g.visible = true;
-        if (k >= 1) {
-          if (mode === 'fly') {
-            mode = 'hold';
-            t = 0;
-            catches++;
-            sfx.seal();
-            S.coins.reward('zeehondbal', nx, ny + 0.6, nz);
-          } else {
-            mode = null;
-            f.floatY = undefined;
-            b.lift = 0.05;
-            b.vx = b.vy = b.vz = 0;
-            sfx.thud();
-          }
-        }
-        return;
-      }
       if (mode === 'hold') {
-        f.g.visible = false;
-        sf.hopV = t < 0.1 ? 1.2 : 0; // (his own drawing has the ball on his nose)
-        if (t > 1.5) {
-          mode = 'back';
-          t = 0;
-          f.g.visible = true;
-          const [nx, nz, ny] = nose();
-          from = [nx, nz, ny];
-          to = [girl.x + Math.sign(nx - girl.x) * 0.6, girl.z + 0.1, H0];
+        b.roll = roll + Math.sin(t * 5 + 0.7) * 0.2;
+        put(...nose());
+        // (when his head is drawn going up)
+        if (t > HOLD + NOD && tilt > 0.09) {
+          start('back');
+          // (to her feet, or where it lay when she has gone)
+          const side = Math.sign(b.x - girl.x) * 0.6,
+            near = [
+              [girl.x + side, girl.z + 0.1],
+              [girl.x - side, girl.z + 0.1]
+            ].find(p => Math.hypot(p[0] - home[0], p[1] - home[1]) < 4 && Math.abs((S.heightAt(...p) ?? 9) - H0) < 0.1 && S.free(...p, H0));
+          to = [...(near || home), H0 + f.H / 2];
           sfx.boing();
           sfx.seal();
         }
+        return;
+      }
+      if (mode === 'fly') to = nose();
+      const k = Math.min(1, t / (mode === 'fly' ? 0.9 : 1.1)),
+        x = from[0] + (to[0] - from[0]) * k;
+      b.roll -= (x - b.x) / 0.35;
+      put(x, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k + Math.sin(k * Math.PI) * 1.4);
+      if (k < 1) return;
+      if (mode === 'fly') {
+        mode = 'hold';
+        t = 0;
+        roll = b.roll;
+        catches++;
+        sfx.seal();
+        S.coins.reward('zeehondbal', to[0], to[2] + 0.4, to[1]);
+      } else {
+        mode = null;
+        b.busy = false;
+        f.floatY = undefined;
+        b.lift = 0.01;
+        b.vx = b.vz = 0;
+        b.vy = 1.7;
+        sfx.thud();
       }
     }
   };

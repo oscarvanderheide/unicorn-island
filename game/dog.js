@@ -15,8 +15,9 @@ import { ANIMALS } from './animals.js';
 import { E, piece } from './cut.js';
 import { THINGS } from './things.js';
 import { glued } from './gifts.js';
+import { SCHOP, kickToe } from './kids.js';
 
-/** a ball that rolls: kicked by a tap (she walks up to it first) or nudged by walking into it. Cut from paper like the
+/** a ball that rolls: kicked by a tap (she walks up to it, swings her leg back, and it goes off her toe) or nudged by walking into it. Cut from paper like the
  *  figures: a round card in six wedges of colour, like a beach ball, turning as it rolls */
 const wedge = (a0, a1) => g => {
   g.moveTo(32, 32);
@@ -39,6 +40,9 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
   f.sink = -f.H / 2;
   f.mesh.position.y = -f.H / 2; // its card hangs from its own middle, so it turns about its middle (turned about its foot, half of every turn was under the ground)
   const b = { x: wx, z: wz, vx: 0, vz: 0, lift: 0, vy: 0, held: null, kicks: 0, roll: 0, f };
+  // (as wide as it is drawn, and how high its middle is)
+  const rad = f.H * (spec ? 0.42 : 22 / 64),
+    mid = f.H / 2;
   const kick = (dx, dz, power = 5.2, up = 2.6) => {
     const l = Math.hypot(dx, dz) || 1;
     b.vx = (dx / l) * power;
@@ -47,16 +51,108 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
     b.held = null;
     b.kicks++;
     sfx.boing();
+    b.onKick?.(dx / l, dz / l);
+  };
+  /* The kick. She stands where the toe of her shoe comes to the ball: beside it as the camera sees her, or right behind it when it
+     goes away from us or towards us. Where she cannot stand (the edge of a jetty, a wall) she takes the nearest side where she
+     can, and it goes off that way. `swing`: her leg on its way; the ball goes when the drawing with her toe on it is there */
+  let swing = null,
+    coming = null; // (the spot she is walking to, for a kick)
+  const stand = (ux, uz) => {
+    const yaw = S.camYaw(),
+      [c, n] = [Math.cos(yaw), Math.sin(yaw)],
+      sx = ux * c - uz * n,
+      sz = ux * n + uz * c,
+      side = Math.abs(sx) >= 0.5,
+      [ahead, high] = kickToe(girl.kid),
+      gap = ahead + Math.sqrt(Math.max(0, rad * rad - (high - mid) ** 2)),
+      // (how far the ball is from her: to the right, and towards us)
+      [r, t] = side ? [Math.sign(sx) * gap, sz * 0.1] : [0.06, Math.sign(sz) * 0.36];
+    return {
+      at: [b.x - (r * c + t * n), b.z - (-r * n + t * c)],
+      dir: [ux, uz],
+      view: side ? 'side' : sz > 0 ? 'front' : 'back',
+      face: Math.sign(side ? sx : 1)
+    };
+  };
+  const plan = () => {
+    const [dx, dz] = b.wants?.(b.x - girl.x, b.z - girl.z) || [b.x - girl.x, b.z - girl.z],
+      a = Math.atan2(dz, dx),
+      h = S.heightAt(b.x, b.z) ?? 0;
+    for (const q of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.5, -2.5, Math.PI]) {
+      const p = stand(Math.cos(a + q), Math.sin(a + q)),
+        ph = S.heightAt(...p.at);
+      if (ph !== null && Math.abs(ph - h) < 0.15 && S.clear(...p.at, h)) return p;
+    }
+    return null;
+  };
+  const go = (tries = 3) => {
+    if (b.held || b.busy || S.playing()) return;
+    // (on her unicorn, or with her hands full, she gives it a push)
+    const p = S.riding() || girl.poseName ? null : plan(),
+      push = () => {
+        coming = null;
+        if (!b.busy) kick(b.x - girl.x, b.z - girl.z);
+      };
+    if (!p) {
+      const dx = b.x - girl.x,
+        dz = b.z - girl.z,
+        d = Math.hypot(dx, dz) || 1;
+      return S.walkThen(b.x - (dx / d) * 0.45, b.z - (dz / d) * 0.45, push, 0.9);
+    }
+    const was = [b.x, b.z];
+    for (let i = 0; i < 5; i++) girl.prime(i, 'schop', p.view);
+    coming = p.at;
+    S.walkThen(
+      ...p.at,
+      () => {
+        coming = null;
+        if (b.held || b.busy || S.playing()) return;
+        // (it rolled on meanwhile: after it)
+        if (Math.hypot(b.x - was[0], b.z - was[1]) > 0.06 && tries) return go(tries - 1);
+        if (Math.hypot(girl.x - p.at[0], girl.z - p.at[1]) > 0.25 || girl.poseName) return push();
+        b.vx = b.vz = 0;
+        swing = { ...p, t: 0, hit: false, from: [girl.x, girl.z] };
+      },
+      0.9
+    );
   };
   f.onTap = () => {
-    if (b.held || S.playing()) return;
-    const dx = b.x - girl.x,
-      dz = b.z - girl.z,
-      d = Math.hypot(dx, dz) || 1;
-    S.walkThen(b.x - (dx / d) * 0.45, b.z - (dz / d) * 0.45, () => kick(b.x - girl.x, b.z - girl.z), 0.9);
+    if (!swing || swing.hit) go();
+  };
+  const endSwing = () => {
+    swing = null;
+    if (girl.poseName === 'schop') girl.poseName = girl.acting = null;
+  };
+  /** her leg, moment by moment. (Apart from `step`: it goes on while somebody else has the ball) */
+  b.swing = dt => {
+    const w = swing;
+    if (!w) return;
+    // (off she goes, or something else has her: no kick)
+    if (girl.walking || S.playing() || S.riding() || (w.t && girl.poseName !== 'schop')) return endSwing();
+    // (the last bit to her spot, while her leg goes back)
+    const k = Math.min(1, (w.t += dt) / 0.16);
+    if (!w.hit) {
+      girl.x = w.from[0] + (w.at[0] - w.from[0]) * k;
+      girl.z = w.from[1] + (w.at[1] - w.from[1]) * k;
+    }
+    [girl.dirX, girl.dirZ] = w.dir;
+    if (w.view === 'side') girl.face = w.face;
+    girl.poseName = 'schop';
+    const frame = w.hit
+      ? w.t < 0.1 ? SCHOP.hit : w.t < 0.42 ? SCHOP.through : SCHOP.down
+      : w.t < 0.12 ? SCHOP.back : w.t < 0.36 ? SCHOP.high : SCHOP.hit;
+    girl.acting = { view: w.view, frame };
+    if (!w.hit && frame === SCHOP.hit && girl.drawnPose === 'schop' && girl.frame === SCHOP.hit) {
+      w.hit = true;
+      w.t = 0;
+      if (!b.held) kick(...w.dir);
+    } else if (w.hit && w.t > 0.54) endSwing();
   };
   b.kick = kick;
   b.step = dt => {
+    b.swing(dt);
+    if (b.busy) return;
     if (b.held) {
       // (in the dog's mouth; when it turns round the ball goes round to the other side, not in one frame)
       const h = b.held,
@@ -66,7 +162,10 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
       b.lift = 0.16;
       b.vx = b.vz = b.vy = 0;
     } else {
-      if (girl.walking && !S.playing() && Math.hypot(girl.x - b.x, girl.z - b.z) < 0.34 && Math.hypot(b.vx, b.vz) < 1)
+      // (not while she comes to kick it)
+      const goal = coming && S.goal();
+      if (coming && (!goal || Math.hypot(goal[0] - coming[0], goal[1] - coming[1]) > 0.05)) coming = null;
+      if (girl.walking && !coming && !S.playing() && Math.hypot(girl.x - b.x, girl.z - b.z) < 0.34 && Math.hypot(b.vx, b.vz) < 1)
         kick(b.x - girl.x, b.z - girl.z, 2.4, 0.8); // walking into it nudges it
       const h = S.heightAt(b.x, b.z) ?? 0;
       // it rolls on, and bounces off whatever she could not walk through either (walls, the pond, the edge of the land)

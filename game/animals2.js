@@ -1275,16 +1275,18 @@ function drawDolfijn(g, f) {
   g.restore();
 }
 
-// the seal, lying on her tummy with her head up: grey, a pale chest and muzzle, whiskers. 0 lies, 1 claps her front flippers, 2 balances a ball on her nose
+// the seal, lying on her tummy with her head up: grey, a pale chest and muzzle, whiskers. 0 lies, 1 claps her front flippers, 2 holds her nose up: for the
+// ball she plays with, which is a card of its own (SEAL_NOSE: where it rests), or asking for it
+export const SEAL_NOSE = [161, 57];
 function drawZeehond(g, f) {
   const c = '#A9B5BF',
     c2 = '#8F9CA8',
     pale = '#E3E8E9',
     G = 148,
-    ball = f === 2;
-  const hx = ball ? 132 : 138,
+    up = f === 2;
+  const hx = up ? 132 : 138,
     hy = 72,
-    tilt = ball ? -0.55 : 0;
+    tilt = up ? -0.55 : 0;
   g.save();
   g.translate(8, 0);
   piece(g, c2, U(E(22, 122, 14, 6.5, -0.6), E(18, 136, 14, 6.5, 0.1)));
@@ -1351,12 +1353,6 @@ function drawZeehond(g, f) {
       ]);
     smile(g, 5, 13, 3.6);
   });
-  if (ball) {
-    piece(g, WHITE, E(157, 37, 15, 15));
-    ink(g, '#D8574F', E(157, 37, 5, 14.6));
-    ink(g, '#6F9BCB', E(148, 37, 3, 11));
-    ink(g, '#F2CF5B', E(166, 37, 3, 11));
-  }
   g.restore();
 }
 
@@ -3126,7 +3122,7 @@ export const ANIMALS2 = {
   },
   dolfijn: { w: 240, h: 240, draw: drawDolfijn, frames: 3, size: 1.3, does: ['rise', 'top', 'dive'] },
   // (`rest`: the part of its card below its belly, that goes into the stone it lies on)
-  zeehond: { w: 198, h: 160, rest: 10 / 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
+  zeehond: { w: 198, h: 160, rest: 10 / 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'nose up'] },
   konijn: { w: 176, h: 176, draw: drawKonijn, frames: 4, size: 0.6, does: ['sit', 'hop', 'land', 'peek'] },
   papegaai: { w: 170, h: 190, draw: drawPapegaai, frames: 3, size: 0.6, does: ['perched', 'wings', 'talk'] },
   flamingo: {
