@@ -46,7 +46,8 @@ ports() {   # a server port and a headless-Chrome port of its own per task name,
   echo "$s $c"
 }
 cur_task() { local b; b=$(git symbolic-ref --short -q HEAD) || return 1; case "$b" in task/*) echo "${b#task/}";; *) return 1;; esac; }
-idle_hours() { local t; t=$(git -C "$1" log -g -1 --format=%ct HEAD 2>/dev/null || git -C "$1" log -1 --format=%ct); echo $(( ($(date +%s) - ${t:-0}) / 3600 )); }
+# since the last thing that happened there (a new worktree counts from its start, not from the age of the commit it was cut from)
+idle_hours() { local t; t=$(git -C "$1" log -g -1 --format=%gd --date=unix HEAD 2>/dev/null | sed -n 's/.*{\([0-9]*\)}.*/\1/p'); [ -n "$t" ] || t=$(git -C "$1" log -1 --format=%ct); echo $(( ($(date +%s) - ${t:-0}) / 3600 )); }
 untracked() { git -C "$1" ls-files --others --exclude-standard; }
 dirty() { git -C "$1" status --porcelain --untracked-files=no; }
 
