@@ -176,13 +176,19 @@ one bench at the back of the look-out, straight along its rope and facing us (as
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 
-**Ideas for the look-out, none chosen, none built** ([rough pictures](regenboog-garden/boardwalk-ideas.jpg), drawn by `tests/islands/boardwalk-ideas.js`):
+**Ideas for something calm here, none chosen, none built** (`tests/islands/boardwalk-calm.js` draws them over the running game). All three are for the evening the fair is in; by day each has a quieter version.
 
-1. *Water balls.* She steps into a big see-through ball and runs over the sea in it, wherever the water is tapped. Too fast, or a bump: she goes round in it head over heels. Her sister and the unicorn each have a ball
-   too. Comes closest to: the beach's paddle board, which only glides. Shut while the boat comes down from the rails: that way runs through the same water.
-2. *Crooked mirrors.* Three tall glasses at the back: long and thin, short and wide, an enormous head. They only walk or hop before them. In one the reflection stays behind when she walks off, and waves. Comes closest to: the mirror in her
-   bedroom, which is for changing her looks.
-3. *The hammer.* She hits a cushion, a weight flies up a post, and a gull sits asleep on top of it. The next hit goes higher; with the two of them it goes all the way up, and off flies the gull. Comes closest to: nothing with a hammer yet, but it is tapping and watching.
+![1 light in the sea, 2 moths, 3 lanterns on the water](regenboog-garden/boardwalk-calm.jpg)
+
+1. *Light in the sea* (proposed). A finger over the water beside the planks leaves a trail of glowing flecks that slowly goes out. A small ray swims after the trail; a trail that closes into a round makes a fish leap out of
+   it. Nothing stands on the planks. By day the trail is pale ripples. Comes closest to: nothing, the game has no drawing with a finger out in the world.
+2. *Moths round the lanterns.* Furry moths circle a lantern that is lit. A tap puts it out, and they fly to the next one that burns; with all of them out they settle on the girls, the unicorn and the bench and sleep there. By day they
+   sleep under the lanterns' caps. Comes closest to: the butterfly at the forest's bluebells, which only flutters.
+3. *Lanterns on the water.* A low box of folded paper by the rope. A tap: she unfolds one and sets it on the sea, each time another shape (house, duck, tulip, moon, fish), and it drifts off, lit. A fish pushes one along. The far ones
+   go out by themselves. Comes closest to: the paper boat in the village's brook and the little boat in the beach's channel.
+
+All stay clear of the jetty, of the water where the cart comes home, and of the bench, which is for doing nothing. Earlier ideas for the look-out (balls to run over the sea in, crooked mirrors, a hammer; [pictures](regenboog-garden/boardwalk-ideas.jpg)) are not calm, or
+would stand where the bench is.
 
 ## The sea round it
 
