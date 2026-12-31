@@ -1,0 +1,212 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The cave halfway up the mountain: sketches</title>
+<!-- Four sketches at a phone's size lying down (750 x 313, drawn twice as large): the mouth, and three games for behind it.
+     node cdp.mjs tests/tools/cave-sketch.mjs draws them into tmp-shots/ -->
+<style>body{margin:0;background:#888}canvas{display:block;margin:0 0 10px}</style>
+<script type="module">
+import { cutout, paperCanvas, rng, TAU, E, S, C, U, P, piece, ink, line, eye } from '../../../game/cut.js';
+import { drawKid } from '../../../game/kids.js';
+import { FIGS } from '../../../game/figures.js';
+
+const grain = paperCanvas(512, 7), wide = paperCanvas(512, 3, 1200, 1.2);
+const W = 750, H = 313, K = 2;
+function scene(id) {
+  const c = document.createElement('canvas');
+  c.width = W * K; c.height = H * K; c.id = id; c.style.width = W + 'px';
+  document.body.append(c);
+  const g = c.getContext('2d');
+  g.scale(K, K); g.colour = true; g.lineJoin = 'round';
+  return g;
+}
+/** a big sheet of card with a soft shadow */
+const sheet = (g, col, build, dx = 0, dy = 5, blur = 14, dark = 0.4) => {
+  g.save(); g.shadowColor = `rgba(50,28,30,${dark})`; g.shadowBlur = blur * K; g.shadowOffsetX = dx * K; g.shadowOffsetY = dy * K;
+  g.fillStyle = col; g.beginPath(); build(g); g.fill(); g.restore();
+};
+const finish = g => { g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.8; for (let x = 0; x < W; x += 256) for (let y = 0; y < H; y += 256) g.drawImage(wide, x, y, 256, 256); g.restore(); };
+/** a cut figure, `h` high, its feet at (x, y) */
+function put(g, w, h0, draw, x, y, h, flip = 1, rot = 0) {
+  const c = cutout(w, h0, draw, grain, 4), k = h / h0;
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip, 1);
+  g.shadowColor = 'rgba(40,20,20,.4)'; g.shadowBlur = 8; g.shadowOffsetX = 4; g.shadowOffsetY = 6;
+  g.drawImage(c, -w * k / 2, -h, w * k, h); g.restore();
+}
+const girl = (g, who, x, y, h, o = {}, flip = 1) => put(g, 200, who === 'anna' ? 240 : 276, q => drawKid(q, who, o), x, y, h, flip);
+const glow = (g, x, y, r, col, a = 1) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.save(); g.globalAlpha = a; g.fillStyle = q; g.fillRect(0, 0, W, H); g.restore(); };
+/** the hole the cave is seen through: three sheets of dark card, one before the other */
+function cave(g, cols, seed) {
+  const R = rng(seed);
+  cols.forEach((col, i) => {
+    const m = 46 - i * 17, pts = [];
+    for (let k = 0; k < 26; k++) {
+      const a = (k / 26) * TAU, cx = Math.cos(a), sy = Math.sin(a), j = 1 + (R() - 0.5) * 0.09;
+      const e = 0.42; // (a squarish round)
+      pts.push([W / 2 + Math.sign(cx) * Math.abs(cx) ** e * (W / 2 - m + 6) * j, 150 + Math.sign(sy) * Math.abs(sy) ** e * (sy < 0 ? 146 - m * 0.55 : 240) * (sy < 0 ? j : 1)]);
+    }
+    sheet(g, col, q => { q.rect(-40, -40, W + 80, H + 80); const h = new Path2D(); S(pts)(q); }, 0, 5, 14, 0.5);
+  });
+}
+// (a hole needs the even-odd rule)
+const fill0 = CanvasRenderingContext2D.prototype.fill;
+CanvasRenderingContext2D.prototype.fill = function (...a) { return this.hole ? fill0.call(this, 'evenodd') : fill0.apply(this, a); };
+const framed = (g, cols, seed) => { g.hole = true; cave(g, cols, seed); g.hole = false; };
+const strata = (g, ys, col, seed) => { const R = rng(seed); for (const [y, h] of ys) { const a = [], b = []; for (let x = -20; x <= W + 20; x += 48) { const d = (R() - 0.5) * 12; a.push([x, y + d]); b.unshift([x, y + h + d + (R() - 0.5) * 5]); } ink(g, col, S([...a, ...b])); } };
+const stone = (g, x, y, rx, ry, col, seed = 1) => { const R = rng(seed), p = []; for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, j = 0.9 + R() * 0.25; p.push([x + Math.cos(a) * rx * j * 1.12, y + Math.sin(a) * ry * j * 1.12]); } sheet(g, col, S(p), 1, 3, 5, 0.35); };
+
+/* ---------- what she draws on the wall ---------- */
+/** a finger's stroke in earth: many uneven dabs, thin in places */
+function stroke(g, pts, col, w, seed) {
+  const R = rng(seed); g.save(); g.fillStyle = col;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(2, Math.hypot(bx - ax, by - ay) / 1.1);
+    for (let k = 0; k < n; k++) { const u = k / n; g.globalAlpha = 0.45 + R() * 0.4; g.beginPath(); g.ellipse(ax + (bx - ax) * u + (R() - 0.5) * w * 0.22, ay + (by - ay) * u + (R() - 0.5) * w * 0.22, w * (0.42 + R() * 0.16), w * (0.34 + R() * 0.16), R() * 3, 0, TAU); g.fill(); }
+  }
+  g.restore();
+}
+const curve = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+const dot = (g, x, y, r = 4.4) => eye(g, x, y, r);
+const smile = (g, x, y, r = 5) => { g.save(); g.strokeStyle = '#33262e'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, 0.25, Math.PI - 0.25); g.stroke(); g.restore(); };
+const leg = (g, x, y, dx, dy, col, s) => { stroke(g, [[x, y], [x + dx * 0.5, y + dy * 0.6], [x + dx, y + dy], [x + dx + 6, y + dy + 1]], col, 5, s); };
+
+const RED = '#a8432c', OCHRE = '#c98a24', COAL = '#58808c', WHITE = '#f8efdd', WALL = '#dfc3a0', WALL2 = '#d2b28c', FLOOR = '#8c6a5c', FLOOR2 = '#7a5a50', FRAME = ['#b58f76', '#80594f', '#533a3f'];
+
+function drawings() {
+  const g = scene('drawings');
+  g.fillStyle = WALL; g.fillRect(0, 0, W, H);
+  strata(g, [[58, 9], [176, 7]], WALL2, 5);
+  glow(g, 390, 130, 330, 'rgba(255,232,170,.75)');
+  // a long wiggle: many legs
+  const w = u => [96 + u * 196, 132 + Math.sin(u * 15) * 15];
+  for (let i = 0; i < 9; i++) { const [x, y] = w(0.06 + i * 0.108); leg(g, x, y + 5, i % 2 ? 6 : -5, 27 - (y - 132) * 0.5, RED, 30 + i); }
+  stroke(g, curve(60, w), RED, 13, 3); stroke(g, [[288, 128], [296, 124], [303, 129], [296, 134], [289, 130]], RED, 17, 41); dot(g, 294, 124, 4); dot(g, 306, 125, 4); smile(g, 301, 133, 4);
+  // a round scribble: two long legs, off the ground in a hop
+  const r = u => [402 + Math.cos(u * 17) * (31 - u * 22), 72 + Math.sin(u * 17) * (28 - u * 20)];
+  leg(g, 392, 98, -14, 24, OCHRE, 7); leg(g, 414, 98, 8, 27, OCHRE, 8);
+  stroke(g, curve(90, r), OCHRE, 9, 4); dot(g, 409, 62, 4.4); dot(g, 424, 63, 4.4); smile(g, 417, 73);
+  for (const [x, y] of [[372, 142], [398, 147], [428, 143]]) stroke(g, [[x, y], [x + 11, y + 1]], OCHRE, 3, x);
+  // zigzag: prickles
+  const z = [[334, 196], [344, 172], [354, 192], [366, 164], [378, 190], [392, 163], [402, 191], [416, 172], [424, 194], [440, 198], [424, 208], [334, 208], [334, 196]];
+  for (const x of [348, 366, 398, 416]) leg(g, x, 208, 0, 13, COAL, x);
+  stroke(g, z, COAL, 7, 9); stroke(g, [[420, 200], [430, 199]], COAL, 13, 77); dot(g, 426, 197, 3.4); 
+  // the one being drawn: only a line yet, with no eyes, and the finger at its end
+  const n = u => [598 + Math.cos(2.6 + u * 6.9) * (62 - u * 8), 128 + Math.sin(2.6 + u * 6.9) * 50 * (1 - u * 0.1)];
+  stroke(g, curve(60, n), WHITE, 12, 6);
+  // floor
+  sheet(g, FLOOR, S([[-30, 268], [120, 256], [300, 264], [480, 255], [640, 262], [790, 256], [800, 360], [-40, 360]]), 0, -3, 9, 0.35);
+  framed(g, FRAME, 8);
+  // four lumps of earth to draw with
+  [[RED, 300, 292, 23, 13], [OCHRE, 352, 296, 22, 13], [COAL, 403, 293, 22, 12], [WHITE, 455, 296, 23, 13]].forEach(([c, x, y, a, b], i) => stone(g, x, y, a, b, c, i + 3));
+  girl(g, 'anna', 142, 300, 116, { view: 'back', pose: 'up' });
+  put(g, 220, 200, q => FIGS.baby.back(q, 0), 212, 303, 84);
+  finger(g, n(1)[0], n(1)[1]);
+  finish(g);
+}
+/** the player's own finger, from the lower right */
+function finger(g, x, y, a = -0.62) {
+  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 0.96;
+  sheet(g, '#f0c9ab', U(C(0, 8, 2, 78, 11, 13)), 3, 5, 7, 0.35);
+  g.fillStyle = '#fbe4d3'; g.beginPath(); g.ellipse(0, 3, 6, 7.5, 0, 0, TAU); g.fill();
+  g.restore();
+}
+
+const smooth = (g, x, y, r = 7) => { g.save(); g.strokeStyle = '#4b3d3d'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, 0.3, Math.PI - 0.3); g.stroke(); g.restore(); };
+const floorOf = (g, col) => sheet(g, col, S([[-30, 268], [120, 256], [300, 264], [480, 255], [640, 262], [790, 256], [800, 360], [-40, 360]]), 0, -3, 9, 0.35);
+
+function bones() {
+  const g = scene('bones');
+  const WL = '#b9c4a6', WL2 = '#a8b594', B = '#fbf3e2', B2 = '#e6d9bf';
+  g.fillStyle = WL; g.fillRect(0, 0, W, H); strata(g, [[62, 9], [186, 7]], WL2, 15);
+  glow(g, 370, 130, 330, 'rgba(255,246,205,.8)');
+  floorOf(g, '#8d7a66');
+  framed(g, ['#94a083', '#66705c', '#434a45'], 9);
+  /** a bone: a thin middle and two knobs at each end */
+  const bone = (x1, y1, x2, y2, r = 5, c = B) => { const a = Math.atan2(y2 - y1, x2 - x1), q = a + Math.PI / 2, k = r * 0.85, e = (x, y, s) => U(E(x + Math.cos(q) * k, y + Math.sin(q) * k, r * 1.25, r * 1.25), E(x - Math.cos(q) * k, y - Math.sin(q) * k, r * 1.25, r * 1.25)); piece(g, c, U(C(x1, y1, x2, y2, r * 0.8), e(x1, y1), e(x2, y2)), 1.2); };
+  const back = u => [250 + u * 190, 152 - Math.sin(u * Math.PI) * 24];
+  // the far legs, the ribs, the row of the back, the near legs: five feet, no two alike
+  for (const [x, y, k, f] of [[296, 158, 296, 268], [404, 158, 420, 266]]) { bone(x, y, (x + k) / 2 + 9, (y + f) / 2, 5, B2); bone((x + k) / 2 + 9, (y + f) / 2, k, f - 8, 5, B2); piece(g, B2, E(k + 8, f, 15, 7), 1); }
+  for (let i = 0; i < 6; i++) { const [x, y] = back(0.2 + i * 0.12); g.save(); g.shadowColor = 'rgba(50,40,30,.35)'; g.shadowBlur = 6; g.shadowOffsetY = 4; g.strokeStyle = B; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 21, y + 32, x - 3, y + 58 - Math.abs(i - 2.5) * 5); g.stroke(); g.restore(); }
+  for (let i = 0; i <= 11; i++) { const [x, y] = back(i / 11); piece(g, B, E(x, y, 11, 9.5), 1); }
+  for (const [x, y, k, f] of [[268, 154, 250, 284], [342, 150, 350, 288], [434, 158, 456, 284]]) { bone(x, y, (x + k) / 2 + 10, (y + f) / 2, 5.6); bone((x + k) / 2 + 10, (y + f) / 2, k, f - 9, 5.6); piece(g, B, E(k + 9, f, 17, 8), 1); }
+  // the tail, up in the air, with a flower at its end
+  const tail = u => [244 - u * 62 + Math.sin(u * 3) * 6, 150 - u * u * 74];
+  for (let i = 0; i <= 11; i++) { const [x, y] = tail((i / 11) ** 0.72); piece(g, B, E(x, y, 9 - i * 0.3, 8 - i * 0.26), 1); }
+  { const [x, y] = [182, 72]; piece(g, '#f58db9', U(...Array.from({ length: 5 }, (_, i) => E(x + Math.cos(i * 1.257 - 1.57) * 9, y + Math.sin(i * 1.257 - 1.57) * 9, 6.6, 6.6))), 1); ink(g, '#e6b748', E(x, y, 4.6, 4.6)); }
+  // the neck, and the big round head: no teeth, a small eye, glad
+  for (let i = 1; i <= 5; i++) piece(g, B, E(440 + i * 7.5, 150 - i * 12, 9.5, 8.5), 1);
+  piece(g, B2, S([[478, 100], [552, 104], [586, 96], [580, 118], [520, 124], [482, 118]]), 1);
+  piece(g, B, S([[456, 74], [474, 38], [518, 32], [546, 56], [592, 66], [604, 88], [576, 102], [520, 102], [470, 104]]), 1.4);
+  ink(g, '#d8c9ab', E(514, 66, 14, 15)); eye(g, 516, 67, 6.4); ink(g, '#cdbd9e', E(584, 78, 3.6, 2.6)); ink(g, 'rgba(240,120,150,.35)', E(538, 88, 10, 6));
+  // what still lies about, and the bone she carries: it may go anywhere
+  bone(604, 292, 654, 282, 5.4); bone(560, 300, 596, 304, 4.6, B2); piece(g, B, E(668, 298, 10, 9), 1); piece(g, B2, E(536, 304, 9, 8), 1); bone(640, 304, 676, 312, 4.6);
+  bone(366, 62, 424, 42, 5.8);
+  girl(g, 'fenna', 118, 302, 112, { view: 'side', pose: 'up' });
+  finger(g, 396, 54);
+  finish(g);
+}
+
+function stones() {
+  const g = scene('stones');
+  const WL = '#c4b3c8', WL2 = '#b3a1b9';
+  g.fillStyle = WL; g.fillRect(0, 0, W, H); strata(g, [[70, 9], [190, 7]], WL2, 25);
+  glow(g, 400, 60, 330, 'rgba(255,240,200,.75)');
+  floorOf(g, '#87738b');
+  framed(g, ['#a08cab', '#705d7e', '#493e5a'], 10);
+  // a hole in the roof with the sky in it, and the light that falls through
+  sheet(g, '#a08cab', S([[318, -20], [312, 14], [344, 32], [402, 36], [462, 30], [488, 12], [482, -20]]), 0, 0, 1, 0);
+  ink(g, '#8fd3dc', S([[330, -20], [326, 10], [354, 23], [402, 27], [450, 22], [474, 8], [468, -20]]));
+  piece(g, '#fcf8f1', U(E(436, 7, 14, 6), E(449, 10, 10, 5)), 0.4);
+  piece(g, '#a9bf4e', P([[318, -4], [330, 20], [338, 12], [346, 28], [356, 16], [360, -4]]), 0.6);
+  g.save(); const lg = g.createLinearGradient(0, 26, 0, 290); lg.addColorStop(0, 'rgba(255,246,205,.62)'); lg.addColorStop(1, 'rgba(255,246,205,.05)'); g.fillStyle = lg; g.beginPath(); g.moveTo(346, 24); g.lineTo(456, 24); g.lineTo(520, 292); g.lineTo(282, 292); g.fill(); g.restore();
+  /** a stone who is somebody: awake as soon as it stands on another */
+  const folk = (x, y, rx, ry, col, look, seed, tilt = 0) => {
+    const R = rng(seed), p = []; for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, j = 0.94 + R() * 0.16; p.push([Math.cos(a) * rx * j * 1.12, Math.sin(a) * ry * j * 1.12]); }
+    g.save(); g.translate(x, y); g.rotate(tilt); sheet(g, col, S(p), 1, 4, 7, 0.4);
+    ink(g, 'rgba(255,255,255,.22)', E(-rx * 0.35, -ry * 0.55, rx * 0.3, ry * 0.16, -0.2));
+    const e = 11, ln = (a, b, c, d) => { g.save(); g.strokeStyle = '#33262e'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, d, c, b); g.stroke(); g.restore(); };
+    for (const s of [-1, 1]) { if (look === 'sleep') ln(s * e - 5, 0, s * e + 5, 5); else if (look === 'squeeze') ln(s * e - 5, 0, s * e + 5, -5); else eye(g, s * e + (look === 'side' ? 3 : 0), -1, 4.4); }
+    ink(g, 'rgba(240,120,150,.4)', U(E(-e - 9, 7, 5.5, 3.6), E(e + 9, 7, 5.5, 3.6)));
+    if (look === 'squeeze') { g.save(); g.strokeStyle = '#33262e'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-6, 9); g.quadraticCurveTo(-3, 6, 0, 9); g.quadraticCurveTo(3, 12, 6, 9); g.stroke(); g.restore(); } else if (look === 'oh') ink(g, '#4b3d3d', E(0, 10, 3.6, 4.4)); else smooth(g, 0, 5, look === 'sleep' ? 3 : 5.5);
+    g.restore();
+  };
+  folk(402, 267, 62, 29, '#8f98a8', 'squeeze', 3); folk(396, 219, 46, 23, '#c9a07c', 'open', 5, -0.04); folk(406, 178, 39, 21, '#a8b79a', 'side', 8, 0.06); folk(397, 141, 33, 19, '#d9a3a0', 'open', 11, -0.09);
+  folk(412, 86, 29, 17, '#e3cf9e', 'oh', 14, 0.14);
+  folk(574, 288, 38, 20, '#a3a0bd', 'sleep', 17); folk(648, 294, 29, 16, '#c2ab91', 'sleep', 19); 
+  girl(g, 'anna', 156, 302, 104, { view: 'side', pose: 'up' });
+  put(g, 220, 200, q => FIGS.baby.draw(q, 0), 240, 304, 74);
+  finger(g, 432, 90);
+  finish(g);
+}
+
+const glow2 = (g, x, y, r, col) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+function mouth(img) {
+  const g = scene('mouth');
+  const X0 = 1010, Y0 = 395, VW = 940, F = 3000 / 2576, k = W / VW; // (in the measure of the picture shown 2576 wide)
+  const px = (sx, sy, sw, sh, dx, dy, dw = sw, dh = sh) => g.drawImage(img, sx * F, sy * F, sw * F, sh * F, dx, dy, dw, dh);
+  g.save(); g.scale(k, k); g.translate(-X0, -Y0);
+  px(X0, Y0, VW, H / k, X0, Y0);
+  // the mouth: a rim of the rock's own pale stones, uneven, round a dark hole with a warm light far in
+  const arch = (m, b) => S([[1530 - m, b], [1534 - m, 650], [1546 - m, 590], [1560 - m, 548 - m * 0.4], [1600, 512 - m], [1650, 516 - m], [1690, 522 - m], [1722 + m, 566 - m * 0.4], [1728 + m, 620], [1742 + m, 676], [1738 + m, b]]);
+  sheet(g, '#cbbcae', arch(13, 752), 2, 5, 6, 0.45);
+  sheet(g, '#4c3a48', arch(0, 750), 0, 0, 1, 0.2);
+  g.save(); g.beginPath(); arch(0, 750)(g); g.clip();
+  glow2(g, 1648, 690, 105, 'rgba(255,196,110,.95)');
+  sheet(g, '#3d2f3c', S([[1520, 770], [1524, 600], [1556, 590], [1572, 650], [1566, 700], [1586, 770]]), 2, 0, 4, 0.4);
+  sheet(g, '#3d2f3c', S([[1760, 770], [1756, 580], [1722, 600], [1716, 660], [1722, 710], [1700, 770]]), -2, 0, 4, 0.4);
+  g.restore();
+  // a doorstep of flat stones
+  stone(g, 1640, 752, 92, 20, '#d8cbbd', 3); stone(g, 1558, 768, 34, 11, '#cbbcae', 4); stone(g, 1712, 772, 30, 10, '#cbbcae', 6);
+  g.restore();
+  const at = (x, y) => [(x - X0) * k, (y - Y0) * k];
+  const [ax, ay] = at(1590, 474);
+  const w = u => [ax + u * 62, ay + Math.sin(u * 11) * 5];
+  for (let i = 0; i < 6; i++) { const [x, y] = w(0.08 + i * 0.16); stroke(g, [[x, y + 2], [x + (i % 2 ? 2 : -2), y + 11]], RED, 2.6, 50 + i); }
+  stroke(g, curve(40, w), RED, 5.6, 5); stroke(g, [[ax + 60, ay - 3], [ax + 66, ay - 3]], RED, 9, 78); dot(g, ax + 62, ay - 4, 1.9); dot(g, ax + 68, ay - 4, 1.9);
+  const [gx, gy] = at(1490, 782), [bx, by] = at(1412, 784);
+  girl(g, 'anna', gx, gy, 112, { view: 'side' });
+  put(g, 220, 200, q => FIGS.baby.draw(q, 0), bx - 6, by, 66);
+}
+const img = new Image();
+img.onload = () => { try { mouth(img); drawings(); bones(); stones(); window.__ready = 1; } catch (e) { window.__bad = e.stack; window.__ready = 1; } };
+img.src = '../../../tmp-shots/spot-clean.png';
+</script>
