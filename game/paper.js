@@ -617,6 +617,9 @@ let stickYaw = null,
    back with the steps back. She stands still, it stays as it is. x, z in the floor's measure */
 const LEADS = { side: 2.8, near: 2.5, far: 0.4, push: 1, soft: 2, rise: 0.13 };
 const lead = { x: 0, z: 0, px: 0, pz: 0 };
+// (how far down the picture her feet may come, 0 the middle and 1 the bottom edge; and for a test, to see how it was without)
+const ROOM = 0.5;
+let noRoom = false;
 // (0 to 1: how far it runs ahead towards us)
 let nearer = 0;
 function leadOn() {
@@ -10971,6 +10974,21 @@ function frame(now) {
       lookX += (lead.x - t * tx) * cam.ahead;
       lookZ += (lead.z - t * tz) * cam.ahead;
     }
+    // (and whatever the shot says, there is always ground below her to tap, or she cannot walk back towards us: she never
+    //  comes lower in the picture than `ROOM`, the picture follows her instead. tests/t-south.mjs)
+    if (!playing && !FLY && !reveal && !flight.on && !noRoom) {
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)),
+        down = Math.atan2(camH, camDist) + Math.atan(ROOM * half),
+        up = girl.y * cam.fy + 0.5 + cam.ly + camH - girl.y,
+        most = camDist - up / Math.tan(down),
+        tx = Math.sin(cam.yaw),
+        tz = Math.cos(cam.yaw),
+        over = (girl.x - lookX) * tx + (girl.z - lookZ) * tz - most;
+      if (over > 0) {
+        lookX += over * tx;
+        lookZ += over * tz;
+      }
+    }
     // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
     // (flying over high rock it goes up with her, not with the ground that comes up under her: `flight.low`, `flight.rise`)
     const flies = flight.on && !flight.intro,
@@ -11827,6 +11845,8 @@ window.__p = {
     return q.length;
   },
   dbg: {
+    noRoom: on => (noRoom = on),
+    heightAt: (x, z) => heightAt(x, z),
     get set() {
       return set;
     },
