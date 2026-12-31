@@ -736,23 +736,29 @@ export function children(S, cx, cz, r = 1.38, y = 0) {
   }
   /** how far a child still is from where it begins the dance */
   const off = (k, i) => Math.atan2(Math.sin(A0 + i * Math.PI - k.a), Math.cos(A0 + i * Math.PI - k.a));
+  let frameT = 0;
   const loose = new THREE.Vector3();
   /** somebody stands where they run: they go round the outside of her, not through her */
   const past = (a, rr) => {
+    let out = 0;
     for (const f of [girl, S.uni, S.zus()]) {
       if (!f || f.away || f.out === false) continue;
       const dx = f.x - ox,
         dz = f.z - oz,
         d = Math.hypot(dx, dz);
-      if (d > r + 0.6 || d < 0.3) continue;
+      if (d > r + 0.9 || d < 0.3) continue;
       const da = Math.atan2(dz, dx) - a,
-        w = soft(Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(da), Math.cos(da))) / 1.0));
-      rr += Math.max(0, d + 0.6 - rr) * w;
+        w = soft(Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(da), Math.cos(da))))) * Math.min(1, (r + 0.9 - d) / 0.5);
+      out = Math.max(out, (d + 0.6 - rr) * w);
     }
-    return rr;
+    return out;
   };
   const place = (k, rr = r) => {
-    rr = past(k.a, rr);
+    // (standing they stay where they are, whoever comes near)
+    const want = k.f.walking ? past(k.a, rr) : 0,
+      was = k.out || 0;
+    k.out = was + Math.max(-3 * frameT, Math.min(3 * frameT, want - was));
+    rr += k.out;
     k.f.x = ox + Math.cos(k.a) * rr;
     k.f.z = oz + Math.sin(k.a) * rr;
   };
@@ -776,6 +782,7 @@ export function children(S, cx, cz, r = 1.38, y = 0) {
     }),
     step({ dt }) {
       t += dt;
+      frameT = dt;
       ball.userData.turn(S, { position: pole.position, rotation: ball.rotation });
       const close = Math.hypot(girl.x - ox, girl.z - oz) < r + 2;
       if (close && !near) cheer();
