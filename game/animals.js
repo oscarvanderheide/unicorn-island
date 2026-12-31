@@ -1097,8 +1097,20 @@ function fallen(g, x, y, a, k, i) {
   ]);
   g.restore();
 }
+// how she stands while she digs up the red mushroom (pigdig.js), frames 8 and up: `lean` her body over her feet (plus: nose down),
+// `nod` her head on her neck (plus: down), `on` her head pushed forward, `legs` how her front legs stand, `eyes` shut or open
+const DIG = {
+  8: { lean: 0.09, nod: 0.5, on: 0, legs: 'stand' }, // sniffs along the ground
+  9: { lean: 0.12, nod: 0.36, on: 7, legs: 'stand' }, // sniffs, nose a little up and forward
+  10: { lean: -0.07, nod: -0.12, on: -6, legs: 'back' }, // draws back for a push
+  11: { lean: 0.36, nod: 0.3, on: -2, legs: 'kneel', shut: true }, // snout in the earth
+  12: { lean: 0.46, nod: 0.12, on: 8, legs: 'kneel', shut: true }, // and shoves it forward
+  13: { lean: -0.14, nod: -0.62, on: 0, legs: 'back', shut: true }, // up flies her head, and the earth with it
+  14: { sit: true, lean: -0.42, nod: 0.36, on: 0 }, // plumps down on her bottom
+  15: { lean: 0, nod: -0.06, on: 0, legs: 'stand', hat: true } // a clod of turf on her head
+};
 function drawZwijn(g, f) {
-  if (f >= 6) {
+  if (f === 6 || f === 7) {
     // under the heap of leaves: only the snout pokes out (7: it sniffs, a little higher, and an ear comes up)
     const up = f === 7 ? -7 : 0;
     if (up)
@@ -1152,17 +1164,26 @@ function drawZwijn(g, f) {
   }
   const sw = step(f) * 5,
     root = f === 3,
+    dig = DIG[f],
     b = '#A0744E',
     b2 = '#825A3C',
     st = '#EBD3A4',
     sn = '#DDA38E',
     hoof = '#4B3D3D';
+  // (sitting down she leans back over her tail: a bit to the right, or it is cut off at the edge)
+  g.save();
+  if (dig && dig.sit) g.translate(12, 0);
   const tilt = fn => {
     g.save();
     if (root) {
       g.translate(92, 112);
       g.rotate(0.4);
       g.translate(-92, -112);
+    } else if (dig) {
+      const px = dig.sit ? 64 : dig.lean > 0 ? 92 : 62;
+      g.translate(px, dig.sit ? 116 : 112);
+      g.rotate(dig.lean);
+      g.translate(-px, -110);
     }
     fn();
     g.restore();
@@ -1184,7 +1205,18 @@ function drawZwijn(g, f) {
     piece(g, b2, C(38, 64, 25 + wag, 50, 3.6, 2.8));
     piece(g, b2, E(23 + wag, 47, 5, 4.4));
   });
-  if (root) {
+  const kneel = dig && dig.legs === 'kneel',
+    back = dig && dig.legs === 'back';
+  if (dig && dig.sit) {
+    leg(70, 100, 97, 103, 7, b2);
+    leg(98, 88, 112, 104, 7, b2);
+  } else if (kneel) {
+    leg(54, 84, 46, 106, 7, b2);
+    leg(110, 98, 124, 106, 7, b2);
+  } else if (back) {
+    leg(58, 94, 56, 106, 7, b2);
+    leg(106, 90, 118, 106, 7, b2);
+  } else if (root) {
     leg(52, 84, 48, 106, 7, b2);
     leg(112, 100, 122, 106, 7, b2);
   } else {
@@ -1197,7 +1229,16 @@ function drawZwijn(g, f) {
     piece(g, st, stripe(0.5, 38, 100), 0.3);
     piece(g, st, stripe(0.16, 36, 100), 0.3);
   });
-  if (root) {
+  if (dig && dig.sit) {
+    leg(66, 104, 92, 107, 8, b);
+    leg(90, 88, 102, 107, 7.5, b);
+  } else if (kneel) {
+    leg(66, 88, 60, 107, 8, b);
+    leg(98, 100, 110, 107, 8, b);
+  } else if (back) {
+    leg(68, 96, 66, 107, 8, b);
+    leg(96, 92, 107, 107, 8, b);
+  } else if (root) {
     leg(64, 88, 60, 107, 8, b);
     leg(100, 102, 108, 107, 8, b);
   } else {
@@ -1205,6 +1246,12 @@ function drawZwijn(g, f) {
     leg(100, 96, 100 + sw, 107, 8, b);
   }
   tilt(() => {
+    if (dig) {
+      g.save();
+      g.translate(108 + dig.on, 78);
+      g.rotate(dig.nod);
+      g.translate(-108, -78);
+    }
     piece(
       g,
       b2,
@@ -1228,10 +1275,40 @@ function drawZwijn(g, f) {
     );
     piece(g, sn, E(158, 79, 8.5, 11.5), 0.6);
     ink(g, '#A8685C', U(E(156, 78, 1.7, 2.8), E(160.5, 78, 1.7, 2.8)));
-    if (root || f === 4) shut(g, 133, 66, 5.2);
+    if (root || f === 4 || (dig && dig.shut)) shut(g, 133, 66, 5.2);
     else eye(g, 133, 64, 5.2);
     cheek(g, 127, 82, 8, 5.5);
     smile(g, 143, 86, 4.5);
+    if (dig && dig.hat) {
+      piece(
+        g,
+        '#7A5A3E',
+        S([
+          [98, 40],
+          [104, 28],
+          [120, 24],
+          [137, 30],
+          [142, 42],
+          [120, 47]
+        ])
+      );
+      piece(
+        g,
+        '#86A850',
+        S([
+          [97, 33],
+          [104, 22],
+          [112, 25],
+          [119, 15],
+          [126, 24],
+          [135, 20],
+          [142, 34],
+          [120, 31]
+        ]),
+        0.6
+      );
+    }
+    if (dig) g.restore();
   });
   // (the first leaves on its back and its head)
   if (f === 5)
@@ -1260,6 +1337,7 @@ function drawZwijn(g, f) {
     );
     piece(g, '#7A5A3E', E(172, 94, 3.6, 3.2), 0.6);
   }
+  g.restore();
 }
 
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
@@ -1335,8 +1413,26 @@ export const ANIMALS = {
     w: 190,
     h: 128,
     draw: drawZwijn,
-    frames: 8,
+    frames: 16,
+    still: true,
     size: 0.6,
-    does: ['stand', 'walk', 'walk', 'root', 'rub', 'leaves', 'heap', 'sniff']
+    does: [
+      'stand',
+      'walk',
+      'walk',
+      'root',
+      'rub',
+      'leaves',
+      'heap',
+      'sniff',
+      'nose down',
+      'nose on',
+      'draws back',
+      'snout in',
+      'shoves',
+      'tosses',
+      'plumps down',
+      'turf on'
+    ]
   }
 };

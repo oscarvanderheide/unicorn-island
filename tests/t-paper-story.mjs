@@ -41,8 +41,8 @@ export default async function (t) {
     ok(await until(`__p.toy('heks').mode === null && !__p.info().playing && !document.body.classList.contains('cinema')`, 16), 'the film ends: she is there and the bars are gone');   // (the bars go on the frame after the film's last one)
     ok((await toy('heks')).here, 'the witch stays by her pot');
     // the mushroom: the piglets root it up
-    { const z = await at('zwijn'); await t.ev(`__p.placeAt(${z[0] + 1.4}, ${z[1] + .8})`); await t.sleep(2600); await clickOn('zwijn'); ok(await until(`__p.toy('rodepaddenstoel').digging`, 6), 'a tap on the piglets: they root'); await until(`__p.toy('rodepaddenstoel').here`, 5); await t.sleep(300); await t.shot('tmp-shots/p-3-mushroom-land.png');
-      ok(await until(`__p.toy('rodepaddenstoel').dug > 0`, 6), 'up comes the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png'); }
+    { const z = await at('zwijn'); await t.ev(`__p.placeAt(${z[0] + 1.4}, ${z[1] + .8})`); await t.sleep(2600); await clickOn('zwijn'); ok(await until(`__p.toy('rodepaddenstoel').digging`, 6), 'a tap on the piglets: they root'); await until(`__p.toy('rodepaddenstoel').lies`, 30); await t.sleep(300); await t.shot('tmp-shots/p-3-mushroom-land.png');
+      ok(await until(`__p.toy('rodepaddenstoel').dug > 0`, 10), 'up comes the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png'); }
     // the acorn in the treehouse
     // (the mushroom going to her row is still a little film: a tap during it does nothing, so wait for its end)
     await until(`!__p.info().playing`, 8);

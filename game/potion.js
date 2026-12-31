@@ -3,7 +3,7 @@
 // needs to be a mushroom (red with white dots) that we can find in the forest. also something we can only find in the
 // treehouse"; then "giant pumpkin sounds fun"). Her growing potion went wrong overnight: a pumpkin as big as a house is
 // stuck on the bridge to the meadow (pumpkin.js). Small things make things small, so her shrinking potion wants:
-//   the mushroom   red with white dots: the boar piglets in the forest root it up (a tap on them)
+//   the mushroom   red with white dots: the boars in the forest dig it up (a tap on them; pigdig.js)
 //   the acorn      the tiniest one, from the squirrel's store up in the treehouse (a tap: the squirrel picks it out for her)
 //   the button     grandma's smallest, from her knitting basket on the square (a tap on grandma)
 // None of them turns up before the witch has asked for it (Oscar, 2026-11-29: "the things to find for the witch should not
@@ -16,6 +16,7 @@ import { THREE, paper } from './kit.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { ANIMALS } from './animals.js';
 import { PEOPLE } from './people.js';
+import { mushroom as digUp } from './pigdig.js';
 
 /** a red mushroom with white dots: a round cap over a short pale stem */
 function drawPaddenstoel(g) {
@@ -410,84 +411,8 @@ export function giftFilm(S, kind, o = {}) {
   };
 }
 
-/** the red mushroom: the boar piglets root it up (`pigs`: critters.js boars). Once the witch wants it, a tap on a piglet and
- *  she walks over; all three root with their snouts in the earth, the earth flies, and pop! up comes the red mushroom with
- *  white dots; it stands a moment and flies to her row. Before that a tap on them is their own squeal and run. One a round */
-export function mushroom(S, pigs) {
-  const { girl, sfx } = S,
-    f = S.figure('paddenstoel', BITS.paddenstoel),
-    lead = pigs.f,
-    film = giftFilm(S, 'paddenstoel', { shot: { yaw: -0.36, min: 5.4, rise: 0.25, ly: 0.8 } });
-  f.g.visible = false;
-  f.thing = true;
-  f.g.scale.setScalar(1.7);
-  const own = lead.onTap;
-  let t = -1,
-    dug = 0;
-  const dig = () => {
-    if (t >= 0 || S.playing() || film.busy()) return;
-    if (!S.bits.wants('paddenstoel')) {
-      if (own) own();
-      return;
-    }
-    S.walkThen(
-      lead.x + 1.35,
-      lead.z + 0.45,
-      () => {
-        if (!S.bits.wants('paddenstoel')) return;
-        girl.face = -1;
-        t = 0;
-        sfx.oink();
-      },
-      1.0
-    );
-  };
-  for (const p of pigs.figs) {
-    p.onTap = dig;
-    const act = p.act;
-    p.act = tick => {
-      if (t >= 0 && t < 1.9) {
-        p.setFrame(3);
-        p.tilt = Math.sin(tick * 1.3 + p.x * 3) * 0.06;
-      } else act(tick);
-    };
-  }
-  return {
-    f,
-    state: () => ({ here: f.g.visible, dug, digging: t >= 0 }),
-    step({ dt }) {
-      if (t < 0) {
-        f.g.visible = false;
-        return;
-      }
-      t += dt;
-      for (const p of pigs.figs) if (t < 1.9) p.face = 1; // (snouts to the spot, by her)
-      const nx = lead.x + 0.62,
-        nz = lead.z + 0.12;
-      if (t < 1.9 && Math.floor(t * 3.5) !== Math.floor((t - dt) * 3.5)) {
-        S.confetti(nx, (lead.y || 0) + 0.12, nz, ['#8d6a48', '#a98f6f', '#7a5a3e'], 5, undefined, 1.4);
-        sfx.rustle();
-      }
-      if (t >= 1.9 && t - dt < 1.9) {
-        f.x = nx;
-        f.z = nz;
-        f.y = S.heightAt(nx, nz) ?? 0;
-        f.g.visible = true;
-        f.hopV = 3.4;
-        sfx.boing ? sfx.boing() : sfx.hop();
-        sfx.oink();
-        for (const p of pigs.figs) p.hopV = 2.2;
-        S.confetti(nx, f.y + 0.3, nz, ['#e8524f', '#fff8ee', '#8d6a48'], 12, S.starGeo, 2);
-      }
-      if (t >= 2.8) {
-        t = -1;
-        dug++;
-        f.g.visible = false;
-        film.give(f.x, (f.y || 0) + 0.3, f.z);
-      } // (and it is hers, in a little film)
-    }
-  };
-}
+/** the red mushroom: the boars dig it up (pigdig.js) */
+export const mushroom = (S, pigs) => digUp(S, pigs, BITS.paddenstoel, giftFilm);
 
 /** the squirrel in the treehouse, with its acorns (Oscar, 2026-11-30: the crate of acorns it sat in front of was annoying).
  *  A tap: it leaps to the next of `perches`, one further every time, and from the last one home again (docs/characters-plan.md,

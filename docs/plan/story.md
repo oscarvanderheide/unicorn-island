@@ -221,8 +221,10 @@ lights up one star at a time; the unicorn thinks of wings; cuter wings):
   of the pot and lands beside it, glad to see the egg; the camera steps back and she thinks of the three things one bubble at
   a time, **each thing beside who has it** (`potion.js` WISH: the mushroom and a piglet, the acorn and the squirrel, the
   button and grandma).
-- **The mushroom** is rooted up by the boar piglets (a tap on them: snouts in the earth, earth flies, pop, the red mushroom,
-  and it flies to her row). The clearing where the paths meet is empty again: something for it is still to be picked.
+- **The mushroom** is dug up by the boars (`pigdig.js`, about 19 seconds, in the glade's own picture, no camera of its own): a tap on
+  one of them and she walks up; the mother sniffs it out, digs, a clod lands on the piglet behind her, it shakes it off and comes
+  round to help; a bit of red shows and all of them look; two heaves in vain, and out it pops and lands before her. Then the
+  little film of the gift (`giftFilm`). She may walk off meanwhile: it lies there until she taps it.
 - **Coming back** she hops and shows what is still missing as cards over the pot, as before. With all three in her row she
   beckons; a tap and she walks to the front of the pot, the film bars come, and each thing flies from her up into the pot one
   by one (a splash, a new colour) before the brewing; the whole potion-making is in film bars.
