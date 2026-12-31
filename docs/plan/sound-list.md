@@ -201,6 +201,7 @@ See "Notes" in sound.md. Name: `<instrument>-<note>.m4a`, such as `harp-C4.m4a`.
 | `guitar` | A2, C3, G3, C4, G4, C5 | nylon strings, thumb | `PLAY.guitar`, `strum` |
 | `musicbox` | C4 to C7 on C, E and G | old music box, close, soft mechanism | `PLAY.musicbox` |
 | `accordion` | C4, G4, C5, G5 | small accordion, one reed, 3 s | `PLAY.accordion`, `squeeze` |
+| `organ` | G3, C4, G4, C5, G5, C6 | small street barrel organ, wooden pipes, a little breath, no tremble, 3 s | `PLAY.organ`, the bear at the fair, `fair-organ.js` |
 | `marimba` | C4, G4, C5, G5, C6 | soft mallets. Stands in for every toy that plays a note now | `note` |
 | `bells` | C4, G4, C5, G5 | hand bells with a felt clapper | orchestra (music box now) |
 | `drum` | C3, E3, G3 | hand drum, clearly tuned | orchestra (guitar now), the parade's drum roll |

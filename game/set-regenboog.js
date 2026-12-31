@@ -25,6 +25,7 @@ import { workshop } from './fair-workshop.js';
 import { garden } from './fair-garden.js';
 import { ride } from './fair-ride.js';
 import { along } from './fair-along.js';
+import { organ } from './fair-organ.js';
 import { wrapping } from './fair-wrap.js';
 import { station, stationFloors } from './fair-station.js';
 import { swings } from './fair-swings.js';
@@ -229,6 +230,7 @@ export default {
       jetty: jetty(S, fair),
       swings: swings(S, fair, SPOTS.swings),
       planting: planting(S, fair),
+      organ: organ(S, fair),
       along: along(S, fair),
       green,
       wrap

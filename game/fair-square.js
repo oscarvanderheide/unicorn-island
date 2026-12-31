@@ -361,7 +361,7 @@ export function square(S, fair) {
       if (!lent) gather(dt);
       march.step(dt);
       // (as long as it is white it is still here: no music on the square, hardly any behind the fronts. It comes back with the colour)
-      const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : march.loud() ? 0.12 : 1;
+      const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : fair.parts.organ?.loud() ? 0 : march.loud() ? 0.12 : 1;
       if (window.musicSoft !== soft) window.musicSoft = soft;
       for (const q of guests) {
         if (lent) {

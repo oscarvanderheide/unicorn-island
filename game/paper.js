@@ -1627,6 +1627,7 @@ function buildSet(def) {
     /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
     leap: (x, z) => flutter(x, z),
     walkBeside,
+    flossTime: FLOSS_T,
     besideSpot,
     faceTo,
     wayFor: (f, x, z) => wayTo(x, z, f),
@@ -3298,6 +3299,12 @@ const PLAY = {
   accordion: (f, at, len, out) => {
     voice(f, at, len * 0.96 + 0.05, 'sawtooth', 0.018, 1200, 0.05, 4, out);
     voice(f * 1.005, at, len * 0.96 + 0.05, 'square', 0.01, 900, 0.05, 0, out);
+  },
+  // (a barrel organ's wooden pipes: hollow, a little breath at the start, the octave softly along)
+  organ: (f, at, len, out) => {
+    voice(f, at, len * 0.86 + 0.06, 'triangle', 0.04, 1900, 0.025, 0, out);
+    voice(f * 2.004, at, len * 0.8 + 0.05, 'sine', 0.013, 3000, 0.03, 0, out);
+    voice(f * 3, at, 0.09, 'sine', 0.008, 3200, 0.008, 0, out);
   }
 };
 /** play a song on an instrument; gives back how long it lasts and a way to stop it (it fades out, in `fade` seconds).
@@ -3314,7 +3321,8 @@ function playSong(name, inst, vol = 1, speed = 1, from = 0) {
   for (const tok of S.notes.split(' ')) {
     const [n, b] = tok.split(':'),
       len = (b ? +b : 1) * S.beat;
-    if (at >= from - 0.01) PLAY[inst](noteHz(n), (at - from) / speed, len / speed, bus);
+    // (R: a rest)
+    if (n !== 'R' && at >= from - 0.01) PLAY[inst](noteHz(n), (at - from) / speed, len / speed, bus);
     at += len;
   }
   return {
@@ -3612,7 +3620,7 @@ const sfx = {
   song: (name, inst, speed = 1, from = 0) => playSong(name, inst, 1, speed, from),
   /** a few notes of our own ('C4 D4 E4:2', as the songs are written), `beat` seconds a beat, `vol` softer under 1: the
    *  forest's harp with strings missing, its bells (boswake.js). { dur, stop() } */
-  tune: (notes, inst = 'harp', beat = 0.38, vol = 1) => playSong({ notes, beat }, inst, vol),
+  tune: (notes, inst = 'harp', beat = 0.38, vol = 1, from = 0) => playSong({ notes, beat }, inst, vol, 1, from),
   whirr() {
     noise(0.7, 0.035, 2600);
     tone(1200, 0.5, 'triangle', 0.012, 0.7, 22);
@@ -4559,7 +4567,9 @@ function flossing(f, dt) {
     if (f.views.front) f.view = 'front';
   }
   if (on) {
-    f.flossClock += dt;
+    // (`flossBy`, said anew every frame: whoever plays the music says where in the dance they are, and may hold it still: fair-organ.js)
+    if (f.flossBy) f.flossBy = false;
+    else f.flossClock += dt;
     f.flossT -= dt;
     // a soft swish at each swing
     const i = Math.floor(f.flossClock / STEP) % FLOSS;

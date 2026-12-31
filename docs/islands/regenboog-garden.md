@@ -37,6 +37,7 @@ otherwise about the garden, this page holds.
 | Jetty | -55.2, 20, planks x -61.5..-56.1 | she stands at (-60, 20) after the ride |
 | Boardwalk | x -58.4..-55.2, z 10.8..25.2 | look-out round (-57, 10.6), radius 2; between it and the station open lawn and the water the cart comes home over |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
+| The bear's barrel organ | -26.3, 14.6 | short grass 1.7 round it; the girls dance on either side of it, before the way's edge |
 
 **The ways** (`WAYS` and `ENDS` in `fair-ways.js`), all joined up as one surface: one wide way from the bridge to the boardwalk, and a narrower one to every ride, wider before the ride. The one to the swing ride goes there in a
 lazy bend. Each has a print of its own that says where it goes: blossoms to the swings, dots to the teacups, waves to the wheel, balls to the ball bath, sleepers to the station. They lie flat; only the pink and cream half rounds stand up, a hand high and not all the same, like edging stones. They stand with gaps between, and only round the outside of the whole shape: none where ways join, inside a round end, or across the side where one steps on to a ride.
@@ -130,6 +131,21 @@ down, stops, and they get out one after another. It stops with no cup right behi
 
 Three cups are for the two sisters and the unicorn. In the fourth, the blue one, lives a **capybara** that takes the tea for a hot bath, an orange on its head. It is always there, so there is somebody
 in the cups before anybody rides. A tap on it is its own joke and no ride; in a ride a tap on its cup does both. What it does: `docs/characters.md`. Drawings: `FOLK=bather node cdp.mjs tests/t-fair-cast.mjs`.
+
+## The bear with his barrel organ
+
+The island's one musician (`fair-organ.js`). An organ grinder stands where people come past: on the grass beside the wide way, by the lantern, between the paths to the swings and to the wheel. In no ride's own picture, and away
+from the maypole, which has a tune of its own.
+
+- **Silent until he is tapped.** She goes to stand beside him, he turns the wheel, and she dances. Her sister comes to dance on the other side, the unicorn hops along. The island's own music is still meanwhile.
+- **Musical statues.** A tap while he plays: he stops dead, and everybody stays exactly as they are, the unicorn in the air. A tap, or a little while, and the waltz goes on from that very note. The first time he only holds his breath, the second time he
+  sways on one leg, the third time he sways too far, sits down on his bottom, and everybody laughs.
+- **A tap away from them** and she goes there. After two times the tune he lifts his hat and she is free.
+- **Bear, wheel and organ are one drawing** (`fair-organ-card.js`), so his paw is round the handle in every one. The wheel goes round once a bar.
+- No hurrying him with taps: that is the accordion man's joke.
+- The tune is "Ach du lieber Augustin", note by note on a made-up organ (`PLAY.organ`), until there is a recording. A recording has to be able to stop and go on from the same spot.
+
+**Not tried:** a real phone, the sound.
 
 ## The boardwalk
 

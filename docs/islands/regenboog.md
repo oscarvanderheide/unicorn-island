@@ -53,7 +53,7 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **From the air:** she rises over the tent, the wheel, the houses, the barn and the doors (`S.peak` in `set-regenboog.js`). The roller coaster is far too
   high for that: it slides into the sea before she reaches it, as it does for the rowing boat, and comes up again behind her (`fair-ride.js`).
-- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails.
+- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails, and the [bear with his barrel organ](regenboog-garden.md#the-bear-with-his-barrel-organ), who plays musical statues.
 
 Who does what when touched: [characters.md](../characters.md).
 
@@ -70,7 +70,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 6.6..22.4, z 8.6..21.7, with the alley to it, x 5..6.5, z 7..17 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
-| Garden, x -56..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
+| Garden, x -56..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride; the bear with his organ on the grass beside the wide way, by the lantern, where everybody comes past. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
 | Boardwalk and jetty, x -61..-55 | A pier | planks, a round look-out with nothing on it yet (no telescope: the treehouse has that), the boat | [garden](regenboog-garden.md) |
 
 **Where pages differ,** the one of the place itself holds (garden, street, town hall, surprise) over the plan.
@@ -97,7 +97,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - the theatre: the room is `game/set-schouwburg.js`; `theatre-front`, `theatre-play`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
-- garden: `garden`, `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
+- garden: `garden`, `organ` (its drawings `organ-card`), `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
 - ride and after: `station`, `ride`, `track`, `along`, `cliff`
 
 **Tests:** `t-fair-story` plays the whole story (`UP=1 FINGER=1` upright with touches), `t-fair-phone` every place at phone size, and most pieces have a `t-fair-<piece>` of their own. In the story
