@@ -38,10 +38,38 @@ export default async function (t) {
     ok('the table opens at the greenhouse', await until("__p.toy('kas').open"));
     const q = s => `document.querySelector('#flowertable ${s}')`;
     ok('eight petals to begin with', (await toy('kas')).petals === 8);
-    await t.ev(`(()=>{const b=[...document.querySelectorAll('.ft-paper')],p=[...document.querySelectorAll('.ft-petal')];
-      const tap=e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true}));tap(b[4]);tap(p[2]);tap(b[3]);tap(p[0]);tap(b[0]);tap(p[1]);})()`);
-    await t.sleep(400);
-    await t.ev(`${q('.ft-done')}.click()`);
+    const table = "__p.call('kas', 'table')",
+      // a finger on a point of the scene
+      press = async (x, y) => {
+        const [px, py] = await t.ev(`${table}.at(${x}, ${y})`);
+        await t.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: px, y: py }] });
+        await t.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await t.sleep(900);
+      },
+      pane = i => ((-102.5 + (i + 0.5) * 25.625) * Math.PI) / 180,
+      shine = i => press(Math.sin(pane(i)) * 153, 186 - Math.cos(pane(i)) * 153),
+      odd = i => press(-335 + Math.sin((i * Math.PI) / 4) * 62, 176 - Math.cos((i * Math.PI) / 4) * 62);
+    await t.sleep(500);
+    await t.shot('tmp-shots/table-0.png');
+    await shine(4);
+    await odd(2);
+    await odd(0);
+    await shine(3);
+    await odd(1);
+    await shine(0);
+    await press(0, 186);
+    await t.shot('tmp-shots/table-full.png');
+    await t.ev(`${q('.fb-wind')}.click()`);
+    await t.sleep(260);
+    await t.shot('tmp-shots/table-wind.png');
+    await t.sleep(900);
+    console.log(JSON.stringify(await t.ev(`${table}.state()`)));
+    await t.ev(`${q('.fb-done')}.click()`);
+    await t.sleep(250);
+    await t.shot('tmp-shots/table-ready.png');
+    await until("!__p.toy('kas').open", 5);
+    await t.sleep(700);
+    await t.shot('tmp-shots/table-after.png');
     ok('the flower is made', (await toy('kas')).made === 1);
     ok('and the table gone', !(await t.ev("!!document.getElementById('flowertable')")));
     const free = (await toy('bloementuin')).free;

@@ -1,418 +1,614 @@
-// The flower table in the village's greenhouse (docs/islands/dorp-market-garden-plan.md, 2026-12-22): she makes a flower
-// of her own from cut paper. A sheet over the game, as the colouring page is (atelier.js). No words, nothing to get right.
-//   the petals       down the left, one of each kind she has: eight, and four more from the flower lady. A tap, or dragged onto
-//                    the flower: a whole ring of them comes out round the heart, one after the other. The next ring lies on top of it, smaller; a fourth takes
-//                    the place of the top one
-//   the papers       down the right: the petals on the left are cut from the one she chose. With a paper chosen, a tap on a
-//                    ring makes that ring this paper
-//   a ring           under a finger it turns, and spins on when it is let go; pulled outward its petals grow longer,
-//                    pushed inward shorter
-//   the heart        a tap: another one (gold, seeds, a star, a face)
-//   the puff of wind the top ring blows off
-//   the hand         the flower is ready: it goes into her hand (o.done(word), ownflower.js). Once there are three rings it swells and
-//                    glows softly, over and over, for then the flower is full; with fewer it lies still, and works too
-//   closing          the round ✕, a tap beside the sheet, Escape. What she was making lies there the next time
-import { PETALS, TRAY, PAPERS, MOST, petal, reach, drawRing, drawHeart, word } from './ownflower.js';
+// The flower table in the village's glass house (docs/islands/dorp-flowertable-plan.md): she stands inside it, a pot with her flower before her,
+// one paper scene over the whole screen. No words, nothing to get right, and every tap does one whole thing:
+//   the odd flower  every petal another kind: a tap, and a whole ring of them grows on hers (dragged over works too)
+//   the panes       an arch of eight colours: the sun shines in through the one she taps, and the newest ring takes that colour. New
+//                   petals come in it
+//   her flower      another heart
+//   two buttons     the wind: the newest ring blows off; the tick: ready, o.done(word) (ownflower.js). With three rings it swells and glows
+//   closing         the round ✕, Escape. What she was making stands there the next time
+// No turning or pulling of rings and no single petals to colour: far too complicated. No hand or arm reaching in either
+import { PAPER } from './kit.js';
+import { piece, ink, line, E, C, P, S, TAU, U } from './cut.js';
+import { PETALS, TRAY, PAPERS, MOST, petal, reach, drawHeart, word } from './ownflower.js';
 
 const CSS = `
-#flowertable{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
-.ft-sheet{--h:min(clamp(236px,calc(100vh - 44px),470px),calc((100vw - 64px) / var(--wide)));position:relative;padding:12px;border-radius:22px;background:#f7f1e5;box-shadow:0 6px 0 #d8ccb4,0 14px 30px rgba(0,0,0,.35);box-sizing:border-box;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 20px)}
-.ft-x{position:absolute;top:-12px;right:-30px;width:46px;height:46px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888,0 6px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;z-index:2}
-.ft-x svg{width:22px;height:22px}
-.ft-col{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-content:center;height:var(--h)}
-.ft-tray{grid-template-columns:repeat(var(--cols),auto)}
-.ft-col button{border:0;padding:0;cursor:pointer;touch-action:none;position:relative}
-.ft-petal{--s:calc((var(--h) - 18px) / 4);width:var(--s);height:var(--s);border-radius:14px;background:#e9d9b8;box-shadow:inset 0 2px 0 #d8c49c}
-.ft-petal canvas{width:100%;height:100%;display:block;pointer-events:none}
-.ft-petal:active canvas{transform:scale(1.12)}
-.ft-petal.fresh{animation:ftnew .9s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes ftnew{0%{transform:translateY(-60px) rotate(-40deg) scale(.2)}100%{transform:none}}
-.ft-paper{--s:calc((var(--h) - 18px) / 5.4);width:calc(var(--s) * 1.1);height:var(--s);border-radius:5px;background:linear-gradient(135deg,rgba(255,255,255,.35) 0 50%,transparent 50%) var(--c);background-size:26% 30%;background-repeat:no-repeat;box-shadow:0 3px 0 rgba(90,70,50,.22),0 0 0 2px #fbf5ea;transition:transform .12s}
-.ft-paper.on{transform:translateY(-3px) rotate(-4deg) scale(1.14);box-shadow:0 0 0 4px #6b5a4a,0 7px 9px rgba(0,0,0,.22);z-index:1}
-.ft-do{height:calc((var(--h) - 18px) / 5.4 * 1.15);border-radius:16px;display:grid;place-items:center}
-.ft-do svg{height:78%;pointer-events:none}
-.ft-wind{background:#dcebf0;box-shadow:0 3px 0 #b4ccd4}
-.ft-done{background:#a9cf7a;box-shadow:0 3px 0 #7fa552}
-.ft-done.off,.ft-wind.off{filter:grayscale(.8);opacity:.45}
-.ft-done.ready{animation:ftready 1.6s ease-in-out infinite;z-index:1}
-@keyframes ftready{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(255,210,87,.35))}50%{transform:scale(1.14);filter:brightness(1.1) drop-shadow(0 0 5px #fff6dc) drop-shadow(0 0 12px #ffd257)}}
-.ft-do:active{transform:translateY(2px)}
-.ft-no{animation:ftno .35s}
-@keyframes ftno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#flowertable .padsel{outline:4px solid #f4a6c4;outline-offset:2px}
-.ft-board{height:var(--h);aspect-ratio:1;border-radius:16px;touch-action:none;cursor:grab;display:block;box-shadow:inset 0 0 0 3px #a67a50;min-width:0}
-.ft-ghost{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:12;filter:drop-shadow(2px 6px 4px rgba(60,40,30,.35))}
-@media (max-aspect-ratio:1/1){
-.ft-sheet{--h:min(calc(100vw - 60px),calc((100vh - 90px) / var(--high)));flex-direction:column}
-.ft-board{order:-1}
-.ft-col{height:auto;grid-template-columns:repeat(5,auto)}
-.ft-tray{grid-template-columns:repeat(4,auto)}
-.ft-paper{--s:calc((var(--h) - 24px) / 5.5)}
-.ft-do{height:auto}
-.ft-x{right:-8px;top:-18px}
-}
+#flowertable{position:fixed;inset:0;z-index:10;background:#cfe3e0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:fbin .3s ease-out}
+@keyframes fbin{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
+#flowertable>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.fb-x,.fb-b{position:absolute;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:none}
+.fb-x{top:10px;right:max(12px,env(safe-area-inset-right));width:48px;height:48px;background:#f3ead8;box-shadow:0 3px 0 #b9a888}
+.fb-b{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);transition:opacity .2s,filter .2s}
+.fb-b svg{width:62%;pointer-events:none}
+.fb-b:active{transform:translateY(2px)}
+.fb-wind{background:#dcebf0;box-shadow:0 4px 0 #a9c4cd,0 8px 12px rgba(60,60,50,.2)}
+.fb-done{background:#9cc76b;box-shadow:0 5px 0 #739a49,0 9px 14px rgba(60,60,50,.22)}
+.fb-b.off{opacity:.45;filter:grayscale(.6)}
+.fb-done.full{animation:fbfull 1.6s ease-in-out infinite}
+@keyframes fbfull{0%,100%{transform:scale(1)}50%{transform:scale(1.1);filter:brightness(1.08) drop-shadow(0 0 9px #ffe08a)}}
+.fb-p{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;border-radius:50%;background:none;pointer-events:none}
 `;
-const X_SVG =
-  '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
-const WIND_SVG =
-  '<svg viewBox="0 0 48 40"><path d="M3 14h22c8 0 8-10 1-10-4 0-5 3-4 5M3 22h34c9 0 9-11 1-11M3 30h20c8 0 7 8 1 7" fill="none" stroke="#6f9db0" stroke-width="3.6" stroke-linecap="round"/><path d="M36 28q9-3 9 5-8 4-9-5z" fill="#f4a6c4"/></svg>';
-const HAND_SVG =
-  '<svg viewBox="0 0 48 44"><g fill="#fcf8f1"><circle cx="24" cy="6" r="5"/><circle cx="31" cy="11" r="5"/><circle cx="28" cy="19" r="5"/><circle cx="20" cy="19" r="5"/><circle cx="17" cy="11" r="5"/></g><circle cx="24" cy="13" r="4.4" fill="#f2b63e"/><path d="M24 20v13" stroke="#55793a" stroke-width="3.4" stroke-linecap="round"/><path d="M8 32q16 8 32 0v3q-3 8-16 8T8 35z" fill="#f3cdb0"/></svg>';
-let styled = false;
+const X =
+  '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  WIND =
+    '<svg viewBox="0 0 48 40"><path d="M3 14h22c8 0 8-10 1-10-4 0-5 3-4 5M3 22h34c9 0 9-11 1-11M3 30h20c8 0 7 8 1 7" fill="none" stroke="#6f9db0" stroke-width="3.8" stroke-linecap="round"/><path d="M36 28q9-3 9 5-8 4-9-5z" fill="#f4a6c4"/></svg>',
+  TICK =
+    '<svg viewBox="0 0 48 48"><path d="M9 26l11 11L40 13" fill="none" stroke="#fcf8f1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/** what lay on the table when she left it, while the game is loaded */
-let left = null;
-const NOTE = [523.3, 587.3, 659.3, 784, 880, 987.8, 1046.5, 1174.7, 1318.5];
-const TAU = Math.PI * 2;
+// The scene's measure: 400 high, x = 0 in the middle, at least 940 wide
+const H = 400,
+  WIDE = 940,
+  F = { x: 0, y: 186 }, // her flower's heart, in the middle of the arch
+  K = 0.98, // how large it is drawn
+  IN = 126,
+  OUT = 180,
+  SPAN = (205 * Math.PI) / 180,
+  STEP = SPAN / PAPERS.length,
+  BENCH = 352,
+  POT = 308,
+  ODD = { x: -335, y: 176, r: 96 },
+  SMALL = { x: -238, y: 270, r: 46 },
+  // (the two buttons: where, and how wide)
+  BLOW = { x: 332, y: 142, s: 74 },
+  DONE = { x: 332, y: 256, s: 100 },
+  OUTSIDE = 154, // how long her flower's stalk is once it is out of the pot
+  WOOD = '#c4925f',
+  FRAME = '#fbf5e8',
+  // (the arch in the green of the glass house's own doors, so that the white pane shows too)
+  ARCH = '#7fb8ae',
+  ARCH2 = '#6da79d',
+  LEAF = '#7f9d5e',
+  STEM = '#6f8f55',
+  NOTE = [523.3, 587.3, 659.3, 784, 880, 987.8, 1046.5, 1174.7],
+  // (each paper's shade, as in ownflower.js)
+  SHADE = ['#e58fb0', '#cd5f5c', '#d97b3c', '#e0b041', '#84c5ba', '#74acce', '#a48ddb', '#e9e0d0'];
+// (the broad petals, a little smaller on the odd flower, or they lie over their neighbours)
+const BROAD = [2, 3, 4, 7, 8, 11];
+const box =
+  (x, y, w, h, r = 0) =>
+  g =>
+    g.roundRect(x, y, w, h, r);
+const spot = (a, r) => [F.x + Math.sin(a) * r, F.y - Math.cos(a) * r];
+const from = i => -SPAN / 2 + i * STEP;
+/** a pane of the arch, `d` smaller all round */
+const pane =
+  (i, d = 0) =>
+  g => {
+    const a = from(i),
+      b = a + STEP,
+      q = r => d / r;
+    g.arc(F.x, F.y, OUT - d, a + q(OUT) - Math.PI / 2, b - q(OUT) - Math.PI / 2);
+    g.arc(F.x, F.y, IN + d, b - q(IN) - Math.PI / 2, a + q(IN) - Math.PI / 2, true);
+    g.closePath();
+  };
+const leaf = (x, y, s, w, c) =>
+  [c, S([[x, y + 5 * w], [x + s * 14 * w, y - 8 * w], [x + s * 34 * w, y - 14 * w], [x + s * 28 * w, y + w], [x + s * 10 * w, y + 9 * w]])]; // prettier-ignore
 
-/** o: { sfx, petals: how many kinds she has, fresh: which of them she sees for the first time ([indices]), done(word),
- *  closed() }. Gives back { close, state(), add(s), color(c), ready() }, or null when a sheet is open */
+/** the flower itself, its heart at (0, 0). `grow(ring, i, j)`: how far a petal has come out */
+function drawFlower(g, f, grow = () => 1, beat = 0) {
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.047 + 0.5;
+    piece(g, i % 2 ? LEAF : '#8dab67', petal(1, 0, 0, a, 33), 0.4);
+  }
+  f.rings.forEach((r, i) => {
+    const n = PETALS[r.s].n;
+    for (let j = 0; j < n; j++) {
+      const u = grow(r, i, j);
+      if (u > 0.02) piece(g, (j % 2 ? SHADE : PAPERS)[r.wave && j >= r.wave.done ? r.wave.was : r.c], petal(r.s, 0, 0, r.a + (j / n) * TAU, reach(i, r.l) * K * u), 0.45);
+    }
+  });
+  drawHeart(g, f.heart, 0, 0, K * (f.rings.length > 2 ? 0.85 : 1) * (1 + 0.35 * Math.sin(beat * Math.PI)));
+}
+/** its stalk, from the heart down to y, the foot dx aside */
+function drawStalk(g, y, dx = 0) {
+  piece(g, ...leaf(dx * 0.8, y * 0.86, -1, 1.15, LEAF), 0.5);
+  piece(g, ...leaf(dx * 0.8, y * 0.94, 1, 1.15, '#8dab67'), 0.5);
+  piece(g, STEM, C(dx, y, 0, 0, 5, 4), 0.5);
+}
+
+/** everything that never moves, drawn once */
+function room(W, HH, k) {
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(W * k);
+  cv.height = Math.ceil(HH * k);
+  const g = cv.getContext('2d'),
+    L = -W / 2,
+    up = HH - H;
+  g.scale(k, k);
+  g.translate(W / 2, up);
+  g.colour = true;
+  // the garden through the glass, pale and far
+  g.fillStyle = '#d3e8ea';
+  g.fillRect(L, -up, W, HH);
+  piece(g, '#c6dcc2', S([[L - 80, 500], [L - 80, 236], [-330, 208], [-120, 262], [90, 226], [300, 214], [W / 2 + 80, 252], [W / 2 + 80, 500]]), 0); // prettier-ignore
+  piece(g, '#b3cfa8', S([[L - 80, 500], [L - 80, 288], [-260, 276], [-30, 300], [220, 268], [W / 2 + 80, 292], [W / 2 + 80, 500]]), 0); // prettier-ignore
+  // the frame of the house: thin white bars, none behind the arch
+  for (let x = 118; x < W / 2 + 60; x += 118)
+    for (const s of [-1, 1]) if (x > 200) piece(g, FRAME, box(s * x - 4, -up - 10, 8, HH + 20), 0.5);
+  piece(g, FRAME, box(L - 10, 66, W + 20, 8), 0.5);
+  // the arch: a pale sheet of sky, and round it the eight panes in their white wood
+  piece(g, ARCH, g => {
+    g.arc(F.x, F.y, OUT + 11, 0, TAU);
+    g.rect(-OUT - 11, F.y, 2 * OUT + 22, BENCH - F.y);
+  }, 1.4); // prettier-ignore
+  ink(g, '#dcecea', g => {
+    g.moveTo(-IN + 1, BENCH);
+    g.lineTo(-IN + 1, F.y);
+    g.arc(F.x, F.y, IN - 1, Math.PI, 0);
+    g.lineTo(IN - 1, BENCH);
+  });
+  ink(g, '#c9dfc6', g => {
+    g.moveTo(-IN + 1, BENCH);
+    g.lineTo(-IN + 1, 268);
+    g.quadraticCurveTo(-20, 232, IN - 1, 262);
+    g.lineTo(IN - 1, BENCH);
+  });
+  PAPERS.forEach((c, i) => ink(g, c, pane(i, 3.5)));
+  // under the arch's feet the white wood goes on as a small panel
+  for (const s of [-1, 1]) ink(g, ARCH2, box(s > 0 ? IN + 11 : -OUT + 1, F.y + 62, OUT - IN - 12, BENCH - F.y - 90, 4));
+  // the bench
+  piece(g, '#b27f4f', box(L - 10, BENCH + 14, W + 20, 60), 0);
+  for (let x = Math.floor(L / 94) * 94; x < W / 2; x += 94) ink(g, 'rgba(90,55,30,.16)', box(x, BENCH + 14, 4, 60));
+  piece(g, WOOD, box(L - 10, BENCH - 14, W + 20, 30), 2);
+  ink(g, 'rgba(255,236,200,.45)', box(L, BENCH - 14, W, 4));
+  for (let x = L + 30; x < W / 2; x += 118) line(g, 'rgba(110,70,40,.25)', 1.6, [[x, BENCH - 2], [x + 70, BENCH - 1]]); // prettier-ignore
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = g.createPattern(PAPER, 'repeat');
+  g.fillRect(0, 0, cv.width, cv.height);
+  return cv;
+}
+
+/** what stood there when she left it, while the page is loaded */
+let left = null,
+  styled = false;
+
 export function openFlowerTable(o) {
   if (document.getElementById('flowertable')) return null;
   if (!styled) {
     styled = true;
-    const st = document.createElement('style');
-    st.textContent = CSS;
-    document.head.appendChild(st);
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.append(css);
   }
-  const sfx = o.sfx,
-    el = (tag, cls, html = '') => {
-      const e = document.createElement(tag);
-      e.className = cls;
-      e.innerHTML = html;
-      return e;
-    },
+  const { sfx } = o,
+    kinds = TRAY.slice(0, o.petals || 8),
+    el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls }),
     veil = el('div', 'padbook'),
-    sheet = el('div', 'ft-sheet'),
-    x = el('button', 'ft-x shop-x', X_SVG),
-    tray = el('div', 'ft-col ft-tray'),
-    board = document.createElement('canvas'),
-    right = el('div', 'ft-col'),
-    N = 640;
+    board = el('canvas', ''),
+    x = el('button', 'fb-x shop-x'),
+    blowB = el('button', 'fb-b fb-wind padcard'),
+    doneB = el('button', 'fb-b fb-done padcard');
   veil.id = 'flowertable';
-  veil.dataset.cols = 2;
-  board.className = 'ft-board';
-  board.width = board.height = N;
-  sheet.append(tray, board, right, x);
-  veil.append(sheet);
-
-  let rings = left ? left.rings : [],
-    heart = left ? left.heart : 0,
-    paper = left ? left.paper : 0,
+  x.innerHTML = X;
+  blowB.innerHTML = WIND;
+  doneB.innerHTML = TICK;
+  veil.append(board, blowB, doneB, x);
+  const g = board.getContext('2d');
+  g.colour = true;
+  let f = left ? left.f : { rings: [], heart: 0 },
+    light = left ? left.light : 0,
+    W = WIDE,
+    HH = H,
+    k = 1,
+    wall = null,
+    hold = null,
+    taken = null,
     shut = false,
-    beat = 0; // (the heart's little hop)
-  const falling = [];
+    time = 0,
+    beat = 0,
+    glow = 0, // the light swells when a pane is touched
+    sway = 0,
+    swayV = 0,
+    gust = 0,
+    laugh = 0,
+    look = [0, 0],
+    hx = F.x, // where her flower's heart is
+    hy = F.y;
+  const loose = [], // petals in the air
+    flying = [], // a petal on its way to her flower
+    // the odd flower's petals: which kind, where, how far it has grown back
+    odd = kinds.map((s, i) => {
+      const b = i < 8 ? ODD : SMALL;
+      return { s, b, a: ((i % 8) / Math.min(8, i < 8 ? kinds.length : kinds.length - 8)) * TAU, u: o.fresh && o.fresh.includes(i) ? -0.8 : 1, hop: 0 }; // (a new one grows before her eyes)
+    });
 
-  /* the petals and the papers. Never more than four petals under each other, so that a small finger finds them: with more
-     than eight there is a third column (upright a third row), and the board makes room */
-  const three = o.petals > 8;
-  sheet.style.setProperty('--cols', three ? 3 : 2);
-  sheet.style.setProperty('--wide', three ? 2.16 : 1.91);
-  sheet.style.setProperty('--high', three ? 2.12 : 1.87);
-  const petalEls = TRAY.slice(0, o.petals).map((s, i) => {
-    const b = el('button', 'ft-petal padcard'),
-      c = document.createElement('canvas');
-    c.width = c.height = 128;
-    b.append(c);
-    if (o.fresh && o.fresh.includes(i)) b.classList.add('fresh');
-    tray.append(b);
-    let ghost = null;
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      b.setPointerCapture(e.pointerId);
-      ghost = { x: e.clientX, y: e.clientY, el: null };
-    });
-    b.addEventListener('pointermove', e => {
-      if (!ghost) return;
-      if (!ghost.el && Math.hypot(e.clientX - ghost.x, e.clientY - ghost.y) > 9) {
-        ghost.el = document.createElement('canvas');
-        ghost.el.width = ghost.el.height = 220;
-        ghost.el.className = 'ft-ghost';
-        one(ghost.el, s);
-        veil.append(ghost.el);
-        sfx.swish(1);
-      }
-      if (ghost.el) {
-        ghost.el.style.left = e.clientX + 'px';
-        ghost.el.style.top = e.clientY + 'px';
-      }
-    });
-    const up = e => {
-      if (!ghost) return;
-      const g = ghost,
-        r = board.getBoundingClientRect(),
-        over = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
-      ghost = null;
-      if (g.el) g.el.remove();
-      if (e.type === 'pointerup' && (!g.el || over)) add(s);
-    };
-    b.addEventListener('pointerup', up);
-    b.addEventListener('pointercancel', up);
-    // (the controller's ✕ clicks without a finger)
-    b.addEventListener('click', e => e.detail === 0 && add(s));
-    return { b, c, s };
-  });
-  /** one petal by itself on canvas c */
-  function one(c, s) {
-    const g = c.getContext('2d'),
-      k = c.width / 128;
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.clearRect(0, 0, 128, 128);
-    g.colour = true;
-    g.lineJoin = 'round';
-    g.strokeStyle = '#fbf5ea';
-    g.lineWidth = 9;
-    g.beginPath();
-    petal(s, 64, 114, 0, 96)(g);
-    g.shadowColor = 'rgba(70,45,50,.3)';
-    g.shadowBlur = 5 * k;
-    g.shadowOffsetY = 3 * k;
-    g.stroke();
-    g.shadowColor = 'transparent';
-    g.fillStyle = PAPERS[paper];
-    g.fill();
+  function size() {
+    const r = Math.min(2, devicePixelRatio || 1),
+      w = innerWidth,
+      h = innerHeight,
+      u = Math.min(h / H, w / WIDE);
+    W = w / u;
+    HH = h / u;
+    k = u * r;
+    board.width = Math.round(w * r);
+    board.height = Math.round(h * r);
+    if (wall) wall.width = 0;
+    wall = room(W, HH, k);
+    for (const [q, b] of [[BLOW, blowB], [DONE, doneB], ...pads]) {
+      b.style.left = (q.x + W / 2) * u + 'px';
+      b.style.top = (q.y + HH - H) * u + 'px';
+      if (q.s) b.style.setProperty('--s', q.s * u + 'px');
+    }
   }
-  const cut = () => petalEls.forEach(q => one(q.c, q.s));
-  const paperEls = PAPERS.map((c, i) => {
-    const b = el('button', 'ft-paper padcard');
-    b.style.setProperty('--c', c);
-    b.onclick = () => color(i);
-    right.append(b);
-    return b;
-  });
-  function color(i) {
-    paper = i;
-    paperEls.forEach((b, j) => b.classList.toggle('on', j === i));
-    cut();
-    sfx.page();
-  }
-  const wind = el('button', 'ft-do ft-wind padcard', WIND_SVG),
-    ready = el('button', 'ft-do ft-done padcard', HAND_SVG);
-  right.append(wind, ready);
-  const no = b => {
-    b.classList.remove('ft-no');
-    void b.offsetWidth;
-    b.classList.add('ft-no');
-    sfx.squeak();
+  const point = e => [(e.clientX / innerWidth) * W - W / 2, (e.clientY / innerHeight) * HH - (HH - H)];
+  const paneAt = ([px, py]) => {
+    const r = Math.hypot(px - F.x, py - F.y),
+      a = Math.atan2(px - F.x, F.y - py);
+    // (a little wider than the glass, outward)
+    if (r < IN - 2 || r > OUT + 16 || Math.abs(a) > SPAN / 2) return -1;
+    return Math.min(PAPERS.length - 1, Math.floor((a + SPAN / 2) / STEP));
   };
-  const buttons = () => {
-    wind.classList.toggle('off', !rings.length);
-    ready.classList.toggle('off', !rings.length);
-    ready.classList.toggle('ready', rings.length >= MOST);
+  const oddAt = ([px, py]) => {
+    for (const b of [SMALL, ODD]) {
+      const mine = odd.filter(q => q.b === b),
+        r = Math.hypot(px - b.x, py - b.y);
+      if (!mine.length || r > b.r + 8) continue;
+      if (r < b.r * 0.28) return b;
+      const a = Math.atan2(px - b.x, b.y - py);
+      return mine.reduce((m, q) => (Math.cos(q.a - a) > Math.cos(m.a - a) ? q : m));
+    }
+    return null;
   };
 
-  /* what is done to the flower */
-  function blow(i) {
-    const [r] = rings.splice(i, 1),
+  /* ---------------- what is done to the flower ---------------- */
+  const blow = i => {
+    const [r] = f.rings.splice(i, 1),
       n = PETALS[r.s].n;
     for (let j = 0; j < n; j++) {
       const a = r.a + (j / n) * TAU;
-      falling.push({
-        s: r.s,
-        c: r.c,
-        x: 320 + Math.sin(a) * 50,
-        y: 320 - Math.cos(a) * 50,
-        vx: 260 + Math.random() * 260 + Math.sin(a) * 90,
-        vy: -150 - Math.random() * 160 - Math.cos(a) * 60,
-        a,
-        va: (Math.random() - 0.5) * 9,
-        L: reach(i, r.l) * 2.7 * 0.9
-      });
+      loose.push({ s: r.s, c: r.c, x: hx + Math.sin(a) * 40, y: hy - Math.cos(a) * 40, vx: -170 - Math.random() * 250 + Math.sin(a) * 50, vy: -90 - Math.random() * 130 - Math.cos(a) * 40, a, va: (Math.random() - 0.5) * 9, L: reach(i, r.l) * K * 0.9 }); // prettier-ignore
     }
-    buttons();
-  }
-  function add(s) {
-    if (shut) return;
-    if (rings.length >= MOST) blow(MOST - 1);
-    rings.push({ s, c: paper, a: rings.length % 2 ? Math.PI / PETALS[s].n : 0, l: 1, v: 0, age: 0, said: 0 });
+  };
+  const add = s => {
+    if (f.rings.length >= MOST) blow(MOST - 1);
+    const n = PETALS[s].n;
+    f.rings.push({ s, c: light, a: f.rings.length % 2 ? Math.PI / n : 0, l: 1, age: 0, said: 0 });
+    swayV += 1.2;
     sfx.swish(1);
-    buttons();
-  }
-  wind.onclick = () => {
-    if (!rings.length) return no(wind);
+  };
+  /** the sun comes through pane i, and the newest ring takes its colour, one petal after another */
+  const shine = i => {
+    light = i;
+    sfx.note(NOTE[i]);
+    glow = 1;
+    const r = f.rings[f.rings.length - 1];
+    if (r && r.c !== i) ((r.wave = { t: 0, was: r.c, done: 0 }), (r.c = i));
+  };
+  const wind = () => {
+    if (taken) return;
+    gust = 1;
     sfx.puff();
-    blow(rings.length - 1);
+    setTimeout(() => !shut && f.rings.length && blow(f.rings.length - 1), 180);
   };
-  ready.onclick = () => {
-    if (!rings.length) return no(ready);
-    const w = word({ rings, heart });
-    left = null;
-    rings = [];
+  const ready = () => {
+    if (taken) return;
+    if (!f.rings.length) return ((swayV += 2.5), sfx.squeak());
+    taken = { t: 0, x: hx, y: hy };
+    hold = null;
     sfx.chime();
-    close(true);
-    o.done(w);
   };
+  const buttons = () => {
+    const n = f.rings.length;
+    blowB.classList.toggle('off', !n);
+    doneB.classList.toggle('off', !n);
+    doneB.classList.toggle('full', n >= MOST && !taken);
+  };
+  blowB.onclick = wind;
+  doneB.onclick = ready;
 
-  /* a finger on the flower */
-  const K = 2.7,
-    where = e => {
-      const r = board.getBoundingClientRect(),
-        px = ((e.clientX - r.left) / r.width) * N - N / 2,
-        py = ((e.clientY - r.top) / r.height) * N - N / 2;
-      return { a: Math.atan2(px, -py), r: Math.hypot(px, py) / K };
-    };
-  let drag = null;
+  /* ---------------- the finger ---------------- */
+  const down = p => {
+    if (taken) return;
+    look = p;
+    const i = paneAt(p),
+      q = oddAt(p);
+    if (i >= 0) shine(i);
+    else if (q === ODD || q === SMALL) {
+      laugh = 1.2;
+      sfx.giggle();
+    } else if (q) {
+      hold = { q, p, at: p, far: 0 };
+      q.hop = 1;
+      sfx.pop();
+    } else if (Math.hypot(p[0] - hx, p[1] - hy) < IN) {
+      f.heart = (f.heart + 1) % 4;
+      beat = 1;
+      swayV += 1;
+      sfx.pop();
+    }
+  };
+  const move = p => {
+    look = p;
+    if (!hold) return;
+    hold.far = Math.max(hold.far, Math.hypot(p[0] - hold.p[0], p[1] - hold.p[1]));
+    hold.at = p;
+  };
+  const up = ok => {
+    const h = hold;
+    hold = null;
+    if (!h || !ok) return;
+    if (h.far < 40 || Math.hypot(h.at[0] - F.x, h.at[1] - F.y) < IN + 24) {
+      h.q.u = 0;
+      laugh = 1.2;
+      flying.push({ s: h.q.s, x: h.at[0], y: h.at[1], a: h.q.a, t: 0, long: h.far < 12 ? 0.42 : 0.14 });
+      sfx.giggle();
+    }
+  };
+  let finger = null;
   board.addEventListener('pointerdown', e => {
     e.preventDefault();
-    board.setPointerCapture(e.pointerId);
-    const p = where(e);
-    // (the topmost ring that reaches as far as the finger; between two, the one below. Just past the flower: the widest)
-    let i = -1;
-    if (p.r > 17) for (let j = rings.length - 1; j >= 0 && i < 0; j--) if (p.r < reach(j, rings[j].l) + 3) i = j;
-    if (i < 0 && p.r > 17 && rings.length) {
-      const far = rings.map((r, j) => reach(j, r.l));
-      i = far.indexOf(Math.max(...far));
-    }
-    drag = { i, p, x: e.clientX, y: e.clientY, moved: false, t: performance.now(), click: 0 };
-    if (i >= 0) rings[i].v = 0;
+    if (finger !== null) return;
+    finger = e.pointerId;
+    try {
+      board.setPointerCapture(finger);
+    } catch {}
+    down(point(e));
   });
-  board.addEventListener('pointermove', e => {
-    if (!drag || drag.i < 0 || !rings[drag.i]) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
-    const p = where(e),
-      r = rings[drag.i],
-      now = performance.now(),
-      dt = Math.max(0.008, (now - drag.t) / 1000);
-    let da = p.a - drag.p.a;
-    if (da > Math.PI) da -= TAU;
-    if (da < -Math.PI) da += TAU;
-    if (drag.moved && p.r > 8) {
-      r.a += da;
-      r.v += (Math.max(-14, Math.min(14, da / dt)) - r.v) * 0.4;
-      r.l = Math.max(0.68, Math.min(1.25, r.l + (p.r - drag.p.r) / 86));
-      drag.click += Math.abs(da);
-      if (drag.click > TAU / PETALS[r.s].n) {
-        drag.click = 0;
-        sfx.tick();
-      }
-    }
-    drag.moved = true;
-    drag.p = p;
-    drag.t = now;
-  });
-  const letGo = e => {
-    if (!drag) return;
-    const d = drag;
-    drag = null;
-    if (d.moved) {
-      if (rings[d.i] && performance.now() - d.t > 90) rings[d.i].v = 0;
-      return;
-    }
-    if (e.type !== 'pointerup') return;
-    if (d.p.r <= 17 || !rings.length) {
-      heart = (heart + 1) % 4;
-      beat = 1;
-      sfx.pop();
-    } else if (rings[d.i].c !== paper) {
-      rings[d.i].c = paper;
-      rings[d.i].wave = 0;
-      sfx.note(NOTE[paper]);
-    } else rings[d.i].v += 5; // (the paper it already is: a flick, and it spins)
-  };
-  board.addEventListener('pointerup', letGo);
-  board.addEventListener('pointercancel', letGo);
-
-  /* the board, drawn anew every frame while the sheet is open */
-  const g = board.getContext('2d');
-  g.colour = true;
-  function draw() {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#b98a5e';
-    g.fillRect(0, 0, N, N);
-    g.fillStyle = 'rgba(110,70,40,.28)';
-    for (const y of [158, 322, 484]) g.fillRect(0, y, N, 4);
-    // (a mat of grey card to work on)
-    g.fillStyle = '#e8dcc4';
-    g.beginPath();
-    g.arc(320, 320, 292, 0, TAU);
-    g.fill();
-    g.fillStyle = 'rgba(160,130,95,.16)';
-    g.beginPath();
-    g.arc(320, 320, 292, 0, TAU);
-    g.arc(320, 320, 284, 0, TAU, true);
-    g.fill();
-    rings.forEach((r, i) => {
-      const n = PETALS[r.s].n;
-      drawRing(g, 320, 320, K, i, r, j => {
-        const u = Math.min(1, Math.max(0, (r.age - j * 0.045) / 0.3)),
-          pop = 1 + 1.9 * (u - 1) ** 3 + 0.9 * (u - 1) ** 2,
-          w = r.wave === undefined ? 0 : r.wave * (n + 3) - j;
-        return Math.max(0, pop) * (w > 0 && w < 3 ? 1 + 0.12 * Math.sin((w / 3) * Math.PI) : 1);
-      });
+  board.addEventListener('pointermove', e => (finger === null || e.pointerId === finger) && move(point(e)));
+  for (const n of ['pointerup', 'pointercancel'])
+    board.addEventListener(n, e => {
+      if (e.pointerId !== finger) return;
+      finger = null;
+      up(n === 'pointerup');
     });
-    drawHeart(g, heart, 320, 320, K * (rings.length > 2 ? 0.85 : 1) * (1 + 0.35 * Math.sin(beat * Math.PI)));
-    for (const p of falling) {
-      g.fillStyle = PAPERS[p.c];
-      g.beginPath();
-      petal(p.s, p.x, p.y, p.a, p.L, -p.L / 2)(g);
-      g.fill();
-    }
-  }
-  let was = performance.now();
+  // (the controller goes from one part to the next: every pane, every petal of the odd flower, and her own flower)
+  const pads = [
+    ...PAPERS.map((_, i) => {
+      const [x, y] = spot(from(i) + STEP / 2, (IN + OUT) / 2);
+      return { x, y };
+    }),
+    ...odd.map(({ b, a }) => ({ x: b.x + Math.sin(a) * b.r * 0.65, y: b.y - Math.cos(a) * b.r * 0.65 })),
+    { x: F.x, y: F.y }
+  ].map(q => {
+    const b = el('button', 'fb-p padcard');
+    b.onclick = () => (down([q.x, q.y]), up(true));
+    veil.append(b);
+    return [q, b];
+  });
+
+  /* ---------------- what happens ---------------- */
   const step = dt => {
+    time += dt;
     beat = Math.max(0, beat - dt * 3.5);
-    rings.forEach((r, i) => {
+    glow = Math.max(0, glow - dt * 1.1);
+    laugh = Math.max(0, laugh - dt);
+    gust = Math.max(0, gust - dt * 0.9);
+    swayV += (-sway * 60 - swayV * 5 - gust * 34) * dt;
+    sway = Math.max(-0.5, Math.min(0.5, sway + swayV * dt));
+    if (taken) {
+      // (out of the pot with a hop, and there it is: a moment to look at it)
+      taken.t += dt;
+      const u = Math.min(1, taken.t / 0.4),
+        e = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
+      hx = taken.x + (F.x - taken.x) * e;
+      hy = taken.y - 26 * e;
+      if (taken.t > 1.15) return finish();
+    } else hx = F.x + sway * 26;
+    f.rings.forEach((r, i) => {
       r.age += dt;
-      if (r.wave !== undefined && (r.wave += dt * 2.6) > 1) delete r.wave;
       const n = PETALS[r.s].n,
         out = Math.min(n, Math.floor(r.age / 0.045));
-      // (each petal that comes out has its note, going up)
       if (out > r.said) {
-        if (r.said % 2 === 0) sfx.note(NOTE[Math.min(8, Math.floor((r.said / n) * 5) + i * 2)]);
+        if (r.said % 2 === 0) sfx.note(NOTE[Math.min(7, Math.floor((r.said / n) * 5) + i * 2)]);
         r.said = out;
       }
-      if (!(drag && drag.i === i)) {
-        r.a += r.v * dt;
-        r.v *= Math.exp(-0.9 * dt);
-        if (Math.abs(r.v) < 0.03) r.v = 0;
+      if (r.wave) {
+        r.wave.t += dt;
+        while (r.wave && r.wave.done < Math.min(n, r.wave.t / 0.05)) {
+          const j = r.wave.done++;
+          (r.pop ||= [])[j] = 1;
+          if (j === n - 1) r.wave = null;
+        }
       }
+      if (r.pop) r.pop = r.pop.map(v => Math.max(0, v - dt * 3.2));
     });
-    for (let i = falling.length - 1; i >= 0; i--) {
-      const p = falling[i];
-      p.vy += 700 * dt;
+    for (const q of odd) {
+      q.u = Math.min(1, q.u + dt * 1.6);
+      q.hop = Math.max(0, q.hop - dt * 3);
+    }
+    // (nothing made yet: now and then one of the odd flower's petals stirs)
+    if (!f.rings.length && !hold && Math.floor(time / 1.6) !== Math.floor((time - dt) / 1.6)) odd[Math.floor(time / 1.6) % odd.length].hop = 1;
+    for (let i = flying.length - 1; i >= 0; i--) {
+      const p = flying[i];
+      if ((p.t += dt) < p.long) continue;
+      flying.splice(i, 1);
+      add(p.s);
+    }
+    for (let i = loose.length - 1; i >= 0; i--) {
+      const p = loose[i];
+      p.vy += 330 * dt;
+      p.vx *= Math.exp(-0.6 * dt);
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.a += p.va * dt;
-      if (p.y > N + 160) falling.splice(i, 1);
+      if (p.y > H + 90) loose.splice(i, 1);
     }
   };
+
+  /* ---------------- drawn ---------------- */
+  /** a flat sheet of light, from pane i to a round spot */
+  const beam = (i, tx, ty, r, alpha) => {
+    const a = from(i),
+      // (a corner of the pane, and where its line touches the spot: `s` the side)
+      side = (c, s) => {
+        const d = Math.hypot(c[0] - tx, c[1] - ty);
+        return Math.atan2(c[1] - ty, c[0] - tx) + s * Math.acos(Math.min(1, r / Math.max(d, r)));
+      },
+      A = spot(a + 0.03, IN + 2),
+      B = spot(a + STEP - 0.03, IN + 2);
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = PAPERS[i];
+    g.beginPath();
+    g.moveTo(...B);
+    g.arc(tx, ty, r, side(B, 1), side(A, -1));
+    g.lineTo(...A);
+    g.closePath();
+    g.fill();
+    g.restore();
+  };
+  const bloom = b => {
+    const mine = odd.filter(q => q.b === b);
+    if (!mine.length) return;
+    const lean = -gust * 0.22 + Math.sin(time * 1.3 + b.r) * 0.02,
+      s = b.r / 96;
+    g.save();
+    g.translate(b.x, b.y);
+    g.rotate(lean);
+    for (const q of mine) {
+      const u = (1 + 1.9 * (q.u - 1) ** 3 + 0.9 * (q.u - 1) ** 2) * (1 + 0.14 * Math.sin(q.hop * Math.PI)),
+        away = hold && hold.q === q && hold.far >= 12;
+      if (u > 0.03 && !away) piece(g, '#fdf7ea', petal(q.s, 0, 0, q.a, (BROAD.includes(q.s) ? 62 : 70) * s * u, 25 * s), 0.8);
+    }
+    piece(g, '#e9a93c', E(0, 0, 30 * s, 30 * s), 0.8);
+    piece(g, '#f6d684', E(0, 0, 26 * s, 26 * s), 0.3);
+    const dx = look[0] - b.x,
+      dy = look[1] - b.y,
+      far = Math.hypot(dx, dy) || 1,
+      ex = (dx / far) * 2.6 * s,
+      ey = (dy / far) * 2.2 * s;
+    for (const e of [-1, 1]) {
+      if (laugh > 0 || gust > 0.4) line(g, '#33262e', 2.4 * s, [[(e * 8 - 3.6) * s, -2 * s], [e * 8 * s, -5.5 * s], [(e * 8 + 3.6) * s, -2 * s]]); // prettier-ignore
+      else ink(g, '#33262e', E(e * 7.6 * s + ex, -3 * s + ey, 2.9 * s, 3.7 * s));
+      ink(g, 'rgba(240,120,150,.45)', E(e * 14 * s, 5 * s, 3.8 * s, 2.7 * s));
+    }
+    ink(g, '#8a4a46', q => {
+      const w = 6.5 * s,
+        h = (laugh > 0 ? 15 : 10) * s;
+      q.moveTo(-w, 4 * s);
+      q.quadraticCurveTo(0, h + 5 * s, w, 4 * s);
+      q.quadraticCurveTo(0, (laugh > 0 ? 5 : 10) * s, -w, 4 * s);
+    });
+    g.restore();
+  };
+  const potOf = (x, y, w, h, c, c2) => {
+    piece(g, c, P([[x - w * 0.86, y + 8], [x + w * 0.86, y + 8], [x + w * 0.64, y + h], [x - w * 0.64, y + h]]), 1); // prettier-ignore
+    piece(g, c2, box(x - w, y - 4, 2 * w, 16, 4), 0.8);
+  };
+  function draw() {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.shadowColor = 'transparent';
+    g.drawImage(wall, 0, 0);
+    g.setTransform(k, 0, 0, k, (W / 2) * k, (HH - H) * k);
+
+    // the pane the sun comes through, lit, and its light
+    const s = 1 + glow * 0.05;
+    g.save();
+    g.translate(F.x, F.y);
+    g.scale(s, s);
+    g.translate(-F.x, -F.y);
+    piece(g, '#fffdf6', pane(light, -1.5), 1.6);
+    ink(g, PAPERS[light], pane(light, 5));
+    g.globalAlpha = 0.45;
+    ink(g, '#ffffff', g => {
+      const a = from(light);
+      g.moveTo(...spot(a + STEP * 0.2, IN + 8));
+      g.lineTo(...spot(a + STEP * 0.2, OUT - 8));
+      g.lineTo(...spot(a + STEP * 0.55, OUT - 8));
+      g.lineTo(...spot(a + STEP * 0.4, IN + 8));
+    });
+    g.restore();
+    if (!taken) beam(light, F.x, F.y, 98, 0.3 + glow * 0.4);
+
+    // the odd flower: one pot, and a second, smaller bloom once there are more than eight
+    const bend = -gust * 20;
+    if (odd.length > 8) piece(g, STEM, U(C(ODD.x + 14, POT + 6, ODD.x + 52, POT - 14, 4.5, 4.5), C(ODD.x + 52, POT - 14, SMALL.x, SMALL.y, 4.5, 4)), 0.5);
+    piece(g, STEM, C(ODD.x, POT + 6, ODD.x + bend, ODD.y, 6, 5), 0.5);
+    piece(g, ...leaf(ODD.x, 298, -1, 1.3, LEAF), 0.5);
+    if (odd.length <= 8) piece(g, ...leaf(ODD.x, 304, 1, 1.3, '#8dab67'), 0.5);
+    potOf(ODD.x, POT, 34, 52, '#8fb7c4', '#7fa9b8');
+    bloom(ODD);
+    bloom(SMALL);
+
+    // her flower in its pot
+    ink(g, '#6b4a3a', E(F.x, POT - 2, 38, 7));
+    const flower = () => {
+      g.save();
+      g.translate(hx, hy);
+      if (taken) g.scale(1 + 0.08 * Math.min(1, taken.t / 0.4), 1 + 0.08 * Math.min(1, taken.t / 0.4));
+      drawStalk(g, taken ? OUTSIDE : POT + 8 - hy, taken ? 0 : F.x - hx);
+      g.save();
+      g.rotate(sway * 0.3);
+      drawFlower(
+        g,
+        f,
+        (r, i, j) => {
+          const u = Math.min(1, Math.max(0, (r.age - j * 0.045) / 0.3)),
+            v = (r.pop && r.pop[j]) || 0;
+          return Math.max(0, 1 + 1.9 * (u - 1) ** 3 + 0.9 * (u - 1) ** 2) * (1 + 0.13 * Math.sin(v * Math.PI));
+        },
+        beat
+      );
+      g.restore();
+      g.restore();
+    };
+    if (!taken) flower();
+    potOf(F.x, POT, 42, 56, '#d08259', '#de946b');
+    if (taken) flower();
+
+    for (const p of flying) {
+      const u = p.t / p.long,
+        e = u * u * (3 - 2 * u);
+      piece(g, PAPERS[light], petal(p.s, p.x + (hx - p.x) * e, p.y + (hy - p.y) * e - Math.sin(u * Math.PI) * (p.long > 0.2 ? 50 : 6), p.a * (1 - e), 74, -30), 1.6); // prettier-ignore
+    }
+    if (hold && hold.far >= 12) piece(g, PAPERS[light], petal(hold.q.s, hold.at[0], hold.at[1], Math.sin(time * 5) * 0.08, 92, -16), 2.4); // prettier-ignore
+    for (const p of loose) piece(g, PAPERS[p.c], petal(p.s, p.x, p.y, p.a, p.L, -p.L / 2), 1);
+    // the wind itself: strips of pale paper
+    if (gust > 0.05)
+      for (let i = 0; i < 4; i++) {
+        const u = (1 - gust) * 1.5 - i * 0.09;
+        if (u < 0 || u > 1) continue;
+        const wx = BLOW.x - 90 - u * 620,
+          wy = BLOW.y - 24 + i * 26;
+        g.save();
+        g.globalAlpha = Math.sin(u * Math.PI) * 0.85;
+        line(g, '#ffffff', 5, Array.from({ length: 14 }, (_, j) => [wx + j * 9, wy + Math.sin(j * 0.5 + u * 9 + i) * 6])); // prettier-ignore
+        g.restore();
+      }
+  }
+  let was = performance.now();
   const loop = now => {
     if (shut) return;
-    step(Math.min(0.05, (now - was) / 1000));
+    step(Math.max(0, Math.min(0.05, (now - was) / 1000)));
     was = now;
+    if (shut) return;
+    buttons();
     draw();
     requestAnimationFrame(loop);
   };
-
   const esc = e => e.key === 'Escape' && close();
+  function finish() {
+    const made = { heart: f.heart, rings: f.rings.map(({ s, c, a, l }) => ({ s, c, a, l })) };
+    f = { rings: [], heart: 0 };
+    close(true);
+    left = { f, light };
+    o.done(word(made));
+  }
   function close(done) {
     if (shut) return;
     shut = true;
-    for (const r of rings) r.v = 0;
-    if (done !== true) left = { rings, heart, paper };
+    f.rings.forEach(r => (r.wave = null));
+    left = { f, light };
     veil.remove();
     removeEventListener('keydown', esc);
+    removeEventListener('resize', size);
+    for (const q of [board, wall]) q.width = q.height = 0;
     if (done !== true) sfx.page();
     if (o.closed) o.closed();
   }
   addEventListener('keydown', esc);
-  veil.addEventListener('pointerdown', e => e.target === veil && close());
+  addEventListener('resize', size);
   x.onclick = () => close();
   document.body.append(veil);
-  paperEls[paper].classList.add('on');
-  cut();
-  buttons();
+  size();
   requestAnimationFrame(loop);
   return {
     close,
     add,
-    color,
-    ready: () => ready.onclick(),
-    state: () => ({
-      rings: rings.map(r => ({ s: r.s, c: r.c, a: +r.a.toFixed(2), l: +r.l.toFixed(2), v: +r.v.toFixed(2) })),
-      heart,
-      paper,
-      petals: petalEls.length
-    })
+    ready,
+    color: shine,
+    /** (for the tests) where a point of the scene is on the screen */
+    at: (px, py) => [((px + W / 2) / W) * innerWidth, ((py + HH - H) / HH) * innerHeight],
+    state: () => ({ rings: f.rings.map(r => ({ s: r.s, c: r.c })), heart: f.heart, light, petals: kinds.length, taken: !!taken }) // prettier-ignore
   };
 }

@@ -100,7 +100,7 @@ decorate a house nearby. No cart. The crates of apples stand by the water wheel,
 
 ## Built first (2026-12-22, the same evening; what stands above has replaced its cart and its run)
 
-- **Files:** `ownflower.js` (a flower as one word, its petals and drawing), `flowertable.js` (the sheet), `flowertable.html`
+- **Files:** `ownflower.js` (a flower as one word, its petals and drawing), `flowertable.js` (the scene, since 2026-12-31: [dorp-flowertable-plan.md](dorp-flowertable-plan.md)), `flowertable.html`
   (the sheet alone, to try), `greenhouse.js`, `flowerplot.js` (heaps, growing, what each petal does), `applerun.js`,
   `market.js` (cart, woman, bouquet, window boxes; now `flowerlady.js`). Tests: `t-dorp-garden.mjs` (`ONLY=flowers|run|fetch|full|bouquet`),
   `t-dorp-gardenwalk.mjs`. Toys: `kas`, `bloementuin`, `waterrad` (the run), `kraam`.

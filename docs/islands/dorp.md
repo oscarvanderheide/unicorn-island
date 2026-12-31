@@ -81,7 +81,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   itself, and behind it the lawn is quite bare; the cuttings fly, after some seconds short blades come up, and after some fifteen the grass is long again. No goal: stripes, circles, a letter. A tap on her
   puts it down, a tap on it takes it again, a tap on the shed puts it away. It goes along all over the village, down onto the sand too; at a door, on a
   toy, in the water or on her unicorn's back she lets go of it. Left near an edge it rolls back to open lawn, so that she can always walk up to it. Test: `node cdp.mjs tests/t-dorp-mower.mjs`.
-- The flower bed, the greenhouse table, bouquets for the houses. Apples and pears.
+- The flower bed, the greenhouse table ([inside the glass house](dorp-flowertable-plan.md)), bouquets for the houses. Apples and pears.
 - Window boxes on the square: one bouquet fills one box, and the first bouquet in each box pays two coins.
 - The postman's letters: an errand with colours, for whoever likes to finish something. His cap is the thanks.
 - Pigeons, soap bubbles, the washing line, the window lady's rug, grandma's scarf, the cat over the roofs.
