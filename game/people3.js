@@ -561,7 +561,9 @@ function drawHaarbloem(g) {
 // hang below the sill by its front paws.
 // 0 sits and looks at you, 1 eyes shut, tail up (stroked), 2 and 3 crouches to jump, its behind wiggling, 4 in the air, 5 lands
 // on its front paws, 6 sits up very straight, 7 washes a paw, 8 and 9 hang from the sill, hind legs kicking, 10 to 12 stroked:
-// leans over further and further, 13 and 14 walks, 15 and 16 flat on its belly, its eyes going round and stars over its head
+// leans over further and further, 13 and 14 walks, 15 and 16 flat on its belly, its eyes going round and stars over its head,
+// 17 to 21 tied up in grandma's wool (runwool.js): 17 sits and squints at the button on its nose, 18 wriggles, 19 slides along on
+// its bottom, 20 has to sneeze, 21 sneezes, and the button is off
 export const CAT = { cx: 100, sill: 156, unit: 290, w: 262, h: 264 };
 // from the side: the body (its behind, its chest; how thick), the legs (hind, hind, front, front: from, to), the tail, the head
 const CAT_SIDE = {
@@ -668,15 +670,61 @@ const CAT_SIDE = {
     head: [44, -68]
   }
 };
+/** wool: its colour, a lighter and a darker one, and the lines between the threads */
+export const WOOLLY = ['#E8505B', '#EE6A72', '#D8434F', '#B9323F'];
+/** wound up in it from its neck to its feet, one front paw sticking out */
+function inWool(g, f, cx, B, [O, CREAM]) {
+  const [w, w1, w2, dark] = WOOLLY,
+    up = f === 18 ? -16 : 0;
+  // (its hind feet, out before it as it slides along)
+  if (f === 19) piece(g, O, U(C(cx + 18, B - 14, cx + 52, B - 20, 9, 9), C(cx + 14, B - 8, cx + 46, B - 4, 9, 9)));
+  piece(g, w2, E(cx - 2, B - 14, 43, 17));
+  piece(g, w, E(cx - 1, B - 32, 40, 20, 0.08));
+  piece(g, w1, E(cx + 1, B - 51, 33, 17, -0.1), 0.7);
+  // the threads: a few lazy rounds each way
+  for (const [x, y, rx, ry, a] of [
+    [-2, -14, 34, 10, 0.05],
+    [-2, -14, 22, 5, 0.05],
+    [-1, -32, 32, 13, 0.2],
+    [-1, -32, 20, 7, 0.2],
+    [1, -51, 25, 10, -0.25],
+    [1, -51, 15, 5, -0.25]
+  ])
+    ink(
+      g,
+      dark,
+      gg =>
+        gg.ellipse(cx + x, B + y, rx + 1, ry + 1, a, 0, 7) || gg.ellipse(cx + x, B + y, rx - 1, ry - 1, a, 0, 7, true)
+    );
+  // one paw got out
+  piece(g, O, C(cx + 26, B - 44, cx + 48, B - 58 + up, 8.5, 8));
+  piece(g, CREAM, E(cx + 50, B - 59 + up, 7.5, 6.5), 0.4);
+  // a round of it across that arm, and a loose end
+  piece(g, w, C(cx + 32, B - 58, cx + 38, B - 42, 3.4, 3.4), 0.5);
+  piece(
+    g,
+    w,
+    strip(
+      [
+        [cx - 34, B - 8],
+        [cx - 50, B - 2],
+        [cx - 58, B - 9]
+      ],
+      3.4
+    ),
+    0.5
+  );
+}
 function drawDorpskat(g, f) {
   const O = '#E2944E',
     O2 = '#C97A38',
     cx = CAT.cx,
     B = CAT.sill,
-    splat = f >= 15,
+    splat = f === 15 || f === 16,
+    wool = f >= 17,
     hang = f === 8 || f === 9,
     side = CAT_SIDE[f],
-    lean = { 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74 }[f] || 0,
+    lean = { 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74, 18: 0.16, 19: -0.4, 20: -0.2, 21: 0.24 }[f] || 0,
     tailUp = f === 1;
   g.save();
   // (leaning: the whole cat slants over its own feet, more the higher up)
@@ -713,6 +761,20 @@ function drawDorpskat(g, f) {
           [cx - 16, B + 66],
           [cx - 38, B + 74 + (f === 8 ? 8 : -8)],
           [cx - 50, B + 62 + (f === 8 ? 14 : -14)]
+        ],
+        7
+      )
+    );
+  else if (wool)
+    // (only its tip looks out of the wool)
+    piece(
+      g,
+      O2,
+      strip(
+        [
+          [cx - 36, B - 16],
+          [cx - 60, B - 20 - (f === 18 ? 14 : 0)],
+          [cx - 66, B - 40 - (f === 18 ? 14 : 0)]
         ],
         7
       )
@@ -820,6 +882,7 @@ function drawDorpskat(g, f) {
     piece(g, CREAM, E(cx + 6, B - 30, 15, 22), 0.5);
     piece(g, O, U(E(cx - 8, B - 4, 10, 6), E(cx + 16, B - 4, 10, 6)), 0.6);
     ink(g, O2, U(C(cx - 30, B - 46, cx - 18, B - 44, 2.6), C(cx - 32, B - 30, cx - 20, B - 28, 2.6)));
+    if (wool) inWool(g, f, cx, B, [O, CREAM]);
   }
   // the head: round, two ears, stripes on the forehead
   const hx = cx + (side ? side.head[0] : splat ? 2 : 4),
@@ -868,9 +931,13 @@ function drawDorpskat(g, f) {
   piece(g, CREAM, E(hx + 2, hy + 12, 14, 9), 0.4);
   const eyes = splat
     ? 'round'
-    : side
-      ? 'open'
-      : f === 1 || f === 7 || f >= 10
+    : wool
+      ? f >= 20
+        ? 'shut'
+        : 'squint'
+      : side
+        ? 'open'
+        : f === 1 || f === 7 || f >= 10
         ? 'shut'
         : f === 6 || hang
           ? 'wide'
@@ -884,6 +951,12 @@ function drawDorpskat(g, f) {
       const a = (f === 15 ? 0.6 : 3.7) + (ex > hx ? 2.2 : 0);
       ink(g, '#FCF8F1', E(ex, hy, 9.5, 9.5));
       ink(g, DARK, E(ex + Math.cos(a) * 4.5, hy + Math.sin(a) * 4.5, 3.6, 3.6));
+    } else if (eyes === 'squint') {
+      // (both at the button on its nose; sliding along it has eyes for nothing but where it came from)
+      const k = f === 19 ? 0 : ex > hx ? -4 : 4;
+      ink(g, '#FCF8F1', E(ex, hy, 8.5, 9));
+      ink(g, DARK, E(ex + k, hy + (k ? 3 : 0), 4.6, 5.4));
+      ink(g, '#fff', E(ex + k + 1.6, hy + (k ? 0.6 : -2.4), 1.7, 1.7));
     } else if (eyes === 'shut')
       line(g, DARK, 2.4, [
         [ex - 6, hy + 2],
@@ -909,6 +982,29 @@ function drawDorpskat(g, f) {
     ])
   );
   if (hang) ink(g, '#8A3D4C', E(hx + 1, hy + 17, 3.6, 4));
+  if (f === 19) ink(g, '#8A3D4C', E(hx + 1, hy + 21, 4.4, 4.6));
+  if (f === 20) ink(g, '#8A3D4C', E(hx + 1, hy + 22, 7, 5));
+  if (f === 21) ink(g, '#8A3D4C', E(hx + 2, hy + 17, 5, 3));
+  // a loop of wool over one ear, and grandma's smallest button on its nose
+  if (wool) {
+    line(g, WOOLLY[0], 4, [
+      [hx + 12, hy - 27],
+      [hx + 24, hy - 21],
+      [hx + 31, hy - 8]
+    ]);
+    if (f < 21) {
+      piece(g, '#F08FB2', E(hx + 1, hy + 8, 10.5, 10.5), 0.6);
+      ink(g, '#D9709A', E(hx + 1, hy + 8, 7.6, 7.6));
+      ink(g, '#F6A9C4', E(hx + 1, hy + 8, 6.4, 6.4));
+      for (const [bx, by] of [
+        [-2.4, -2.4],
+        [2.4, -2.4],
+        [-2.4, 2.4],
+        [2.4, 2.4]
+      ])
+        ink(g, '#8A3D5C', E(hx + 1 + bx, hy + 8 + by, 1.3, 1.3));
+    }
+  }
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
   if (splat) {
     piece(g, '#E37D96', E(hx + 5, hy + 24, 5, 7), 0.4);
@@ -1436,7 +1532,7 @@ export const PEOPLE3 = {
     w: CAT.w,
     h: CAT.h,
     draw: drawDorpskat,
-    frames: 17,
+    frames: 22,
     still: true,
     size: CAT.h / CAT.unit,
     does: [
@@ -1456,7 +1552,12 @@ export const PEOPLE3 = {
       'walks',
       'walks',
       'fell',
-      'fell'
+      'fell',
+      'in the wool',
+      'wriggles in it',
+      'slides along',
+      'has to sneeze',
+      'sneezes'
     ],
     feet: CAT.cx
   }
