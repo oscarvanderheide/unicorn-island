@@ -417,11 +417,49 @@ export function groundTops(S) {
   const rc = new THREE.Raycaster(),
     d = new THREE.Vector3(0, -1, 0),
     v = new THREE.Vector3(),
-    p = S.root.position;
+    p = S.root.position,
+    // (a slab can be a whole lawn of triangles: each is asked only for those over the square step the spot is in)
+    cut = new Map(),
+    mat = new THREE.MeshBasicMaterial();
+  const over = (m, wx, wz) => {
+    const geo = m.geometry,
+      P = geo.attributes.position;
+    let squares = cut.get(m);
+    if (!squares) {
+      cut.set(m, (squares = new Map()));
+      const q = [0, 1, 2].map(() => new THREE.Vector3()),
+        n = geo.index ? geo.index.count : P.count;
+      for (let i = 0; i + 2 < n; i += 3) {
+        const c = [0, 1, 2].map(k => (geo.index ? geo.index.getX(i + k) : i + k)),
+          [a, b, e] = q.map((u, k) => u.fromBufferAttribute(P, c[k]).applyMatrix4(m.matrixWorld)),
+          x1 = Math.floor(Math.max(a.x, b.x, e.x) + 1e-3),
+          z1 = Math.floor(Math.max(a.z, b.z, e.z) + 1e-3);
+        for (let x = Math.floor(Math.min(a.x, b.x, e.x) - 1e-3); x <= x1; x++)
+          for (let z = Math.floor(Math.min(a.z, b.z, e.z) - 1e-3); z <= z1; z++) {
+            const id = x * 100003 + z;
+            if (!squares.has(id)) squares.set(id, []);
+            squares.get(id).push(...c);
+          }
+      }
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
+    }
+    const id = Math.floor(wx) * 100003 + Math.floor(wz);
+    let g = squares.get(id);
+    if (Array.isArray(g)) {
+      const part = new THREE.BufferGeometry();
+      part.setAttribute('position', P);
+      part.setIndex(g);
+      part.boundingSphere = geo.boundingSphere;
+      g = new THREE.Mesh(part, mat);
+      g.matrixWorld = m.matrixWorld;
+      squares.set(id, g);
+    }
+    return g;
+  };
   return (x, z, y) => {
     const wx = x + p.x,
       wz = z + p.z,
-      near = ms.filter(q => wx >= q[1] && wx <= q[3] && wz >= q[2] && wz <= q[4]).map(q => q[0]);
+      near = ms.filter(q => wx >= q[1] && wx <= q[3] && wz >= q[2] && wz <= q[4]).map(q => over(q[0], wx, wz)).filter(Boolean);
     if (!near.length) return null;
     rc.set(v.set(wx, y + p.y + 1, wz), d);
     rc.far = 1.6;

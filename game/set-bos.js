@@ -863,10 +863,18 @@ export default {
         }
         return m;
       };
+    // (an outline whose box is further off than the nearest so far is not looked at)
+    const WALKED = [...ROOMS.map(r => r.floor), ...WAYS.map(w => w.pts)].map(pts => {
+      const [xs, zs] = [0, 1].map(k => pts.map(p => p[k]));
+      return [pts, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    });
     const near = (x, z) => {
       let m = 9;
-      for (const r of ROOMS) m = Math.min(m, inPoly(r.floor, x, z) ? 0 : edgeDist(r.floor, x, z));
-      for (const w of WAYS) m = Math.min(m, inPoly(w.pts, x, z) ? 0 : edgeDist(w.pts, x, z));
+      for (const [pts, x0, z0, x1, z1] of WALKED) {
+        const far = m + 1e-6;
+        if (x < x0 - far || x > x1 + far || z < z0 - far || z > z1 + far) continue;
+        m = Math.min(m, inPoly(pts, x, z) ? 0 : edgeDist(pts, x, z));
+      }
       return m;
     };
     const R = rng(271),
