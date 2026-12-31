@@ -19,8 +19,8 @@ Test: `ONLY=white|make|hands|give node cdp.mjs tests/t-fair-ice.mjs` (`WHO=` for
 | between two taps | both run, wound together |
 | a finger on the machine | the cone comes to that tap by itself: that is enough for the youngest |
 | over the pot | it turns over and goes head down into the chocolate, as deep as she pushes it, and comes up in a shell with drips. More ice fits on top |
-| her hand | ready |
 
+- **Ready:** the round button with the tick, as at the flower table. The ice cream hops out of its stand, and is in her fist outside. A tall one makes the button swell and glow. No hand or arm reaching in from the side: it looks creepy.
 - **The shelf:** sprinkles, cherries, wafers. Dragged, they land where she lets go; a tap, and they come by themselves. On the other shelf a fresh cone or cup; the old one tumbles off.
 - **What is spilt**, or runs over because it cannot get any higher: the baby unicorn comes up from below the counter and licks it away, its tongue in that colour.
 - **It swings** behind her finger. Let go, the cone goes back to its stand.

@@ -70,9 +70,8 @@ export default async function (t) {
     await t.sleep(900);
     await shot('bar6');
     console.log(JSON.stringify(await js(`${bar}.state()`)));
-    const h = await js(`${bar}.state()`);
-    await drag([[h.cx, h.cy + 40], [338, 280, 100]]);
-    await t.sleep(300);
+    await t.ev(`document.querySelector('.ib-done').click()`);
+    await t.sleep(600);
     await shot('bar7');
     await t.sleep(1700);
     console.log('made', JSON.stringify(await state()));

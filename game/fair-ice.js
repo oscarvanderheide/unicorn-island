@@ -103,7 +103,6 @@ export function iceHouse(S, fair) {
         if (open || S.playing()) return;
         S.faceTo(...S.at([hx, hz]));
         open = openIceBar({
-          kid: girl.kid,
           sfx,
           done(ice) {
             made++;

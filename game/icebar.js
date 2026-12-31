@@ -6,10 +6,9 @@
 //   the shelf     sprinkles, cherries, wafers: dragged, they land where she lets go; a tap, and they come by themselves
 //   the cones     another cone or a cup; the old one tumbles off
 //   what is spilt the baby unicorn comes up from below the counter and licks it away
-//   her hand      carried there (or a tap on it): ready, o.done(ice). Closing it: it stands there the next time
+//   the tick      a round button: ready, o.done(ice). No hand or arm reaching in (creepy). Closing it: it stands there the next time
 import { PAPER } from './kit.js';
 import { cutout, piece, ink, line, E, C, P, S, U, TAU } from './cut.js';
-import { KID } from './kids.js';
 import { babySpec, coatIndex } from './figures.js';
 import { FLAVOURS, SHADE, BITS, TOPS, bit, fresh, flow, drawIce, drawCone, heightOf } from './icetable.js';
 
@@ -18,10 +17,18 @@ const CSS = `
 @keyframes ibin{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
 #icetable>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 .ib-x{position:absolute;top:10px;right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border:0;border-radius:50%;background:#f3ead8;box-shadow:0 3px 0 #b9a888;display:grid;place-items:center;cursor:pointer}
+.ib-done{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border:0;padding:0;border-radius:50%;background:#9cc76b;box-shadow:0 5px 0 #739a49,0 9px 14px rgba(60,60,50,.22);display:grid;place-items:center;cursor:pointer;touch-action:none;transition:opacity .2s,filter .2s}
+.ib-done svg{width:62%;pointer-events:none}
+.ib-done:active{transform:translateY(2px)}
+.ib-done.off{opacity:.45;filter:grayscale(.6)}
+.ib-done.full{animation:ibfull 1.6s ease-in-out infinite}
+@keyframes ibfull{0%,100%{transform:scale(1)}50%{transform:scale(1.1);filter:brightness(1.08) drop-shadow(0 0 9px #ffe08a)}}
 .ib-p{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:0;border-radius:50%;background:none;pointer-events:none}
 `;
 const X =
-  '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  TICK =
+    '<svg viewBox="0 0 48 48"><path d="M9 26l11 11L40 13" fill="none" stroke="#fcf8f1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // The scene's measure: 400 high, x = 0 in the middle, at least 940 wide.
 const H = 400,
@@ -32,7 +39,9 @@ const H = 400,
   SPOUT = 108,
   COUNTER = 352,
   POT = { x: -385, top: 286, half: 52 },
-  HAND = { x: 338, y: 296 },
+  // (the button that says it is ready, and how far to the right the cone goes)
+  DONE = { x: 348, y: 264, s: 100 },
+  FAR = 236,
   SHELF = 172,
   SHAKER = { x: 292, y: SHELF },
   KERS = { x: 362, y: SHELF },
@@ -92,14 +101,6 @@ const shaker = g => {
   piece(g, RED, S([[-24, -54], [-17, -82], [17, -82], [24, -54]]), 0.8); // prettier-ignore
   for (const [x, y] of [[-8, -64], [0, -70], [8, -64]]) ink(g, CREAM, E(x, y, 2.6, 2.6)); // prettier-ignore
 };
-const mitt = (g, o) => {
-  // her arm comes in from the right, the palm up and the thumb in front: the cone goes between them
-  piece(g, o.dress, C(150, 74, 74, 40, 27, 23), 1);
-  piece(g, o.skin, C(84, 42, 22, 16, 15, 16), 0.8);
-  piece(g, o.skin, U(C(20, 14, -16, 2, 13, 9), C(20, 24, -12, 18, 11, 8)), 0.6);
-};
-const thumb = (g, o) => piece(g, o.skin, C(26, 8, 6, -12, 10, 8), 0.7);
-
 /** everything that never moves, drawn once: [w] wide, `k` pixels to a unit */
 function room(W, HH, k) {
   const cv = document.createElement('canvas');
@@ -198,7 +199,7 @@ function room(W, HH, k) {
 let left = null,
   styled = false;
 
-/** o: { sfx, kid: whose hand it is, done(ice), closed() }. Gives back { close, ready(), state(), at(x, y) }, or null when it is open */
+/** o: { sfx, done(ice), closed() }. Gives back { close, ready(), state(), at(x, y) }, or null when it is open */
 export function openIceBar(o) {
   if (document.getElementById('icetable')) return null;
   if (!styled) {
@@ -208,14 +209,15 @@ export function openIceBar(o) {
     document.head.append(css);
   }
   const { sfx } = o,
-    kid = KID[o.kid] || KID.anna,
     el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls }),
     veil = el('div', 'padbook'),
     board = el('canvas', ''),
-    x = el('button', 'ib-x shop-x');
+    x = el('button', 'ib-x shop-x'),
+    tick = el('button', 'ib-done padcard');
   veil.id = 'icetable';
   x.innerHTML = X;
-  veil.append(board, x);
+  tick.innerHTML = TICK;
+  veil.append(board, tick, x);
   const g = board.getContext('2d');
   g.colour = true;
   let ice = left ? left.ice : fresh(0),
@@ -280,7 +282,8 @@ export function openIceBar(o) {
     can.width = Math.ceil(340 * K * k);
     can.height = Math.ceil(480 * K * k);
     stale = true;
-    pads.forEach(([q, b]) => {
+    tick.style.setProperty('--s', DONE.s * u + 'px');
+    [...pads, [DONE, tick]].forEach(([q, b]) => {
       b.style.left = (q.x + W / 2) * u + 'px';
       b.style.top = (q.y + HH - H) * u + 'px';
     });
@@ -318,7 +321,6 @@ export function openIceBar(o) {
       if (near(p, q, 34, 52, -36)) return void ((carry = { kind, x: p[0], y: p[1], went: 0, far: 0 }), sfx.pop());
     for (const q of CONES) if (near(p, q, 35, 56, -34)) return change(q.cone);
     const onIt = Math.abs(p[0] - cx) < 48 && p[1] > cy - heightOf(ice) * K - 24 && p[1] > SPOUT;
-    if (!onIt && p[0] > HAND.x - 50 && p[1] > 230) return ready();
     hold = { at: p, dx: onIt ? cx - p[0] : 0, dy: onIt ? cy - p[1] : 0, up: !onIt && p[0] > POT.x + 75 };
     if (onIt) sfx.pop();
   };
@@ -337,7 +339,6 @@ export function openIceBar(o) {
     }
   };
   const drop = () => {
-    if (hold && cx > 262) ready();
     hold = null;
     full = false;
     const c = carry;
@@ -352,6 +353,7 @@ export function openIceBar(o) {
     else rain.push({ top: c.kind, x: c.x, y: c.y, vx: 0, vy: 0, a: 0 });
   };
   const sprinkle = (bx, by) => rain.push({ x: bx, y: by, vx: (Math.random() - 0.5) * 40, vy: 30, c: Math.floor(Math.random() * 5), a: Math.random() * 6, deep: Math.random() }); // prettier-ignore
+  tick.onclick = ready;
   let finger = null;
   board.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -370,7 +372,7 @@ export function openIceBar(o) {
       drop();
     });
   // (the controller goes from one part to the next: a press is a second or so of a finger there)
-  const pads = [...TAPS.map(t => ({ x: t, y: 60 })), { x: POT.x, y: 300 }, ...CONES, SHAKER, KERS, WAFEL, HAND].map(
+  const pads = [...TAPS.map(t => ({ x: t, y: 60 })), { x: POT.x, y: 300 }, ...CONES, SHAKER, KERS, WAFEL].map(
     q => {
       const b = el('button', 'ib-p padcard');
       b.onclick = () => {
@@ -402,15 +404,14 @@ export function openIceBar(o) {
     jolt = Math.max(0, jolt - dt * 2);
     pour = null;
     if (taken) {
-      // into her hand, and off with it
+      // out of its stand with a hop, and there it is: a moment to look at it
       taken.t += dt;
       const u = Math.min(1, taken.t / 0.4),
-        e = u * u * (3 - 2 * u),
-        out = Math.max(0, taken.t - 0.62) * 900;
+        e = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
       over += (0 - over) * Math.min(1, dt * 14);
       sway *= Math.exp(-dt * 12);
-      cx = taken.x + (HAND.x - taken.x) * e + out;
-      cy = taken.y + (HAND.y - 26 - taken.y) * e - Math.sin(u * Math.PI) * 30;
+      cx = taken.x + (HOME - taken.x) * e;
+      cy = taken.y + (rest() - 24 - taken.y) * e;
       if (taken.t > 1.05) finish();
       return;
     }
@@ -419,7 +420,7 @@ export function openIceBar(o) {
     let tx = HOME,
       ty = rest();
     if (hold) {
-      tx = Math.max(POT.x, Math.min(HAND.x, hold.at[0] + hold.dx));
+      tx = Math.max(POT.x, Math.min(FAR, hold.at[0] + hold.dx));
       ty = hold.up ? high() : hold.at[1] + hold.dy;
       if (tx < POT.x + 70) tx = POT.x;
       ty = Math.max(ty, overPot || tx === POT.x ? 60 : high());
@@ -677,18 +678,6 @@ export function openIceBar(o) {
       drawIce(g, p.ice, { rim: 6 });
       g.restore();
     }
-    // her hand, ready for it: a small nod once there is something to take
-    const nod = !taken && heightOf(ice) > 70 && !hold ? Math.sin(time * 3.4) * 5 : 0,
-      hx = HAND.x + (taken ? Math.max(0, taken.t - 0.62) * 900 : 0);
-    const palm = fn => {
-      g.save();
-      g.translate(hx, HAND.y + nod);
-      // (as far as the edge of any screen)
-      if (fn === mitt) piece(g, kid.dress, C(150, 74, W / 2, 130, 27), 1);
-      fn(g, kid);
-      g.restore();
-    };
-    palm(mitt);
     // the ice that runs out: behind what lies there already, in ridges
     if (pour) {
       const [lx, ly] = f.last() || [0, 0];
@@ -729,7 +718,6 @@ export function openIceBar(o) {
       g.quadraticCurveTo(HOME, COUNTER + 8, HOME - 30, COUNTER + 2);
       g.closePath();
     }, 0.9); // prettier-ignore
-    palm(thumb);
     for (const p of drips)
       piece(g, p.c == null ? CHOC : FLAVOURS[p.c], E(p.x, p.y, p.c == null ? 3.4 : 6, p.c == null ? 5 : 9), 0);
     for (const p of rain) {
@@ -780,6 +768,9 @@ export function openIceBar(o) {
     step(Math.min(0.05, (now - was) / 1000));
     was = now;
     if (shut) return;
+    const tall = heightOf(ice);
+    tick.classList.toggle('off', !ice.runs.length);
+    tick.classList.toggle('full', tall > 170 && !taken);
     draw();
     requestAnimationFrame(loop);
   };
