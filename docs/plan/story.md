@@ -660,14 +660,15 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
      the camera comes a little nearer to the three of them, the star small behind them: it stays small and far away.
      **Her baby** knows whose star it is: it rears and kicks, runs to her and nudges her, runs back and leaps at the rail; then it
      gazes, leaps again towards her sister, and once more at the boat.
-   - **Her sister** is up there from the start that first time: she comes out of the doors after them and is standing at the
+   - **Her sister** is up there from the start that first time: she comes up the ladder after them and is standing at the
      rail before the star is found (the lamp then swings a little less far to her side). Later visits are without her.
    - **The idea:** one cloud over both: dots, the star on the
      waves, a boat beside the star (`TO_THE_STAR`).
-   - **Down:** a little house with two doors stands on the gallery, light inside: the way they came out. Once the star is seen, one
-     tap on nearly anything takes them back in at those doors; only the lamp, the star and the baby answer for themselves, and a
-     finger that drags turns the lamp. Before the star is found, a tap on the doors goes down, and the lighthouse goes on calling. After a
-     while without a tap the doors creak and light up, and after 25 s they go by themselves.
+   - **Down:** the gallery's floor has a hole with a ladder in it, warm light coming up: the way they came up, the girls
+     climbing rung by rung, her baby in one leap (no house over the stair). Once the star is seen, one tap on nearly anything
+     takes them back down; only the lamp, the star and the baby answer for themselves, and a
+     finger that drags turns the lamp. Before the star is found, a tap on the ladder goes down, and the lighthouse goes on calling. After a
+     while without a tap the light in the hole creaks and flickers up, and after 25 s they go by themselves.
    - Later it is free play. Boat found first: *she thinks of the blinking lighthouse*, and the treasure is not there yet (the shovel
      always is).
 3. **Beach** (`captain.js`, `treasuremap.js`): before the lighthouse a tap on Captain Ko is a joke (he peers at the lamp

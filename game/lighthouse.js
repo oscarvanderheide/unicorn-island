@@ -1,13 +1,13 @@
 // The lighthouse on the beach (Oscar, 2026-12-22, the lost star): her mama's little light lands in it, and from then on its
 // lamp room glows, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
 // come out at the top without showing inside": they go in at the door, the camera stays outside and goes up round the
-// tower in one slow turn, past the windows, lit one by one as they climb; evening falls. At the top a little house with
-// two doors stands on the gallery, the way in and out up there, light inside: out they come. The big lamp is hers to turn:
+// tower in one slow turn, past the windows, lit one by one as they climb; evening falls. The gallery's floor has a hole
+// with a ladder in it, the way up and down up there, warm light coming out: they climb out, her baby in one leap. The big lamp is hers to turn:
 // it looks where her finger points, out over the sea. Where its light falls on the lost star, that comes up out of the waves
 // and shines: nothing gave it away before. Her sister is up there with them from the start that first time (she comes out
-// of the doors after them); the two wonder how to get there, and think of a boat (Oscar, 2026-12-23). The boat itself is not shown: they find it on the beach.
+// of the hole after them); the two wonder how to get there, and think of a boat (Oscar, 2026-12-23). The boat itself is not shown: they find it on the beach.
 // Down again: once the star has been seen, a tap on nearly anything (not on the lamp, the star or the baby) and they walk
-// back in at the lit doors. A finger that drags turns the lamp. Before that, the lit doors take them down.
+// back down the ladder. A finger that drags turns the lamp. Before that, a tap on the ladder takes them down.
 // She can go up as often as she likes and play with the lamp.
 import { babyPose } from './figures.js';
 import { THREE, paper, card, whiteEdge, WATER_Y } from './kit.js';
@@ -45,12 +45,10 @@ const H = 5,
   // how long the light must rest on the star before it is all the way up, and how long it takes to sink back
   UP = 3.4,
   SINK = 5,
-  // the little house on the gallery, over the stair: half its width, its height, how deep; and where it stands: to the
-  // right of the lamp and a little to our side of it
-  TW = 0.42,
-  TH = 1.4,
-  TD = 0.65,
-  TOPDOOR = [1.26, -0.5];
+  // the hole in the gallery's floor, where the ladder comes up: to the right of the lamp and a little to our side of it;
+  // and half its width
+  HOLE = [1.26, -0.5],
+  HR = 0.4;
 const ease = k => {
   k = Math.max(0, Math.min(1, k));
   return k * k * (3 - 2 * k);
@@ -271,66 +269,35 @@ export function lighthouse(S, x, y, z) {
       return { m, on: 0, lit: 0 };
     });
 
-  /* ---------------- the little house over the stair, on the gallery: two doors that open inwards, light inside ---------------- */
-  const hut = new THREE.Group();
+  /* ---------------- the hole in the gallery's floor, and the ladder that sticks up out of it ---------------- */
+  const hatch = new THREE.Group();
   {
-    const [a, b] = spot(...TOPDOOR);
-    hut.position.set(a, DECK + 0.015, b);
-    hut.rotation.y = Math.atan2(-out[0], -out[1]);
-    g.add(hut);
+    const [a, b] = spot(...HOLE);
+    hatch.position.set(a, DECK + 0.015, b);
+    hatch.rotation.y = Math.atan2(-out[0], -out[1]);
+    g.add(hatch);
   }
-  const part = (w, h, d, px, py, pz, col) => {
-    const m = fold(new THREE.BoxGeometry(w, h, d), col);
+  const part = (geo, px, py, pz, col) => {
+    const m = fold(geo, col);
     m.position.set(px, py, pz);
-    hut.add(m);
+    hatch.add(m);
     return m;
   };
-  for (const q of [-1, 1]) part(0.06, TH, TD, q * (TW + 0.03), TH / 2, -TD / 2, '#fbf5ea');
-  part(TW * 2 + 0.12, 0.06, TD, 0, TH + 0.03, -TD / 2, '#fbf5ea');
-  const insideM = glowing('#e9b878', '#ffc874'),
-    inside = live(new THREE.Mesh(new THREE.BoxGeometry(TW * 2, TH, 0.04), insideM));
-  inside.position.set(0, TH / 2, -TD + 0.02);
-  hut.add(inside);
-  const cap = card(
-    [
-      [-TW - 0.16, 0],
-      [TW + 0.16, 0],
-      [0, 0.34]
-    ],
-    TD + 0.1,
-    paper('#d9706c'),
-    whiteEdge
-  );
-  cap.position.set(0, TH + 0.06, -TD / 2);
-  hut.add(cap);
-  const leaves = [-1, 1].map(q => {
-    const h = live(new THREE.Group());
-    h.position.set(q * TW, 0, -0.03);
-    hut.add(h);
-    const leaf = card(
-      [
-        [0, 0.02],
-        [-q * (TW - 0.01), 0.02],
-        [-q * (TW - 0.01), TH - 0.01],
-        [0, TH - 0.01]
-      ],
-      0.04,
-      paper('#8fb7a6'),
-      whiteEdge
-    );
-    h.add(leaf);
-    const knob = fold(new THREE.OctahedronGeometry(0.04), '#f2c65c');
-    knob.position.set(-q * (TW - 0.08), 0.66, 0.04);
-    h.add(knob);
-    return { h, q };
-  });
+  part(new THREE.CylinderGeometry(HR + 0.08, HR + 0.08, 0.04, N, 1, false, FACE), 0, 0.01, 0, '#8d6a48');
+  part(new THREE.CylinderGeometry(HR, HR, 0.02, N, 1, false, FACE), 0, 0.035, 0, '#3b3240');
+  // (the rungs one sees going down into the dark)
+  for (const [i, pz] of [-0.17, 0.05].entries())
+    part(new THREE.BoxGeometry(0.4, 0.015, 0.06), 0, 0.052, pz, i ? '#7d6046' : '#a98259');
+  // (the ladder's head, at the far side of the hole: whoever climbs is before it)
+  for (const q of [-1, 1]) part(new THREE.BoxGeometry(0.07, 0.62, 0.07), q * 0.22, 0.31, -0.28, '#b98d62');
+  for (const py of [0.2, 0.47]) part(new THREE.BoxGeometry(0.44, 0.055, 0.055), 0, py, -0.28, '#b98d62');
   const hutLight = (() => {
     const m = soft(glowTex(), '#ffd08a'),
-      q = live(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), m));
-    // (its light on the planks before the doors)
+      q = live(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), m));
+    // (warm light coming up out of it)
     q.rotation.x = -Math.PI / 2;
-    q.position.set(0, 0.02, 0.32);
-    hut.add(q);
+    q.position.set(0, 0.065, 0);
+    hatch.add(q);
     return m;
   })();
 
@@ -444,9 +411,7 @@ export function lighthouse(S, x, y, z) {
     breath = 0,
     rise = 0,
     lastStep = 0,
-    // the doors up there: how far open, and wanted; and the finger on the screen, once the lamp is free play
-    open2 = 0,
-    wantOpen2 = 0,
+    // the light out of the hole flickers up, to show the way down; and the finger on the screen, once the lamp is free play
     knock = 0,
     finger = null,
     down2 = false,
@@ -475,7 +440,7 @@ export function lighthouse(S, x, y, z) {
     },
     touch(d, cx, cy) {
       if (mode !== 'lamp') return true;
-      if (atDoors(cx, cy)) {
+      if (atHole(cx, cy)) {
         leave();
         return true;
       }
@@ -600,9 +565,7 @@ export function lighthouse(S, x, y, z) {
     // beside the girl, at the rail's near corner)
     RAILSPOT = P(-1.18, -0.08),
     NEAR = P(-1.08, -0.8),
-    BEFORE = P(TOPDOOR[0], -0.97),
-    WITHIN = P(TOPDOOR[0], 0),
-    DEEP = P(TOPDOOR[0], 0.45),
+    TOP = P(...HOLE),
     BESIDE = P(0.66, -1.24);
   /* her baby is the first to know whose star that is. joy: the drawing it holds (figures.js, BABY_POSES), or null: as ever */
   let joy = null,
@@ -693,6 +656,36 @@ export function lighthouse(S, x, y, z) {
     f.lift = 0;
     f.poseName = null;
   };
+  /* on the ladder: `f.rung` is how far out of the hole it is, 0 (gone) to 1. What is still under the floor is cut off, as a
+     swimmer is at the water */
+  const CUT = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -Y)],
+    cut = (f, on) => {
+      const c = on ? CUT : null;
+      if (f.mat.clippingPlanes !== c) f.mat.clippingPlanes = f.mesh.customDepthMaterial.clippingPlanes = c;
+    },
+    onLadder = (f, k) => {
+      f.rung = Math.max(0, Math.min(1, k));
+      const baby = f === uni,
+        // (the girls go up rung by rung, her baby in one leap)
+        n = f.rung * 4,
+        h = baby ? ease(f.rung) : (Math.floor(n) + ease(n - Math.floor(n))) / 4;
+      f.floatY = f.y = Y - (1 - h) * (f.H + 0.15) + (baby ? Math.sin(f.rung * Math.PI) * 0.45 : 0);
+      [f.x, f.z] = TOP;
+      f.view = 'back';
+      f.walking = false;
+      f.poseName = baby || f.rung >= 1 ? null : 'hold';
+      cut(f, f.rung < 1);
+    },
+    /** one step up (dir 1) or down (-1) the ladder; true once it is there */
+    climbBy = (f, dir, dt) => {
+      const was = f.rung,
+        k = Math.max(0, Math.min(1, was + (dir * dt) / (f === uni ? 0.65 : 1.1)));
+      onLadder(f, k);
+      if (f === uni) {
+        if (was === (dir > 0 ? 0 : 1)) sfx.hop();
+      } else if (Math.floor(was * 4) !== Math.floor(k * 4)) sfx.note(200 + Math.floor(k * 4) * 25);
+      return k === (dir > 0 ? 1 : 0);
+    };
   const start = () => {
     if (S.playing() || mode) return;
     const s = star();
@@ -704,7 +697,7 @@ export function lighthouse(S, x, y, z) {
     // (with her sister up there too the lamp swings less far round, so that she does not stand at the handle in her)
     phi = base - (freshly && S.zus() ? 0.35 : 0.6);
     far = 18;
-    turned = held = idle = found = knock = open2 = wantOpen2 = 0;
+    turned = held = idle = found = knock = 0;
     down2 = sisterUp = false;
     set('in');
     if (withUni()) uni.busy = true;
@@ -713,14 +706,8 @@ export function lighthouse(S, x, y, z) {
     stepCam(0);
     sfx.click();
   };
-  /** the finger is on the lit doors */
-  const atDoors = (cx, cy) => {
-      const [a, b] = P(...TOPDOOR),
-        [tx, ty] = S.onScreen(a, Y + TH + 0.25, b),
-        [bx, by] = S.onScreen(a, Y, b),
-        h = by - ty;
-      return Math.abs(cx - (tx + bx) / 2) < h * 0.36 && cy > ty - 6 && cy < by + 10;
-    },
+  /** the finger is on the ladder's head or the hole */
+  const atHole = (cx, cy) => onIt(cx, cy, TOP[0], Y + 0.25, TOP[1], 0.45),
     onIt = (cx, cy, px, py, pz, r) => {
       const [a, b] = S.onScreen(px, py, pz),
         [, c] = S.onScreen(px, py + r, pz);
@@ -741,26 +728,30 @@ export function lighthouse(S, x, y, z) {
       aim = [wx + Math.cos(a) * far, wz + Math.sin(a) * far];
     } else leave();
   };
-  /** back in at the lit doors, she and her sister and the baby, one after the other */
+  /** back down the ladder, her sister, she and the baby, one after the other */
   const leave = () => {
     set('leave');
     film.steer = false;
     film.cinema = true;
     finger = null;
     down2 = false;
-    wantOpen2 = 1;
     sfx.click();
-    both(f => (f.poseName = null));
+    for (const f of [girl, uni, sis()])
+      if (f) {
+        f.poseName = null;
+        f.goesIn = false;
+      }
   };
   const below = () => {
     sfx.hop();
     S.dip(() => {
       S.shared.boat?.hide(false);
       set('out');
-      open = wantOpen = open2 = wantOpen2 = 0;
+      open = wantOpen = 0;
       lit = 0;
       sisterUp = !!sis();
       both(f => {
+        cut(f, false);
         f.floatY = undefined;
         f.lift = 0;
         f.poseName = null;
@@ -771,6 +762,7 @@ export function lighthouse(S, x, y, z) {
       const q = sis();
       if (q) {
         // (behind the shut door, a little further in than the girl)
+        cut(q, false);
         q.floatY = undefined;
         [q.x, q.z] = [INSIDE[0], INSIDE[1] - 0.16];
         q.y = S.heightAt(...INSIDE) ?? y;
@@ -829,59 +821,52 @@ export function lighthouse(S, x, y, z) {
         }
       });
       if (hit(1.5)) S.shared.boat?.hide(true);
-      // at the top, behind the doors: her baby first
+      // at the top: they wait on the ladder, still under the floor
       if (hit(4.6)) {
         both(f => {
           up(f);
-          [f.x, f.z] = WITHIN;
-          f.view = 'front';
+          onLadder(f, 0);
+          f.outside = false;
         });
       }
-      if (hit(5.6)) (withUni() ? uni : girl).g.visible = true;
       if (t > 5.8) {
         set('round');
-        wantOpen2 = 1;
         turnLamp = 1;
-        sfx.hinge();
       }
       return;
     }
     if (mode === 'round') {
-      // out of the doors, and round to where they look out to sea
-      both(f => (f.floatY = f.y = Y));
-      // (the first time her sister is up there too: behind the shut doors, a little further in than the others, and out after
-      // the girl)
-      if (freshly && hit(0.02)) {
-        const q = sisterCome(S, ME, WITHIN);
-        if (q) {
-          [q.x, q.z] = DEEP;
-          up(q);
-          q.view = 'front';
-          q.outside = false;
-        }
-      }
+      // out of the hole, and round to where they look out to sea
       if (freshly && s) {
         s.peek(0);
         s.shine(0.2);
       }
-      let there = !withUni() || walkOut(uni, RAILSPOT, 1.7, dt, t > 0.5);
-      const at = withUni() ? 1.5 : 0.5;
-      if (hit(at)) girl.g.visible = true;
+      if (hit(0.05)) both(f => (f.g.visible = true));
+      // (the first time her sister is up there too, and comes up the ladder after the girl)
+      if (freshly && hit(0.02)) {
+        const q = sisterCome(S, ME, TOP);
+        if (q) {
+          up(q);
+          onLadder(q, 0);
+          q.outside = false;
+        }
+      }
+      let there = !withUni() || walkOut(uni, RAILSPOT, 1.7, dt, t > 0.4);
+      const at = withUni() ? 1.4 : 0.4;
       there = walkOut(girl, handle(), 1.5, dt, t > at) && there;
       const z = sis();
-      if (z) {
-        z.floatY = z.y = Y;
-        there = walkOut(z, BESIDE, 1.5, dt, t > at + 0.8) && there;
-      }
-      if ((there && t > 3) || t > 8) {
+      if (z) there = walkOut(z, BESIDE, 1.5, dt, girl.outside && Math.hypot(girl.x - TOP[0], girl.z - TOP[1]) > 0.55) && there;
+      if ((there && t > 3) || t > 9) {
         set('lamp');
         film.cinema = false;
         film.steer = freshly;
-        both(f => {
-          f.view = 'back';
-          f.walking = false;
-          f.outside = false;
-        });
+        for (const f of [girl, uni, z])
+          if (f) {
+            if (f.rung < 1) onLadder(f, 1);
+            up(f);
+            f.view = 'back';
+            f.walking = false;
+          }
         if (withUni()) uni.strolling = false;
       }
       return;
@@ -957,7 +942,7 @@ export function lighthouse(S, x, y, z) {
         }
       }
       if (mode === 'lamp') {
-        // the doors stand open, light inside; a while nothing done, and they creak and light up once
+        // light comes up out of the hole; a while nothing done, and it creaks and flickers up once
         knock = Math.max(0, knock - dt * 0.8);
         if (!freshly && idle >= 7 && idle - dt < 7) {
           knock = 1;
@@ -983,10 +968,7 @@ export function lighthouse(S, x, y, z) {
         uni.floatY = uni.y = Y;
         rejoice(dt, hit);
       }
-      if (hit(0.02)) {
-        glide(JOY, 2.6);
-        wantOpen2 = 0;
-      }
+      if (hit(0.02)) glide(JOY, 2.6);
       if (hit(6.8)) glide(THINK, 4.6);
       // her sister has been up all along: she sees it too, and hops
       const z = sis();
@@ -1017,22 +999,22 @@ export function lighthouse(S, x, y, z) {
         idle = 0;
         film.cinema = false;
         aim = null;
-        // (the doors open again, for the way down)
-        wantOpen2 = 1;
-        sfx.hinge();
       }
       return;
     }
     if (mode === 'leave') {
-      // (who stands nearest the doors goes first)
-      const z = sis();
-      both(f => (f.floatY = f.y = Y));
-      if (z) z.floatY = z.y = Y;
-      const first = z || girl;
+      // (who stands nearest the ladder goes first, and the next once the hole is free)
+      const z = sis(),
+        free = f => f.goesIn && f.rung < 0.3;
       if (z) walkIn(z, 2.1, dt);
-      if (!z || t > 1.4) walkIn(girl, 1.7, dt);
-      if (withUni() && t > (z ? 2 : 0.7)) walkIn(uni, 1.8, dt);
-      if (!down2 && ((first.goesIn && t > 1.9) || t > 5)) {
+      if (!z || free(z)) walkIn(girl, 1.7, dt);
+      else girl.floatY = girl.y = Y;
+      if (withUni()) {
+        if (free(girl)) walkIn(uni, 1.8, dt);
+        else uni.floatY = uni.y = Y;
+      }
+      const gone = [girl, z, withUni() ? uni : null].every(f => !f || (f.goesIn && f.rung === 0));
+      if (!down2 && ((gone && t > 1) || t > 9)) {
         down2 = true;
         for (const f of [girl, uni, z]) if (f) f.goesIn = false;
         below();
@@ -1079,19 +1061,29 @@ export function lighthouse(S, x, y, z) {
     const n = a + Math.sign(d) * 0.3;
     return [wx + Math.cos(n) * 1.42, wz + Math.sin(n) * 1.42];
   };
-  /** out of the doors and to a place on the gallery; true once there */
+  /** up out of the hole and to a place on the gallery; true once there */
   const walkOut = (f, to, v, dt, may) => {
-    if (!may) return false;
     if (!f.outside) {
-      if (go(f, ...BEFORE, v, dt)) f.outside = true;
+      if (may && climbBy(f, 1, dt)) {
+        f.outside = true;
+        up(f);
+      }
       return false;
     }
+    f.floatY = f.y = Y;
     return go(f, ...arc(f, to), v, dt) && Math.hypot(f.x - to[0], f.z - to[1]) < 0.1;
   };
-  /** to the doors and in; f.goesIn once it is on the threshold */
+  /** to the hole and down the ladder; f.goesIn once it is on it */
   const walkIn = (f, v, dt) => {
-    if (f.goesIn) go(f, ...WITHIN, v, dt);
-    else if (go(f, ...arc(f, BEFORE), v, dt) && Math.hypot(f.x - BEFORE[0], f.z - BEFORE[1]) < 0.1) f.goesIn = true;
+    if (f.goesIn) {
+      if (f.rung > 0) climbBy(f, -1, dt);
+      return;
+    }
+    f.floatY = f.y = Y;
+    if (go(f, ...arc(f, TOP), v, dt) && Math.hypot(f.x - TOP[0], f.z - TOP[1]) < 0.1) {
+      f.goesIn = true;
+      f.rung = 1;
+    }
   };
   S.tap(
     g,
@@ -1127,7 +1119,7 @@ export function lighthouse(S, x, y, z) {
       // (for a test: is the star still to be found, what the cloud shows, the doors up there, who is up)
       fresh: freshly,
       cloud: cloud.on() ? cloud.frame() : null,
-      doorsAt: [P(...TOPDOOR)[0], Y + TH / 2, P(...TOPDOOR)[1]],
+      doorsAt: [TOP[0], Y + 0.25, TOP[1]],
       sister: !!sis(),
       blinking: S.gear.star === 'sent',
       open: +open.toFixed(2)
@@ -1137,8 +1129,6 @@ export function lighthouse(S, x, y, z) {
       cloud.step(dt);
       open += (wantOpen - open) * Math.min(1, dt * 6);
       hinge.rotation.y = -open * 1.9;
-      open2 += (wantOpen2 - open2) * Math.min(1, dt * 5);
-      for (const { h, q } of leaves) h.rotation.y = -q * (open2 * 1.45 - Math.sin(knock * Math.PI * 3) * 0.12 * knock);
       for (const w of wins) {
         w.lit += ((mode ? w.on : eve > 0.5 ? 0.6 : 0) - w.lit) * Math.min(1, dt * 6);
         w.m.emissiveIntensity = w.lit * 1.8;
@@ -1159,9 +1149,8 @@ export function lighthouse(S, x, y, z) {
       const want = calls ? call : Math.max(lit, night ? 1 : 0);
       glow += (want - glow) * Math.min(1, dt * 4);
       glassM.emissiveIntensity = glow * 2.2;
-      // (light in the little house while they are up, and a soft pool of it before its doors)
-      insideM.emissiveIntensity = (up || mode === 'climb' ? 0.75 + knock * 0.5 : 0) * eve;
-      hutLight.opacity = up ? open2 * eve * (0.4 + knock * 0.4) : 0;
+      // (warm light out of the hole while they are up)
+      hutLight.opacity = up || mode === 'climb' ? eve * (0.28 + knock * 0.5 * Math.abs(Math.sin(knock * Math.PI * 3))) : 0;
       halo.material.opacity = glow * (up ? 0.22 : 0.55) * (0.35 + 0.65 * eve);
       flash.material.opacity = calls ? call * (0.62 - 0.12 * eve) : 0;
       flash.scale.setScalar(2.2 + 1.8 * ease(rise));

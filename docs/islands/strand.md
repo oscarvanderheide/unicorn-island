@@ -198,7 +198,7 @@ shows on it by itself, with no white sheet or border. It is one and the same oar
 own corner: five garden eels in the sand on the left, the legs of the child in the ring at the surface on the right, the ray in
 the sand below her. No more than that. Tests: `t-paper-dive` (`ONLY=dive`, the oar), `t-paper-divefun`.
 
-The spade scrapes sand, the chest latch clinks and the lid creaks. The lighthouse doors creak once after seven idle seconds.
+The spade scrapes sand, the chest latch clinks and the lid creaks. The lighthouse's ladder creaks once after seven idle seconds.
 
 ## The outfit shop
 
