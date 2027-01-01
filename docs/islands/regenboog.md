@@ -27,7 +27,7 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    doors of dark old planks and iron, without anything funny on them (that is for the eyes), between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
    glad to see him, and the great doors slide open for him, and shut again. She rings too: the eyes get a fright, shake no, and the hatch slams. (Behind the doors her surprise is
    being made: she is the one who may not come in.) The parrot puts petals round his head and roars. *Bubble, she: herself as a lion.* So she dresses up with what grows there, in any order,
-   and wears each piece at once: a big orange flower for a mane, a tassel for a tail (it hangs high up: she holds the liana and swings higher with every tap, until she can grab it), a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no.
+   and wears each piece at once: a big orange flower for a mane, a tassel for a tail (it hangs high up: she holds the liana and swings higher with every tap, until she can grab it), a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no. *Bubble, she, every time it is no: herself as a lion.*
    With all of it on she roars, they fall for it, and the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and
    wood sink into the ground behind her. Inside she shakes it all off, and it goes up in sparkles: the street stays white.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and

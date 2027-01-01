@@ -153,7 +153,7 @@ export default async function (t) {
     if (from === 4) await put(-4, 30.2);
     await click(-5.88, 1.9, 28.9);
     ok(await until(async () => (await v()).no >= 0, 12), 'with only a nose she rings');
-    await film('no', '4-half', [3.3, 4.2, 5.4, 6.4]);
+    await film('no', '4-half', [4.2, 6.4, 8.9, 10.4]);
     await free();
     ok(!(await toy('kermisdeuren')).open, 'no');
   }

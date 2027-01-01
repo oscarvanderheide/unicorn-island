@@ -7,7 +7,8 @@
 //                       Until she has been sent away they are still shut, low shoots: nobody gets up near the flower. Then they come up and open
 //                   s   the tail, a tassel high up beside the liana on the path: she holds on, swings higher with every tap, and grabs it up there
 //                   n   the nose, a berry by the doors: a shy chameleon picks it with his tongue, and puts it on her
-//                 with half of it on she may ring as well: the eyes look at each thing, and doubt, and no
+//                 with half of it on she may ring as well: the eyes look at each thing, and doubt, and no.
+//                 And every time it is no she thinks of herself as a whole lion
 //   the doors     (fair-doors.js) with all of it on they fall for it. Inside she shakes it off, and it goes up in sparkles
 // Leaves and swing stay, to play with; the chameleon puts on another coat at every tap.
 // It is a piece by itself. Taken out of set-regenboog.js, the doors open at the first ring.
@@ -1215,6 +1216,17 @@ export function disguise(S, fair) {
           S.confetti(bird.f.x, bird.f.y + 0.4, bird.f.z + 0.1, ['#f0913f', '#cf6a2f'], 10, undefined, 1.8);
         }
         if (u < 8) return;
+      } else {
+        // any other time they say no, she thinks of it again: herself as a whole lion
+        const u = t - over,
+          then = s => was - over < s && u >= s;
+        if (then(0.3)) {
+          girl.view = 'side';
+          girl.face = -1;
+          idea.show(3.8, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
+        }
+        if (then(3.5)) girl.hopV = 2.4;
+        if (u < 4.4) return;
       }
       stopNo();
       mine().seen = true;
