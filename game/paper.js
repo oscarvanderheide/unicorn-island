@@ -2423,6 +2423,7 @@ function dropSet(s) {
     top.removeFromParent();
     top.traverse(o => pieces.push(o));
   }
+  aside.forget(pieces);
   for (const o of pieces) {
     if (o.geometry) {
       o.geometry.dispose();
@@ -2437,6 +2438,8 @@ function dropSet(s) {
     o.children = [];
     o.userData = {};
   }
+  // (its pictures that waited with everybody's)
+  for (const q of pile.values()) for (const k of ['rest', 'walks']) q[k] = q[k].filter(job => !job.made?.());
   for (const k of Object.keys(s)) if (Array.isArray(s[k])) s[k] = [];
   Object.assign(s, { slabs: null, toys: null, names: {}, spots: {}, step: null, entered: null, farTrees: null, table: null, seaAsk: s.seaAsk, gone: true });
 }
@@ -10917,7 +10920,14 @@ function frame(now) {
     if (here && here.set !== set && !pinned) standOn(here.set);
   } // which set she stands on
   mama.keep = false;
-  for (const q of sets) if (q.step) q.step({ dt, tick, stepped, eve, time }); // each set's own doors, lamps and animals
+  // each set's own doors, lamps and animals
+  for (const q of sets) {
+    if (!q.step) continue;
+    const n0 = LATER.length;
+    q.step({ dt, tick, stepped, eve, time });
+    // (a picture it thinks of only now is its own too, and goes with it)
+    for (let i = n0; i < LATER.length; i++) LATER[i].home ??= q;
+  }
   // whoever a set's step moved after the figures were drawn (a driver in a car the set moves) is drawn where it is now,
   // with its car, not where it was a frame ago: that frame's lag jittered them as the frames came faster and slower.
   // (Not a jump, and not one whose drawing someone else has put somewhere since)

@@ -125,6 +125,16 @@ export function glueAside(scene) {
     on: true,
     /** (for tests) is `o` left out */
     has: o => aside.has(o),
+    /** these pieces are not there any more (their island went) */
+    forget(pieces) {
+      for (const o of pieces) lots.delete(o);
+      // (nor what was glued and never put on the stage, or taken off it earlier)
+      for (const root of lots.keys()) {
+        let top = root;
+        while (top.parent) top = top.parent;
+        if (top !== scene) lots.delete(root);
+      }
+    },
     glued(root) {
       const holders = [];
       sort(root, holders);
