@@ -8837,6 +8837,39 @@ addEventListener('pagehide', writeSave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) writeSave();
 });
+/* Signs of life: every two seconds of play where she is and what the game holds, and `out` when the page is left or put away.
+   A page that starts and finds no `out` was closed by the browser (index.html): then she goes straight back in */
+const life = { from: 0, seen: [], frame: 0, at: 0 };
+function noteLife(out) {
+  if (!STORY || TESTING || (!saving && !out) || document.getElementById('opening')) return;
+  const now = Date.now();
+  life.from ||= now;
+  if (life.seen.at(-1) !== set.name) life.seen = [...life.seen, set.name].slice(-12);
+  const fps = life.at ? Math.round(((SHOWN.frame - life.frame) * 1000) / Math.max(1, now - life.at)) : 0;
+  life.frame = SHOWN.frame;
+  life.at = now;
+  store.set(
+    'eh-paper-life',
+    JSON.stringify({
+      from: life.from,
+      t: now,
+      out: !!out,
+      set: set.name,
+      x: +girl.x.toFixed(1),
+      z: +girl.z.toFixed(1),
+      play: playing ? playing.look || 'playing' : '',
+      seen: life.seen,
+      pics: renderer.info.memory.textures,
+      mpx: Math.round(SHOWN.px / 1e6),
+      geo: renderer.info.memory.geometries,
+      fps,
+      size: canvas.width + 'x' + canvas.height
+    })
+  );
+}
+setInterval(() => document.hidden || pageLeft || noteLife(), 2000);
+addEventListener('pagehide', () => noteLife(true));
+document.addEventListener('visibilitychange', () => noteLife(document.hidden));
 /** a save chosen (here or on the opening's cards): the page starts again in it, without the title (opening, below) */
 const goAgain = () => {
   try {
@@ -8847,6 +8880,7 @@ const goAgain = () => {
  *  while the new one is built, 3.1 GB in all, and an iPhone's Safari closes the page: so the pictures go at once, and the rest there */
 let pageLeft = false;
 function startOver(href = location.href) {
+  noteLife(true);
   saving = false;
   pageLeft = true;
   renderer.forceContextLoss();
@@ -9522,8 +9556,8 @@ if (document.querySelector('#opening .op-title'))
   });
 {
   const work = building(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland'),
-    title = document.querySelector('#opening .op-title');
-  // (behind the title a breath after every set: the page answers, and what a set needed only while it was built is given back
+    title = document.querySelector('#opening');
+  // (behind the title, or the dark when she goes straight in, a breath after every set: the page answers, and what a set needed only while it was built is given back
   // before the next one. In one go it all piled up, more than an iPhone lets a page have)
   while (!work.next().done) if (title) await new Promise(r => setTimeout(r, 0));
 }

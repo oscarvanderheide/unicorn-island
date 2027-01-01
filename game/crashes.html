@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unicorn Island: when the page was closed</title>
+<style>body{margin:0;padding:18px;background:#f3ead8;color:#4a3b30;font:15px/1.5 ui-rounded,system-ui,sans-serif}p{margin:0 0 10px}</style>
+<body>
+<script>
+/* What the game wrote down about the times Safari closed it while she played (index.html, paper.js noteLife). Kept on this device only */
+let list = [];
+try { list = JSON.parse(localStorage.getItem('eh-paper-crashes') || '[]'); } catch (e) { }
+const say = t => document.body.appendChild(document.createElement('p')).textContent = t;
+say(list.length ? list.length + ' times, the last one first:' : 'Nothing written down: the game was not closed while she played.');
+for (const c of list.slice().reverse())
+  say(new Date(c.t).toLocaleString() + ' · after ' + Math.round((c.t - c.from) / 6e3) / 10 + ' min · ' + c.set + ' ' + c.x + ', ' + c.z + (c.play ? ' · ' + c.play : '') +
+    ' · been to ' + (c.seen || []).join(' ') + ' · pictures ' + c.pics + ' (' + c.mpx + ' Mpx) · shapes ' + c.geo + ' · ' + c.fps + ' fps · ' + c.size + (c.again ? ' · straight back in' : ''));
+say(navigator.userAgent);
+</script>
+</html>

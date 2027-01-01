@@ -22,6 +22,9 @@ class D: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDe
     v = WKWebView(frame: w.contentView!.bounds, configuration: c); v.navigationDelegate = self
     let s = NSSelectorFromString("_setWindowOcclusionDetectionEnabled:")
     if v.responds(to: s) { typealias F = @convention(c) (AnyObject, Selector, Bool) -> Void; unsafeBitCast(v.method(for: s), to: F.self)(v, s, false) } else { print("no occlusion switch") }
+    // (no sound out of the Mac; the music is unpacked and played all the same)
+    let m = NSSelectorFromString("_setPageMuted:")
+    if v.responds(to: m) { typealias M = @convention(c) (AnyObject, Selector, UInt) -> Void; unsafeBitCast(v.method(for: m), to: M.self)(v, m, 1) }
     w.contentView!.addSubview(v); w.setFrameOrigin(NSPoint(x: -740, y: 0)); w.orderBack(nil)
     print("scale", w.backingScaleFactor)
     v.load(URLRequest(url: URL(string: args[1])!))

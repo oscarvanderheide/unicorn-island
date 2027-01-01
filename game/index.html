@@ -122,6 +122,25 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 </script>
 <script>if (/[?&](set|test|dev)\b/.test(location.search)) document.getElementById('opening').remove();   // (the opening only when the game itself starts: never for a test or a set opened on its own)</script>
 <script>
+/* Was the page closed while she played (Safari does that to one that takes too much)? The game writes every few seconds that it is
+   alive, and that it is done when it is left (paper.js noteLife). If it only stopped, she goes straight back to where she was, without
+   the title and the cards; but after less than half a minute of play the cards come, so it can never go round in circles.
+   crashes.html shows what was written down */
+(() => {
+  if (/[?&](set|test|dev|new)\b/.test(location.search)) return;
+  try {
+    const was = JSON.parse(localStorage.getItem('eh-paper-life') || 'null');
+    localStorage.removeItem('eh-paper-life');
+    if (!was || was.out || Date.now() - was.t > 120000) return;
+    was.again = was.t - was.from > 30000;
+    const all = JSON.parse(localStorage.getItem('eh-paper-crashes') || '[]');
+    all.push(was);
+    localStorage.setItem('eh-paper-crashes', JSON.stringify(all.slice(-20)));
+    if (was.again) sessionStorage.setItem('eh-paper-go', '1');
+  } catch (e) { }
+})();
+</script>
+<script>
 /* the title from the very first paint, while the game itself still comes and is built (Oscar, 2026-12-02: "title first"):
    its letters pop up one by one over the dark, the dots bounce on under it, and paper.js brings the cards once the world
    is there (openingTitle). Not when a restart goes straight in or straight to the cards (sessionStorage 'eh-paper-go') */
