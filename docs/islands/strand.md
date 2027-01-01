@@ -80,7 +80,7 @@ Later, when the witch has asked for it:
   out again. A tap on the open gap: she throws the heap back in, and what stands in the pool slowly sinks away. Shut out, the boat waits
   at the mouth. Without the spade she thinks of it. She digs no other holes in the channel, so it keeps its shape.
 - **The seal's ball** is one ball of one size all the way: off her toe, onto his nose, back to her feet. From anywhere but his own side she walks round it and kicks it to him.
-- The frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
+- The frisbee, the kite, dancing, and making a drink at the bar and giving it away, five scoops of ice cream, the lifeguard and her whistle.
 - **Two pirates before Captain Ko's ship** (`pegjig.js`), only in the outfit from the [palm island](palm.md): he knocks on his rail with his wooden
   leg when they come by. A tap on him: he peers at them through his telescope, knocks, she answers with her wooden leg, her sister with
   hers, and they dance, faster and faster (a tap: faster at once), the ship rocking. All three legs up, one great stamp, and his goes
@@ -131,8 +131,9 @@ a cartoon. It is framed on the island, to scale: only the last planks of the way
 Look at it: `tests/t-strand-chart.mjs`.
 The bucket gull arrives when the witch asks for the other feathers after the fair. The lagoon reaches farther
 east and south. At the striped bar north of the square, the guitarist plays for them; each dancer has a joke of their own
-when tapped. A tap on the bar or its glass: she
-walks up, drinks a glass and puts it back.
+when tapped. A tap on the bar or its glass: she walks up and makes a drink of her own in the blender (`drinkbar.js`), and it is in her hand on the sand
+(`beach-drinks.js`). A tap on her: a sip, three and it is empty. Whoever lives on dry land can be given it, drinks it and is glad; swimmers cannot hold it.
+She has finished it before she swims or leaves the island, and puts it down to dance. The plan, and who will do more with it: [strand-drinks-plan.md](strand-drinks-plan.md). Test: `t-strand-drinks`.
 **Joining the party:** a tap on the guitarist and the girl flosses on the plank floor, her sister comes running and flosses beside her,
 the two dancers put their drinks down and really dance, the unicorn hops on the beat at the floor's edge. The guitarist again: faster,
 faster still, then confetti and back to the first speed. Nobody dances at the first note: they listen, begin to bob along on the beat, and after two bars they go; her sister, who comes later, feels it first too. The music is a recording, Sand Stomp, and everybody dances where the song is at that

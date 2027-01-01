@@ -1,8 +1,8 @@
 # Making drinks at the beach bar
 
-**The blender is built, to try by itself: `game/drinkbar.html`. It is not in the game yet, and nobody can be given a drink.** The bar becomes a place where the girls make a drink of their own, and the people and animals of the beach each do
-something else with it. `game/drinkbar.js` is the scene, `game/owndrink.js` what a drink is, how it mixes and how it is drawn.
-Test: `node cdp.mjs tests/t-strand-drinkbar.mjs`.
+**The blender is in the game, and a drink can be given away; who has an answer of their own is in the list at the end.** The bar becomes a place where the girls make a drink of their own, and the people and animals of the beach each do
+something else with it. `game/drinkbar.js` is the scene, `game/owndrink.js` what a drink is, how it mixes and how it is drawn, `game/beach-drinks.js` what happens with it on the sand.
+`game/drinkbar.html` opens the scene alone. Tests: `tests/t-strand-drinkbar.mjs` (the scene), `tests/t-strand-drinks.mjs` (on the beach).
 The drawings: `ROOD=0 node cdp.mjs tests/t-strand-drinksketch.mjs` (`tests/beachdrinks/sketch.js`; `ONLY=who` draws over a picture of the game, see the top of the test).
 
 ## The bar
@@ -50,18 +50,20 @@ sand to the sea. No words, no order, nothing to get right.
 | her sister | fetches one too; they clink, drink, and both have a beard of foam | the same, without the beard |
 
 - Everybody else on dry land drinks it and is glad. Swimmers get nothing: they cannot hold it. The birdwatcher neither: hiding badly is all he does.
-- She can drink it herself: a tap on her.
+- She can drink it herself: a tap on her is a sip, three and it is empty. She has finished it before she swims and before she leaves the island.
+- The two dancers keep what they have: for now nothing can be given to them.
 - No zoom and no film. All of it has to show in the place's ordinary picture; the top half of the drawing is Captain Ko at his real size.
 - Already taken elsewhere, so not used: hiccups (the fairy), a burp (the giant), a tongue in her colours (the ice cream), animals that take on a colour (the chameleon, the wand).
 
 ## What changes at the bar
 
 - The bar keeps its size, its look and its place; the sand between the two palms stays free.
-- A tap on the bar or its glass now makes her drink one. That becomes opening the scene; drinking is what she does with her own drink.
+- A tap on the bar or its glass opens the scene; drinking is what she does with her own drink.
 - A drink in her hand is put down when she starts to dance, as now with an ice cream.
 
 ## In what order
 
-1. **Built:** the blender alone, to try: fruit in, whirl, foam, pop.
-2. The scene, the drink in her fist (close up, both girls, every way round), and the first three: Captain Ko, the toddler, the turtle.
-3. The others.
+1. **Built:** the blender: fruit in, whirl, foam, pop.
+2. **Built:** the drink in her fist, she drinks it, and everybody on land is glad with it.
+3. Captain Ko, the toddler, the turtle.
+4. The others.

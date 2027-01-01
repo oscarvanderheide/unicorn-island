@@ -224,6 +224,7 @@ export const MOUTHS = {
   uil: [0.5, 0.58],
   heks: [0.62, 0.45],
   harpist: [0.52, 0.32],
+  gitarist: [0.4, 0.405],
   schaap: [0.86, 0.5],
   lam: [0.88, 0.45],
   zwemkind: [0.7, 0.42],

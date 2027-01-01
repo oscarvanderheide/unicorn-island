@@ -2,6 +2,7 @@ import { piece, ink, line, E, P, C, S, U } from './cut.js';
 import { come, mine, run, home } from './sister.js';
 import { FLOSS } from './kids.js';
 import { playSolo, prepareSolo } from './music.js';
+import { beachDrinks } from './beach-drinks.js';
 import { head, leg, hand, hairTop, put, SKIN } from './people2.js';
 const ivory = '#fff0cc',
   melon = '#e76d57',
@@ -555,63 +556,9 @@ export function beachClub(S, guitar) {
   // (the way round the others on the counter are drawn)
   glass.face = 1;
   glass.with = bar;
-  let held = rest(); // (where her hands had it last: from there it goes back)
-  const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
-  let sip = -1,
-    drinks = 0;
-  const drinking = {
-    cinema: false,
-    look: S.at([0, -5.6]),
-    step(dt) {
-      const was = sip,
-        hit = t => was < t && sip >= t;
-      sip += dt;
-      girl.walking = false;
-      girl.view = 'side';
-      girl.face = 1;
-      girl.poseName = sip < 2.3 ? 'hold' : null;
-      const h = S.hand(),
-        hand = sip < 2.3 ? (held = [h.x + 0.05, h.y - 0.22, h.z + 0.05]) : held,
-        there = rest(),
-        // (over to her, and back onto the counter)
-        k = sip < 1.5 ? ease((sip - 0.15) / 0.55) : 1 - ease((sip - 2.3) / 0.5),
-        // (up to her mouth, twice)
-        up = sip > 0.95 && sip < 2.15 ? Math.max(0, Math.sin(((sip - 0.95) / 0.6) * Math.PI)) : 0;
-      put(there.map((v, i) => v + (hand[i] - v) * k));
-      // (a little arc on the way over, and up to her mouth)
-      glass.floatY = glass.y += Math.sin(k * Math.PI) * 0.25 + up * 0.14;
-      if (hit(0.15)) sfx.hop();
-      if (hit(1.2)) sfx.gulp();
-      if (hit(1.75)) sfx.gulp();
-      if (hit(2.3)) {
-        sfx.chime();
-        S.confetti(girl.x, 1.1, girl.z, ['#ffe36e', '#fff7c4', '#f19339'], 14, undefined, 1.8);
-        girl.hopV = 2.2;
-      }
-      if (sip > 2.9) {
-        sip = -1;
-        put(there);
-        girl.poseName = null;
-        S.stopPlay();
-      }
-    }
-  };
-  const order = () => {
-    if (S.playing()) return;
-    const [wx, wz] = S.at([-0.3, -6.05]);
-    S.walkThen(
-      wx,
-      wz,
-      () => {
-        if (S.playing()) return;
-        drinks++;
-        sip = 0;
-        S.play(drinking);
-      },
-      0.25
-    );
-  };
-  bar.onTap = glass.onTap = order;
+  // (a tap on it: she makes a drink of her own in the blender, beach-drinks.js)
+  const drinks = beachDrinks(S, [-0.3, -6.05]);
+  bar.onTap = glass.onTap = drinks.order;
   for (let i = -2; i <= 2; i++) S.solid({ x: i, z: -6.8, r: 0.55, of: ['strandbar'] });
   const pair = [place('salsa', DANCERS.salsa, -1.24, -5.27), place('rumba', DANCERS.rumba, 1.24, -5.27)];
   const hat = S.figure('rumba-hoed', HAT);
@@ -644,7 +591,8 @@ export function beachClub(S, guitar) {
     OVER = [115, 108];
   const step = ({ dt }) => {
     const [her, him] = pair;
-    if (sip < 0) put(rest());
+    put(rest());
+    drinks.step(dt);
     if (party) partyStep(dt);
     if (acts[0] !== null) {
       const was = acts[0],
@@ -695,6 +643,9 @@ export function beachClub(S, guitar) {
   };
   return {
     step,
-    state: () => ({ party: party && { beat: party.beat, heard: party.heard, pace: party.pace, at: party.song.at(), own: !!party.own, frames: [S.girl, party.sister, ...pair, guitar.f].map(f => f?.frame), sister: party.sister?.poseName }, parties, music: music(), drinks, sip, acts: [...acts] })
+    state: () => ({ party: party && { beat: party.beat, heard: party.heard, pace: party.pace, at: party.song.at(), own: !!party.own, frames: [S.girl, party.sister, ...pair, guitar.f].map(f => f?.frame), sister: party.sister?.poseName }, parties, music: music(), drinks: drinks.state(), acts: [...acts] }),
+    drinks,
+    take: drinks.take,
+    table: drinks.table
   };
 }

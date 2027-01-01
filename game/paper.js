@@ -3823,6 +3823,7 @@ function handwork(dur, vol, hz, shape, grain = 0) {
   g.connect(a.destination);
   s.start();
 }
+let blending = null;
 const sfx = {
   /** scissors through wrapping paper (fair-fairy.js): the blades slide along it for `dur` seconds, and close with a snick */
   snip(dur = 0.38, v = 1) {
@@ -4066,6 +4067,39 @@ const sfx = {
   whirr() {
     noise(0.7, 0.035, 2600);
     tone(1200, 0.5, 'triangle', 0.012, 0.7, 22);
+  },
+  /** the blender at the beach bar (beach-drinks.js): a soft low hum that climbs a little, from `go` until not */
+  blender(go) {
+    if (blending) {
+      const [all, g] = blending,
+        t = ac.currentTime;
+      blending = null;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setTargetAtTime(0, t, 0.06);
+      for (const q of all) (q.frequency.setTargetAtTime(60, t, 0.1), q.stop(t + 0.5));
+    }
+    const a = go && audio();
+    if (!a) return;
+    const t = a.currentTime,
+      g = a.createGain(),
+      f = a.createBiquadFilter(),
+      all = [98, 147.5].map(h => {
+        const q = a.createOscillator();
+        q.type = 'sawtooth';
+        q.frequency.setValueAtTime(h * 0.6, t);
+        q.frequency.exponentialRampToValueAtTime(h, t + 0.25);
+        q.frequency.linearRampToValueAtTime(h * 1.35, t + 6);
+        q.connect(f);
+        q.start(t);
+        return q;
+      });
+    f.type = 'lowpass';
+    f.frequency.value = 620;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.12);
+    f.connect(g);
+    g.connect(a.destination);
+    blending = [all, g];
   },
   click() {
     tone(900, 0.04, 'square', 0.04, 0.7);
