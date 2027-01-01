@@ -1407,6 +1407,12 @@ function buildSet(def) {
       s.floors.push(f);
       return f;
     },
+    /** a doorstep or a loose board on a floor that is there already: it lies on top, so feet stand on it and not in it */
+    doorstep: (h, pts) => {
+      const f = { h, pts: pts.map(W), inset: 0, band: 0, skirt: 0, tread: 'wood' };
+      s.floors.unshift(f);
+      return f;
+    },
     /** where on(x, z) holds (the set's measure) her steps sound of `kind`. A whole floor of it: S.floor(...).tread = kind */
     tread: (kind, on) => (s.treads ??= []).push({ kind, on: (x, z) => on(x - ox, z - oz) }),
     wall: (cx, cz, hx, hz) => {

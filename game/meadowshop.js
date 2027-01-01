@@ -191,6 +191,8 @@ export function meadowShop(S, x, z, y, yaw) {
   const [zx, zz] = loc(dx, F + 0.275),
     [ex, ez] = S.at(loc(dx, F + 0.7)),
     [mx, mz] = S.at(loc(dx, F + 0.3));
+  // (the mat of wool lies on the step)
+  S.doorstep(y + 0.11, [loc(dx - 0.58, F), loc(dx + 0.58, F), loc(dx + 0.58, F + 0.49), loc(dx - 0.58, F + 0.49)]);
   S.door('breiwinkel', [zx - 0.34, zz - 0.3, zx + 0.34, zz + 0.3], loc(dx, F + 1.0), [-sn, -cs]).byTap = 0.32;
   let open = 0,
     want = 0,

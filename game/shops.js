@@ -138,6 +138,7 @@ export function shopLife(S, o) {
   const [zx, zz] = loc(dx, F + 0.275),
     [ex, ez] = S.at(loc(dx, F + 0.7)),
     [mx, mz] = S.at(loc(dx, F + 0.3));
+  S.doorstep(y + 0.09, [loc(dx - 0.58, F), loc(dx + 0.58, F), loc(dx + 0.58, F + 0.49), loc(dx - 0.58, F + 0.49)]);
   S.door(o.name, [zx - 0.34, zz - 0.3, zx + 0.34, zz + 0.3], loc(dx, F + 1.0), [-sn, -cs], false, null, null, o.ready || null).byTap = 0.32;
   let open = 0,
     want = 0,

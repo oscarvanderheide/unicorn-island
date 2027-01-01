@@ -36,7 +36,6 @@ export function beachShop(S, x, z, y, yaw) {
   }
   for (const e of [D / 2, -D / 2]) K.flat(gable(BOX, RISE), CREAM, 0, 0, e, { t: 0.08 });
   saddle(K, BOX, RISE, 7, i => (i % 2 ? CREAM : CORAL));
-  K.block(W + 0.24, 0.06, 1.0, '#C79A66', 0, 0.03, D / 2 + 0.6);
   // the life ring; it rolls round once for whoever comes to the door
   const ring = new THREE.Group();
   ring.position.set(0, H + 0.3, D / 2 + 0.1);
