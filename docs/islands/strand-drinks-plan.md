@@ -1,7 +1,8 @@
 # Making drinks at the beach bar
 
-**Sketches only, nothing built.** The bar becomes a place where the girls make a drink of their own, and the people and animals of the beach each do
-something else with it. Everything below is a proposal.
+**The glass is built, to try by itself: `game/drinkbar.html`. It is not in the game yet, and nobody can be given a drink.** The bar becomes a place where the girls make a drink of their own, and the people and animals of the beach each do
+something else with it. `game/drinkbar.js` is the scene, `game/owndrink.js` what a drink is, how it mixes and how it is drawn.
+Test: `node cdp.mjs tests/t-strand-drinkbar.mjs`.
 The drawings: `ROOD=0 node cdp.mjs tests/t-strand-drinksketch.mjs` (`tests/beachdrinks/sketch.js`; `ONLY=who` draws over a picture of the game, see the top of the test).
 
 ## The bar
@@ -16,8 +17,9 @@ sand to the sea. No words, no order, nothing to get right.
 | What she does | What happens |
 | --- | --- |
 | a tap on a fruit | it hops over the glass, squeezes itself out and stands on the counter again. Its juice lies on top of what is in there, a layer of its own. Melon red, pineapple yellow, grapes blue, a coconut from the palm white. Four layers and it is full |
-| picks up the glass and shakes | half a coconut drops on as a lid. The layers swirl, then become one colour, really mixed: red and yellow orange, yellow and blue green, red and blue lilac, white makes it paler. Bubbles come, and foam |
-| shakes on and on | pop: the lid flies off, foam shoots up and lands on the small crab on the counter, who wears it as a hat. The drink is still good, only a little less of it |
+| picks up the glass and shakes | half a coconut comes down on its cord as a lid. The layers swirl, then become one colour, really mixed: red and yellow orange, yellow and blue green, red and blue lilac, all three berry red, white makes it paler. Half shaken is half mixed. Bubbles come, and foam. The crab on the counter dances along |
+| a tap on the glass | one short shake, by itself: enough for the youngest |
+| shakes on and on | pop: the lid flies up, foam shoots out and lands on the crab, who wears it as a hat (a tap, and he is rid of it). The drink is still good, only a little less of it |
 | a tap on a straw or a paper umbrella | it goes in |
 | the green tick | ready: it is in her fist outside |
 
@@ -25,7 +27,7 @@ sand to the sea. No words, no order, nothing to get right.
 - **For the eldest:** which colours make which, layers she keeps by not shaking, and what a wild drink does to whom.
 - **Not the ice cream house again:** nothing runs out of taps and nothing is stacked. The glass is picked up and shaken; that is the toy.
 - **Why this one is not too busy:** mixing with moving machines and recipes in steps did not work before. Here nothing moves but the glass, and there is no second step.
-- No hand or arm reaching in. Undo is not needed: a tap on an empty glass beside it (not in the drawing yet) starts again.
+- No hand or arm reaching in. Undo is not needed: a tap on the empty glass beside it starts again.
 
 ## Who does what with it
 
@@ -58,6 +60,6 @@ sand to the sea. No words, no order, nothing to get right.
 
 ## In what order
 
-1. The glass alone, to try: fruit in, shaking, foam, pop. Whether shaking feels good no drawing shows.
+1. **Built:** the glass alone, to try: fruit in, shaking, foam, pop. Whether shaking feels good no drawing shows.
 2. The scene, the drink in her fist (close up, both girls, every way round), and the first three: Captain Ko, the toddler, the turtle.
 3. The others.
