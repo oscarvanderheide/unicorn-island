@@ -50,7 +50,8 @@ export function spyglass(S, { isles, first, stand, begin }) {
       return true;
     },
     step(dt, inp) {
-      lt += dt;
+      // (while clouds close over the picture and open again, for an island that has yet to come, its time waits: nearby.js)
+      if (!S.clouded()) lt += dt;
       girl.view = 'back';
       girl.walking = false;
       const [x, z] = V[vi];

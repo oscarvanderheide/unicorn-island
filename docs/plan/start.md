@@ -1,6 +1,6 @@
 # A faster start: cards first, then what her saved game needs
 
-A plan; nothing of it is built. It follows on "How long the start takes" in [build.md](build.md).
+Step 1 is a plan. What steps 2 and 3 were after is built in another way, "Only what is nearby" in [build.md](build.md): the game starts with only the part of the world her save is at, and the other parts come when she goes there, behind clouds. So the rest never comes in bit by bit while she plays. The times below are from before that. It follows on "How long the start takes" in [build.md](build.md).
 
 ## What happens now
 

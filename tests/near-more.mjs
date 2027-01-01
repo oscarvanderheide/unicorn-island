@@ -11,7 +11,7 @@ export default async function (t) {
   }
   if (only === 'glass') {
     await open(t, { ...SAVE, where: [0, 0.6], isle: ['boomhut', 0, 0] });
-    await say(t, 'treehouse'); await t.ev("__p.dbg.figures().find(f => f.name === 'kijker').onTap(); 1");
+    await say(t, 'treehouse'); console.log('NEAR tap', await t.ev("__p.gfx().sets.find(q => q.name === 'boomhut').figs.find(f => f.name === 'kijker').onTap(); 1"));
     for (let i = 0; i < 9; i++) { await real(2300); await pic(i); await say(t, 'glass ' + i); }
   }
   if (only === 'home') {

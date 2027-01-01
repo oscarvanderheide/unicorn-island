@@ -1879,6 +1879,8 @@ function buildSet(def) {
     perches: () => sets.flatMap(q => q.perches),
     // Direct island previews have no story slot. Keep them separate from the children's saves.
     isHere: name => sets.some(q => q.name === name),
+    /** the clouds of a swap are over the picture (nearby.js) */
+    clouded: () => !!nearby.swap,
     /** an animal that had come along without its island, once it is there again itself */
     letGo: f => partWith(f),
     loadLayout() {
@@ -2331,7 +2333,8 @@ const savedPart = sv => {
   if (isle && partOf(isle)) return partOf(isle);
   // (all alone she is at the fair, wherever a save says she stood)
   if (ALONE.includes(sv.gear?.fair?.step)) return 'fair';
-  return 'home';
+  // (a save that does not say on which island)
+  return sv.where && !isle ? partAt(sv.where[0], sv.where[1], 'home') : 'home';
 };
 /** what stays of the islands that are not there: the outline in the sea, the jetty, and the few things others ask of them */
 function farAway() {
@@ -2436,6 +2439,8 @@ function asSaved(q) {
   if (nearby.open && q.toys?.[nearby.open]?.openGate) q.toys[nearby.open].openGate();
   if (q.name === 'regenboog' && gear.island) shared.island.now();
 }
+/** the places whose building leaves the most scrap */
+const HEAVY = new Set(['dorp', 'bos', 'regenboog', 'kasteel']);
 /** one part goes, the other is built, island by island: between two of them the page breathes */
 function* swapping(to) {
   const t0 = performance.now(),
@@ -2454,7 +2459,8 @@ function* swapping(to) {
   farAway();
   // (she is over the sea or in the air: till she stands on something again it counts as the beach's)
   if (old.includes(set)) standOn(sets.find(q => q.name === 'strand'));
-  yield;
+  // (what went is let go of by the browser before the new comes: both at once is what a phone has no room for)
+  yield 'tidy';
   const come = [];
   for (const n of WORLDS[1]) {
     if (partOf(n) !== to) continue;
@@ -2467,7 +2473,7 @@ function* swapping(to) {
     for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
     sets.push(q);
     come.push(q);
-    yield;
+    yield HEAVY.has(n) ? 'tidy' : 12;
   }
   quickOutlines(false);
   inOrder();
@@ -2477,6 +2483,19 @@ function* swapping(to) {
   standOn(set);
   nearby.swaps++;
   nearby.ms = Math.round(performance.now() - t0);
+}
+/** Asks the browser to clear away what nobody has any more. There is no order for that, but Safari does it once enough new memory is asked for;
+ *  a large block nobody writes in costs nothing itself. Without it the part that went, the scrap of building and the new part were in
+ *  memory together */
+async function tidy(times = 4) {
+  const mb = +(ASK.get('tidy') ?? 128);
+  for (let i = 0; mb && i < times; i++) {
+    try {
+      tidy.block = new ArrayBuffer(mb * 1048576);
+    } catch {}
+    tidy.block = null;
+    await new Promise(r => setTimeout(r, 40));
+  }
 }
 async function swapTo(to, atOnce = false) {
   if (!nearby.on || nearby.swap || to === nearby.part) return;
@@ -2489,7 +2508,8 @@ async function swapTo(to, atOnce = false) {
   }
   nearby.swap = 'busy';
   try {
-    for (const _ of swapping(to)) await breath();
+    for (const ms of swapping(to)) await (ms === 'tidy' ? tidy() : breath(ms));
+    await tidy();
   } catch (e) {
     // (half a world is no world: her game is written down, so straight back in)
     console.error('the swap to', to, 'failed:', e);
@@ -2508,6 +2528,8 @@ const FAIR_SOON = ORIGIN.regenboog[0] - 62;
 /** every few pictures: is she nearer another part than the one that is there? */
 function nearCheck() {
   if (!nearby.on || nearby.swap || ++nearby.n % 8 || through || !set || document.getElementById('opening')) return;
+  // (out at sea in the boat while the fair still lies under the water: it is there well before it has to come up)
+  if (nearby.part === 'home' && !gear.island && playing && playing === shared.boat?.toy && girl.x > FAIR_SOON) return void swapTo('fair');
   let p = playing?.nearAt?.();
   if (!p) {
     // (in a room: the part it is in. The telescope may have brought another one)
@@ -2519,9 +2541,7 @@ function nearCheck() {
     if (homeTrip ? !homeTrip.started : playing?.cinema) return;
     p = homeTrip ? [uni.x, uni.z] : [girl.x, girl.z];
   }
-  let to = partAt(p[0], p[1], nearby.part);
-  // (out at sea in the boat while the fair still lies under the water: it is there well before it has to come up)
-  if (nearby.part === 'home' && !gear.island && playing && playing === shared.boat?.toy && p[0] > FAIR_SOON) to = 'fair';
+  const to = partAt(p[0], p[1], nearby.part);
   if (to !== nearby.part) swapTo(to);
 }
 /** (tests/tools/faraway.mjs) the flat picture of an island, seen from the south and a little from above, as the boat and the air see it */
@@ -8582,18 +8602,20 @@ resize();
    else has to know. A thing that moves as a whole (a tree's crown, a cloud on its thread) is glued the same way inside its
    own group: bake(group) on a live group glues what is in it. */
 const baked = { ms: 0, pieces: 0, meshes: 0 };
-/** is the triangle that starts at corner `i` of the places `P` (x, y, z, x, ...) one with no area */
-function sliver(P, i) {
+/** is the triangle with the corners `i`, `j` and `l` of the places `P` (x, y, z, x, ...) one with no area */
+function sliver(P, i, j, l) {
   const o = i * 3,
+    q = j * 3,
+    r = l * 3,
     ax = P[o],
     ay = P[o + 1],
     az = P[o + 2],
-    bx = P[o + 3] - ax,
-    by = P[o + 4] - ay,
-    bz = P[o + 5] - az,
-    cx = P[o + 6] - ax,
-    cy = P[o + 7] - ay,
-    cz = P[o + 8] - az,
+    bx = P[q] - ax,
+    by = P[q + 1] - ay,
+    bz = P[q + 2] - az,
+    cx = P[r] - ax,
+    cy = P[r + 1] - ay,
+    cz = P[r + 2] - az,
     long = Math.max(bx * bx + by * by + bz * bz, cx * cx + cy * cy + cz * cz),
     x = by * cz - bz * cy,
     y = bz * cx - bx * cz,
@@ -8614,20 +8636,22 @@ function pour(parts, p, n, u, c) {
   let k = 0;
   for (const [shape, at, from, till, col] of parts) {
     // (plain numbers, no vectors: a million and more corners are glued while the game starts)
-    const geo = shape.index ? shape.toNonIndexed() : shape,
-      P = plain(geo.attributes.position),
-      N = n && plain(geo.attributes.normal),
-      U = u && plain(geo.attributes.uv),
+    // (the corners are looked up in place: a copy of every shape with its corners written out was most of what a phone had to throw away)
+    const I = shape.index?.array,
+      P = plain(shape.attributes.position),
+      N = n && plain(shape.attributes.normal),
+      U = u && plain(shape.attributes.uv),
       e = at.elements,
       f = n && nm.getNormalMatrix(at).elements;
     for (let i = from; i < till; i++) {
       // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
       // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen)
-      if ((i - from) % 3 === 0 && sliver(P, i)) {
+      if ((i - from) % 3 === 0 && (I ? sliver(P, I[i], I[i + 1], I[i + 2]) : sliver(P, i, i + 1, i + 2))) {
         i += 2;
         continue;
       }
-      const a = i * 3,
+      const j = I ? I[i] : i,
+        a = j * 3,
         b = k * 3;
       if (p) {
         const x = P[a],
@@ -8651,8 +8675,8 @@ function pour(parts, p, n, u, c) {
         n[b + 2] = tz * l;
       }
       if (u) {
-        u[k * 2] = U[i * 2];
-        u[k * 2 + 1] = U[i * 2 + 1];
+        u[k * 2] = U[j * 2];
+        u[k * 2 + 1] = U[j * 2 + 1];
       }
       if (c) {
         c[b] = col.r;
@@ -8737,12 +8761,12 @@ function bake(root, still = false) {
     if (o.isMesh && o.geometry.attributes.normal && o.geometry.attributes.uv) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       if (mats.every(m => m.isMeshStandardMaterial)) {
-        const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry,
-          P = geo.attributes.position;
+        const geo = o.geometry,
+          many = geo.index ? geo.index.count : geo.attributes.position.count;
         const groups =
           Array.isArray(o.material) && geo.groups.length
             ? geo.groups
-            : [{ start: 0, count: P.count, materialIndex: 0 }];
+            : [{ start: 0, count: many, materialIndex: 0 }];
         rel.multiplyMatrices(inv, o.matrixWorld);
         for (const gr of groups) {
           const m0 = mats[gr.materialIndex] || mats[0],
@@ -8755,9 +8779,9 @@ function bake(root, still = false) {
               key,
               (lot = { m, cast: o.castShadow, recv: o.receiveShadow, n: 0, parts: [], c: !!sheet })
             );
-          const till = Math.min(P.count, gr.start + gr.count);
+          const till = Math.min(many, gr.start + gr.count);
           lot.n += till - gr.start;
-          lot.parts.push([still ? o.geometry : geo, rel.clone(), gr.start, till, m0.color]);
+          lot.parts.push([geo, rel.clone(), gr.start, till, m0.color]);
         }
         o.visible = false;
         o.userData.baked = true;
@@ -12372,6 +12396,8 @@ window.__p = {
     /** (for tests) what is there of nearby.js, and the swap to another part at once, without the clouds */
     nearby: () => ({ on: nearby.on, part: nearby.part, swap: nearby.swap, swaps: nearby.swaps, ms: nearby.ms }),
     swapTo: to => swapTo(to, true),
+    /** writes her game down now, and says what it wrote */
+    save: () => (writeSave(), JSON.parse(store.get(slotKey(saveSlot)))),
     shared: () => shared,
     /** (for tests/near-*.mjs) onto her unicorn and up; and on to a spot in the air */
     up: () => {
