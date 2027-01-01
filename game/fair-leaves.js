@@ -6,8 +6,8 @@
 //   leaves(list)            the mesh
 import { THREE, inPoly, paper, rng, sheetOf } from './kit.js';
 
-export const GREENS = ['#7fbd88', '#97cd9d', '#aedbab', '#cdeaba'],
-  UNDER = '#5f9e6b';
+export const GREENS = ['#4f8a5b', '#5d9967', '#6ca773', '#8abb84'],
+  UNDER = '#41754d';
 
 // half a leaf, from its stalk to its tip, one long; it is folded along the middle
 const HALF = [
@@ -33,7 +33,7 @@ export const wider = (outline, by) => {
 
 /** `lit`: how much they are lit as if they lay flat, so that those on the shady side do not go black.
  *  `list`: [{ at: [x, y, z], out: which way it faces, up: which way is up there, turn, tilt, size, col }] */
-export function leaves(list, lit = 0.55) {
+export function leaves(list, lit = 0.42) {
   const n = list.length * 18,
     pos = new Float32Array(n * 3),
     nor = new Float32Array(n * 3),
@@ -90,7 +90,7 @@ export function leaves(list, lit = 0.55) {
 }
 
 /** `z`: the card's front; `size`: a leaf; `tone(x, y)`: which of the greens (0 to 3), else as it comes; `gain`: how much lighter than those; `bare(x, y)`: none there */
-export function onCard(outline, { z = 0, size = 0.28, seed = 1, tone = null, bare = null, gain = 1 } = {}) {
+export function onCard(outline, { z = 0, size = 0.15, seed = 1, tone = null, bare = null, gain = 1 } = {}) {
   const R = rng(seed),
     list = [],
     col = (x, y) => GREENS[tone ? tone(x, y) : Math.min(3, 1 + Math.floor(R() * 1.8))],
@@ -126,7 +126,7 @@ export function onCard(outline, { z = 0, size = 0.28, seed = 1, tone = null, bar
 }
 
 /** `line`: [x, z, nx, nz] along the foot of its front, with which way that looks; `high`, `deep`: how far its top goes back */
-export function along(line, { high, deep, size = 0.34, seed = 1 }) {
+export function along(line, { high, deep, size = 0.17, seed = 1 }) {
   const R = rng(seed),
     list = [],
     // up the front, round the edge, and back over the top: [how high, how far back, how much it looks up]

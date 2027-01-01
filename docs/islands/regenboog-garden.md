@@ -100,7 +100,7 @@ Something to come back to: she runs in, and every time something else happens. N
 - **Sounds:** soft pops, a rustle, a sneeze, a giggle. No notes for what she pushes.
 
 The hedge follows the pit's edge (`HEDGE`, `pitAt` in `fair-bath.js`): its middle 0.9 out from the pit's inside, 0.72 high, from beside the soft steps in the east round the north to the west. South of the pit it stays open, so that nothing stands before her. It stays standing while she is behind it.
-Its leaves are small folded pieces in four light greens, one drawing for each piece of hedge or animal (`fair-leaves.js`); each animal has a white card edge round it.
+Its leaves are small (about a hand of hers) folded pieces in four deep, calm greens, darker than the lawn: large light ones looked wrong. They are one drawing for each piece of hedge or animal (`fair-leaves.js`); each animal has a white card edge round it.
 All balls are one drawing; a ball that lies still costs nothing until something touches it.
 
 **Not tried:** a real phone, the sound.

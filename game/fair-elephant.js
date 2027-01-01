@@ -154,11 +154,13 @@ export function elephant(S, fair, pit) {
           // (down, it hangs before the hedge)
           m = put(body, wider(p, 0.06), '#fcf8f1', name === 'down' ? 0.42 : 0.14, 0.06);
         m.name = name;
-        m.add(leaves(onCard(p, { z: 0.03, size: 0.24, seed: 4 })));
+        m.add(leaves(onCard(p, { z: 0.03, size: 0.14, seed: 4 })));
       }
       const ear = soft(EAR);
       put(body, wider(ear, 0.05), '#fcf8f1', 0.19, 0.03);
-      body.add(leaves(onCard(ear, { z: 0.205, size: 0.24, seed: 5, tone: () => 3 })));
+      body.add(leaves(onCard(ear, { z: 0.205, size: 0.14, seed: 5, tone: () => 3 })));
+      // (on a round of lighter green, or nobody sees it on the dark leaves)
+      put(body, oval(1.03, 1.42, 0.17, 0.18, 18), LIGHT, 0.2, 0.03, paper(LIGHT));
       put(body, oval(1.02, 1.42, 0.085, 0.11, 14), '#33262e', 0.24, 0.03, paper('#33262e')).name = 'eye-open';
       put(body, oval(1.05, 1.46, 0.028, 0.034, 8), '#fcf8f1', 0.26, 0.02).name = 'eye-shine';
       put(body, trunk([[0.9, 1.44], [1.02, 1.37], [1.14, 1.44]], 0.026, 0.026), '#33262e', 0.24, 0.03, paper('#33262e')).name = 'eye-shut';

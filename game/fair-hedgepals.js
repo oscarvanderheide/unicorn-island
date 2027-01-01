@@ -9,7 +9,7 @@
 import { THREE, card, paper, whiteEdge } from './kit.js';
 import { HEDGE } from './fair-bath.js';
 import { oval, soft, trunk } from './fair-elephant.js';
-import { UNDER, leaves, onCard, wider } from './fair-leaves.js';
+import { GREENS, UNDER, leaves, onCard, wider } from './fair-leaves.js';
 
 const INK = '#33262e',
   // a ball, in the world
@@ -60,7 +60,7 @@ const eye = (g, x, y, z, k = 1) => {
 const leafy = (g, pts, how, by = 0.07, lit) => {
   part(g, wider(pts, by), '#fcf8f1', 0, 0.1);
   part(g, pts, UNDER, 0.05, 0.03);
-  g.add(leaves(onCard(pts, { z: 0.066, size: 0.26, ...how }), lit));
+  g.add(leaves(onCard(pts, { z: 0.066, size: 0.16, ...how }), lit));
 };
 /** the pieces called `name`, of it and its twin */
 const all = (q, name) => q.both.flatMap(g => (n => (n ? [n] : []))(g.getObjectByName(name)));
@@ -79,8 +79,10 @@ export function hedgePals(S, fair, pit, clipped) {
         neck.position.set(...JOINT, 0.1);
         // (spots of lighter leaves. It turns, so its leaves are lit from the front, and are a little lighter for it)
         const spots = [[0.02, 0.35], [0.27, 0.78], [0.36, 1.25]];
-        leafy(neck, line, { seed: 22, tone: (x, y) => (spots.some(([a, b]) => Math.hypot(x - a, y - b) < 0.14) ? 3 : Math.sin(x * 71 + y * 43) > 0 ? 2 : 1), gain: 1.55 }, 0.07, 0);
-        eye(neck, 0.7, 1.52, 0.17);
+        leafy(neck, line, { seed: 22, tone: (x, y) => (spots.some(([a, b]) => Math.hypot(x - a, y - b) < 0.14) ? 3 : Math.sin(x * 71 + y * 43) > 0 ? 2 : 1), gain: 1.25 }, 0.07, 0);
+        // (on a round of lighter green, as the snail's: dark on dark leaves nobody saw it)
+        part(neck, oval(0.7, 1.52, 0.17, 0.17, 18), GREENS[3], 0.13, 0.03, paper(GREENS[3]));
+        eye(neck, 0.71, 1.52, 0.17, 1.15);
         g.add(neck);
       }),
       necks = all(it, 'neck'),
@@ -218,8 +220,8 @@ export function hedgePals(S, fair, pit, clipped) {
             p = trunk([[0, -0.1], [to[0] * 0.5 + 0.02, to[1] * 0.5], to], 0.07, 0.05);
           s.name = 'stalk' + i;
           s.position.set(...a, 0.03 - i * 0.02);
-          part(s, p, '#97cd9d', 0, 0.08);
-          part(s, oval(to[0], to[1] + 0.05, 0.15, 0.15, 16), '#aedbab', 0.03, 0.08);
+          part(s, p, GREENS[1], 0, 0.08);
+          part(s, oval(to[0], to[1] + 0.05, 0.15, 0.15, 16), GREENS[3], 0.03, 0.08);
           eye(s, to[0] - 0.02, to[1] + 0.05, 0.085, 0.95);
           head.add(s);
         });
