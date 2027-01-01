@@ -12,7 +12,7 @@
 //   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g, v) }; default: the card's own drawing)
 //   res    drawing pixels per unit (default 1)
 import { THREE, paperBump, PAPER, lazyTex, LATER } from './kit.js';
-import { cutout, piece, E, P, footOf } from './cut.js';
+import { cutout, piece, E, P, footOf, FINE_CARD } from './cut.js';
 import { wholeOf } from './ownflower.js';
 
 /** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
@@ -637,9 +637,9 @@ export function cardField(S, kinds, bunch = null, o = {}) {
 /** one cut-paper card standing on the ground, `height` tall: drawing D ({ w, h, draw(g) }). Its lowest paper is at 0, wherever that
  *  is in the drawing (footOf in cut.js), so put it at the ground's own height and add nothing. `userData.foot`: how far the drawing went up
  *  for that. Only the paper takes a tap. The caller turns it to the camera (`turn(S)` does that, once a frame) */
-export const standCard = (D, height, res = 1.6) => makeCard(D, height, res, true);
+export const standCard = (D, height, res = FINE_CARD) => makeCard(D, height, res, true);
 /** the same for a piece of something else (a lid, a hat, what hangs or is held): the bottom of its drawing is at 0, as it was drawn */
-export const partCard = (D, height, res = 1.6) => makeCard(D, height, res, false);
+export const partCard = (D, height, res = FINE_CARD) => makeCard(D, height, res, false);
 function makeCard(D, height0, res, stands) {
   const { low, pad } = stands ? footOf(D) : { low: 0, pad: 0 },
     unit = height0 / D.h,

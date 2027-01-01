@@ -67,7 +67,7 @@ import huis from './set-huis.js';
 import wei from './set-wei.js';
 import { THINGS } from './things.js';
 import { ding } from './giant.js';
-import { piece, line, S as S2, footOf } from './cut.js';
+import { piece, line, S as S2, footOf, FINE, FINE_CARD } from './cut.js';
 import { rideOffButton } from './rideoff.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
@@ -733,7 +733,7 @@ function treeCard(key, D, W, H) {
   if (!k) {
     // (it stands on its lowest paper: footOf in cut.js)
     const foot = footOf(D),
-      map = lazyTex(() => cutout(D.w, D.h + foot.pad, D.draw, PAPER, 1.6));
+      map = lazyTex(() => cutout(D.w, D.h + foot.pad, D.draw, PAPER, FINE_CARD));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     k = {
@@ -2850,6 +2850,8 @@ let shadowFollow = 0;
 /* ---------------- cut-paper figures ---------------- */
 
 const figures = [];
+// (drawn finer than everybody else, as the girls are)
+const HEROES = new Set([FIGS.baby, FIGS.babyWings, FIGS.grown, FIGS.grownRide]);
 /** a figure has a side view (facing right, the world flips it) and, if drawn, a front and a back view; each is a standing frame plus a walk.
  *  A sister (spec.kid) is a paper doll: she also has poses (fig.poseName), eyes that shut and things to wear (fig.redress).
  *  Drawings are made when first shown and kept; the usual ones are made ahead, a few per frame (warm), so a walk never stutters. */
@@ -3049,7 +3051,7 @@ function makeFigure(name, spec0) {
           h1,
           kid1 ? c => drawKid(c, kid1, { view, pose: ps, f: i, wear: wear1, eyes, mood }) : c => dv(c, i),
           PAPER,
-          spec0.res || 1.25 // (`res`: sharper, for a drawing the camera comes close to: the hatching egg)
+          spec0.res || (kid1 || HEROES.has(spec0) ? 1.25 : FINE) // (the girls and the unicorns fill the picture in the films; `res`: sharper, for a drawing the camera comes close to: the hatching egg)
         )
       );
       t.colorSpace = THREE.SRGBColorSpace;

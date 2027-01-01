@@ -227,6 +227,10 @@ function helpers(W, H) {
   return HELP.all;
 }
 
+/** how many pixels a drawing gets for each of its own units, where nobody asks for more: figures, trees, loose cards. On a phone a third more was not to be
+ *  seen, and it was more than half of their memory. What the camera comes close to asks for its own (`res`) */
+export const FINE = 5 / 6,
+  FINE_CARD = 1.07;
 /** draws a figure twice: its outline grown into a white backing card, then the pieces in colour, then paper grain */
 export function cutout(w, h, draw, grain, S2 = 2, border = 5) {
   const W = w * S2,
