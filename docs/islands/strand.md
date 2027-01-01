@@ -133,7 +133,7 @@ when tapped. A tap on the bar or its glass: she
 walks up, drinks a glass and puts it back.
 **Joining the party:** a tap on the guitarist and the girl flosses on the plank floor, her sister comes running and flosses beside her,
 the two dancers put their drinks down and really dance, the unicorn hops on the beat at the floor's edge. The guitarist again: faster,
-faster still, then confetti and back to the first speed. The music is a recording, Sand Stomp, and everybody dances where the song is at that
+faster still, then confetti and back to the first speed. Nobody dances at the first note: they listen, begin to bob along on the beat, and after two bars they go; her sister, who comes later, feels it first too. The music is a recording, Sand Stomp, and everybody dances where the song is at that
 moment: arms all the way out on every kick of the drum (the girls floss a whole swing to and fro per kick, the two of the bar half of one), whoever hops lands on one (`beachclub.js`; its bars are measured, so another song
 needs its own `BARS`). On the towel she still plays her own quiet tune. Nothing holds her there: a tap on the sand, the stick or a drink ends it, and
 the camera does nothing special. To sit and listen, with the crab and the turtle: the towel. Test: `t-strand-party`, and `t-strand-stomp` for the beat; the drawings:

@@ -15,6 +15,8 @@ export default async function (t) {
   await t.ev(`__p.tap('gitarist')`);
   ok(await until(`!!__p.toy('club').party`, 8), 'a tap on the guitarist: the party begins');
   await t.sleep(300); await pic('start');
+  ok((await info()).pose !== 'floss', 'she feels the beat first');
+  await until(`__p.info().pose === 'floss'`, 10);
   ok((await info()).pose === 'floss' && (await t.ev(`__p.toy('ijsverkoper').held`)) === false, 'she flosses, her hands free');
   ok(await until(`__p.toy('club').party?.sister === 'floss'`, 10), 'her sister comes and flosses too');
   await t.sleep(1500);

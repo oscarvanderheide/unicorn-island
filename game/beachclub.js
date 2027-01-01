@@ -332,10 +332,13 @@ export function beachClub(S, guitar) {
   // The guitarist again: faster, faster still, then one big cheer and back to the first speed.
   // The song is a recording, Sand Stomp (music/CREDITS.md), and everybody dances where that is at this moment (`party.beat`): their arms
   // are all the way out on every kick of the drum, and whoever hops lands on one.
+  // Nobody dances at the first note: they listen, they begin to bob along, more and more, and after two bars (`FEEL`) off they go, on a first
+  // beat. Her sister, who comes later, has to feel it too: she begins on a first beat of her own.
   // (To sit and listen: the towel beside her, set-strand.js)
   const SONG = 'sandstomp',
     BEATS = 48,
     BEAT = 0.595,
+    FEEL = 8,
     PACE = [1, 1.12, 1.25],
     HERS = [-0.52, -4.3],
     SISTER = [0.42, -4.3],
@@ -394,7 +397,7 @@ export function beachClub(S, guitar) {
         S.hands.free(partyOwner);
         girl.poseName = null;
         parties++;
-        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false, land: 0, uniLand: 0, song: playSolo(SONG, 'strand', ROUND) };
+        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false, heard: 0, feel: new Map(), land: 0, uniLand: 0, song: playSolo(SONG, 'strand', ROUND) };
         party.sister = come(S, partyOwner, S.at([4.6, -3.4]), { far: 7 });
         guitar.gig(party.song);
       },
@@ -404,6 +407,7 @@ export function beachClub(S, guitar) {
   const partyOver = () => {
     const { girl, uni } = S,
       z = party.sister;
+    for (const [f, w] of party.feel) if (f.poseName !== 'floss') settle(f, w);
     if (girl.poseName === 'floss') girl.flossT = Math.min(girl.flossT, 0.01);
     girl.toMusic = girl.flossBy = false;
     if (z) {
@@ -432,6 +436,36 @@ export function beachClub(S, guitar) {
     // (at once: the drawings change twelve times a second by themselves, and that is too late for a drum)
     f.setFrame(i, f.view);
   };
+  /** out of the bobbing, as she stood before */
+  const settle = (f, w) => {
+    f.lean = 0;
+    f.pose.scale.y = 1;
+    if (!f.walking) f.view = w.view;
+  };
+  /** she feels the beat first: still for a moment, then her knees give on every beat and she sways from side to side, more and more */
+  const joins = f => {
+    let w = party.feel.get(f);
+    if (!w) {
+      w = { view: f.view, from: party.heard, go: Math.max(FEEL, Math.ceil((party.heard + 3) / 4) * 4), off: false };
+      party.feel.set(f, w);
+    }
+    if (!w.off) {
+      // (a tap on her: she cannot wait)
+      if (party.heard < w.go && f.poseName !== 'floss') {
+        const k = Math.max(0, Math.min(1, (party.heard - w.from - 1) / 3, (w.go - party.heard) * 2)),
+          down = 0.5 + 0.5 * Math.cos(party.beat * Math.PI * 2);
+        f.view = 'front';
+        f.pose.scale.y = 1 - 0.08 * k * down * down;
+        f.lean = 0.08 * k * Math.cos(party.beat * Math.PI);
+        return;
+      }
+      w.off = true;
+      settle(f, w);
+    }
+    flossOn(f);
+  };
+  /** the two of the bar: they sway on, drink in hand, now on the beat, and then really dance */
+  const pairAt = i => (party.heard < FEEL ? [0, 1, 2, 1][(Math.floor(party.beat) + i * 2) % 4] : DANCE + drawingAt(party.beat));
   const partyStep = dt => {
     const { girl, uni } = S;
     // (she is off, or something else has her now)
@@ -445,15 +479,17 @@ export function beachClub(S, guitar) {
     )
       return partyOver();
     const at = party.song.at();
-    // (no sound on this device, or the song could not be fetched: they dance all the same. Not there yet: they wait, arms out)
+    // (no sound on this device, or the song could not be fetched: they dance all the same. Not there yet: they wait)
+    const was = party.beat;
     party.own = at === null && party.song.done;
     if (at !== null) party.beat = beatAt(at);
     else if (party.own) party.beat = (party.beat + (dt * PACE[party.pace]) / BEAT) % BEATS;
+    party.heard += (party.beat - was + BEATS) % BEATS;
     guitar.f.setFrame(strumAt());
-    flossOn(girl);
+    joins(girl);
     const z = party.sister;
     if (z && mine(S, partyOwner)) {
-      if (z.poseName === 'floss' || run(z, ...S.at(SISTER), dt, 3)) flossOn(z);
+      if (party.feel.has(z) || run(z, ...S.at(SISTER), dt, 3)) joins(z);
     }
     // her unicorn, if it is with her: out from between the dancers to the edge of the floor, and there it hops on the beat
     if (uni && !uni.away && !uni.swimming && uni.g.visible && (party.uni || !uni.busy)) {
@@ -472,11 +508,11 @@ export function beachClub(S, guitar) {
         uni.face = Math.sign(dx) || uni.face;
       } else {
         uni.walking = false;
-        uni.lean = Math.cos(party.beat * Math.PI) * 0.1;
+        uni.lean = Math.cos(party.beat * Math.PI) * 0.1 * Math.min(1, party.heard / FEEL);
         const n = landsOn(2.1);
         if (n !== party.uniLand) {
           party.uniLand = n;
-          if (n % 2 === 0) uni.hopV = 2.1;
+          if (n % 2 === 0 && party.heard > FEEL - 1) uni.hopV = 2.1;
           if (n % 8 === 0) uni.face = -uni.face;
         }
       }
@@ -484,8 +520,8 @@ export function beachClub(S, guitar) {
     const n = landsOn(1.7);
     for (const [i, f] of pair.entries())
       if (acts[i] === null) {
-        f.setFrame(DANCE + drawingAt(party.beat));
-        if (n !== party.land && n % 4 === i * 2) f.hopV = 1.7;
+        f.setFrame(pairAt(i));
+        if (n !== party.land && party.heard > FEEL - 1 && n % 4 === i * 2) f.hopV = 1.7;
       }
     party.land = n;
   };
@@ -587,7 +623,7 @@ export function beachClub(S, guitar) {
     let frame = 0;
     f.act = tick => {
       const t = acts[i];
-      if (t === null && party) frame = DANCE + drawingAt(party.beat);
+      if (t === null && party) frame = pairAt(i);
       else if (t === null) frame = (Math.floor(tick / (music() ? 3 : 6)) + i) % 4;
       else if (i === 0) frame = t < 1.9 ? 4 : t < 3.6 ? 5 : 2;
       else frame = t < 1.35 ? 4 : t < 3.3 ? 5 : 2;
@@ -659,6 +695,6 @@ export function beachClub(S, guitar) {
   };
   return {
     step,
-    state: () => ({ party: party && { beat: party.beat, pace: party.pace, at: party.song.at(), own: !!party.own, frames: [S.girl, party.sister, ...pair, guitar.f].map(f => f?.frame), sister: party.sister?.poseName }, parties, music: music(), drinks, sip, acts: [...acts] })
+    state: () => ({ party: party && { beat: party.beat, heard: party.heard, pace: party.pace, at: party.song.at(), own: !!party.own, frames: [S.girl, party.sister, ...pair, guitar.f].map(f => f?.frame), sister: party.sister?.poseName }, parties, music: music(), drinks, sip, acts: [...acts] })
   };
 }

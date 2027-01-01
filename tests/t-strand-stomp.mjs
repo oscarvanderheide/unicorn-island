@@ -1,6 +1,7 @@
 // The dance at the beach bar on its recording (Sand Stomp): every picture the game shows is written down, with where the song is, for
 // long enough to go round its seam. Are their arms out on each beat, in the middle between two, does nobody jump at the seam, and
 // where does the first drum fall in the file as this browser unpacks it? At normal speed, or the song runs ahead of the game. SPEED=1
+import { film } from './film.mjs';
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const until = async (js, s) => { for (let i = 0; i < s * 5; i++) { if (await t.ev(js)) return true; await t.sleep(200); } return false; };
@@ -15,8 +16,15 @@ export default async function (t) {
     const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.1) i++; return [i / 32000, b.duration]; })().then(v => (window.__onset = v))`);
   await t.ev(`__p.tap('gitarist')`);
   ok(await until(`!!__p.toy('club').party`, 8), 'the party begins');
-  await t.ev(`window.__log = []; (function f() { const c = __p.toy('club').party; if (c) __log.push([performance.now() / 1000, c.at, c.beat, c.own, ...c.frames]); window.__stop || requestAnimationFrame(f); })()`);
-  ok(await until(`__p.toy('club').party?.sister === 'floss'`, 10), 'her sister dances too');
+  await t.ev(`window.__log = []; window.__feel = []; (function f() { const c = __p.toy('club').party; if (c) __feel.push([__p.info().pose === 'floss', c.sister === 'floss', c.heard]); if (c) __log.push([performance.now() / 1000, c.at, c.beat, c.own, ...c.frames]); window.__stop || requestAnimationFrame(f); })()`);
+  // (how she, and everybody, comes into it: a picture every third of a beat, and who stands how)
+  const reel = await film(t, { every: 0.2, n: 32, crop: [225, 40, 330, 170], cols: 4, scale: 1, info: `(c => c ? c.heard.toFixed(1) : '')(__p.toy('club').party)` });
+  ok(await until(`__p.toy('club').party?.sister === 'floss'`, 14), 'her sister dances too');
+  await reel.save('tmp-shots/stomp-feel.jpg');
+  const began = i => `(l => l.find(r => r[${i}])?.[2])(__feel)`;
+  const [hers, sis] = [await t.ev(began(0)), await t.ev(began(1))];
+  ok(Math.abs(hers - 8) < 0.15 && sis % 4 < 0.15, `she begins at beat ${hers}, her sister at ${sis}`);
+  await t.ev(`window.__log = []; 1`);
   for (let i = 0; i < 6; i++) { await t.shot(`tmp-shots/stomp-${i}.png`); await t.sleep(90); }
   await t.ev(`__p.tap('gitarist')`); await t.sleep(300); await t.ev(`__p.tap('gitarist')`);
   await until(`(l => l.length > 2 && l.some((r, i) => i && l[i - 1][2] - r[2] > 20))(__log)`, 35); await t.sleep(1500);
