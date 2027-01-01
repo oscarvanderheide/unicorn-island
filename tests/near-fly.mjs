@@ -1,6 +1,7 @@
 // Only what is nearby (game/nearby.js): her own game, from home by air to the castle and back, and to the fair. Says which part is there, what the swap took and what is there twice
 //   ROOD=0 GAME=<port> node cdp.mjs tests/near-fly.mjs
-export const SAVE = { v: 1, who: 'anna', stage: 'baby', gear: { forestAwake: true, feathers: [], wings: true, potion: true, island: true, oars: true, star: 'worn', fair: { step: 'done' } }, coins: 5, seen: ['ei', 'pompoen', 'vliegen'], taken: [], own: [], on: {}, eve: 0, t: 1, where: [62, 2], isle: ['wei', 0, 0] };
+// (`where` in the island's own measure: `isle` says it lay at 0, 0)
+export const SAVE = { v: 1, who: 'anna', stage: 'baby', gear: { forestAwake: true, feathers: [], wings: true, potion: true, island: true, oars: true, star: 'worn', fair: { step: 'done' } }, coins: 5, seen: ['ei', 'pompoen', 'vliegen'], taken: [], own: [], on: {}, eve: 0, t: 1, where: [0, 0], isle: ['wei', 0, 0] };
 export async function open(t, save = SAVE, query = '') {
   const url = `http://127.0.0.1:${process.env.GAME || 8941}/game/${query}`;
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });

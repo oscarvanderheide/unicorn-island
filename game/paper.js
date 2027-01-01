@@ -2504,6 +2504,7 @@ async function swapTo(to, atOnce = false) {
   }
   nearby.swap = null;
 }
+const FAIR_SOON = ORIGIN.regenboog[0] - 62;
 /** every few pictures: is she nearer another part than the one that is there? */
 function nearCheck() {
   if (!nearby.on || nearby.swap || ++nearby.n % 8 || through || !set || document.getElementById('opening')) return;
@@ -2518,7 +2519,9 @@ function nearCheck() {
     if (homeTrip ? !homeTrip.started : playing?.cinema) return;
     p = homeTrip ? [uni.x, uni.z] : [girl.x, girl.z];
   }
-  const to = partAt(p[0], p[1], nearby.part);
+  let to = partAt(p[0], p[1], nearby.part);
+  // (out at sea in the boat while the fair still lies under the water: it is there well before it has to come up)
+  if (nearby.part === 'home' && !gear.island && playing && playing === shared.boat?.toy && p[0] > FAIR_SOON) to = 'fair';
   if (to !== nearby.part) swapTo(to);
 }
 /** (tests/tools/faraway.mjs) the flat picture of an island, seen from the south and a little from above, as the boat and the air see it */
@@ -2583,7 +2586,28 @@ function farPortrait(name) {
   const k = Math.min(1, 1024 / w);
   cut.width = Math.round(w * k);
   cut.height = Math.round(h * k);
-  cut.getContext('2d').drawImage(whole, 0, 0, cut.width, cut.height);
+  const pen = cut.getContext('2d');
+  pen.drawImage(whole, 0, 0, cut.width, cut.height);
+  // (the castle lies in its mist, as it does for whoever is not there: only the tower and the tips stand out of it)
+  if (name === 'kasteel') {
+    pen.globalCompositeOperation = 'source-atop';
+    const R = rng(31),
+      [cw, ch] = [cut.width, cut.height],
+      g = pen.createLinearGradient(0, ch * 0.2, 0, ch * 0.42);
+    g.addColorStop(0, 'rgba(240,240,242,0)');
+    g.addColorStop(1, 'rgba(240,240,242,.97)');
+    pen.fillStyle = g;
+    pen.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 90; i++) {
+      const [x, y, r] = [R() * cw, ch * (0.3 + R() * 0.7), 30 + R() * 60],
+        q = pen.createRadialGradient(x, y, 0, x, y, r),
+        c = R() > 0.5 ? '250,250,251' : '224,226,231';
+      q.addColorStop(0, `rgba(${c},.55)`);
+      q.addColorStop(1, `rgba(${c},0)`);
+      pen.fillStyle = q;
+      pen.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+  }
   const r2 = n => Math.round(n * 100) / 100,
     step = (2 * R) / N;
   // (its lowest edge, the near shore, stands in the water)
