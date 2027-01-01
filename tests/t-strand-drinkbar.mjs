@@ -1,7 +1,8 @@
 // The beach bar's blender by itself (game/drinkbar.html), with real touches. The page's clock is turned by hand, so a movement can be looked at
-// frame by frame. ONLY=strip: how a piece flies in, every 1/15 s (tmp-shots/strip-*.png). ONLY=go: fill, whirl, too much, ready (drink-*.png)
+// frame by frame. ONLY=strip: how a piece flies in, every 1/15 s (tmp-shots/strip-*.png). ONLY=stick: the same for a straw and an umbrella, one after
+// the other, and back when the button is pushed (stick-*.png). ONLY=go: fill, whirl, too much, ready (drink-*.png)
 export default async function (t) {
-  const only = process.env.ONLY || 'strip,go';
+  const only = process.env.ONLY || 'strip,stick,go';
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ let now = 1000, q = []; performance.now = () => now; window.requestAnimationFrame = f => q.push(f);
     window.__run = ms => { for (let i = 0; i < ms / 16.667; i++) { now += 16.667; const l = q; q = []; for (const f of l) f(now); } }; }` });
@@ -23,6 +24,20 @@ export default async function (t) {
     for (const i of [1, 2, 3, 0]) { await tap(...F[i]); await run(250); }
     for (let i = 0; i < 8; i++) { await run(66); await shot('strip-' + n++); }
   }
+  if (only.includes('stick')) {
+    await open();
+    await tap(192, 270); await run(190); await shot('stick-early'); await run(600);
+    for (let i = 0; i < 8; i++) { await tap(...F[(i * 3) % 4 % 2 ? 1 : 0]); await run(300); }
+    await run(2500); await tap(...KNOB); await run(4200); await say('whirled');
+    let n = 10;
+    const strip = async k => { for (let i = 0; i < k; i++) { await run(83); await shot('stick-' + n++); } };
+    await tap(192, 270); await strip(14);
+    await tap(299, 270); await strip(18);
+    await tap(192, 270); await run(2300); await say('the next straw'); await shot('stick-next');
+    await tap(...KNOB); await strip(13); await run(3500); await say('whirled again'); await shot('stick-after');
+    await tap(299, 270); await run(100); await t.click(...(await at(412, 226))); await run(1650); await shot('stick-lifted'); await run(900);
+    console.log('ready after the umbrella came', await t.ev(`!document.getElementById('drinkbar')`)); await shot('stick-done');
+  }
   if (only.includes('go')) {
     await open();
     await run(2600); await shot('drink-0');
@@ -37,7 +52,7 @@ export default async function (t) {
     console.log('moves while it lies:', most.toFixed(3));
     await tap(...F[0]); await run(600); await say('a ninth stays out');
     await tap(...KNOB); await run(500); await shot('drink-4-whirl'); await run(900); await shot('drink-5-whirl'); await run(2600); await say('one tap'); await shot('drink-6-once');
-    await tap(198, 280); await run(700); await tap(284, 280); await run(700);
+    await tap(192, 280); await run(1100); await tap(299, 280); await run(1300);
     await press(...KNOB); let n = 0; while ((await js('__bar.state().spin')) < 0.9 && n++ < 40) await run(50);
     while ((await js('__bar.state().spin')) > 0.9 && n++ < 400) await run(50);
     console.log('held until the pop:', n * 50, 'ms'); await run(250); await shot('drink-7-pop'); await touch('touchEnd'); await run(1700); await say('popped');

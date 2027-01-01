@@ -5,13 +5,14 @@
 //                 yellow. A tap whirls until no piece is whole, held down it goes on: the pieces tumble and get smaller, their colours run into
 //                 each other and really mix, and it foams. Pushed too early: the fruits hop, it wants more of them
 //   too much      pop: the lid flies up on its cord, foam spouts out, and the crab has a hat of it. A little less is left
-//   straws, umbrellas   a tap, and one goes in; the next tap, the next one
+//   straws, umbrellas   once it has been whirled: a tap, and one lifts out of its jar, slides into the glass and (the umbrella) opens there; the next
+//                 tap, the next one, and the first goes back. Before the lid comes down they go home. Earlier they only hop in their jar
 //   the tick      a round button: ready, o.done(drink), once something has been whirled. Closing it: all stands there the next time
 //   the hand      a paper hand taps a fruit, then the button, as long as nobody has done so
 import { PAPER } from './kit.js';
 import { cutout, piece, ink, line, E, C, P, S, U } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
-import { FRUIT, PIECES, FULL, EACH, RIM, FOOT, half, FOAM, colourOf, fresh, pour, mix, unlike, surface, head, drawGlass, drawJuice, drawLid, drawStraw, drawUmb, straws, umbs } from './owndrink.js'; // prettier-ignore
+import { FRUIT, PIECES, FULL, EACH, RIM, FOOT, half, FOAM, colourOf, fresh, pour, mix, unlike, surface, head, drawGlass, drawJuice, drawLid, drawStraw, drawUmb, straws, umbs, STRAW, UMB } from './owndrink.js'; // prettier-ignore
 
 const CSS = `
 #drinkbar{position:fixed;inset:0;z-index:10;background:#bfe3ea;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;animation:dbin .3s ease-out}
@@ -40,7 +41,7 @@ const H = 400,
   // the button on it: its middle and its size. The whole foot works as the button
   KNOB = { x: 0, y: COUNTER - 39, r: 31 },
   // the lid hangs here on its cord, its underside
-  LID = 46,
+  LID = 42,
   // a piece of fruit: how large, and how many slices of juice are in it
   BIT = 16.5,
   WORTH = EACH / 2,
@@ -51,9 +52,15 @@ const H = 400,
     { x: -218, y: COUNTER, s: 0.72, rx: 46, ry: 60, up: 50 },
     { x: -134, y: COUNTER, s: 0.76, rx: 40, ry: 50, up: 30 }
   ],
-  CRAB = { x: 122, y: COUNTER + 2, s: 0.44 },
-  JAR = { x: 198, y: COUNTER, s: 0.74 },
-  CUP = { x: 284, y: COUNTER, s: 0.7 },
+  CRAB = { x: 112, y: COUNTER + 2, s: 0.44 },
+  JAR = { x: 192, y: COUNTER, s: 0.74 },
+  CUP = { x: 299, y: COUNTER, s: 0.66 },
+  // straws and umbrellas, [x, y, lean] of the foot: each at home, and the way from there, up and over the rim, [when, x, y, lean]
+  STICKS = {
+    straw: { home: [-15, 0, 15].map((x, i) => [JAR.x + x, COUNTER - 12, [-0.15, 0, 0.15][i]]), up: [-8, -66, 0.35], over: [56, 92, 1.15], end: STRAW },
+    umb: { home: [-17, 0, 17].map((x, i) => [CUP.x + x, COUNTER - 20, [-0.28, 0, 0.28][i]]), up: [-12, -52, 0.1], over: [74, 96, 0.8], end: UMB }
+  },
+  FOLDED = 0.26,
   DONE = { x: 412, y: 226, s: 100 },
   // how everything falls, on its way and in the glass; over the rim it comes in here, and so much higher is the top of its way
   FALL = 1500,
@@ -124,6 +131,36 @@ const drawFront = g => {
   ink(g, '#dcebe9', U(P([[-57, -RIM], [-50, -RIM], [-40, -FOOT], [-45, 0]]), P([[57, -RIM], [50, -RIM], [40, -FOOT], [45, 0]]), P([[-45.5, -FOOT], [45.5, -FOOT], [45, 0], [-45, 0]]))); // prettier-ignore
   ink(g, 'rgba(255,255,255,.34)', P([[-42, -RIM + 8], [-34, -RIM + 8], [-29, -36], [-35, -36]])); // prettier-ignore
 };
+const drawJar = g => {
+  piece(g, '#9ed9cf', P([[-44, -76], [44, -76], [34, 0], [-34, 0]])); // prettier-ignore
+  piece(g, '#7cc0b4', C(-44, -74, 44, -74, 5), 0.4);
+};
+const drawCup = g => {
+  piece(g, '#8d6a48', S([[-61, -70], [-55, -38], [-34, -10], [0, 0], [34, -10], [55, -38], [61, -70]])); // prettier-ignore
+  piece(g, '#f4ecdc', C(-60, -70, 60, -70, 6), 0.5);
+};
+/** the way of a straw or an umbrella at `k` (0 at home, 1 in the glass): one smooth line through its four places */
+function wayOf(way, i, k) {
+  const [hx, hy, ha] = way.home[i],
+    keys = [
+      [0, hx, hy, ha],
+      [0.3, hx + way.up[0], hy + way.up[1], way.up[2]],
+      [0.6, ...way.over],
+      [1, way.end[0], HOME[1] + way.end[1], way.end[2]]
+    ];
+  let n = 0;
+  while (n < 2 && k > keys[n + 1][0]) n++;
+  const a = keys[n],
+    b = keys[n + 1],
+    w = b[0] - a[0],
+    u = clamp((k - a[0]) / w, 0, 1),
+    slope = (m, c) => (m === 0 || m === 3 ? 0 : (keys[m + 1][c] - keys[m - 1][c]) / (keys[m + 1][0] - keys[m - 1][0]));
+  return [1, 2, 3].map(c => {
+    const p = slope(n, c) * w,
+      q = slope(n + 1, c) * w;
+    return (2 * u ** 3 - 3 * u ** 2 + 1) * a[c] + (u ** 3 - 2 * u ** 2 + u) * p + (3 * u ** 2 - 2 * u ** 3) * b[c] + (u ** 3 - u ** 2) * q;
+  });
+}
 const hills = (L, W, y, a, n, ph) => g => {
   g.moveTo(L, H + 40);
   for (let i = 0; i <= 60; i++) g.lineTo(L + (W * i) / 60, y + Math.sin((i / 60) * n * 6.283 + ph) * a);
@@ -170,19 +207,6 @@ function room(W, HH, k) {
   // the awning's edge, seen from behind it
   for (let i = Math.floor(L / 76); i * 76 < W / 2; i++)
     piece(g, i % 2 ? '#fff0cc' : '#e76d57', U(box(i * 76, -up - 12, 76, up + 26), E(i * 76 + 38, 13, 38, 18)), 0.9);
-  // the jar of straws, the coconut with umbrellas
-  stamp({ w: 120, h: 200, draw(q) {
-    q.translate(60, 190);
-    for (const [i, x, a] of [[0, -18, -0.14], [1, 0, 0], [2, 18, 0.12]]) { const q2 = [x + Math.sin(a) * 150, -Math.cos(a) * 150]; piece(q, FOAM, C(x, -20, ...q2, 6), 0.5); for (let n = 0; n < 5; n++) ink(q, straws[i], C(x + (q2[0] - x) * (0.5 + n * 0.1), -20 + (q2[1] + 20) * (0.5 + n * 0.1), x + (q2[0] - x) * (0.545 + n * 0.1), -20 + (q2[1] + 20) * (0.545 + n * 0.1), 6)); } // prettier-ignore
-    piece(q, '#9ed9cf', P([[-44, -76], [44, -76], [34, 0], [-34, 0]])); // prettier-ignore
-    piece(q, '#7cc0b4', C(-44, -74, 44, -74, 5), 0.4);
-    q.translate(-60, -190);
-  } }, JAR.x - 60 * JAR.s, JAR.y - 190 * JAR.s, JAR.s); // prettier-ignore
-  stamp({ w: 190, h: 190, draw(q) {
-    for (const [i, x, a] of [[0, 62, -0.4], [2, 96, 0], [1, 130, 0.4]]) { q.save(); q.translate(x, 130); q.rotate(a); drawUmb(q, i); q.restore(); } // prettier-ignore
-    piece(q, '#8d6a48', P([[35, 110], [44, 150], [68, 175], [96, 181], [124, 175], [148, 150], [157, 110]])); // prettier-ignore
-    piece(q, '#f4ecdc', C(36, 110, 156, 110, 6), 0.5);
-  } }, CUP.x - 96 * CUP.s, CUP.y - 181 * CUP.s, CUP.s); // prettier-ignore
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'multiply';
   g.globalAlpha = 0.8;
@@ -192,6 +216,8 @@ function room(W, HH, k) {
 }
 
 /** what stood there when she left it, while the game is loaded */
+/** the last straw and umbrella that were taken: the next tap, the next one */
+const last = { straw: -1, umb: -1 };
 let left = null,
   styled = false;
 /** what she has done by herself: the hand stays away from it */
@@ -237,7 +263,7 @@ export function openDrinkBar(o) {
     lid = { y: LID, v: 0, x: HOME[0], a: 0, on: false, fly: 0 },
     spout = 0,
     idle = 0,
-        putIn = null, // { what, i, t }
+        later = false, // the tick was pushed while one of them was on its way
     crab = { hat: 0, t: 0, up: 0, snap: 0, due: false },
     taken = null,
     shut = false,
@@ -247,6 +273,11 @@ export function openDrinkBar(o) {
     HH = H,
     k = 1,
     wall = null;
+  /** straws and umbrellas: which one is out of its jar, how far on its way, which way it goes, which comes after it, `away`: it has to go home; `open` the umbrella, `still`: since it came */
+  const stick = {};
+  for (const w of ['straw', 'umb']) stick[w] = { i: d[w], k: d[w] == null ? 0 : 1, dir: 0, next: null, away: false, open: d[w] == null ? FOLDED : 1, ov: 0, still: 9, hop: [0, 0, 0] };
+  const sticks = Object.entries(stick),
+    OPENS = [...Array(11)].map((_, n) => 0.2 + n * 0.1);
   const drops = []; // loose bits of juice and foam: { x, y, vx, vy, r, c, foam }
   const card = (D, res = 2, border = 5) => cutout(D.w, D.h, D.draw, PAPER, res, border);
   const sprites = {
@@ -259,8 +290,11 @@ export function openDrinkBar(o) {
     dull: card({ w: 84, h: 84, draw: q => (q.save(), q.translate(42, 42), drawKnob(q, '#cdb394', '#dac6ab', '#eadfcb'), q.restore()) }, 2.5),
     hand: card({ w: 72, h: 94, draw: q => (q.save(), q.translate(5, 5), drawHand(q, o.skin || '#f0c6a0'), q.restore()) }),
     lid: card({ w: 124, h: 76, draw: q => (q.save(), q.translate(62, 60), drawLid(q), q.restore()) }),
-    straw: straws.map((_, i) => card({ w: 80, h: 214, draw: q => (q.save(), q.translate(30, 200), drawStraw(q, i), q.restore()) })),
-    umb: umbs.map((_, i) => card({ w: 104, h: 136, draw: q => (q.save(), q.translate(52, 124), drawUmb(q, i), q.restore()) })),
+    jar: card({ w: 112, h: 98, draw: q => (q.save(), q.translate(56, 90), drawJar(q), q.restore()) }),
+    cup: card({ w: 148, h: 96, draw: q => (q.save(), q.translate(74, 86), drawCup(q), q.restore()) }),
+    straw: straws.map((_, i) => card({ w: 54, h: 186, draw: q => (q.save(), q.translate(40, 177), drawStraw(q, i), q.restore()) }, 2, 4)),
+    // (each as far open as it can be, step by step)
+    umb: umbs.map((_, i) => OPENS.map(o => card({ w: 112, h: 134, draw: q => (q.save(), q.translate(56, 126), drawUmb(q, i, o), q.restore()) }, 2, 4))),
     crab: [0, 1, 2].map(f => card({ w: ANIMALS2.krab.w, h: ANIMALS2.krab.h, draw: q => ANIMALS2.krab.draw(q, f) }, 1.2)),
     hat: card({ w: 130, h: 74, draw: q => piece(q, FOAM, U(E(32, 52, 22, 13), E(65, 54, 32, 13), E(98, 52, 22, 13), E(48, 35, 21, 16), E(82, 35, 21, 16), E(65, 21, 16, 12)), 0.6) }, 1.5) // prettier-ignore
   };
@@ -300,6 +334,8 @@ export function openDrinkBar(o) {
     if (!can()) return more();
     // (whole pieces still in it: the lid is down, the button is what there is to do)
     if (bits.length || fly.length) return void (jolt = 1);
+    if (sticks.some(([, q]) => q.dir || q.next != null)) return void (later = true);
+    later = false;
     run = 0;
     taken = { t: 0 };
     sfx.chime();
@@ -331,11 +367,20 @@ export function openDrinkBar(o) {
       if (crab.hat) blow();
       return sfx.click();
     }
-    for (const [q, what, list] of [[JAR, 'straw', straws], [CUP, 'umb', umbs]]) // prettier-ignore
-      if (near(p, q, 42, 74, 56)) {
-        if (!putIn) putIn = { what, i: d[what] == null ? 0 : (d[what] + 1) % list.length, t: 0, from: [q.x, q.y - 60] };
+    const what = near(p, JAR, 46, 78, 62) ? 'straw' : near(p, CUP, 52, 72, 52) ? 'umb' : null;
+    if (what) {
+      const q = stick[what],
+        i = ((q.next ?? q.i ?? last[what]) + 1) % 3;
+      if (!d.slices.length || bits.length || fly.length || spin || run) {
+        // (not yet: it jumps up in its jar and falls back)
+        q.hop[i] = 1;
+        last[what] = i;
         return sfx.pop();
       }
+      if (q.dir) return;
+      q.next = i;
+      return sfx.pop();
+    }
     // (the glass: what is in it jumps up a little)
     if (near(p, { x: HOME[0], y: HOME[1] }, 62, 76, 66)) {
       for (const b of bits) b.vy -= 110 + Math.random() * 90;
@@ -512,8 +557,14 @@ export function openDrinkBar(o) {
     run = down1 || (bits.length && spin > 0) ? Math.max(run, 0.05) : Math.max(0, run - (lid.on ? dt : 0));
     const go = run > 0 && !taken && lid.fly <= 0 && !fly.length,
       // (full: it comes down by itself, and the button is bright)
-      full = bits.length > 0 && !fly.length && can() && lain > 0.45,
-      shutIt = go || spin > 0.25 || full;
+      full = bits.length > 0 && !fly.length && can() && lain > 0.45;
+    // (straws and umbrellas are out of it before the lid comes)
+    if (go || full)
+      for (const [, q] of sticks) {
+        q.next = null;
+        q.away = q.i != null;
+      }
+    const shutIt = spin > 0.25 || ((go || full) && sticks.every(([, q]) => q.i == null));
     if (lid.fly > 0) {
       // (up it goes on its cord, comes down and dances)
       lid.fly -= dt / 1.6;
@@ -522,7 +573,8 @@ export function openDrinkBar(o) {
       lid.a = Math.sin(time * 15) * 0.5 * Math.max(0, lid.fly);
       lid.on = false;
     } else {
-      const to = shutIt ? HOME[1] - RIM * K : LID;
+      // (out of the way of a straw or an umbrella)
+      const to = shutIt ? HOME[1] - RIM * K : taken || sticks.some(([, q]) => q.i != null) ? -12 : LID;
       lid.y += (to - lid.y) * Math.min(1, dt * (go ? 24 : shutIt ? 11 : 8));
       lid.a *= 1 - Math.min(1, dt * 8);
       lid.v = 0;
@@ -555,16 +607,46 @@ export function openDrinkBar(o) {
     jolt = Math.max(0, jolt - dt * 4);
     for (let i = 0; i < 4; i++) hop[i] = Math.max(0, hop[i] - dt * 3.2);
 
-    /* a straw or an umbrella */
-    if (putIn) {
-      putIn.t += dt / 0.45;
-      if (putIn.t >= 1) {
-        d[putIn.what] = putIn.i;
-        putIn = null;
-        jolt = 0.6;
-        sfx.click();
+    /* straws and umbrellas */
+    for (const [what, q] of sticks) {
+      // (one at a time in the air, or they fly through each other; going home, the umbrella first and the straw after it)
+      const o = what === 'umb' ? stick.straw : stick.umb,
+        free = q.away ? what === 'umb' || o.i == null || (o.dir < 0 && o.k < 0.4) : !o.dir;
+      if (q.away && q.dir > 0) q.dir = -1;
+      if (!q.dir && free && q.i != null && (q.away || q.next != null)) q.dir = -1;
+      else if (!q.dir && free && q.i == null && q.next != null) {
+        ((q.i = last[what] = q.next), (q.next = null), (q.k = 0), (q.dir = 1));
+        sfx.swish();
       }
+      if (q.dir > 0 && q.k === 1) q.dir = 0;
+      if (q.dir) {
+        d[what] = null;
+        // (it folds up before it leaves)
+        if (q.dir > 0 || what === 'straw' || q.open < 0.5) q.k = clamp(q.k + (q.dir * dt) / (q.dir > 0 ? 1 : 0.5), 0, 1);
+        if (q.dir > 0 && q.k === 1) {
+          q.dir = 0;
+          q.still = 0;
+          d[what] = q.i;
+          slopV += what === 'straw' ? 2.2 : 0.8;
+          jolt = Math.max(jolt, 0.35);
+          sfx.click();
+          if (what === 'umb') sfx.puff();
+        } else if (q.dir < 0 && q.k === 0) {
+          q.hop[q.i] = 0.35;
+          q.i = null;
+          q.dir = 0;
+          q.away = false;
+          sfx.click();
+        }
+      }
+      q.still += dt;
+      // (the umbrella springs open, a little too far, and back)
+      const wide = q.i != null && !q.dir && q.still > 0.08 ? 1 : FOLDED;
+      q.ov += ((wide - q.open) * 300 - q.ov * 15) * dt;
+      q.open += q.ov * dt;
+      for (let i = 0; i < 3; i++) q.hop[i] = Math.max(0, q.hop[i] - dt * 2.8);
     }
+    if (later) ready();
 
     /* foam out of the top, some of it onto the crab */
     if (spout > 0) {
@@ -616,18 +698,30 @@ export function openDrinkBar(o) {
     fn();
     g.restore();
   };
+  /** straw or umbrella `i` with its foot at (x, y) */
+  const oneStick = (what, i, x, y, a, open) =>
+    at(x, y, a, STICKS[what].end[3], () => {
+      shade(4, 2);
+      if (what === 'straw') stamp(sprites.straw[i], 2, 40, 177);
+      else stamp(sprites.umb[i][clamp(Math.round((open - 0.2) * 10), 0, OPENS.length - 1)], 2, 56, 126);
+    });
+  /** the one that is out of its jar; it swings a little after it has landed, and goes along with what is in the glass */
+  const drawStick = (what, q, dy = 0) => {
+    const [x, y, a] = wayOf(STICKS[what], q.i, q.k);
+    oneStick(what, q.i, x, y + dy, a + (q.k === 1 ? Math.sin(q.still * 15) * 0.1 * Math.exp(-q.still * 5) + slop * 0.25 : 0), q.open);
+  };
   const theGlass = (py, sx) =>
     at(0, py, 0, K, () => {
       g.scale(sx, 2 - sx);
       g.save();
       shade(4);
-      if (d.straw != null) at(26, -10, 0, 1, () => stamp(sprites.straw[d.straw], 2, 30, 200));
-      if (d.umb != null) at(-26, -66, -0.35, 1, () => stamp(sprites.umb[d.umb], 2, 52, 124));
-      const h = !lid.on && head(d, time);
-      if (h) piece(g, FOAM, h, 0.8);
       shade();
       stamp(sprites.glass, 2.5, 68, 144);
       g.restore();
+      // (in the glass: behind the juice and the foam)
+      for (const [what, q] of sticks) if (q.i != null && q.k > 0.72) drawStick(what, q, -HOME[1]);
+      const h = !lid.on && head(d, time);
+      if (h) piece(g, FOAM, h, 0.8);
       // the blades, seen from the side: wide and narrow as they turn
       if (!taken) {
         const w = spin > 0.5 ? 26 : 8 + 16 * Math.abs(Math.cos(turn));
@@ -680,6 +774,15 @@ export function openDrinkBar(o) {
       stamp(sprites.crab[f], 1.2, ANIMALS2.krab.w / 2, ANIMALS2.krab.h - 8);
       if (crab.hat) at(0, -88, 0, 1.25, () => stamp(sprites.hat, 1.5, 65, 60));
     });
+    // the straws and umbrellas in their jars, also the one that is just being lifted out
+    for (const [what, q] of sticks) {
+      STICKS[what].home.forEach(([hx, hy, ha], i) => {
+        if (q.i !== i) oneStick(what, i, hx + Math.sin(ha) * 22 * Math.sin(q.hop[i] * Math.PI), hy - Math.cos(ha) * 22 * Math.sin(q.hop[i] * Math.PI), ha, FOLDED);
+      });
+      if (q.i != null && q.k <= 0.27) drawStick(what, q);
+    }
+    at(JAR.x, JAR.y, 0, JAR.s, () => (shade(5 / JAR.s), stamp(sprites.jar, 2, 56, 90)));
+    at(CUP.x, CUP.y, 0, CUP.s, () => (shade(5 / CUP.s), stamp(sprites.cup, 2, 74, 86)));
     // the lid on its cord
     const cord = () => {
       line(g, '#c79a66', 2.4, [[0, -HH], [0, 16], [Math.sin(lid.a) * 46, lid.y - 50]]); // prettier-ignore
@@ -693,7 +796,7 @@ export function openDrinkBar(o) {
     const wants = bits.length && lid.on && spin < 0.1 && !taken,
       bright = can() && !fly.length,
       pressed = down1 || spin > 0.4,
-      show = taken || putIn ? null : !can() ? (idle > (knows.fruit ? 5 : 2.2) ? 'fruit' : null) : wants && idle > (knows.knob ? 6 : 1.5) ? 'knob' : null;
+      show = taken ? null : !can() ? (idle > (knows.fruit ? 5 : 2.2) ? 'fruit' : null) : wants && idle > (knows.knob ? 6 : 1.5) ? 'knob' : null;
     ink(g, 'rgba(50,25,25,.22)', E(0, COUNTER + 1, 80, 5));
     at(hum * 0.7, COUNTER, 0, 1, () => (shade(), stamp(sprites.foot, 2, 88, 96)));
     g.save();
@@ -706,15 +809,7 @@ export function openDrinkBar(o) {
       stamp(bright ? sprites.knob : sprites.dull, 2.5, 42, 42);
     });
     if (lid.on) cord();
-    if (putIn) {
-      const u = Math.min(1, putIn.t),
-        straw = putIn.what === 'straw',
-        to = straw ? [26, gy - 10] : [-26, gy - 66],
-        high = u < 0.7 ? u / 0.7 : 1,
-        px = putIn.from[0] + (to[0] - putIn.from[0]) * high,
-        py = u < 0.7 ? putIn.from[1] + (to[1] - 110 - putIn.from[1]) * high - Math.sin(high * 3.14) * 24 : to[1] - 110 * (1 - (u - 0.7) / 0.3);
-      at(px, py, straw ? 0 : -0.35, K, () => (shade(4), straw ? stamp(sprites.straw[putIn.i], 2, 30, 200) : stamp(sprites.umb[putIn.i], 2, 52, 124)));
-    }
+    for (const [what, q] of sticks) if (q.i != null && q.k > 0.27 && q.k <= 0.72) drawStick(what, q);
     flying(false);
     for (const p of drops)
       if (p.hat) at(p.x, p.y, p.y * 0.02, 0.5, () => stamp(sprites.hat, 1.5, 65, 40));
@@ -747,7 +842,7 @@ export function openDrinkBar(o) {
     removeEventListener('keydown', esc);
     removeEventListener('resize', size);
     // (given back now: Safari keeps a canvas nobody uses for many seconds)
-    for (const q of [board, wall, ...Object.values(sprites).flat()]) q.width = q.height = 0;
+    for (const q of [board, wall, ...Object.values(sprites).flat(2)]) q.width = q.height = 0;
     if (done !== true) sfx.page();
     if (o.closed) o.closed();
   }

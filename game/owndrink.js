@@ -83,19 +83,37 @@ export const straws = ['#e8707a', '#7fa6de', '#6fae7c'],
     ['#9ed9cf', '#d9eeea'],
     ['#f2c65c', '#fbebc0']
   ];
+/** how they stand in the glass: [x, y of the foot, how far it leans, size]. The straw to the left, the umbrella over the right rim: clear of each other */
+export const STRAW = [10, -56, -0.15, 0.86],
+  UMB = [22, -96, 0.4, 0.86];
+/** a straw on its foot (0, 0), its bend to the left */
 export function drawStraw(g, i) {
-  piece(g, FOAM, U(C(-12, 0, 0, -168, 5), C(0, -168, 27, -182, 5)), 0.5);
-  for (let n = 0; n < 7; n++) {
-    const t = 0.06 + n * 0.135;
-    ink(g, straws[i], C(-12 + 12 * t, -168 * t, -12 + 12 * (t + 0.055), -168 * (t + 0.055), 5));
-  }
+  piece(g, FOAM, U(C(0, 0, 0, -152, 5.5), C(0, -152, -25, -166, 5.5)), 0.5);
+  for (let y = 6; y < 146; y += 20) ink(g, straws[i], P([[-5.5, -y], [5.5, -y - 7], [5.5, -y - 16], [-5.5, -y - 9]])); // prettier-ignore
+  // (the folds of the bend)
+  for (const y of [-144, -149]) line(g, '#d8cfbd', 1.6, [[-5, y], [5, y]]); // prettier-ignore
 }
-export function drawUmb(g, i) {
-  const [a, b] = umbs[i];
-  piece(g, '#c79a66', C(0, 0, 0, -84, 2.6), 0.4);
-  piece(g, a, P([[-40, -78], [0, -112], [40, -78], [26, -83], [13, -77], [0, -83], [-13, -77], [-26, -83]]), 0.7); // prettier-ignore
-  ink(g, b, P([[0, -112], [-13, -77], [-26, -83]])); // prettier-ignore
-  ink(g, b, P([[0, -112], [13, -77], [26, -83]])); // prettier-ignore
+/** a paper umbrella on the foot of its stick (0, 0). `o`: how far it is open, 0..1 and a little over */
+export function drawUmb(g, i, o = 1) {
+  const [a, b] = umbs[i],
+    w = 7 + 35 * o,
+    y = -56 - 22 * o,
+    at = k => [(w * k) / 2, y + 3 * o * (Math.abs(k) - 1)],
+    // the side of it, from the top to rib k: a little round
+    rib = k => [w * k * 0.36, -108 + 6 * o, ...at(k)],
+    part = (k, l) => q => {
+      q.moveTo(0, -114);
+      q.quadraticCurveTo(...rib(k));
+      const [x0, y0] = at(k),
+        [x1, y1] = at(l);
+      q.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 - 7, x1, y1);
+      q.quadraticCurveTo(w * l * 0.36, -108 + 6 * o, 0, -114);
+    };
+  piece(g, '#c79a66', C(0, 0, 0, -117, 2.5), 0.4);
+  piece(g, a, U(part(-2, -1), part(-1, 0), part(0, 1), part(1, 2)), 0.7);
+  ink(g, b, part(-1, 0));
+  ink(g, b, part(1, 2));
+  piece(g, '#c79a66', E(0, -115, 3.6, 3.6), 0.3);
 }
 /** the empty glass: pale paper with a thicker foot */
 export function drawGlass(g) {
@@ -177,18 +195,18 @@ export function head(d, t = 0) {
 }
 /** the whole of it as one drawing for a card; its foot's middle at (FX, FY) */
 export const FX = 105,
-  FY = 218;
+  FY = 234;
 export const drinkCard = d => ({
   w: 200,
-  h: 228,
+  h: 244,
   draw(g) {
     g.save();
     g.translate(FX, FY);
-    if (d.straw != null) (g.save(), g.translate(26, -10), drawStraw(g, d.straw), g.restore());
-    if (d.umb != null) (g.save(), g.translate(-26, -66), g.rotate(-0.35), drawUmb(g, d.umb), g.restore());
+    drawGlass(g);
+    for (const [v, [x, y, a, k], f] of [[d.umb, UMB, drawUmb], [d.straw, STRAW, drawStraw]]) // prettier-ignore
+      if (v != null) (g.save(), g.translate(x, y), g.rotate(a), g.scale(k, k), f(g, v), g.restore());
     const h = head(d);
     if (h) piece(g, FOAM, h, 0.6);
-    drawGlass(g);
     if (g.colour) drawJuice(g, d);
     g.restore();
   }
