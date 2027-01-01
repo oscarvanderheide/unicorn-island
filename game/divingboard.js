@@ -308,6 +308,7 @@ export function divingBoard(S, o) {
           girl.floatY = undefined;
           girl.lift = 0;
           girl.poseName = null;
+          girl.plunge = 0.6;
           sfx.splash(0.5);
           o.splash(girl.x, girl.z, 10, 2, 0.15);
           o.ripple(girl.x, girl.z);
@@ -379,7 +380,11 @@ export function divingBoard(S, o) {
         if (k >= 1) {
           somersault(girl, null);
           girl.floatY = undefined;
-          girl.poseName = null;
+          // (stretched as she came, until she is under)
+          girl.poseName = 'up';
+          girl.drawNow();
+          // (on down with the speed of her fall: that of the arc above at its end)
+          girl.plunge = (Math.PI * (0.9 + power * 0.3) + BOARD_Y - top) / air;
           jumps++;
           sfx.splash();
           o.splash(girl.x, girl.z, 20 + power * 8, 3 + power * 0.5, 0.3);
@@ -394,6 +399,7 @@ export function divingBoard(S, o) {
           if (S.uni.away) S.stopPlay();
         }
       } else if (mode === 'in') {
+        if (t > 0.3) girl.poseName = null;
         // her unicorn, left on the platform, jumps in after her (it hops across, it does not appear beside her)
         const u = S.uni,
           k = Math.min(1, t / 0.9);
@@ -407,10 +413,11 @@ export function divingBoard(S, o) {
           u.floatY = undefined;
           if (!u.splashed) {
             u.splashed = true;
+            u.plunge = (Math.PI * 0.9 + Math.max(0, ufrom[2] - top)) / 0.9;
             sfx.splash();
             o.splash(u.x, u.z, 14, 2.4, 0.2);
           }
-          if (t > 1.5) S.stopPlay(); // (the picture stays a moment on the two of them in the water)
+          if (t > 2) S.stopPlay(); // (the picture stays until the two of them have come up again)
         }
       }
       // (the board bends about its base, its tip down)
@@ -488,7 +495,10 @@ export function divingBoard(S, o) {
       if (mode && S.playing() !== toy) {
         if (mode === 'fly' || mode === 'climb' || mode === 'down') girl.floatY = undefined;
         somersault(girl, null);
-        if (mode === 'in') S.uni.floatY = undefined;
+        if (mode === 'in') {
+          S.uni.floatY = undefined;
+          girl.poseName = null;
+        }
         mode = null;
         girl.lean = 0;
       }

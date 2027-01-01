@@ -61,6 +61,7 @@ Later, when the witch has asked for it:
 - **The diving tower** at the quiet west end: a ladder up from the water (and down again from the top), the jetty from the sand, a springboard into the
   open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one
   (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.
+  She goes into the water in one movement with the speed of her fall, right under, and bobs up again; her unicorn after her does the same.
 - **Beach balls** spread over the whole bay (five): they part as she swims in, hop from a tap and stay where they end up: bringing them together is up to the girls. One
   herded through the upright hoop gets a fanfare. Nothing is counted.
 - **The paddle board** by the diving jetty (`supboard.js`), small and without an oar, for an oar is what she is looking for all the

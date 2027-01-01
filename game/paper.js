@@ -10978,7 +10978,15 @@ function frame(now) {
       // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
       const down =
         f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : afloat(f))) * deep : 0;
-      f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
+      // (`plunge`: she falls into it from high up, this fast, and whoever lets her fall makes the splash. She goes on down with
+      // the speed she has, right under, and comes up again to float: no little jump first, as off a jetty, or she stood on the water)
+      if (!wet) f.plunge = null;
+      if (f.plunge != null) {
+        f.swimming = true;
+        f.plunge += (21 * (down - (f.swimY || 0)) - 2.9 * f.plunge) * dt;
+        f.swimY = (f.swimY || 0) + f.plunge * dt;
+        if (Math.abs(f.plunge) < 0.04 && Math.abs(down - f.swimY) < 0.01) f.plunge = null;
+      } else f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
       const gently = wet ? deep < 1 : f.shelved && f.swimY < 0.2;
@@ -11108,6 +11116,8 @@ function frame(now) {
       f.pose.rotation.z = f.tilt * f.face;
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
+    // (falling into the water she goes on as smoothly as she fell, not twelve times a second)
+    if (f.plunge != null) f.pose.position.y = (f.bob || 0) - f.swimY;
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(
       f.x,
