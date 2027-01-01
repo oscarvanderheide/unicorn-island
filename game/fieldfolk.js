@@ -2,6 +2,7 @@
 import { C, E, P, S, U, piece, ink, line, eye } from './cut.js';
 import { head, sleeve, hand, turn, SKIN } from './people2.js';
 import { enormousTurnip } from './farm-jokes.js';
+import { kickLeg } from './kickleg.js';
 
 const dark = '#483838',
   cream = '#fff4df';
@@ -568,6 +569,8 @@ function football(S, ground, place) {
           p.mode = 'go';
           return;
         }
+        // (she is coming for it)
+        if (wants > 0) return;
         // (his friend is right beside him, after a ball that went astray: whoever is not on his own side lets the other cross
         // over, and he waits until there is room for a pass again)
         const apart = Math.hypot(other.f.x - b.x, other.f.z - b.z);
@@ -660,15 +663,65 @@ function football(S, ground, place) {
     };
     return p;
   });
-  const pass = p => {
-    girl.face = p.f.x < girl.x ? -1 : 1;
-    girl.hopV = 1.6;
-    ball.x = girl.x - ox + girl.face * 0.35;
-    ball.z = girl.z - oz + 0.05;
+  /* She passes: she steps to the ball's other side, seen from him, swings her leg back, and off her toe it goes to him (kickleg.js) */
+  const leg = kickLeg(S, f.H * 0.42, f.H / 2);
+  let passing = null; // { goal: the spot she is walking to }
+  const off = p => {
+    passing = null;
     hers = false;
     who = p.i;
     shoot(p.f.x - ox, p.f.z - oz, Math.random() < 0.5, 0.5);
     cool = 0.9;
+  };
+  const pass = p => {
+    if (leg.back()) return;
+    const [bx, bz] = [ball.x + ox, ball.z + oz],
+      d = Math.hypot(p.f.x - bx, p.f.z - bz) || 1,
+      [ux, uz] = [(p.f.x - bx) / d, (p.f.z - bz) / d],
+      q = leg.stand(bx, bz, ux, uz),
+      me = (passing = { goal: q.at }),
+      kick = () => {
+        if (passing !== me || !hers) return;
+        // (no room there, or her hands are full: a little push)
+        if (girl.poseName || Math.hypot(girl.x - q.at[0], girl.z - q.at[1]) > 0.25) {
+          girl.hopV = 1.6;
+          return off(p);
+        }
+        leg.begin(q, () => off(p));
+      },
+      there = () => {
+        if (passing !== me) return;
+        me.goal = q.at;
+        S.walkThen(...q.at, kick, 0.9);
+      };
+    ball.vx = ball.vz = ball.vh = 0;
+    leg.ready(q);
+    // (on his side of it she walks round the ball, not over it)
+    const [hx, hz] = [girl.x - bx, girl.z - bz];
+    if (hx * ux + hz * uz < 0.05) return there();
+    const s = hx * -uz + hz * ux < 0 ? -1 : 1;
+    me.goal = [bx - uz * s * 0.45, bz + ux * s * 0.45];
+    S.walkThen(...me.goal, there, 0.9);
+  };
+  /* A tap on the ball: she wants it. She goes after it wherever it rolls until she has it, and the boy who has it at his feet lets
+     her come. Somewhere else tapped, and she wants it no more */
+  let wants = 0, // (for so many seconds still)
+    after = null, // (where she is going for it)
+    again = 0;
+  const toBallNow = () => {
+    // (to where it is going, to stop it there)
+    const k = Math.min(1.2, Math.hypot(ball.x + ox - girl.x, ball.z + oz - girl.z) / 2.6) * 0.7;
+    after = [ball.x + ox + ball.vx * k, ball.z + oz + ball.vz * k + 0.1];
+    again = 0.35;
+    S.walkThen(...after, () => {}, 0.4);
+  };
+  const wanting = dt => {
+    if (wants <= 0) return;
+    wants -= dt;
+    again -= dt;
+    const to = S.goal();
+    if (hers || S.playing() || (to && Math.hypot(to[0] - after[0], to[1] - after[1]) > 0.05)) wants = 0;
+    else if (again < 0 && Math.hypot(ball.x + ox - girl.x, ball.z + oz - girl.z) > 0.4) toBallNow();
   };
   f.onTap = () => {
     if (S.playing()) return;
@@ -676,9 +729,9 @@ function football(S, ground, place) {
       const far = p => Math.hypot(p.f.x - girl.x, p.f.z - girl.z);
       return pass(far(players[0]) > far(players[1]) ? players[0] : players[1]);
     }
-    // off to where it is going, to stop it there
-    const k = Math.min(1.2, Math.hypot(ball.x + ox - girl.x, ball.z + oz - girl.z) / 2.6);
-    S.walkThen(ball.x + ox + ball.vx * k * 0.7, ball.z + oz + ball.vz * k * 0.7 + 0.1, () => {}, 0.4);
+    wants = 6;
+    after = null;
+    toBallNow();
   };
   f.mesh.geometry.translate(0, -f.H / 2, 0);
   f.mesh.position.y = f.H / 2;
@@ -705,6 +758,13 @@ function football(S, ground, place) {
     }),
     step(dt, still) {
       cool -= dt;
+      leg.step(dt);
+      wanting(dt);
+      // (she went somewhere else instead)
+      if (passing && !leg.back()) {
+        const to = S.goal();
+        if (!to || Math.hypot(to[0] - passing.goal[0], to[1] - passing.goal[1]) > 0.05) passing = null;
+      }
       // the ball
       if (ball.h > 0 || ball.vh > 0) {
         ball.vh -= 9.8 * dt;
@@ -739,9 +799,9 @@ function football(S, ground, place) {
         }
         ball.turn -= (ball.vx * dt) / (f.H / 2);
       }
-      // off the unicorn it bounces (a header, if you ask her)
+      // off the unicorn it bounces (a header, if you ask her), but not when she has only just kicked it: it stands right by her
       for (const o of folk()) {
-        if (hers || o === girl || ball.h > 0.9 || Math.hypot(ball.vx, ball.vz) < 0.2) continue;
+        if (hers || cool > 0.45 || o === girl || ball.h > 0.9 || Math.hypot(ball.vx, ball.vz) < 0.2) continue;
         const ex = ball.x + ox - o.x,
           ez = ball.z + oz - o.z,
           l = Math.hypot(ex, ez) || 1;
@@ -760,17 +820,27 @@ function football(S, ground, place) {
         dir = [girl.x - was[0], girl.z - was[1]],
         gd = Math.hypot(ball.x - gx, ball.z - gz);
       was = [girl.x, girl.z];
-      const free = players.every(p => p.mode === 'go' || Math.hypot(p.f.x - ox - ball.x, p.f.z - oz - ball.z) > 0.8);
-      if (!S.playing() && !girl.lift && cool <= 0 && free && ball.h < 0.5 && gd < 0.52 && gv < 8) {
+      const free = wants > 0 || players.every(p => p.mode === 'go' || Math.hypot(p.f.x - ox - ball.x, p.f.z - oz - ball.z) > 0.8);
+      if (passing && hers && !S.playing()) ball.vx = ball.vz = 0;
+      else if (!S.playing() && !girl.lift && cool <= 0 && free && ball.h < 0.5 && gd < 0.52 && gv < 8) {
         if (!hers) {
           hers = true;
           taken++;
           asked = 1;
           boot(0.7);
-          if (gv < 0.3) girl.hopV = 1.2;
+          for (const p of players) if (p.mode !== 'kick') p.mode = 'go';
+          if (gv < 0.3 || wants > 0) girl.hopV = 1.2;
+          // (she came for it: here she stops, the ball at her feet)
+          if (wants > 0) {
+            wants = 0;
+            S.goal(null);
+            girl.walking = false;
+            ball.vx = ball.vz = 0;
+            cool = 0.25;
+          }
         }
         ball.vh = 0;
-        if (gv > 0.3) {
+        if (gv > 0.3 && cool <= 0) {
           const l = Math.hypot(...dir) || 1;
           ball.vx = (dir[0] / l) * (gv * 1.15 + 0.35);
           ball.vz = (dir[1] / l) * (gv * 1.15 + 0.35);

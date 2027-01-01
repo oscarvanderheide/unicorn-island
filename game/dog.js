@@ -15,7 +15,7 @@ import { ANIMALS } from './animals.js';
 import { E, piece } from './cut.js';
 import { THINGS } from './things.js';
 import { glued } from './gifts.js';
-import { SCHOP, kickToe } from './kids.js';
+import { kickLeg } from './kickleg.js';
 
 /** a ball that rolls: kicked by a tap (she walks up to it, swings her leg back, and it goes off her toe) or nudged by walking into it. Cut from paper like the
  *  figures: a round card in six wedges of colour, like a beach ball, turning as it rolls */
@@ -53,28 +53,10 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
     sfx.boing();
     b.onKick?.(dx / l, dz / l);
   };
-  /* The kick. She stands where the toe of her shoe comes to the ball: beside it as the camera sees her, or right behind it when it
-     goes away from us or towards us. Where she cannot stand (the edge of a jetty, a wall) she takes the nearest side where she
-     can, and it goes off that way. `swing`: her leg on its way; the ball goes when the drawing with her toe on it is there */
-  let swing = null,
-    coming = null; // (the spot she is walking to, for a kick)
-  const stand = (ux, uz) => {
-    const yaw = S.camYaw(),
-      [c, n] = [Math.cos(yaw), Math.sin(yaw)],
-      sx = ux * c - uz * n,
-      sz = ux * n + uz * c,
-      side = Math.abs(sx) >= 0.5,
-      [ahead, high] = kickToe(girl.kid),
-      gap = ahead + Math.sqrt(Math.max(0, rad * rad - (high - mid) ** 2)),
-      // (how far the ball is from her: to the right, and towards us)
-      [r, t] = side ? [Math.sign(sx) * gap, sz * 0.1] : [0.06, Math.sign(sz) * 0.36];
-    return {
-      at: [b.x - (r * c + t * n), b.z - (-r * n + t * c)],
-      dir: [ux, uz],
-      view: side ? 'side' : sz > 0 ? 'front' : 'back',
-      face: Math.sign(side ? sx : 1)
-    };
-  };
+  /* The kick (kickleg.js). Where she cannot stand (the edge of a jetty, a wall) she takes the nearest side where she can, and it
+     goes off that way */
+  const leg = kickLeg(S, rad, mid);
+  let coming = null; // (the spot she is walking to, for a kick)
   const plan = () => {
     const want = b.wants?.(b.x - girl.x, b.z - girl.z),
       [dx, dz] = want || [b.x - girl.x, b.z - girl.z],
@@ -84,7 +66,7 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
       open = q => want || [0.4, 0.8, 1.2].every(d => S.free(b.x + Math.cos(q) * d, b.z + Math.sin(q) * d, h)),
       turns = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.5, -2.5, Math.PI].map(q => a + q);
     for (const q of [...turns.filter(open), ...turns]) {
-      const p = stand(Math.cos(q), Math.sin(q)),
+      const p = leg.stand(b.x, b.z, Math.cos(q), Math.sin(q)),
         ph = S.heightAt(...p.at);
       if (ph !== null && Math.abs(ph - h) < 0.15 && S.clear(...p.at, h)) return p;
     }
@@ -105,7 +87,7 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
       return S.walkThen(b.x - (dx / d) * 0.45, b.z - (dz / d) * 0.45, push, 0.9);
     }
     const was = [b.x, b.z];
-    for (let i = 0; i < 5; i++) girl.prime(i, 'schop', p.view);
+    leg.ready(p);
     coming = p.at;
     S.walkThen(
       ...p.at,
@@ -116,43 +98,16 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
         if (Math.hypot(b.x - was[0], b.z - was[1]) > 0.06 && tries) return go(tries - 1);
         if (Math.hypot(girl.x - p.at[0], girl.z - p.at[1]) > 0.25 || girl.poseName) return push();
         b.vx = b.vz = 0;
-        swing = { ...p, t: 0, hit: false, from: [girl.x, girl.z] };
+        leg.begin(p, () => b.held || kick(...p.dir));
       },
       0.9
     );
   };
   f.onTap = () => {
-    if (!swing || swing.hit) go();
+    if (!leg.back()) go();
   };
-  const endSwing = () => {
-    swing = null;
-    if (girl.poseName === 'schop') girl.poseName = girl.acting = null;
-  };
-  /** her leg, moment by moment. (Apart from `step`: it goes on while somebody else has the ball) */
-  b.swing = dt => {
-    const w = swing;
-    if (!w) return;
-    // (off she goes, or something else has her: no kick)
-    if (girl.walking || S.playing() || S.riding() || (w.t && girl.poseName !== 'schop')) return endSwing();
-    // (the last bit to her spot, while her leg goes back)
-    const k = Math.min(1, (w.t += dt) / 0.16);
-    if (!w.hit) {
-      girl.x = w.from[0] + (w.at[0] - w.from[0]) * k;
-      girl.z = w.from[1] + (w.at[1] - w.from[1]) * k;
-    }
-    [girl.dirX, girl.dirZ] = w.dir;
-    if (w.view === 'side') girl.face = w.face;
-    girl.poseName = 'schop';
-    const frame = w.hit
-      ? w.t < 0.1 ? SCHOP.hit : w.t < 0.42 ? SCHOP.through : SCHOP.down
-      : w.t < 0.12 ? SCHOP.back : w.t < 0.36 ? SCHOP.high : SCHOP.hit;
-    girl.acting = { view: w.view, frame };
-    if (!w.hit && frame === SCHOP.hit && girl.drawnPose === 'schop' && girl.frame === SCHOP.hit) {
-      w.hit = true;
-      w.t = 0;
-      if (!b.held) kick(...w.dir);
-    } else if (w.hit && w.t > 0.54) endSwing();
-  };
+  // (apart from `step`: her leg goes on while somebody else has the ball)
+  b.swing = leg.step;
   b.kick = kick;
   b.step = dt => {
     b.swing(dt);
