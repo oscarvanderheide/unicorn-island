@@ -278,3 +278,106 @@ export const closeAll = () => {
   clear();
   for (const b of document.querySelectorAll('.btn')) b.style.opacity = '';
 };
+
+/* ---- the book as a thing in the world: on the sisters' blanket, on the grass before their door ---- */
+const openBookCard = {
+  w: 190,
+  h: 118,
+  draw(g) {
+    // it lies open and leans on a cushion, its pages to us
+    piece(g, '#F2C65C', curve([[30, 60], [60, 34], [130, 34], [162, 60], [164, 104], [95, 108], [26, 104]]));
+    piece(g, '#9C86CF', P([[8, 26], [95, 34], [182, 26], [184, 102], [95, 110], [6, 102]]));
+    piece(g, '#FCF8F1', curve([[14, 20], [14, 20], [50, 14], [95, 28], [95, 28], [95, 102], [95, 102], [50, 90], [12, 96], [12, 96]]), 0.6);
+    piece(g, '#FBF5E9', curve([[95, 28], [95, 28], [140, 14], [176, 20], [176, 20], [178, 96], [178, 96], [140, 90], [95, 102], [95, 102]]), 0.6);
+    // two stickers, and grey places for more
+    ink(g, '#d6ccbc', E(70, 42, 12, 10));
+    ink(g, '#d6ccbc', curve([[30, 62], [52, 60], [56, 80], [32, 82]]));
+    ink(g, '#d6ccbc', E(158, 76, 11, 9));
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 - 1.5;
+      piece(g, '#F4A6C4', E(36 + Math.cos(a) * 8, 40 + Math.sin(a) * 8, 6.5, 6.5), 0.3);
+    }
+    piece(g, '#F2C65C', E(36, 40, 5, 5), 0.3);
+    piece(g, '#E2803E', curve([[116, 46], [120, 32], [128, 40], [138, 40], [146, 32], [150, 46], [146, 62], [120, 62]]), 0.4);
+    ink(g, '#33262e', E(128, 50, 2.2, 2.8));
+    ink(g, '#33262e', E(139, 50, 2.2, 2.8));
+    piece(g, '#9ED9CF', E(120, 80, 13, 8), 0.4);
+  }
+};
+/** the blanket: a checked cloth seen from above, its edge cut in scallops */
+const blanket = () => {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 340;
+  const g = c.getContext('2d'),
+    edge = g2 => {
+      for (let i = 0; i <= 15; i++) {
+        g2.moveTo(40 + i * 28.8, 24);
+        g2.arc(40 + i * 28.8, 24, 15, 0, 7);
+        g2.moveTo(40 + i * 28.8, 316);
+        g2.arc(40 + i * 28.8, 316, 15, 0, 7);
+      }
+      for (let i = 0; i <= 10; i++) {
+        g2.moveTo(40, 24 + i * 29.2);
+        g2.arc(28, 24 + i * 29.2, 15, 0, 7);
+        g2.moveTo(484, 24 + i * 29.2);
+        g2.arc(484, 24 + i * 29.2, 15, 0, 7);
+      }
+    };
+  g.fillStyle = '#FBF5E9';
+  g.beginPath();
+  edge(g);
+  g.fill();
+  g.fillRect(26, 22, 460, 296);
+  g.fillStyle = 'rgba(232,112,95,.62)';
+  for (let i = 0; i < 6; i++) g.fillRect(44 + i * 76, 26, 38, 288);
+  for (let i = 0; i < 4; i++) g.fillRect(30, 40 + i * 74, 452, 37);
+  g.globalCompositeOperation = 'multiply';
+  g.drawImage(PAPER, 0, 0, 512, 512, 0, 0, 512, 512);
+  g.globalCompositeOperation = 'destination-in';
+  g.beginPath();
+  edge(g);
+  g.rect(26, 22, 460, 296);
+  g.fill();
+  return c;
+};
+/** lays blanket and book at (x, z) of the world, on ground y; yaw: how the cards are turned to the camera there */
+export function layDown(x, y, z, yaw) {
+  const { THREE, scene } = window.__p.gfx(),
+    tex = c => {
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    },
+    cloth = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.75, 1.16),
+      new THREE.MeshStandardMaterial({ map: tex(blanket()), alphaTest: 0.5, roughness: 0.95 })
+    );
+  cloth.rotation.set(-Math.PI / 2, 0, yaw - 0.16);
+  cloth.position.set(x, y + 0.03, z);
+  cloth.receiveShadow = true;
+  const H = 0.5,
+    m = tex(cutout(openBookCard.w, openBookCard.h, openBookCard.draw, PAPER, 3, 4)),
+    book = new THREE.Mesh(
+      new THREE.PlaneGeometry((H * openBookCard.w) / openBookCard.h, H),
+      new THREE.MeshStandardMaterial({ map: m, alphaTest: 0.5, roughness: 0.9, side: THREE.DoubleSide })
+    );
+  book.castShadow = true;
+  book.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m, alphaTest: 0.5 });
+  book.rotation.y = yaw;
+  book.position.set(x, y + 0.03 + H / 2, z - 0.05);
+  for (const o of [cloth, book]) {
+    o.frustumCulled = false;
+    o.userData.live = true;
+    scene.add(o);
+  }
+  return 'laid';
+}
+/** a sticker that slips into her pocket: (x, y) the pocket on the screen, w the pocket's width, `dress` its colour */
+export function pocket(name, x, y, w, dress, bits = []) {
+  flying(name, x, y - w * 0.6, w * 1.35, -8, bits);
+  const c = cutout(60, 46, g => piece(g, dress, curve([[6, 8], [6, 6], [54, 6], [54, 8], [52, 34], [30, 42], [8, 34]])), PAPER, 2, 2);
+  c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgba(40,30,20,.35))`;
+  layer.append(c);
+}

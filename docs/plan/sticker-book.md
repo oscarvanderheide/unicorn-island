@@ -1,13 +1,15 @@
 # The sticker book (a sketch, nothing of it is in the game yet)
 
 Why: the seven-year-old walks straight through the story and misses most of what there is to play. The book gives a reason to look round; the four-year-old can leave it alone.
-Pictures: [the button](sticker-book/button.jpg), [the open book](sticker-book/open-book.jpg), [a sticker is earned](sticker-book/sticker-earned.jpg). Drawn over the real game by
-`tests/stickerbook/sketch.js`; `node cdp.mjs tests/stickerbook/t-sketch.mjs` takes them again.
+Pictures: [the book by her door](sticker-book/book-by-the-door.jpg), [the open book](sticker-book/open-book.jpg), [a sticker goes into her pocket](sticker-book/into-her-pocket.jpg). Drawn over the
+real game by `tests/stickerbook/sketch.js`; `t-world.mjs` beside it takes the first and the last again, `t-sketch.mjs` the open page (and the button that was turned down).
 
 ## How it works
 
-- **No button on the screen**: turned down. The pictures still show one; the page and the stickers in them stand.
-- **Where it is instead** (proposed, not decided): a real paper book lying in the world, one on every island near where she arrives. A tap opens it at that island's page; a paper arrow turns to the next island, a red cross closes it.
+- **No button on the screen**: turned down.
+- **Where it is** (sketched, not decided): a real paper book lying in the world, one on every island near where she arrives. On the starting island it lies open on the sisters' checked blanket, on the grass
+  left of their door, between the washing and the stepping stones: they were sticking stickers there. It shows in the first picture out of the door and nothing stands behind or before it. On the other islands it lies on something of that island's own (a tree stump in the forest, a towel on the beach).
+- **A tap** and she walks up to it, and it opens at that island's page; a paper arrow turns to the next island, a red cross closes it.
 - **Grey shape**: not found yet. It shows what, never where. No numbers, no ticks, no locks, and nothing happens for a full page that she would otherwise miss.
 - **Earned** (proposed): the sticker pops up over what just happened and slips into her pocket; it is in the book the next time it opens. She can walk on meanwhile.
 - **Memory**: no new pictures. Every sticker is a drawing the game already has, made small when the book opens and let go when it shuts; a grey shape is the same drawing filled grey.
