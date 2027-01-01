@@ -6,10 +6,10 @@ export default async function (t) {
   await t.ev('__p.placeAt(0.1, -2.3)'); await t.sleep(5000);
   const B = js => t.ev(`(async () => { try { const b = await import('/tests/stickerbook/sketch.js'); return String((() => { ${js} })()); } catch (e) { return String(e.stack); } })()`);
   await t.ev(`document.getElementById('devbar')?.remove()`);
-  console.log(await B('b.button()')); await t.sleep(300); await t.shot('tmp-shots/sb-1-button.png');
+  console.log(await B('b.button()')); await t.sleep(300);
   // with every button there can be, and the photo camera moved over
   await t.ev(`for (const i of ['ride', 'fly', 'camera']) { const e = document.getElementById(i); if (e) e.hidden = false; } document.getElementById('camera').style.left = '96px'`);
-  await t.shot('tmp-shots/sb-1-all.png');
+  await t.shot('tmp-shots/sb-1-button.png');
   await t.ev(`for (const i of ['ride', 'fly', 'camera']) { const e = document.getElementById(i); if (e) e.hidden = true; }`);
   console.log(await B('return b.openBook()')); await t.sleep(2400); await t.shot('tmp-shots/sb-2-open.png');
   await B('b.closeAll(); b.button()'); await t.sleep(2200);
