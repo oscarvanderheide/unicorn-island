@@ -106,6 +106,10 @@ function load(name) {
     });
   return loading[name];
 }
+/** only what sounds now stays unpacked (up to 50 MB a song): before another part of the world is built, which needs the room */
+export function spareSongs() {
+  for (const n of Object.keys(buffers)) if (n !== now?.name && n !== want && n !== solo?.name) delete buffers[n];
+}
 /** one play of a track from `t`, fading in over `fin`; gives back its gain so it can be faded out */
 function playOnce(name, t, fin) {
   const src = ac.createBufferSource(),

@@ -122,11 +122,15 @@ const among = (pts, cell = 1.5) => {
   const each = (x, z, f) => {
     const a = Math.floor(x / cell),
       b = Math.floor(z / cell);
-    for (let i = a - 1; i <= a + 1; i++) for (let k = b - 1; k <= b + 1; k++) for (const p of grid.get(key(i, k)) || []) f(p);
+    for (let i = a - 1; i <= a + 1; i++)
+      for (let k = b - 1; k <= b + 1; k++) {
+        const there = grid.get(key(i, k));
+        if (there) for (let n = 0; n < there.length; n++) f(there[n]);
+      }
   };
   const count = (x, z, r) => {
     let n = 0;
-    each(x, z, p => Math.hypot(p[0] - x, p[1] - z) < r && n++);
+    each(x, z, p => (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < r * r && n++);
     return n;
   };
   return Object.assign(count, { each });
@@ -138,9 +142,10 @@ const HALF = 0.2, // (half a tuft's width)
   SLOPE = 0.33; // (how steeply the flattest of the forest's cameras looks down)
 const room = (trees, x, z, u) => {
   let most = 0.36;
-  trees.each(x, z, ([tx, tz, h]) => {
-    const dx = x - tx,
-      dz = z - tz,
+  trees.each(x, z, p => {
+    const h = p[2],
+      dx = x - p[0],
+      dz = z - p[1],
       before = dx * u[0] + dz * u[1],
       side = Math.abs(dx * u[1] - dz * u[0]);
     if (before < -0.05) return;

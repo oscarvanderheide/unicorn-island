@@ -45,22 +45,35 @@ export function makeFooting(P) {
     [0, 0.4],
     [0, -0.4]
   ];
-  const raw = (s, memo, x, z) => {
-    const k = 'r' + key(x, z);
-    let f = memo.get(k);
-    if (f === undefined) memo.set(k, (f = P.floors(s, x, z)));
-    return f;
-  };
-  const floorsOf = (s, memo) => (x, z) => {
-    const k = key(x, z);
-    let f = memo.get(k);
-    if (f === undefined) {
-      f = raw(s, memo, x, z);
-      // (a thing on a hole in the floor, a house cut out of the lawn: it stands on what lies round it)
-      for (let i = 0; !f.length && i < 8; i++) f = raw(s, memo, x + ROUND[i][0], z + ROUND[i][1]);
-      memo.set(k, f);
-    }
-    return f;
+  // (a lawn has one height: its hundred thousands of cells share one list, or those lists are 100 MB just when a new island is first drawn)
+  const floorsOf = s => {
+    const memo = new Map(),
+      here = new Map(),
+      level = new Map();
+    const raw = (x, z) => {
+      const k = key(x, z);
+      let f = here.get(k);
+      if (f === undefined) {
+        f = P.floors(s, x, z);
+        if (f.length === 1) {
+          if (!level.has(f[0])) level.set(f[0], f);
+          f = level.get(f[0]);
+        }
+        here.set(k, f);
+      }
+      return f;
+    };
+    return (x, z) => {
+      const k = key(x, z);
+      let f = memo.get(k);
+      if (f === undefined) {
+        f = raw(x, z);
+        // (a thing on a hole in the floor, a house cut out of the lawn: it stands on what lies round it)
+        for (let i = 0; !f.length && i < 8; i++) f = raw(x + ROUND[i][0], z + ROUND[i][1]);
+        memo.set(k, f);
+      }
+      return f;
+    };
   };
   /** the cells mesh `m` fills: [key, floor's height, key, floor's height, ...] */
   const fill = (m, floors, up) => {
@@ -107,7 +120,11 @@ export function makeFooting(P) {
       const f0 = floors(A.x, A.z),
         long = Math.sqrt(Math.max(A.distanceToSquared(B), A.distanceToSquared(D), B.distanceToSquared(D)));
       // (a small piece well under or over the band where it stands: most of them)
-      if (long < 0.5 && f0.length && f0.every(h => top < h - 0.2 || low > h + HIGH + 0.4)) continue;
+      if (long < 0.5 && f0.length) {
+        let off = true;
+        for (let n = 0; off && n < f0.length; n++) off = top < f0[n] - 0.2 || low > f0[n] + HIGH + 0.4;
+        if (off) continue;
+      }
       const s = Math.min(400, Math.max(1, Math.ceil(long / (C * 0.8))));
       for (let u = 0; u <= s; u++) {
         work += (s - u) / 4;
@@ -125,7 +142,9 @@ export function makeFooting(P) {
           }
           const x = A.x + (B.x - A.x) * p + (D.x - A.x) * q,
             z = A.z + (B.z - A.z) * p + (D.z - A.z) * q;
-          for (const h of floors(x, z))
+          const there = floors(x, z);
+          for (let n = 0; n < there.length; n++) {
+            const h = there[n];
             if (y > h + LOW && y < h + HIGH) {
               const k = key(x, z);
               if (!had.has(k)) {
@@ -134,6 +153,7 @@ export function makeFooting(P) {
               }
               break;
             }
+          }
         }
       }
     }
@@ -188,7 +208,7 @@ export function makeFooting(P) {
     // (the candy island before it rises lies under the sea, and its floors are where they will be)
     const up = s.root.position.y,
       { still, live } = collect(s),
-      floors = floorsOf(s, new Map());
+      floors = floorsOf(s);
     floors.range = g.range = P.range(s);
     yield;
     // (what stands nearest to her first: a wood takes a phone a while)
@@ -248,7 +268,7 @@ export function makeFooting(P) {
   function settle(s, x, z, who, all) {
     const g = grids.get(s);
     if (!g || !g.done || !g.live.length) return;
-    const floors = floorsOf(s, new Map());
+    const floors = floorsOf(s);
     floors.range = g.range;
     for (const e of g.live) {
       const w = e.m.matrixWorld.elements,

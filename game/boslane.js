@@ -56,15 +56,21 @@ export function lanePath(line, s0, s1) {
     return Math.atan2(b[0] - p[0], b[1] - p[1]);
   };
   const find = (x, z) => {
-    let best = { s: 0, off: 1e9 },
+    let s = 0,
+      near = 1e9,
       sum = 0;
     for (const { a, l, d } of legs) {
       const k = Math.max(0, Math.min(l, (x - a[0]) * d[0] + (z - a[1]) * d[1])),
-        off = Math.hypot(a[0] + d[0] * k - x, a[1] + d[1] * k - z);
-      if (off < best.off) best = { s: sum + k, off };
+        dx = a[0] + d[0] * k - x,
+        dz = a[1] + d[1] * k - z,
+        off = Math.sqrt(dx * dx + dz * dz);
+      if (off < near) {
+        near = off;
+        s = sum + k;
+      }
       sum += l;
     }
-    return best;
+    return { s, off: near };
   };
   // (one tree at a time, left and right in turn, as the teeth of a zip)
   const pairs = Array.from({ length: PAIRS }, (_, k) => {

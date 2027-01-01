@@ -145,7 +145,7 @@ import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
 import { glueAside, movedOnly, shadowsInView } from './still.js';
 import { makePeaks, peakOf } from './peaks.js';
-import { rouse } from './music.js';
+import { rouse, spareSongs } from './music.js';
 const SETS = {
   eiland,
   dorp,
@@ -2518,6 +2518,7 @@ function* swapping(to) {
   farAway();
   // (she is over the sea or in the air: till she stands on something again it counts as the beach's)
   if (old.includes(set)) standOn(sets.find(q => q.name === 'strand'));
+  spareSongs();
   // (what went is let go of by the browser before the new comes: both at once is what a phone has no room for)
   yield 'tidy';
   yield* come(WORLDS[1].filter(n => partOf(n) === to));
@@ -2526,7 +2527,7 @@ function* swapping(to) {
   nearby.ms = Math.round(performance.now() - t0);
 }
 /** Asks the browser to clear away what nobody has any more. There is no order for that, but Safari does it once enough new memory is asked for;
- *  a large block nobody writes in costs nothing itself. Without it the part that went, the scrap of building and the new part were in
+ *  a large block nobody writes in costs nothing itself (smaller ones, 96 MB in all, set off too little). Without it the part that went, the scrap of building and the new part were in
  *  memory together */
 async function tidy(times = 4) {
   const mb = +(ASK.get('tidy') ?? 128);
@@ -2567,6 +2568,8 @@ async function swapTo(to, atOnce = false) {
     await nearby.clouds.open();
   }
   nearby.swap = null;
+  // (what was drawn and glued for the first pictures has left its scrap too)
+  setTimeout(() => tidy(3), 600);
 }
 const FAIR_SOON = ORIGIN.regenboog[0] - 62;
 /** every few pictures: is she nearer another part than the one that is there? */
@@ -7721,10 +7724,11 @@ const reachOf = f => {
   }
   return b;
 };
+const NO_FLOOR = [];
 const footing = makeFooting({
-  // every floor of set `s` there, also one that is only there at her height, or shut just now
+  // every floor of set `s` there, also one that is only there at her height, or shut just now (asked for every cell: a list is made only if there is one)
   floors: (s, x, z) => {
-    const out = [];
+    let out = NO_FLOOR;
     let top = null;
     for (const f of s.floors) {
       if (f.off && !f.band) continue;
@@ -7738,7 +7742,7 @@ const footing = makeFooting({
       ) {
         const h = f.fn && f.h !== null ? f.fn(x, z) : f.h;
         if (!f.band) top = h ?? NaN;
-        if (h !== null) out.push(h);
+        if (h !== null) out === NO_FLOOR ? (out = [h]) : out.push(h);
       }
     }
     return out;
@@ -7818,17 +7822,26 @@ let graze = 0;
 function free(x, z, fromH, me = girl, half = 0, was = 0) {
   const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
-  if (around) for (const [ax, az, r] of around) if (Math.hypot(x - ax, z - az) < r) return false;
+  if (around) for (const q of around) if ((x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) < q[2] * q[2]) return false;
   for (const s of sets) {
     if (x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
-    for (const o of s.solids) if (o.fig !== me && Math.hypot(x - o.x, z - o.z) < o.r + 0.18) return false;
+    for (let i = 0; i < s.solids.length; i++) {
+      const o = s.solids[i],
+        dx = x - o.x,
+        dz = z - o.z,
+        r = o.r + 0.18;
+      if (dx * dx + dz * dz < r * r && r > 0 && o.fig !== me) return false;
+    }
     if (s.feet && s.feet(x, z)) return false;
     for (const f of s.floors)
       if (f.skirt && !f.off && f.h - fromH > 0.34 && edgeDist(f.pts, x, z) < f.skirt) return false;
     // (on a way round whoever stands about, the walls by a hand's width too: running round the end of the village's
     //  slide she cut its corner)
     const m = around ? 0.15 : graze;
-    for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
+    for (let i = 0; i < s.walls.length; i++) {
+      const w = s.walls[i];
+      if (Math.abs(x - w[0]) < w[2] + m && Math.abs(z - w[1]) < w[3] + m) return false;
+    }
   }
   // (on the bouncy ball she is as wide as the ball; out of a bank she was in already she may always go)
   if (me === girl && girl.wide && !half) {

@@ -2290,11 +2290,22 @@ export default {
       ok: (x, z) => {
         const on = groundAt(x, z);
         if (!on || inPoly(brookCut, x, z) || edgeDist(brookCut, x, z) < 0.25 || inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.45) return 0;
-        const rise = RISES.find(r => edgeDist(r.pts, x, z) < 0.45);
-        if (rise && !(inPoly(rise.pts, x, z) && edgeDist(rise.pts, x, z) > 0.45)) return 0;
-        if (laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25)) return 0;
-        if (PLOTS.some(([cx, cz, rx, rz, kind]) => kind !== 'tulip' && ((x - cx) / (rx + 0.65)) ** 2 + ((z - cz) / (rz + 0.6)) ** 2 < 1)) return 0;
-        if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
+        // (asked for every tuft: no small lists or functions made in here)
+        for (const r of RISES) if (edgeDist(r.pts, x, z) < 0.45) return 0;
+        for (const o of laid) if (inPoly(o, x, z) || edgeDist(o, x, z) < 0.25) return 0;
+        for (let i = 0; i < PLOTS.length; i++) {
+          const q = PLOTS[i],
+            a = (x - q[0]) / (q[2] + 0.65),
+            b = (z - q[1]) / (q[3] + 0.6);
+          if (q[4] !== 'tulip' && a * a + b * b < 1) return 0;
+        }
+        for (let i = 0; i < S.solids.length; i++) {
+          const q = S.solids[i],
+            dx = q.x - x,
+            dz = q.z - z,
+            r = (q.r || 0.2) + 0.1;
+          if (dx * dx + dz * dz < r * r) return 0;
+        }
         // (low beneath the hammock, so that none sticks through the cloth, and round the coin by the greenhouse, so that it shows)
         const cloth = Math.hypot(Math.max(0, 1.6 - x, x - 4.1), z - 12.4),
           coin = Math.hypot(x + 11.9, z - 20.5),

@@ -1450,31 +1450,41 @@ export default {
     // tree she would go behind is what stops her. Worked out for a spot the first time anyone asks, then kept
     const [wx0, wz0] = S.at([0, 0]),
       seenMemo = new Map();
+    // (asked for every spot of the wood: no small lists made in here, they were a third of a gigabyte of scrap)
+    const BIG = [
+      [ax, az, 2.6, 1.8],
+      [...NEST, 3.2, 0.8]
+    ];
     const seenAt = (x, z) => {
       let c = WAYCAM,
         best = 2.4;
       for (const r of ROOMS) {
         const e = inPoly(r.floor, x, z) ? 0 : edgeDist(r.floor, x, z);
-        if (e < best) [best, c] = [e, r.cam];
+        if (e < best) {
+          best = e;
+          c = r.cam;
+        }
       }
       // (only a pine close in front of her counts: the one she would step behind, right there beside her, so what stops
       // her is a tree. A pine is a cone about as wide at its foot as 0.58 of its height: where the line from the camera to her head
       // passes it at height L, it is 0.29 (h - L) wide either side, and her head a hand's width)
-      for (const [px, pz, h] of TALL) {
-        const dx = px - x,
-          dz = pz - z,
+      for (let i = 0; i < TALL.length; i++) {
+        const p = TALL[i],
+          h = p[2],
+          dx = p[0] - x,
+          dz = p[1] - z,
           d = dx * c.u[0] + dz * c.u[1];
         if (d <= 0.1 || d > 1.6) continue;
         const L = 1.0 + ((c.H - 1.0) * d) / c.D;
         if (h > L && Math.abs(dx * c.u[1] - dz * c.u[0]) < 0.29 * (h - L) + 0.12) return false;
       }
       // (and the two big things she could go behind: the cabin, the owl's hollow tree. [x, z, height, half width])
-      for (const [px, pz, h, w] of [
-        [ax, az, 2.6, 1.8],
-        [...NEST, 3.2, 0.8]
-      ]) {
-        const dx = px - x,
-          dz = pz - z,
+      for (let i = 0; i < BIG.length; i++) {
+        const p = BIG[i],
+          h = p[2],
+          w = p[3],
+          dx = p[0] - x,
+          dz = p[1] - z,
           d = dx * c.u[0] + dz * c.u[1];
         if (d > 0.1 && d < 4.5 && h > 1.0 + ((c.H - 1.0) * d) / c.D && Math.abs(dx * c.u[1] - dz * c.u[0]) < w + 0.12)
           return false;
@@ -1545,15 +1555,34 @@ export default {
       lane: LANE,
       box: BOX,
       ok: (x, z) => {
-        if (KEEP_SHORT.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) return 0;
-        if (THINGS_THERE.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
+        for (let i = 0; i < KEEP_SHORT.length; i++) {
+          const q = KEEP_SHORT[i],
+            dx = q[0] - x,
+            dz = q[1] - z;
+          if (dx * dx + dz * dz < q[2] * q[2]) return 0;
+        }
+        for (let i = 0; i < THINGS_THERE.length; i++) {
+          const q = THINGS_THERE[i],
+            dx = q.x - x,
+            dz = q.z - z,
+            r = (q.r || 0.2) + 0.1;
+          if (dx * dx + dz * dz < r * r) return 0;
+        }
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.3) return 0;
         const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
         return on ? byEdge(edgeDist(on, x, z)) : 0;
       },
       figs: () => [S.eggCard(), ...Object.values(live).map(c => c.f), ...live.zwijn.figs.slice(1), ...bugs.figs],
       toCam: (x, z) => {
-        const r = ROOMS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+        let r = null,
+          least = Infinity;
+        for (const q of ROOMS) {
+          const d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z);
+          if (d < least) {
+            least = d;
+            r = q;
+          }
+        }
         return inPoly(r.floor, x, z) || edgeDist(r.floor, x, z) < 2.5 ? r.cam.u : WAYCAM.u;
       },
       hues: ['#2f5029', '#3f632f', '#446b33', '#5c8046']

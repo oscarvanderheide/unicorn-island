@@ -205,50 +205,80 @@ export function footOf(D, v = 0, border = 5) {
   return foot;
 }
 
+/* Three helpers are used again for every drawing. New ones each time were a thousand canvases in the first seconds on a new island, and though each was
+   given back at once Safari took its time over the memory: that was the highest point of a whole trip. A large drawing, or one cut out while another is
+   being drawn, still gets its own */
+const HELP = { all: [], busy: false, most: 1024 * 1024 };
+function helpers(W, H) {
+  if (HELP.busy || W * H > HELP.most || !CanvasRenderingContext2D.prototype.reset) return null;
+  while (HELP.all.length < 3) HELP.all.push(document.createElement('canvas').getContext('2d'));
+  for (const g of HELP.all) {
+    const c = g.canvas;
+    // (a size of its own for each drawing would be a new canvas again)
+    if (c.width < W || c.height < H) {
+      c.width = Math.max(c.width, Math.ceil(W / 256) * 256);
+      c.height = Math.max(c.height, Math.ceil(H / 256) * 256);
+    } else g.reset();
+    g.beginPath();
+    g.rect(0, 0, W, H);
+    g.clip();
+  }
+  HELP.busy = true;
+  return HELP.all;
+}
+
 /** draws a figure twice: its outline grown into a white backing card, then the pieces in colour, then paper grain */
 export function cutout(w, h, draw, grain, S2 = 2, border = 5) {
   const W = w * S2,
     H = h * S2,
+    // (a canvas has whole pixels)
+    PW = Math.floor(W),
+    PH = Math.floor(H),
     mk = () => {
       const c = document.createElement('canvas');
       c.width = W;
       c.height = H;
       return c;
-    };
-  const shape = mk(),
-    sg = shape.getContext('2d');
+    },
+    help = helpers(PW, PH);
+  try {
+    return cutWith(help || [mk(), mk(), mk()].map(c => c.getContext('2d')), mk(), { W, H, PW, PH, draw, grain, S2, border });
+  } finally {
+    if (help) HELP.busy = false;
+  }
+}
+function cutWith([sg, cg, mg], out, { W, H, PW, PH, draw, grain, S2, border }) {
+  const shape = sg.canvas,
+    col = cg.canvas,
+    mask = mg.canvas,
+    lay = (g, c, x, y) => PW && PH && g.drawImage(c, 0, 0, PW, PH, x, y, PW, PH);
   sg.scale(S2, S2);
   sg.colour = false;
   draw(sg);
-  const col = mk(),
-    cg = col.getContext('2d');
   cg.scale(S2, S2);
   cg.colour = true;
   draw(cg);
   // the backing card: the outline grown by `border` all round (a union of shifted copies)
-  const mask = mk(),
-    mg = mask.getContext('2d'),
-    r = border * S2;
-  mg.drawImage(shape, 0, 0);
+  const r = border * S2;
+  lay(mg, shape, 0, 0);
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * TAU;
-    mg.drawImage(shape, Math.cos(a) * r, Math.sin(a) * r);
+    lay(mg, shape, Math.cos(a) * r, Math.sin(a) * r);
   }
-  const out = mk(),
-    o = out.getContext('2d');
-  o.drawImage(mask, 0, 0);
+  const o = out.getContext('2d');
+  lay(o, mask, 0, 0);
   o.globalCompositeOperation = 'source-in';
   o.fillStyle = '#f7f1e5';
   o.fillRect(0, 0, W, H);
   o.globalCompositeOperation = 'source-over';
-  o.drawImage(col, 0, 0);
+  lay(o, col, 0, 0);
   if (grain) {
     o.globalCompositeOperation = 'multiply';
     o.drawImage(grain, 0, 0, Math.min(grain.width, W * 0.8), Math.min(grain.height, H * 0.8), 0, 0, W, H);
   }
   o.globalCompositeOperation = 'destination-in';
-  o.drawImage(mask, 0, 0);
+  lay(o, mask, 0, 0);
   // (given back now: Safari keeps a canvas nobody uses for many seconds, and thousands of these filled an iPhone's memory)
-  for (const c of [shape, col, mask]) c.width = c.height = 0;
+  if (!HELP.all.includes(sg)) for (const c of [shape, col, mask]) c.width = c.height = 0;
   return out;
 }
