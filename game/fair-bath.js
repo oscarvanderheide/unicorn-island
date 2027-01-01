@@ -38,12 +38,12 @@ const TAU = Math.PI * 2,
   // the tip of her unicorn's horn on its drawing (figures.js), and how many it bears
   HORN = [172, 40],
   ON_HORN = 3,
-  // the soft steps, from the highest by the cushion to the lowest on the path: [from, to (how far out from the pit's inside), how
+  // the soft steps, from the highest, which stands in a gap in the cushion and is as wide as that, to the lowest on the path: [from, to (how far out from the pit's inside), how
   // high]; on which side of the pit (round from the east), and half how wide: the path with its rim
   BLOCKS = [
-    [0.56, 1.22, 0.82],
-    [1.24, 1.74, 0.57],
-    [1.76, 2.26, 0.32]
+    [-0.2, 0.5, 0.82],
+    [0.52, 1.02, 0.57],
+    [1.04, 1.54, 0.32]
   ],
   SIDE = 0.1,
   HALF = 0.84;
@@ -92,10 +92,15 @@ export function bath(S, fair) {
   /* ---------------- the pit's wall and floor, and the cushion in pieces of two colours ---------------- */
   const floor = new THREE.Group();
   floor.add(slab(pitOutline(0.05), FLOOR - 0.18, 0.04, paper('#93afd8'), whiteEdge), slab(pitOutline(0.05), 0.02, 0.72, paper('#a9c0e2'), paper('#a9c0e2'), [pitOutline(0)]));
-  for (let i = 0, n = 26; i < n; i++) {
-    const at = (r, t) => [bx + Math.cos(t) * (A + r), bz + Math.sin(t) * (B + r)],
-      a = (i / n) * TAU,
-      w = (0.97 / n) * TAU,
+  // (from the one side of the steps round to the other: they stand in the gap, its ends close against them)
+  for (let i = 0, n = 24; i < n; i++) {
+    const at = (r, k) => {
+        const half = (HALF + 0.015) / Math.hypot((A + r) * Math.sin(SIDE), (B + r) * Math.cos(SIDE)),
+          t = SIDE + half + (TAU - 2 * half) * k;
+        return [bx + Math.cos(t) * (A + r), bz + Math.sin(t) * (B + r)];
+      },
+      a = i / n,
+      w = (i < n - 1 ? 0.97 : 1) / n,
       c = paper(i % 2 ? '#fff4e0' : '#efaaa9'),
       bit = (r0, r1, top, thick) => floor.add(slab([at(r0, a), at(r1, a), at(r1, a + w / 2), at(r1, a + w), at(r0, a + w), at(r0, a + w / 2)], top, thick, c, whiteEdge));
     // (it slopes in, and lies a little over the pit's edge)
@@ -132,12 +137,13 @@ export function bath(S, fair) {
     },
     /** the other way round: how far out and how far beside is [x, z] */
     onSteps = (x, z) => {
+      if (x < 0) return [past(x, z), 99];
       const dx = x - A * out[0],
         dz = z - B * out[1];
-      return [dx * out[0] + dz * out[1], dz * out[0] - dx * out[1]];
+      return [past(x, z), dz * out[0] - dx * out[1]];
     },
     // where they get on: before the lowest, in the middle of the path
-    ON = [wx + step(2.78)[0], wz + step(2.78)[1]],
+    ON = [wx + step(2.06)[0], wz + step(2.06)[1]],
     blocks = new THREE.Group();
   BLOCKS.forEach(([r0, r1, h], i) => {
     const b = new THREE.Group(),
@@ -148,7 +154,8 @@ export function bath(S, fair) {
       };
     b.name = 'block' + i;
     // (its cover, a white seam, and a softer cushion on top)
-    box(0, h - 0.05, h - 0.05, i % 2 ? '#fff4e0' : '#efaaa9', paper(i % 2 ? '#fff4e0' : '#efaaa9'));
+    // (the highest goes down into the pit: its front is the pit's edge there)
+    box(0, h - 0.05, h - 0.05 + (i ? 0 : 0.5), i % 2 ? '#fff4e0' : '#efaaa9', paper(i % 2 ? '#fff4e0' : '#efaaa9'));
     box(0.03, h, 0.05, i % 2 ? '#fff4e0' : '#efaaa9', whiteEdge);
     blocks.add(b);
   });
@@ -157,7 +164,7 @@ export function bath(S, fair) {
   // (whoever walks goes round them, her sister and the unicorn too: what is only drawn stops nobody but the girl who is played,
   // and not even her in a toy. One wall for each, as wide as somebody's shoulder)
   for (const [r0, r1] of BLOCKS) {
-    const pts = [r0 + 0.15, r1].flatMap(r => [-HALF, 0, HALF].map(v => step(r, v))),
+    const pts = [Math.max(r0 + 0.15, 0.2), r1].flatMap(r => [-HALF, 0, HALF].map(v => step(r, v))),
       [x0, x1] = [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))],
       [z0, z1] = [Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1]))];
     S.wall(bx + (x0 + x1) / 2, bz + (z0 + z1) / 2, (x1 - x0) / 2 + 0.2, (z1 - z0) / 2 + 0.2);
@@ -391,6 +398,25 @@ export function bath(S, fair) {
         P[a] *= 1 + (d - o) / l;
         P[a + 2] *= 1 + (d - o) / l;
       };
+    // (the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
+    const [u, v] = onSteps(x, z),
+      w = BLOCKS[2][1] + R,
+      d = HALF + R,
+      top = Math.abs(v) < d ? BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02) : null;
+    if (top && P[a + 1] > top[2] - 0.12) return top[2] + R;
+    if (u > BLOCKS[0][0] - R && u < w && Math.abs(v) < d) {
+      // (the nearest way out: also back to the pit it came from)
+      const ways = [w - u, u - BLOCKS[0][0] + R, d - Math.abs(v)],
+        n = ways.indexOf(Math.min(...ways)),
+        b = (Math.sign(v) || 1) * ways[2];
+      if (n === 0) to(w);
+      else if (n === 1) to(BLOCKS[0][0] - R);
+      else {
+        P[a] -= b * out[1];
+        P[a + 2] += b * out[0];
+      }
+      return past(P[a], P[a + 2]) < SOFT ? RIM + R * 0.9 : R;
+    }
     // (what an animal has just thrown comes over the hedge)
     const high = aloft[i] > 1 && from > o && P[a + 1] > HEDGE.high + 0.1 ? 0 : hedgeAt(x, z),
       front = HEDGE.r - HEDGE.half,
@@ -410,25 +436,6 @@ export function bath(S, fair) {
         return R;
       }
       return o < SOFT ? RIM + R * 0.9 : R;
-    }
-    // (and the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
-    const [u, v] = onSteps(x, z),
-      w = BLOCKS[2][1] + R,
-      d = HALF + R,
-      top = Math.abs(v) < d ? BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02) : null,
-      // (`q` out, `b` beside)
-      shift = (q, b) => {
-        P[a] += q * out[0] - b * out[1];
-        P[a + 2] += q * out[1] + b * out[0];
-      };
-    if (top && P[a + 1] > top[2] - 0.12) return top[2] + R;
-    if (u > BLOCKS[0][0] - R && u < w && Math.abs(v) < d) {
-      // (the nearest way out: also back to the pit it came from)
-      const ways = [w - u, d - Math.abs(v), u - BLOCKS[0][0] + R],
-        n = ways.indexOf(Math.min(...ways));
-      if (n === 0) shift(ways[0], 0);
-      else if (n === 1) shift(0, (Math.sign(v) || 1) * ways[1]);
-      else shift(-ways[2], 0);
     }
     return R;
   };
@@ -488,7 +495,13 @@ export function bath(S, fair) {
         let low = R;
         if (ins[i]) {
           low = FLOOR + R;
-          if (k > edge) {
+          const [u, v] = k > 0.8 ? onSteps(P[a], P[a + 2]) : [-9, 9],
+            front = BLOCKS[0][0] - R * 0.8;
+          if (u > front && Math.abs(v) < HALF + R * 0.5 && P[a + 1] < BLOCKS[0][2]) {
+            const l = Math.hypot(P[a], P[a + 2]);
+            P[a] *= 1 + (front - u) / l;
+            P[a + 2] *= 1 + (front - u) / l;
+          } else if (k > edge) {
             // (only what was thrown goes over the cushion)
             if (aloft[i] && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
             else {
@@ -522,7 +535,7 @@ export function bath(S, fair) {
       const a = i * 3,
         fell = V[a + 1],
         o = ins[i] ? 0 : past(P[a], P[a + 2]),
-        [u, v2] = ins[i] || o < SOFT ? [0, 9] : onSteps(P[a], P[a + 2]),
+        [u, v2] = ins[i] ? [0, 9] : onSteps(P[a], P[a + 2]),
         block = Math.abs(v2) < HALF + R && BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02 && P[a + 1] > b[2]),
         // (on the cushion, on a block or on top of the hedge: from all of those it rolls into the pit)
         over = !ins[i] && !block && o > HEDGE.r - HEDGE.half - R && o < HEDGE.r + HEDGE.half + R && P[a + 1] > HEDGE.high && hedgeAt(P[a], P[a + 2]),
@@ -798,7 +811,7 @@ export function bath(S, fair) {
     const z = S.zus(),
       along = z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9,
       // (she waits a step behind her on the path)
-      wait = [wx + step(3.7)[0], wz + step(3.7)[1]],
+      wait = [wx + step(2.98)[0], wz + step(2.98)[1]],
       hers = turn(girl, [wx + 0.9, wz + 0.1]);
     let mine2 = null,
       t = 0,
@@ -970,9 +983,9 @@ export function bath(S, fair) {
         for (let j = 0; j < N && !rests; j++) rests = j !== i && !kept[j] && P[j * 3 + 1] < y && Math.hypot(P[j * 3] - x, P[j * 3 + 1] - y, P[j * 3 + 2] - z) < R * 2.12;
         if (!rests) odd.air.push(at);
         if (ins[i]) continue;
-        if (o < SOFT + 0.02) odd.cushion.push(at);
+        if (u > BLOCKS[0][0] && u < BLOCKS[2][1] + R && Math.abs(v) < HALF) odd.steps.push(at);
+        else if (o < SOFT + 0.02) odd.cushion.push(at);
         else if (o < HEDGE.r + HEDGE.half + R && hedgeAt(x, z)) odd.hedge.push(at);
-        else if (u > 0.3 && u < 2.7 && Math.abs(v) < 1.2) odd.steps.push(at);
         else odd.lawn.push(at);
       }
     }
@@ -1070,7 +1083,7 @@ export function bath(S, fair) {
         stuck = Math.hypot(girl.x - before[0], girl.z - before[1]) < 0.4 * dt;
       before = [girl.x, girl.z];
       leans =
-        !white && !S.playing() && !S.riding() && on > 2.2 && on < 2.95 && Math.abs(beside) < HALF * 0.8 && px * out[0] + pz * out[1] < -0.8 && stuck
+        !white && !S.playing() && !S.riding() && on > 1.48 && on < 2.23 && Math.abs(beside) < HALF * 0.8 && px * out[0] + pz * out[1] < -0.8 && stuck
           ? leans + dt
           : 0;
       if (leans > 0.25) jump();
@@ -1093,6 +1106,6 @@ export function bath(S, fair) {
     /** for whoever plays along: in the pit's own measure, from its middle */
     pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: (who, is) => void hold[is ? 'add' : 'delete'](who), grab, keep, toss, watch, mid: [wx, wz] },
     toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state(), where: seen }), jump, only: moves.only, where } },
-    spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.9)[0], 0.7, bz + step(0.9)[1]] }
+    spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.2)[0], 0.7, bz + step(0.2)[1]] }
   };
 }

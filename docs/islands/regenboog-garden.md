@@ -31,7 +31,7 @@ otherwise about the garden, this page holds.
 | Big wheel | -19.4, 7.0 | in the pond; planks to z 10.15 |
 | Swing ride | -31, 5.0 | measures in `regenboog-swings.md` |
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
-| Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. On its east side the path runs into the soft steps to jump from: middle about -27.1, 23.4, the highest (0.82) by the cushion |
+| Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. On its east side the path runs into the soft steps to jump from: middle about -27.7, 23.3. They are part of the ring: a piece of the cushion is left out there, and the highest step (0.82) stands in that gap, its front the pit's edge |
 | Maypole | -18.6, 24.6 | south of the way |
 | Station, and before its steps | -52.8, 4.4 and -52.2, 8.2 | `atStation(a, b)` in `fair-track.js`: along the rails, and towards us |
 | Jetty | -55.2, 20, planks x -61.5..-56.1 | she stands at (-60, 20) after the ride |
@@ -85,7 +85,7 @@ Something to come back to: she runs in, and every time something else happens. N
   throwing a ball were tried and taken out: they did not look good among the balls. Her sister picks her own way when she comes after her.
   A new tap in the middle of it: she ends it and goes there. A finger held down, the stick, or a tap close by: she wades.
   With something in her hands she only hops. A tap on her sister brings her beside her, never on top of her, and her sister waits till she is there before she comes too: two at once ran through each other.
-- **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them, or walking on against the lowest: she
+- **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. The cushion stops at their sides; steps standing outside a whole ring looked like a separate thing. A tap on them, or walking on against the lowest: she
   goes to their foot, hops up block by block, each gives a little under her feet, and off the highest she jumps. She goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister waits on the path till they are free, and comes up them and jumps after her. The blocks stop everybody else, the unicorn too (`S.wall`): they go round. No trampoline and no springboard: the meadow and the beach have those.
 - **The balls are paper:** each a flat round of one plain colour with a cut edge, facing the camera. No stripe or lighter part. They move as real balls do.
   A ball in the air is held by nothing but its weight: where it may come down is decided in the push it gets (`aim`), never by pulling it back on its way. Hops, dives and the elephant aim into the pit; the jump off the steps may throw them on to the lawn.

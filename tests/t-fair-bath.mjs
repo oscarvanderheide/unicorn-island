@@ -53,10 +53,10 @@ export default async function (t) {
     await t.ev(`(() => { const f = __p.dbg.figures; window.__in = {}; const t0 = __p.clock();
       const look = () => { for (const q of f) { if (!q.g.visible || (q.lift || 0) > 0.15) continue;
         const x = q.x - ${o[0]} + 31.6, z = q.z - ${o[1]} - 23, u = (x - 3.3 * 0.995) * 0.995 + (z - 2.5 * 0.0998) * 0.0998, v = (z - 2.5 * 0.0998) * 0.995 - (x - 3.3 * 0.995) * 0.0998;
-        if (u > 0.6 && u < 2.3 && Math.abs(v) < 0.84) { const e = (__in[q.name] ||= { n: 0 }); e.n++; e.at = [+u.toFixed(2), +v.toFixed(2), +(q.lift || 0).toFixed(2), +(__p.clock() - t0).toFixed(1)]; } }
+        if (u > -0.1 && u < 1.55 && Math.abs(v) < 0.84) { const e = (__in[q.name] ||= { n: 0 }); e.n++; e.at = [+u.toFixed(2), +v.toFixed(2), +(q.lift || 0).toFixed(2), +(__p.clock() - t0).toFixed(1)]; } }
         requestAnimationFrame(look); }; requestAnimationFrame(look); })()`);
     const reel = await film(t, { every: 0.14, n: 72, crop: [150, 20, 500, 270], cols: 6, scale: 0.6 });
-    await tap(-27.4, 0.7, 23.4);
+    await tap(-27.9, 0.75, 23.3);
     await until(async () => (await js('__p.info()')).playing, 8);
     await reel.save(`tmp-shots/bath-steps-${kid}.jpg`);
     await quiet();
@@ -64,8 +64,8 @@ export default async function (t) {
     console.log('who was in the steps on foot:', JSON.stringify(await js('__in')));
     // pushed against them, by a tap on the other side
     for (const [n, a, b] of [
-      ['from the south', [-27, 25.4], [-27, 21.4]],
-      ['from the north', [-27, 21.4], [-27, 25.4]],
+      ['from the south', [-27.3, 25.4], [-27.3, 21.4]],
+      ['from the north', [-27.1, 21.4], [-27.3, 25.4]],
       ['from the pit', [-29.6, 23.2], [-24.6, 23.6]]
     ]) {
       await put(...a);

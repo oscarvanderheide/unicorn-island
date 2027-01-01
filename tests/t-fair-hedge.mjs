@@ -97,7 +97,7 @@ export default async function (t) {
     await go('and round to the front', -36.6, 23.6);
   }
   if (only === 'look') {
-    for (const [n, x, z] of [['path', -25.4, 23.2], ['in', -31.6, 23.8], ['behind', -31.6, 18.2]]) {
+    for (const [n, x, z] of [['path', -25.6, 23.2], ['in', -31.6, 23.8], ['behind', -31.6, 18.2]]) {
       await put(x, z);
       await t.shot(`tmp-shots/hedge-${n}.png`);
       console.log(n, await t.ev(me), (await js('__p.info()')).shot);
