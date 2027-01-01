@@ -3,7 +3,7 @@ let a = null;
 export function wake() {
   try {
     a = a || new (window.AudioContext || window.webkitAudioContext)();
-    if (a.state === 'suspended') a.resume();
+    if (a.state !== 'running') a.resume();
   } catch {
     a = null;
   }

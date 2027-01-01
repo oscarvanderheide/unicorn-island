@@ -14,6 +14,10 @@ say(list.length ? list.length + ' times, the last one first:' : 'Nothing written
 for (const c of list.slice().reverse())
   say(new Date(c.t).toLocaleString() + ' · after ' + Math.round((c.t - c.from) / 6e3) / 10 + ' min · ' + c.set + ' ' + c.x + ', ' + c.z + (c.play ? ' · ' + c.play : '') +
     ' · been to ' + (c.seen || []).join(' ') + ' · pictures ' + c.pics + ' (' + c.mpx + ' Mpx) · shapes ' + c.geo + ' · ' + c.fps + ' fps · ' + c.size + (c.again ? ' · straight back in' : ''));
+let songs = [];
+try { songs = JSON.parse(localStorage.getItem('eh-paper-songs') || '[]'); } catch (e) { }
+if (songs.length) say('The last songs of the musicians:');
+for (const s of songs.slice().reverse()) say(new Date(s.t).toLocaleTimeString() + ' · ' + s.name + ' · ' + s.what + ' · sound ' + s.state + ' at ' + s.at + ' s · island music ' + (s.island || 'none'));
 say(navigator.userAgent);
 </script>
 </html>

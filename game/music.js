@@ -62,8 +62,25 @@ function audio() {
       ac = null;
     }
   }
-  if (ac && ac.state === 'suspended' && !document.hidden) ac.resume();
+  if (ac && !document.hidden) rouse(ac);
   return ac;
+}
+/** an iPhone has a third state beside running and suspended: `interrupted`, after the lock screen, a call or another app. Out of that it
+ *  does not come by itself either, so whatever is not running is asked to go on */
+export function rouse(a) {
+  if (a.state !== 'running' && a.state !== 'closed') a.resume().catch(() => {});
+}
+// What became of the last songs a musician was asked for, on this device only: crashes.html shows it (an iPhone keeps its reasons to itself)
+let noted = [];
+try {
+  noted = JSON.parse(localStorage.getItem('eh-paper-songs')) || [];
+} catch {}
+function note(name, what) {
+  if (QUIET) return;
+  noted.push({ t: Date.now(), name, what, state: ac ? ac.state : 'none', at: ac ? +ac.currentTime.toFixed(1) : 0, island: now?.name ?? '' });
+  try {
+    localStorage.setItem('eh-paper-songs', JSON.stringify((noted = noted.slice(-16))));
+  } catch {}
 }
 /** a file's sound, unpacked */
 function unpack(bytes) {
@@ -121,6 +138,7 @@ function fadeOut(p, t) {
 let solo = null;
 export function prepareSolo(name) {
   if (audio()) load(name);
+  note(name, 'asked for');
 }
 export function soloPlaying(name) {
   return solo?.name === name;
@@ -189,7 +207,16 @@ export function playSolo(name, island, round = null, from = 0) {
     if (!audio()) return finish();
     await load(name);
     if (song.done) return;
-    if (!buffers[name] || ac.state !== 'running') return finish();
+    // (the sound may still be waking up)
+    for (let i = 0; i < 25 && ac.state !== 'running' && !song.done; i++) {
+      audio();
+      await new Promise(ok => setTimeout(ok, 100));
+    }
+    if (song.done) return;
+    if (!buffers[name] || ac.state !== 'running') {
+      note(name, buffers[name] ? 'silent: the sound is not running' : 'silent: no file');
+      return finish();
+    }
     src = ac.createBufferSource();
     src.buffer = buffers[name];
     src.playbackRate.value = speed;
@@ -216,8 +243,13 @@ export function playSolo(name, island, round = null, from = 0) {
       gain.gain.linearRampToValueAtTime(VOL, t0 + 0.05);
     }
     src.start(t0, from);
+    note(name, 'plays');
+    setTimeout(() => note(name, song.done ? 'over within 2 s' : 'after 2 s'), 2000);
   }
-  const timeout = setTimeout(() => song.stop(), 8000);
+  const timeout = setTimeout(() => {
+    if (!song.done) note(name, 'silent: took too long');
+    song.stop();
+  }, 8000);
   begin().catch(finish).finally(() => clearTimeout(timeout));
   return song;
 }
@@ -261,11 +293,12 @@ function step() {
 }
 
 const wake = () => audio();
-for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, wake, { passive: true });
+// (an iPhone starts sound only when a finger comes up)
+for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { passive: true });
 document.addEventListener('visibilitychange', () => {
   if (!ac) return;
   if (document.hidden) ac.suspend();
-  else ac.resume();
+  else rouse(ac);
 });
 setInterval(step, 500);
 

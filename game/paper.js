@@ -140,6 +140,7 @@ import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
 import { glueAside, movedOnly, shadowsInView } from './still.js';
 import { makePeaks, peakOf } from './peaks.js';
+import { rouse } from './music.js';
 const SETS = {
   eiland,
   dorp,
@@ -3179,6 +3180,8 @@ const villageVoices = villageAudio(
 );
 // the sound is set up on her first touch (that takes a tenth of a second here: in the middle of play it was a hitch)
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio(), { once: true, capture: true });
+// (an iPhone starts sound only when a finger comes up, and lets it lie after the lock screen or a call)
+for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => ac && rouse(ac), { capture: true, passive: true });
 function audio() {
   if (!ac) {
     try {
@@ -3187,7 +3190,7 @@ function audio() {
       loadIslandSounds(ac, set?.name);
     } catch {}
   }
-  if (ac && ac.state === 'suspended') ac.resume();
+  if (ac) rouse(ac);
   if (ac && !wash && typeof startWash === 'function') setTimeout(startWash, 0);
   return ac;
 }
