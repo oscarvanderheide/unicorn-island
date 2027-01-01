@@ -926,6 +926,8 @@ export function playTable(S) {
     return false;
   }
   return {
+    /** her saved game's places have been given out */
+    loaded: () => loaded,
     include(name, pets) {
       for (const f of pets) {
         // (it came along with her when its island went: this is the same animal, and it takes over its place)

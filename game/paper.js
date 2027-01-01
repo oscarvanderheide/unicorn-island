@@ -2441,29 +2441,21 @@ function asSaved(q) {
 }
 /** the places whose building leaves the most scrap */
 const HEAVY = new Set(['dorp', 'bos', 'regenboog', 'kasteel']);
-/** one part goes, the other is built, island by island: between two of them the page breathes */
-function* swapping(to) {
-  const t0 = performance.now(),
-    old = sets.filter(q => partOf(q.name) === nearby.part),
-    table = shared.table;
-  writeSave();
+/** these islands go, and what stands somewhere else of their animals stays there */
+function leave(old) {
   for (const q of old) {
     if (!q.pets) continue;
     const stays = f => !old.some(s => s.box && f.x > s.box[0] && f.x < s.box[2] && f.z > s.box[1] && f.z < s.box[3]);
-    table?.exclude(q.name, q.pets, stays);
+    shared.table?.exclude(q.name, q.pets, stays);
     for (const f of q.pets) if (stays(f)) comeAlong(f, q);
   }
   sets = sets.filter(q => !old.includes(q));
   for (const q of old) dropSet(q);
-  nearby.part = to;
-  farAway();
-  // (she is over the sea or in the air: till she stands on something again it counts as the beach's)
-  if (old.includes(set)) standOn(sets.find(q => q.name === 'strand'));
-  // (what went is let go of by the browser before the new comes: both at once is what a phone has no room for)
-  yield 'tidy';
-  const come = [];
-  for (const n of WORLDS[1]) {
-    if (partOf(n) !== to) continue;
+}
+/** these islands are built, one after the other */
+function* come(names) {
+  const made = [];
+  for (const n of names) {
     // (what stood in for it goes first)
     nearby.stubs = nearby.stubs.filter(q => q.name !== n);
     if (shared.jetties) for (let i = shared.jetties.length - 1; i >= 0; i--) if (shared.jetties[i].far && shared.jetties[i].name === n) shared.jetties.splice(i, 1);
@@ -2472,14 +2464,63 @@ function* swapping(to) {
       q = buildSet(SETS[n]);
     for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
     sets.push(q);
-    come.push(q);
+    made.push(q);
     yield HEAVY.has(n) ? 'tidy' : 12;
   }
   quickOutlines(false);
   inOrder();
   farPictures();
-  for (const q of come) asSaved(q);
-  for (const q of come) if (q.pets) table?.include(q.name, q.pets);
+  for (const q of made) asSaved(q);
+  for (const q of made) if (q.pets) shared.table?.include(q.name, q.pets);
+}
+/** Her saved game may have an animal with her, or put down where she is, whose own island is not there. While the saved games are still up, that island comes for
+ *  a moment, hands over the animal and goes again */
+async function fetchGuests() {
+  const seats = gear.petSeats || {},
+    // (on her head, on an animal that is there, or on the ground of an island that is there; anything else waits for its own island)
+    there = (a, n = 0) =>
+      a === 'head' || a?.name === 'head'
+        ? true
+        : a?.pet
+          ? n < 9 && (sets.some(q => q.name === a.pet.split('/')[0]) || there(seats[a.pet], n + 1))
+          : a?.x != null && sets.some(q => q.box && a.x > q.box[0] && a.x < q.box[2] && a.z > q.box[1] && a.z < q.box[3]),
+    isles = new Set(Object.keys(seats).map(id => id.split('/')[0])),
+    names = WORLDS[1].filter(
+      n => isles.has(n) && !sets.some(q => q.name === n) && Object.keys(seats).some(id => id.startsWith(n + '/') && there(seats[id]))
+    );
+  if (!names.length) return;
+  nearby.swap = 'busy';
+  try {
+    for (const ms of come(names)) await (ms === 'tidy' ? tidy() : new Promise(r => setTimeout(r, ms)));
+    // (on her head, on each other's backs: each to its seat first, or it still stands at home and goes with it)
+    shared.table.step(0);
+    leave(sets.filter(q => names.includes(q.name)));
+    farAway();
+    await tidy();
+    standOn(set);
+  } catch (e) {
+    // (then the animal is missing till its island is there; her game is whole)
+    console.error('no guests:', e);
+    leave(sets.filter(q => names.includes(q.name)));
+    farAway();
+  }
+  nearby.guests = names;
+  nearby.swap = null;
+}
+/** one part goes, the other is built, island by island: between two of them the page breathes */
+function* swapping(to) {
+  const t0 = performance.now(),
+    old = sets.filter(q => partOf(q.name) === nearby.part),
+    table = shared.table;
+  writeSave();
+  leave(old);
+  nearby.part = to;
+  farAway();
+  // (she is over the sea or in the air: till she stands on something again it counts as the beach's)
+  if (old.includes(set)) standOn(sets.find(q => q.name === 'strand'));
+  // (what went is let go of by the browser before the new comes: both at once is what a phone has no room for)
+  yield 'tidy';
+  yield* come(WORLDS[1].filter(n => partOf(n) === to));
   standOn(set);
   nearby.swaps++;
   nearby.ms = Math.round(performance.now() - t0);
@@ -2530,6 +2571,11 @@ async function swapTo(to, atOnce = false) {
 const FAIR_SOON = ORIGIN.regenboog[0] - 62;
 /** every few pictures: is she nearer another part than the one that is there? */
 function nearCheck() {
+  if (nearby.on && !nearby.guests && !nearby.swap && shared.table?.loaded()) {
+    nearby.guests = [];
+    fetchGuests();
+    return;
+  }
   if (!nearby.on || nearby.swap || ++nearby.n % 8 || through || !set || document.getElementById('opening')) return;
   // (out at sea in the boat while the fair still lies under the water: it is there well before it has to come up)
   // and it stays, whatever else is near
@@ -2650,6 +2696,7 @@ function loadWorld(name) {
 function* building(name, part = null) {
   nearby.on = part !== null;
   nearby.part = part;
+  nearby.guests = null;
   cancelLift();
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
@@ -12402,7 +12449,7 @@ window.__p = {
   },
   dbg: {
     /** (for tests) what is there of nearby.js, and the swap to another part at once, without the clouds */
-    nearby: () => ({ on: nearby.on, part: nearby.part, swap: nearby.swap, swaps: nearby.swaps, ms: nearby.ms }),
+    nearby: () => ({ on: nearby.on, part: nearby.part, swap: nearby.swap, swaps: nearby.swaps, ms: nearby.ms, guests: nearby.guests }),
     swapTo: to => swapTo(to, true),
     /** writes her game down now, and says what it wrote */
     save: () => (writeSave(), JSON.parse(store.get(slotKey(saveSlot)))),
