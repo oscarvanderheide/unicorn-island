@@ -22,6 +22,8 @@ This is half the game, not decoration. Nothing here is needed for the story, not
   stand there, she works them by carrying one thing to them, and what goes wrong is funny too.
 - **Colouring every petal by itself, and rings to turn and pull** (a sketch of the flower table): way too complicated. In something to make, one tap gives one whole,
   pretty thing. No second, finer layer on top for the oldest.
+- **A glass to pick up and shake:** nobody saw that it could be shaken. A gesture needs something that asks for it; a blender with one large button says what it does.
+- **Fruit that squeezed itself out over a glass:** creepy. Food does nothing to itself: pieces of it hop in.
 - **An arm and fingers reaching into the picture:** creepy. Undo and ready are plain round buttons (`.fb-b` in `flowertable.js`), not dressed up as things in the room.
 
 ## What makes it good

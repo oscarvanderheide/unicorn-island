@@ -79,6 +79,37 @@
       plop: () => tone(420, 0.14, 0.08, 'sine', 170),
       squeak: () => tone(1100, 0.08, 0.02),
       giggle: () => [880, 1040, 940].forEach((f, i) => setTimeout(() => tone(f, 0.08, 0.03, 'sine'), i * 80)),
+      // the blender: a soft low hum that climbs a little
+      whirr(on) {
+        const a = sound(),
+          t = a.currentTime;
+        if (this.hum) {
+          const [os, g] = this.hum;
+          this.hum = null;
+          g.gain.cancelScheduledValues(t);
+          g.gain.setTargetAtTime(0, t, 0.06);
+          for (const q of os) (q.frequency.setTargetAtTime(60, t, 0.1), q.stop(t + 0.5));
+        }
+        if (!on) return;
+        const g = a.createGain(),
+          f = a.createBiquadFilter(),
+          os = [98, 147.5].map(h => {
+            const q = a.createOscillator();
+            q.type = 'sawtooth';
+            q.frequency.setValueAtTime(h * 0.6, t);
+            q.frequency.exponentialRampToValueAtTime(h, t + 0.25);
+            q.frequency.linearRampToValueAtTime(h * 1.35, t + 6);
+            q.connect(f);
+            q.start(t);
+            return q;
+          });
+        f.type = 'lowpass';
+        f.frequency.value = 620;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.05, t + 0.12);
+        f.connect(g).connect(a.destination);
+        this.hum = [os, g];
+      },
       chime: () => [784, 988, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.5), i * 90))
     },
     row = document.getElementById('row'),

@@ -2,20 +2,20 @@
 // counter (drinkbar.js) and later small in her hand.
 // The measure of a glass: the middle of its foot is (0, 0), up is minus; its rim is at -RIM.
 //   drink = { slices: [[red, yellow, blue, white], ...] from the bottom up, fizz: 0..1, straw, umb }
-// One fruit is EACH slices of one juice. Shaking lets the slices run into each other, so colours really mix, and half shaken is half mixed.
+// One fruit is EACH slices of one juice. The blender lets the slices run into each other, so colours really mix, and a short whirl leaves streaks.
 import { piece, ink, line, E, C, P, S, U } from './cut.js';
 
 export const EACH = 8,
   FULL = 4 * EACH,
-  RIM = 152,
+  RIM = 130,
   /** how high one slice is */
-  THICK = 3.9,
+  THICK = 3.3,
   FOOT = 7,
   FOAM = '#fcf8f1';
-const IN = [37, 27.5],
-  OUT = [44, 32];
+const IN = [50, 40],
+  OUT = [57, 45];
 /** half the width of the inside at height y (minus is up) */
-const half = y => IN[1] + ((IN[0] - IN[1]) * (-y - FOOT)) / (RIM - FOOT);
+export const half = y => IN[1] + ((IN[0] - IN[1]) * (-y - FOOT)) / (RIM - FOOT);
 
 /* ---------------- mixing, as with paint: red, yellow and blue, and white makes it paler ---------------- */
 const CUBE = {
@@ -57,7 +57,7 @@ export function unlike(d) {
   }
   return most;
 }
-/** shaken, by `m` (1: nearly all mixed) */
+/** whirled, by `m` (1: nearly all mixed) */
 export function mix(d, m) {
   const s = d.slices,
     n = s.length;
@@ -102,7 +102,7 @@ export function drawGlass(g) {
   piece(g, '#dcebe9', P([[-OUT[0], -RIM], [OUT[0], -RIM], [OUT[1], 0], [-OUT[1], 0]])); // prettier-ignore
   ink(g, '#eef6f3', P([[-IN[0], -RIM], [IN[0], -RIM], [IN[1], -FOOT], [-IN[1], -FOOT]])); // prettier-ignore
 }
-/** what is in it. o: { lean: how far the glass leans over (what is in it stays level), swirl: how wild it goes round, t: seconds, shut: the lid is on, paper } */
+/** what is in it. o: { lean: how far the glass leans over (what is in it stays level), swirl: how wild it goes round (its middle sinks), t: seconds, shut: the lid is on, paper } */
 export function drawJuice(g, d, o = {}) {
   const n = d.slices.length,
     { lean = 0, swirl = 0, t = 0, shut = 0 } = o;
@@ -111,8 +111,8 @@ export function drawJuice(g, d, o = {}) {
     top = surface(d),
     edge = (y, i, w) => {
       const pts = [];
-      for (let x = -42; x <= 42; x += 7)
-        pts.push([x, y + x * slope + Math.sin(x * 0.085 + i * 0.5 + t * 7) * w + Math.sin(x * 0.16 - i * 0.31 - t * 4.3) * w * 0.5]);
+      for (let x = -56; x <= 56; x += 7)
+        pts.push([x, y + x * slope + swirl * 26 * Math.max(0, 1 - (x / 46) ** 2) - swirl * 9 + Math.sin(x * 0.085 + i * 0.5 + t * 7) * w + Math.sin(x * 0.16 - i * 0.31 - t * 4.3) * w * 0.5]);
       return pts;
     },
     foam = foamOf(d, shut);
@@ -126,12 +126,12 @@ export function drawJuice(g, d, o = {}) {
     if (c === last) continue;
     last = c;
     // (the surface itself goes up and down less than what whirls inside)
-    const pts = edge(top + (n - 1 - i) * THICK, i, i === n - 1 ? 1 + swirl * 3 : 1.2 + swirl * 15);
+    const pts = edge(top + (n - 1 - i) * THICK, i, i === n - 1 ? 1 + swirl * 3 : 1.2 + swirl * 12);
     g.fillStyle = c;
     g.beginPath();
-    g.moveTo(-44, 10);
+    g.moveTo(-58, 30);
     for (const p of pts) g.lineTo(...p);
-    g.lineTo(44, 10);
+    g.lineTo(58, 30);
     g.closePath();
     g.fill();
   }
@@ -157,7 +157,7 @@ export function drawJuice(g, d, o = {}) {
   if (o.paper) {
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = o.paper;
-    g.fillRect(-45, -RIM - 2, 90, RIM + 4);
+    g.fillRect(-58, -RIM - 2, 116, RIM + 4);
   }
   g.restore();
 }
@@ -168,24 +168,24 @@ export function head(d, t = 0) {
   const up = Math.min(44, over),
     puffs = [];
   for (let i = 0; i < 7; i++) {
-    const x = (i - 3) * 13.5,
-      h = up * (1 - (x / 54) ** 2);
-    puffs.push(E(x, -RIM - h * 0.55 + Math.sin(t * 2 + i * 1.7) * 0.8, 12 + (i % 2) * 2.5, Math.max(6, h * 0.55 + 6)));
+    const x = (i - 3) * 17,
+      h = up * (1 - (x / 68) ** 2);
+    puffs.push(E(x, -RIM - h * 0.55 + Math.sin(t * 2 + i * 1.7) * 0.8, 15 + (i % 2) * 2.5, Math.max(6, h * 0.55 + 6)));
   }
-  puffs.push(E(0, -RIM - up * 0.3, 40, up * 0.3 + 5));
+  puffs.push(E(0, -RIM - up * 0.3, 51, up * 0.3 + 5));
   return U(...puffs);
 }
 /** the whole of it as one drawing for a card; its foot's middle at (FX, FY) */
-export const FX = 95,
+export const FX = 105,
   FY = 218;
 export const drinkCard = d => ({
-  w: 176,
+  w: 200,
   h: 228,
   draw(g) {
     g.save();
     g.translate(FX, FY);
-    if (d.straw != null) (g.save(), g.translate(20, -10), drawStraw(g, d.straw), g.restore());
-    if (d.umb != null) (g.save(), g.translate(-20, -88), g.rotate(-0.35), drawUmb(g, d.umb), g.restore());
+    if (d.straw != null) (g.save(), g.translate(26, -10), drawStraw(g, d.straw), g.restore());
+    if (d.umb != null) (g.save(), g.translate(-26, -66), g.rotate(-0.35), drawUmb(g, d.umb), g.restore());
     const h = head(d);
     if (h) piece(g, FOAM, h, 0.6);
     drawGlass(g);
@@ -237,11 +237,35 @@ export const FRUIT = [
     }
   },
   {
-    w: 72, h: 72, at: [36, 60],
+    // half a coconut, open: white inside
+    w: 104, h: 92, at: [52, 82],
     draw(g) {
-      piece(g, '#8d6a48', E(0, -24, 24, 24));
-      for (const [x, y] of [[-7, -27], [7, -27], [0, -18]]) ink(g, '#5e4630', E(x, y, 2.9, 2.9)); // prettier-ignore
+      piece(g, '#8d6a48', E(0, -36, 41, 36));
+      ink(g, '#fcf8f1', E(0, -38, 33, 28.5));
+      ink(g, '#e6ddca', E(1, -36, 20, 16));
     }
+  }
+];
+/** what hops into the glass: a piece of each, some 16 round (0, 0) */
+export const PIECES = [
+  g => {
+    const w = (r, y) => q => (q.moveTo(-r, y), q.arc(0, y, r, Math.PI, 0, true), q.closePath());
+    piece(g, '#6fa96b', w(19, -8), 0.5);
+    ink(g, '#dde8b8', w(16, -8));
+    ink(g, '#e8707a', w(13.5, -8));
+    for (const x of [-5, 5]) ink(g, '#4b3d3d', E(x, -3, 1.5, 2.3));
+  },
+  g => {
+    piece(g, '#f4cb5c', E(0, 0, 16, 15), 0.5);
+    for (let i = 0; i < 8; i++) line(g, '#d9a53e', 1.8, [[Math.cos(i * 0.785) * 7, Math.sin(i * 0.785) * 7], [Math.cos(i * 0.785) * 13, Math.sin(i * 0.785) * 12.5]]); // prettier-ignore
+    ink(g, '#fbebb4', E(0, 0, 5, 4.7));
+  },
+  g => {
+    for (const [x, y, c] of [[-8, -6, '#6a90cc'], [8, -6, '#7fa6de'], [0, 7, '#6a90cc']]) piece(g, c, E(x, y, 9.5, 9), 0.4); // prettier-ignore
+  },
+  g => {
+    piece(g, '#8d6a48', S([[-16, -4], [0, -13], [16, -5], [13, 7], [0, 1], [-12, 9]]), 0.5); // prettier-ignore
+    ink(g, '#fcf8f1', S([[-12, 6], [-1, -4], [13, 4], [8, 12], [-4, 13]])); // prettier-ignore
   }
 ];
 /** half a coconut, the lid: it sits on the rim, whose middle is (0, 0) */
