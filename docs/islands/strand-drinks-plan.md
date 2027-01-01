@@ -18,14 +18,14 @@ sand to the sea. No words, no order, nothing to get right.
 
 | What she does | What happens |
 | --- | --- |
-| a tap on a fruit | two pieces of it hop into the glass and lie there; the fruit stays on the counter. Melon red, pineapple yellow, grapes blue, half a coconut white. Four fruits and it is full: the next piece bounces off the rim |
-| the large yellow button on the blender | half a coconut comes down on its cord as a lid, the pieces tumble and get smaller, and their colours run into each other, really mixed: red and yellow orange, yellow and blue green, red and blue lilac, all three berry red, white makes it paler. A tap is one short whirl, held down it goes on. The longer, the more foam. The crab on the counter dances along |
+| a tap on a fruit | one piece of it springs out, flies over the rim, falls in and comes to lie on the others; the fruit stays on the counter. Melon red, pineapple yellow, grapes blue, half a coconut white. Eight pieces and it is full: half a coconut comes down on its cord as a lid |
+| the large button on the blender | dull until the glass is full; pushed too early, the fruits hop: more of those. Full, it is bright yellow: the pieces tumble and get smaller until none is whole, and their colours run into each other, really mixed: red and yellow orange, yellow and blue green, red and blue lilac, all three berry red, white makes it paler. Held down or pushed again it goes on: the longer, the smoother and the more foam. The crab on the counter dances along |
 | goes on and on | pop: the lid flies up, foam shoots out and lands on the crab, who wears it as a hat (a tap, and he is rid of it). The drink is still good, only a little less of it |
 | a tap on a straw or a paper umbrella | it goes in |
-| the green tick | ready: the glass is lifted off the blender, and it is in her fist outside. Whole pieces still in it are whirled first |
+| the green tick | ready: the glass is lifted off the blender, and it is in her fist outside. Dull until something has been whirled |
 
 - **It shows what to do:** the button breathes while there is fruit to whirl, and a paper hand taps a fruit, then the button, until she has done it once.
-- **For the youngest:** every tap throws fruit in, the button always does something, and too much is the best joke.
+- **For the youngest:** every tap throws a piece in, filling it is half the fun, and too much is the best joke.
 - **For the eldest:** which colours make which, streaks she keeps by stopping early, and what a wild drink does to whom.
 - **Shaking the glass by hand was tried and is gone:** nothing showed that it could be shaken. Fruit that squeezed itself out over the glass was creepy.
 - **Why this is not the juice machine that was too busy:** one machine, one button, and nothing else moves. The glass is the jug, so nothing has to be poured.

@@ -1,11 +1,12 @@
 // Behind the beach bar (docs/islands/strand-drinks-plan.md): one paper scene over the whole screen, looking out over the sand to the sea.
 // No words, no order, nothing to get right. One rule: what she drops in gives the colour, and the button makes it whirl.
-//   the fruit     a tap: two pieces of it hop into the glass and lie there. Four fruits and it is full: the next piece bounces off
-//   the button    large and yellow, on the blender under the glass. A tap is one whole short whirl, held down it goes on. Half a coconut comes
-//                 down as a lid, the pieces tumble and get smaller, their colours run into each other and really mix, and it foams
+//   the fruit     a tap: one piece of it springs out, flies over the rim, falls in and lies there. Eight pieces and it is full
+//   the button    large, on the blender under the glass. Dull until the glass is full; then the lid (half a coconut) comes down and it is bright
+//                 yellow. A tap whirls until no piece is whole, held down it goes on: the pieces tumble and get smaller, their colours run into
+//                 each other and really mix, and it foams. Pushed too early: the fruits hop, it wants more of them
 //   too much      pop: the lid flies up on its cord, foam spouts out, and the crab has a hat of it. A little less is left
 //   straws, umbrellas   a tap, and one goes in; the next tap, the next one
-//   the tick      a round button: ready, o.done(drink). Whole pieces still in it: it whirls them first. Closing it: all stands there the next time
+//   the tick      a round button: ready, o.done(drink), once something has been whirled. Closing it: all stands there the next time
 //   the hand      a paper hand taps a fruit, then the button, as long as nobody has done so
 import { PAPER } from './kit.js';
 import { cutout, piece, ink, line, E, C, P, S, U } from './cut.js';
@@ -13,7 +14,7 @@ import { ANIMALS2 } from './animals2.js';
 import { FRUIT, PIECES, FULL, EACH, RIM, FOOT, half, FOAM, colourOf, fresh, pour, mix, unlike, surface, head, drawGlass, drawJuice, drawLid, drawStraw, drawUmb, straws, umbs } from './owndrink.js'; // prettier-ignore
 
 const CSS = `
-#drinkbar{position:fixed;inset:0;z-index:10;background:#bfe3ea;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:dbin .3s ease-out}
+#drinkbar{position:fixed;inset:0;z-index:10;background:#bfe3ea;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;animation:dbin .3s ease-out}
 @keyframes dbin{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
 #drinkbar>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 .db-x{position:absolute;top:10px;right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border:0;border-radius:50%;background:#f3ead8;box-shadow:0 3px 0 #b9a888;display:grid;place-items:center;cursor:pointer}
@@ -39,9 +40,9 @@ const H = 400,
   // the button on it: its middle and its size. The whole foot works as the button
   KNOB = { x: 0, y: COUNTER - 39, r: 31 },
   // the lid hangs here on its cord, its underside
-  LID = 62,
+  LID = 46,
   // a piece of fruit: how large, and how many slices of juice are in it
-  BIT = 16,
+  BIT = 16.5,
   WORTH = EACH / 2,
   // (x, y, size, how far a finger may be beside it, how far above its foot its middle is)
   AT = [
@@ -54,6 +55,10 @@ const H = 400,
   JAR = { x: 198, y: COUNTER, s: 0.74 },
   CUP = { x: 284, y: COUNTER, s: 0.7 },
   DONE = { x: 412, y: 226, s: 100 },
+  // how everything falls, on its way and in the glass; over the rim it comes in here, and so much higher is the top of its way
+  FALL = 1500,
+  OVER = [-24, -RIM - 18],
+  ARC = 34,
   TUNE = [262, 330, 392, 523],
   box =
     (x, y, w, h, r = 0) =>
@@ -98,14 +103,14 @@ function drawFoot(g) {
   piece(g, '#e76d57', P([[-52, -78], [52, -78], [74, -6], [-74, -6]])); // prettier-ignore
   piece(g, '#f6e3bd', box(-56, -84, 112, 12, 5), 0.6);
 }
-const drawKnob = g => {
-  piece(g, '#f2b93f', E(0, 0, 31, 31), 0.9);
-  ink(g, '#fbd66d', E(0, -1, 26, 26));
+const drawKnob = (g, edge = '#f2b93f', top = '#fbd66d', sign = FOAM) => {
+  piece(g, edge, E(0, 0, 31, 31), 0.9);
+  ink(g, top, E(0, -1, 26, 26));
   // what it does: round and round
   for (const a of [0, 2.094, 4.189]) {
     g.save();
     g.rotate(a);
-    piece(g, FOAM, S([[2, -3], [5, -14], [15, -19], [20, -12], [13, -10], [9, -3], [4, 2]]), 0.3); // prettier-ignore
+    piece(g, sign, S([[2, -3], [5, -14], [15, -19], [20, -12], [13, -10], [9, -3], [4, 2]]), 0.3); // prettier-ignore
     g.restore();
   }
 };
@@ -113,6 +118,11 @@ const drawKnob = g => {
 const drawHand = (g, skin) => {
   piece(g, skin, S([[14, 14], [21, 5], [28, 14], [29, 36], [44, 36], [55, 44], [54, 62], [47, 78], [22, 78], [10, 62], [4, 47], [9, 42], [15, 48]])); // prettier-ignore
   for (const [x, y] of [[37, 38], [46, 41]]) line(g, 'rgba(120,70,50,.35)', 2, [[x, y], [x, y + 11]]); // prettier-ignore
+};
+/** what is in front of whatever is in the glass: its sides, its foot and a strip of light */
+const drawFront = g => {
+  ink(g, '#dcebe9', U(P([[-57, -RIM], [-50, -RIM], [-40, -FOOT], [-45, 0]]), P([[57, -RIM], [50, -RIM], [40, -FOOT], [45, 0]]), P([[-45.5, -FOOT], [45.5, -FOOT], [45, 0], [-45, 0]]))); // prettier-ignore
+  ink(g, 'rgba(255,255,255,.34)', P([[-42, -RIM + 8], [-34, -RIM + 8], [-29, -36], [-35, -36]])); // prettier-ignore
 };
 const hills = (L, W, y, a, n, ph) => g => {
   g.moveTo(L, H + 40);
@@ -210,13 +220,15 @@ export function openDrinkBar(o) {
     grain = g.createPattern(PAPER, 'repeat');
   g.colour = true;
   let d = left ? left.d : fresh(),
-    // the pieces in the glass: { kind, x, y, px, py (a moment ago), a, left: slices still in it }, in the measure of the glass
+    // the pieces in the glass: { kind, x, y, vx, vy, a, va, left: slices still in it }, in the measure of the glass
     bits = left ? left.bits : [],
-    fly = [], // pieces on their way: { kind, t, off: it bounces off }
+    fly = [], // pieces on their way, in the same measure: { kind, x, y, vx, vy, a, va, age }
+    still = 0, // seconds that nothing in the glass has moved
+    lain = 9, // seconds since the last one came in
+    rest = 0, // time not yet counted in the steps of the falling pieces
     hop = [0, 0, 0, 0], // the fruit itself gives a little jump
     down1 = false, // a finger on the button
     run = 0, // seconds the blender still goes
-    auto = false, // the tick was pushed: it whirls until no piece is whole
     spin = 0, // how fast it goes, 0..1
     turn = 0,
     slop = 0,
@@ -240,9 +252,11 @@ export function openDrinkBar(o) {
   const sprites = {
     fruit: FRUIT.map(D => card({ w: D.w, h: D.h, draw: q => (q.save(), q.translate(...D.at), D.draw(q), q.restore()) })),
     bits: PIECES.map(f => card({ w: 52, h: 52, draw: q => (q.save(), q.translate(26, 26), f(q), q.restore()) }, 3, 2.5)),
+    front: card({ w: 136, h: 154, draw: q => (q.save(), q.translate(68, 144), drawFront(q), q.restore()) }, 2.5, 0),
     glass: card({ w: 136, h: 154, draw: q => (q.save(), q.translate(68, 144), drawGlass(q), q.restore()) }, 2.5),
     foot: card({ w: 176, h: 106, draw: q => (q.save(), q.translate(88, 96), drawFoot(q), q.restore()) }),
     knob: card({ w: 84, h: 84, draw: q => (q.save(), q.translate(42, 42), drawKnob(q), q.restore()) }, 2.5),
+    dull: card({ w: 84, h: 84, draw: q => (q.save(), q.translate(42, 42), drawKnob(q, '#cdb394', '#dac6ab', '#eadfcb'), q.restore()) }, 2.5),
     hand: card({ w: 72, h: 94, draw: q => (q.save(), q.translate(5, 5), drawHand(q, o.skin || '#f0c6a0'), q.restore()) }),
     lid: card({ w: 124, h: 76, draw: q => (q.save(), q.translate(62, 60), drawLid(q), q.restore()) }),
     straw: straws.map((_, i) => card({ w: 80, h: 214, draw: q => (q.save(), q.translate(30, 200), drawStraw(q, i), q.restore()) })),
@@ -270,15 +284,22 @@ export function openDrinkBar(o) {
     });
   }
   const point = e => [(e.clientX / innerWidth) * W - W / 2, (e.clientY / innerHeight) * HH - (HH - H)];
-  const inside = () => d.slices.length + bits.length * WORTH + fly.filter(f => !f.off).length * WORTH;
+  const inside = () => d.slices.length + (bits.length + fly.length) * WORTH,
+    /** no piece fits in any more, or it has been whirled already */
+    can = () => d.slices.length > 0 || inside() > FULL - WORTH;
+  /** not yet: the fruits hop, one after the other */
+  const more = () => {
+    for (let i = 0; i < 4; i++) hop[i] = 1 + i * 0.35;
+    sfx.squeak();
+  };
 
   /* ---------------- the finger ---------------- */
   const near = (p, q, rx, ry, up = 0) => Math.abs(p[0] - q.x) < rx && Math.abs(p[1] - q.y + up) < ry;
   const ready = () => {
     if (taken) return;
-    if (!inside()) return sfx.squeak();
-    if (bits.length || fly.length) return void (auto = true);
-    auto = false;
+    if (!can()) return more();
+    // (whole pieces still in it: the lid is down, the button is what there is to do)
+    if (bits.length || fly.length) return void (jolt = 1);
     run = 0;
     taken = { t: 0 };
     sfx.chime();
@@ -287,20 +308,22 @@ export function openDrinkBar(o) {
     if (taken) return;
     idle = 0;
     if (near(p, KNOB, 80, 48, 2)) {
+      if (!can()) return more();
       down1 = true;
-      knows.knob = knows.knob || inside() > 0;
-      // (one tap is one whole whirl)
-      run = Math.max(run, 1.3);
+      knows.knob = true;
+      run = Math.max(run, 1.1);
       return sfx.click();
     }
     const i = AT.findIndex(q => near(p, q, q.rx, q.ry, q.up));
     if (i >= 0) {
-      if (fly.length > 7) return;
-      knows.fruit = true;
       hop[i] = 1;
-      const off = inside() + EACH > FULL;
-      fly.push({ kind: i, t: 0, off });
-      if (!off) fly.push({ kind: i, t: -0.13, off });
+      if (inside() + WORTH > FULL) {
+        // (full: the button is next)
+        if (bits.length) knows.knob = false;
+        return sfx.squeak();
+      }
+      knows.fruit = true;
+      launch(i);
       return sfx.pop();
     }
     if (near(p, CRAB, 34, 40, 22)) {
@@ -315,7 +338,7 @@ export function openDrinkBar(o) {
       }
     // (the glass: what is in it jumps up a little)
     if (near(p, { x: HOME[0], y: HOME[1] }, 62, 76, 66)) {
-      for (const b of bits) b.py = b.y + 1.5 + Math.random() * 1.5;
+      for (const b of bits) b.vy -= 110 + Math.random() * 90;
       slopV += 2.4;
       sfx.click();
     }
@@ -369,53 +392,110 @@ export function openDrinkBar(o) {
     sfx.puff();
     setTimeout(() => shut || sfx.giggle(), 750);
   };
-  /** the pieces: they fall, lie on each other, float in the juice, and tumble when the blender goes */
-  const tumble = dt => {
-    const top = surface(d);
-    for (const b of bits) {
-      let vx = (b.x - b.px) * 0.985,
-        vy = (b.y - b.py) * 0.985;
-      const wet = d.slices.length && b.y > top;
-      vy += (wet && spin < 0.1 ? -260 : 900) * dt * dt;
-      if (wet && spin < 0.1) ((vx *= 0.93), (vy *= 0.93));
-      if (spin > 0.1) {
-        vx += Math.sin(time * 13 + b.at) * 2600 * spin * dt * dt;
-        // (the blades throw it up again)
-        if (b.y > -FOOT - 34) vy = -(2 + Math.random() * 1.6) * spin;
-      }
-      const v = Math.hypot(vx, vy),
-        k2 = v > 4.5 ? 4.5 / v : 1;
-      b.px = b.x;
-      b.py = b.y;
-      b.x += vx * k2;
-      b.y += vy * k2;
-      b.a += vx * 0.05 + spin * 9 * dt * b.way;
+  const round = b => BIT * (0.3 + 0.7 * Math.sqrt(b.left / WORTH));
+  /** one piece of fruit `i` springs out of it: thrown so that it comes down just inside the rim, and from there it simply falls on */
+  const launch = i => {
+    const x0 = AT[i].x,
+      y0 = AT[i].y - AT[i].up - HOME[1],
+      top = OVER[1] - ARC,
+      vy = -Math.sqrt(2 * FALL * (y0 - top)),
+      t = -vy / FALL + Math.sqrt((2 * ARC) / FALL);
+    fly.push({ kind: i, x: x0, y: y0, vx: (OVER[0] + (Math.random() - 0.5) * 8 - x0) / t, vy, a: -0.5 + Math.random() * 0.4, va: 4 + Math.random() * 3, age: 0 });
+  };
+  /** the pieces, a hundredth of a second further: they fly in, fall, lie on each other, float in the juice, and tumble when the blender goes */
+  const H1 = 0.01;
+  const tumble = () => {
+    for (const f of fly) {
+      // (they wait for the lid to be out of the way)
+      if (!f.age && (lid.on || spin > 0.1 || lid.y > LID + 12)) continue;
+      f.age += H1;
+      f.vy += FALL * H1;
+      f.x += f.vx * H1;
+      f.y += f.vy * H1;
+      f.a += f.va * H1;
+      if (f.vy < 0 || f.y < OVER[1]) continue;
+      f.in = true;
+      bits.push({ ...f, left: WORTH, at: Math.random() * 6, way: Math.random() < 0.5 ? -1 : 1, soft: 0.85 + Math.random() * 0.4, fell: false });
     }
-    for (let n = 0; n < 4; n++) {
+    fly = fly.filter(f => !f.in);
+    const top = surface(d),
+      on = spin > 0.1;
+    // (what lies still lies really still, until something comes)
+    still = !on && !fly.length && (lid.on || lid.y < LID + 12) && bits.every(b => Math.hypot(b.vx, b.vy) < 32) ? still + H1 : 0;
+    if (still > 0.3) return;
+    for (const b of bits) {
+      const wet = d.slices.length && b.y > top && !on;
+      b.vy += (wet ? -500 : FALL) * H1;
+      if (wet) ((b.vx *= 0.94), (b.vy *= 0.94), (b.va *= 0.95));
+      if (on) {
+        b.vx += Math.sin(time * 13 + b.at) * 3000 * spin * H1;
+        // (the blades throw it up again)
+        if (b.y > -FOOT - 34) b.vy = -(260 + Math.random() * 200) * spin;
+        b.va += (b.way * 9 - b.va) * 0.1;
+        const v = Math.hypot(b.vx, b.vy);
+        if (v > 480) ((b.vx *= 480 / v), (b.vy *= 480 / v));
+      }
+      b.x += b.vx * H1;
+      b.y += b.vy * H1;
+      b.a += b.va * H1;
+    }
+    /** `a` is pushed `over` along (nx, ny), away from `b` or from the glass: a small bounce, and it rolls */
+    const hit = (a, b, nx, ny, over) => {
+      const share = b ? 0.5 : 1;
+      a.x += nx * over * share;
+      a.y += ny * over * share;
+      if (b) ((b.x -= nx * over * share), (b.y -= ny * over * share));
+      const rx = a.vx - (b ? b.vx : 0),
+        ry = a.vy - (b ? b.vy : 0),
+        vn = rx * nx + ry * ny,
+        vt = rx * -ny + ry * nx;
+      if (vn < 0) {
+        const j = -vn * (vn < -90 ? 1.28 : 1) * share;
+        a.vx += nx * j;
+        a.vy += ny * j;
+        if (b) ((b.vx -= nx * j), (b.vy -= ny * j));
+        // (the first thing it falls on)
+        for (const q of [a, b])
+          if (q && !q.fell && vn < -60) {
+            q.fell = true;
+            lain = 0;
+            jolt = Math.max(jolt, 0.45);
+            sfx.note(TUNE[q.kind], 0.12);
+          }
+      }
+      const rub = vt * 0.06 * share;
+      a.vx += ny * rub;
+      a.vy -= nx * rub;
+      a.va += (vt / round(a) - a.va) * 0.12;
+      if (b) {
+        b.vx -= ny * rub;
+        b.vy += nx * rub;
+        b.va += (vt / round(b) - b.va) * 0.12;
+      }
+    };
+    for (let n = 0; n < 5; n++) {
       for (let i = 0; i < bits.length; i++)
         for (let j = i + 1; j < bits.length; j++) {
           const a = bits[i],
             b = bits[j],
-            dx = b.x - a.x,
-            dy = b.y - a.y,
+            dx = a.x - b.x,
+            dy = a.y - b.y,
             q = Math.hypot(dx, dy) || 1,
             over = round(a) + round(b) - q;
-          if (over <= 0) continue;
-          a.x -= (dx / q) * over * 0.5;
-          a.y -= (dy / q) * over * 0.5;
-          b.x += (dx / q) * over * 0.5;
-          b.y += (dy / q) * over * 0.5;
+          if (over > 0) hit(a, b, dx / q, dy / q, over);
         }
       for (const b of bits) {
-        const w = half(b.y) - round(b);
-        b.x = clamp(b.x, -w, w);
-        b.y = Math.min(b.y, -FOOT - round(b));
+        const o = round(b),
+          w = half(b.y) - o,
+          cap = lid.y - HOME[1] + o;
+        if (b.x < -w) hit(b, null, 1, 0, -w - b.x);
+        if (b.x > w) hit(b, null, -1, 0, b.x - w);
+        if (b.y > -FOOT - o) hit(b, null, 0, -1, b.y + FOOT + o);
         // (the lid keeps it in)
-        if (lid.on) b.y = Math.max(b.y, -RIM + round(b));
+        if (b.y < cap) ((b.y = cap), (b.vy = Math.max(0, b.vy)));
       }
     }
   };
-  const round = b => BIT * (0.3 + 0.7 * Math.sqrt(b.left / WORTH));
   const step = dt => {
     time += dt;
     idle += dt;
@@ -426,15 +506,14 @@ export function openDrinkBar(o) {
       gy = HOME[1] - 26 * (1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2);
       if (taken.t > 1.1) return finish();
     }
-    if (auto && !fly.length) {
-      if (bits.length) run = Math.max(run, 0.2);
-      else if (lid.fly <= 0) ready();
-    }
+    lain += dt;
 
     /* the lid comes down its cord first, then the blender goes; it goes up again when it stands still */
-    run = down1 ? Math.max(run, 0.05) : Math.max(0, run - (lid.on ? dt : 0));
-    const go = run > 0 && !taken && lid.fly <= 0 && !fly.some(f => !f.off),
-      shutIt = go || spin > 0.25;
+    run = down1 || (bits.length && spin > 0) ? Math.max(run, 0.05) : Math.max(0, run - (lid.on ? dt : 0));
+    const go = run > 0 && !taken && lid.fly <= 0 && !fly.length,
+      // (full: it comes down by itself, and the button is bright)
+      full = bits.length > 0 && !fly.length && can() && lain > 0.45,
+      shutIt = go || spin > 0.25 || full;
     if (lid.fly > 0) {
       // (up it goes on its cord, comes down and dances)
       lid.fly -= dt / 1.6;
@@ -444,7 +523,7 @@ export function openDrinkBar(o) {
       lid.on = false;
     } else {
       const to = shutIt ? HOME[1] - RIM * K : LID;
-      lid.y += (to - lid.y) * Math.min(1, dt * (shutIt ? 24 : 8));
+      lid.y += (to - lid.y) * Math.min(1, dt * (go ? 24 : shutIt ? 11 : 8));
       lid.a *= 1 - Math.min(1, dt * 8);
       lid.v = 0;
       const on = shutIt && Math.abs(lid.y - to) < 4;
@@ -465,34 +544,16 @@ export function openDrinkBar(o) {
         for (let i = Math.ceil(b.left); i < n; i++) pour(d, b.kind);
       }
       bits = bits.filter(b => b.left > 0);
-      mix(d, spin * dt * 0.75);
+      mix(d, spin * dt * (bits.length ? 0.35 : 0.75));
       if (d.slices.length) d.fizz = Math.min(1, d.fizz + spin * dt * (bits.length ? 0.06 : 0.19));
       crab.up += dt * 6;
       if (d.fizz >= 1) (pop(), sfx.whirr?.(false));
     }
-    for (let n = 0; n < 2; n++) tumble(dt / 2);
+    for (rest += dt; rest >= H1; rest -= H1) tumble();
     slopV += (-slop * 130 - slopV * 5) * dt;
     slop = clamp(slop + slopV * dt, -0.3, 0.3);
     jolt = Math.max(0, jolt - dt * 4);
     for (let i = 0; i < 4; i++) hop[i] = Math.max(0, hop[i] - dt * 3.2);
-
-    /* pieces on their way */
-    for (const f of fly) {
-      const was2 = f.t;
-      // (they wait for the lid)
-      if (f.t > 0 || (!lid.on && spin < 0.1 && lid.y < LID + 12)) f.t += dt / 0.46;
-      if (f.off) {
-        if (was2 < 1 && f.t >= 1) (sfx.squeak(), (jolt = 1));
-      } else if (f.t >= 1) {
-        const x0 = (Math.random() - 0.5) * 30;
-        bits.push({ kind: f.kind, x: x0, y: -RIM - 12, px: x0 - 0.3, py: -RIM - 13.5, a: Math.random() * 6, left: WORTH, at: Math.random() * 6, way: Math.random() < 0.5 ? -1 : 1, soft: 0.85 + Math.random() * 0.4 }); // prettier-ignore
-        slopV += (Math.random() - 0.5) * 3;
-        jolt = 0.6;
-        sfx.note(TUNE[f.kind], 0.12);
-        if (d.slices.length) sfx.blub();
-      }
-    }
-    fly = fly.filter(f => f.t < (f.off ? 2 : 1));
 
     /* a straw or an umbrella */
     if (putIn) {
@@ -574,10 +635,12 @@ export function openDrinkBar(o) {
       }
       drawJuice(g, d, { lean: slop, swirl: spin, t: time, shut: lid.on ? 1 : 0, paper: grain });
       for (const b of bits)
-        at(b.x, b.y, b.a, round(b) / BIT, () => {
+        at(b.x, b.y, b.a, round(b) / 16, () => {
           shade(3, 2);
           stamp(sprites.bits[b.kind], 3, 26, 26);
         });
+      // (the glass is in front of them)
+      stamp(sprites.front, 2.5, 68, 144);
     });
   /** the paper hand taps here */
   const point2 = (px, py) => {
@@ -594,12 +657,21 @@ export function openDrinkBar(o) {
     const tight = lid.on ? clamp((d.fizz - 0.72) / 0.28, 0, 1) : 0,
       // the whole blender hums along, more so when there is nearly too much
       hum = Math.sin(time * 70) * (1.1 * spin + 1.6 * tight);
+    // a piece springs out from behind its fruit, and comes down in front of everything
+    const flying = up => {
+      for (const f of fly)
+        if (f.age && f.vy < 0 === up) at(f.x, HOME[1] + f.y, f.a, (BIT / 16) * Math.min(1, 0.6 + f.age * 3), () => (shade(4), stamp(sprites.bits[f.kind], 3, 26, 26)));
+    };
+    flying(true);
     // the fruit in its place, with a little jump when it gives a piece
     for (let i = 0; i < 4; i++)
-      at(AT[i].x, AT[i].y - Math.sin(hop[i] * Math.PI) * 13, Math.sin(hop[i] * 6.28) * 0.06, AT[i].s, () => {
+{
+      const h = clamp(hop[i], 0, 1) % 1;
+      at(AT[i].x, AT[i].y - Math.sin(h * Math.PI) * 13, Math.sin(h * 6.28) * 0.06, AT[i].s, () => {
         shade();
         stamp(sprites.fruit[i], 2, ...FRUIT[i].at);
       });
+    }
     // the crab: it dances along with the blender
     const f = crab.snap > 0 ? 0 : spin > 0.15 ? 1 + (Math.floor(crab.up) % 2) : 0,
       jump = spin > 0.15 ? Math.abs(Math.sin(crab.up * Math.PI)) * 5 : crab.snap > 0 ? Math.sin(crab.snap * 9) * 3 : 0;
@@ -618,9 +690,10 @@ export function openDrinkBar(o) {
     };
     if (!lid.on) cord();
     // the blender: its foot, the glass on it, and the button. That one breathes while there is something whole to whirl
-    const wants = bits.length && spin < 0.1 && !auto && !taken,
+    const wants = bits.length && lid.on && spin < 0.1 && !taken,
+      bright = can() && !fly.length,
       pressed = down1 || spin > 0.4,
-      show = idle > (knows.fruit ? 1.6 : 2.2) && !taken && !putIn && (!knows.fruit && !inside() ? 'fruit' : !knows.knob && bits.length ? 'knob' : null);
+      show = taken || putIn ? null : !can() ? (idle > (knows.fruit ? 5 : 2.2) ? 'fruit' : null) : wants && idle > (knows.knob ? 6 : 1.5) ? 'knob' : null;
     ink(g, 'rgba(50,25,25,.22)', E(0, COUNTER + 1, 80, 5));
     at(hum * 0.7, COUNTER, 0, 1, () => (shade(), stamp(sprites.foot, 2, 88, 96)));
     g.save();
@@ -630,7 +703,7 @@ export function openDrinkBar(o) {
     const push = show === 'knob' && (time % 1.3) / 1.3 < 0.45 ? 0.92 : 1;
     at(KNOB.x + hum * 0.7, KNOB.y + (pressed ? 2 : 0), turn, (pressed ? 0.9 : wants ? 1.05 + Math.sin(time * 6) * 0.07 : 1) * push, () => {
       shade(pressed ? 2 : 5, pressed ? 1 : 3);
-      stamp(sprites.knob, 2.5, 42, 42);
+      stamp(bright ? sprites.knob : sprites.dull, 2.5, 42, 42);
     });
     if (lid.on) cord();
     if (putIn) {
@@ -642,18 +715,7 @@ export function openDrinkBar(o) {
         py = u < 0.7 ? putIn.from[1] + (to[1] - 110 - putIn.from[1]) * high - Math.sin(high * 3.14) * 24 : to[1] - 110 * (1 - (u - 0.7) / 0.3);
       at(px, py, straw ? 0 : -0.35, K, () => (shade(4), straw ? stamp(sprites.straw[putIn.i], 2, 30, 200) : stamp(sprites.umb[putIn.i], 2, 52, 124)));
     }
-    // the pieces on their way: over the rim and in, or off it and back
-    for (const q of fly) {
-      if (q.t <= 0) continue;
-      const a = AT[q.kind],
-        back = q.t > 1,
-        u = back ? 2 - q.t : q.t,
-        to = [q.off ? -46 : 0, gy - RIM - 12];
-      at(a.x + (to[0] - a.x) * u, a.y - a.up + (to[1] - a.y + a.up) * u - Math.sin(u * Math.PI) * (back ? 40 : 58), q.t * 5, 1, () => {
-        shade();
-        stamp(sprites.bits[q.kind], 3, 26, 26);
-      });
-    }
+    flying(false);
     for (const p of drops)
       if (p.hat) at(p.x, p.y, p.y * 0.02, 0.5, () => stamp(sprites.hat, 1.5, 65, 40));
       else piece(g, p.c, E(p.x, p.y, p.r, p.r * 0.9), 0.3);
@@ -666,7 +728,7 @@ export function openDrinkBar(o) {
     step(Math.min(0.04, (now - was) / 1000));
     was = now;
     if (shut) return;
-    tick.classList.toggle('off', !inside());
+    tick.classList.toggle('off', !d.slices.length || bits.length + fly.length > 0);
     draw();
     requestAnimationFrame(loop);
   };
@@ -680,7 +742,7 @@ export function openDrinkBar(o) {
     if (shut) return;
     shut = true;
     sfx.whirr?.(false);
-    left = done === true ? null : { d, bits };
+    left = done === true ? null : { d, bits: [...bits, ...fly.map(f => ({ ...f, x: 0, y: -RIM, vx: 0, vy: 0, left: WORTH, at: 1, way: 1, soft: 1 }))] };
     veil.remove();
     removeEventListener('keydown', esc);
     removeEventListener('resize', size);
@@ -700,6 +762,6 @@ export function openDrinkBar(o) {
     ready,
     /** (for the tests) where a point of the scene is on the screen */
     at: (px, py) => [((px + W / 2) / W) * innerWidth, ((py + HH - H) / HH) * innerHeight],
-    state: () => ({ slices: d.slices.length, bits: bits.length, fly: fly.length, unlike: +unlike(d).toFixed(2), fizz: +d.fizz.toFixed(2), colour: d.slices[0] && colourOf(d.slices[0]), spin: +spin.toFixed(2), lid: lid.on, hat: crab.hat, straw: d.straw, umb: d.umb }) // prettier-ignore
+    state: () => ({ slices: d.slices.length, bits: bits.length, fly: fly.length, can: can(), lie: bits.map(b => [b.x, b.y, b.a]), top: Math.round(Math.min(0, ...bits.map(b => b.y - round(b)))), fast: Math.round(Math.max(0, ...bits.map(b => Math.hypot(b.vx, b.vy)))), unlike: +unlike(d).toFixed(2), fizz: +d.fizz.toFixed(2), colour: d.slices[0] && colourOf(d.slices[0]), spin: +spin.toFixed(2), lid: lid.on, hat: crab.hat, straw: d.straw, umb: d.umb }) // prettier-ignore
   };
 }
