@@ -6,10 +6,10 @@ Pictures: [the button](sticker-book/button.jpg), [the open book](sticker-book/op
 
 ## How it works
 
-- **The button** is a small paper book, bottom left. The photo camera, which comes there after the first round, moves one place to the right. Gone in films and on rides.
-- **A tap** opens it at the page of the island she is on. A paper arrow turns to the next island, a red cross closes it.
+- **No button on the screen**: turned down. The pictures still show one; the page and the stickers in them stand.
+- **Where it is instead** (proposed, not decided): a real paper book lying in the world, one on every island near where she arrives. A tap opens it at that island's page; a paper arrow turns to the next island, a red cross closes it.
 - **Grey shape**: not found yet. It shows what, never where. No numbers, no ticks, no locks, and nothing happens for a full page that she would otherwise miss.
-- **Earned**: the sticker pops up over what just happened, flies to the corner, the book opens for it, shuts and hops. She can walk on meanwhile.
+- **Earned** (proposed): the sticker pops up over what just happened and slips into her pocket; it is in the book the next time it opens. She can walk on meanwhile.
 - **Memory**: no new pictures. Every sticker is a drawing the game already has, made small when the book opens and let go when it shuts; a grey shape is the same drawing filled grey.
 
 ## The village's twelve
@@ -37,4 +37,3 @@ Left out: the fortune teller, the drawbridge, grandma's button and the pumpkin (
 
 - It goes against "no collection books" in `docs/GAME.md`. Building it means changing that line.
 - The man in the green coat: nothing counts him now, on purpose (`watcher.js`).
-- The button for the three games is an open book too. It needs another picture, or there are two books on the screen.
