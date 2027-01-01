@@ -176,18 +176,21 @@ one bench at the back of the look-out, straight along its rope and facing us (as
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 
-**Ideas for something calm here, none chosen, none built** (`tests/islands/boardwalk-calm.js` draws them over the running game). All three are for the evening the fair is in; by day each has a quieter version.
+**The sea beside it** is there to draw in. Nothing of it stands on the planks but one low box. It is for the evening the fair is in; by day the light is pale foam.
 
-![1 light in the sea, 2 moths, 3 lanterns on the water](regenboog-garden/boardwalk-calm.jpg)
+![the hand, a line, a round, the lanterns](regenboog-garden/boardwalk-sea.jpg)
 
-1. *Light in the sea* (proposed). A finger over the water beside the planks leaves a trail of glowing flecks that slowly goes out. A small ray swims after the trail; a trail that closes into a round makes a fish leap out of
-   it. Nothing stands on the planks. By day the trail is pale ripples. Comes closest to: nothing, the game has no drawing with a finger out in the world.
-2. *Moths round the lanterns.* Furry moths circle a lantern that is lit. A tap puts it out, and they fly to the next one that burns; with all of them out they settle on the girls, the unicorn and the bench and sleep there. By day they
-   sleep under the lanterns' caps. Comes closest to: the butterfly at the forest's bluebells, which only flutters.
-3. *Lanterns on the water.* A low box of folded paper by the rope. A tap: she unfolds one and sets it on the sea, each time another shape (house, duck, tulip, moon, fish), and it drifts off, lit. A fish pushes one along. The far ones
-   go out by themselves. Comes closest to: the paper boat in the village's brook and the little boat in the beach's channel.
+- **Light in the sea** (`fair-sealight.js`). A finger over the water leaves glowing flecks that go out one by one; a tap is a splash of them, so nothing she tries is wrong. A small ray swims after the line. A line that closes into a round makes a
+  fish leap out of it, three out of a big one. She herself stays where she is.
+- **That one can draw there** shows without words, twice: each time she comes onto the planks the ray goes by first with light behind it; then a paper hand, the one of the rides, draws a line. Three times, after that now and then, and never again once
+  somebody has drawn (`gear.seaDrew`).
+- **Lanterns on the water** (`fair-floats.js`). The low box of folded paper by the rope. A tap: she unfolds one and sets it on the sea, each time the next of five shapes (house, duck, tulip, moon, fish), and it lights up and drifts off with light
+  behind it. Her sister does the same when she is near. A finger through the water pushes them along, and there they stay. Ten at most, then the oldest goes out; all go out when she has left.
 
-All stay clear of the jetty, of the water where the cart comes home, and of the bench, which is for doing nothing. Earlier ideas for the look-out (balls to run over the sea in, crooked mirrors, a hammer; [pictures](regenboog-garden/boardwalk-ideas.jpg)) are not calm, or
+**Idea, not built:** *moths round the lanterns.* Furry moths circle a lantern that is lit. A tap puts it out, and they fly to the next one that burns; with all of them out they settle on the girls, the unicorn and the bench and sleep there
+([picture 2](regenboog-garden/boardwalk-calm.jpg), drawn by `tests/islands/boardwalk-calm.js`).
+
+What is added here stays clear of the jetty, of the water where the cart comes home, and of the bench, which is for doing nothing. Earlier ideas for the look-out (balls to run over the sea in, crooked mirrors, a hammer; [pictures](regenboog-garden/boardwalk-ideas.jpg)) are not calm, or
 would stand where the bench is.
 
 ## The sea round it

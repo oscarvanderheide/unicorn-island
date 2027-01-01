@@ -1183,6 +1183,9 @@ export function street(S, fair) {
   // a tap in a gate, or on the house it stands in, is for what lies behind it. And so is one on the backs of the houses, from the
   // garden or the workshop: back to the street
   S.screenTap((cx, cy, hit, onHer) => {
+    // (beside the boardwalk the sea is drawn in: fair-sealight.js)
+    const sea = !onHer && fair.parts.sealight?.finger(cx, cy);
+    if (sea) return sea;
     if (onHer || !hit || S.where() !== 'regenboog' || S.playing()) return false;
     const [ox, oz] = S.at([0, 0]),
       x = hit.point.x - ox,

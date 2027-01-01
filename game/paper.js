@@ -7928,6 +7928,8 @@ canvas.addEventListener('pointerdown', e => {
     const took = q.screenTap && q.screenTap(e.clientX, e.clientY, hit),
       at = [e.clientX, e.clientY];
     if (!took) continue;
+    // (or with something to drag, as S.drag's: a line drawn in the sea, fair-sealight.js)
+    if (took.move) dragging = { id: e.pointerId, d: took };
     hold = took === 'hold' ? { id: e.pointerId, x: at[0], y: at[1], t: performance.now(), ask: q, at } : null;
     return;
   }

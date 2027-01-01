@@ -32,6 +32,8 @@ import { swings } from './fair-swings.js';
 import { jetty } from './fair-jetty.js';
 import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
+import { sealight } from './fair-sealight.js';
+import { floats } from './fair-floats.js';
 import { ways } from './fair-ways.js';
 import { shoreline } from './fair-shore.js';
 import { ashore, FALL } from './fair-ashore.js';
@@ -213,9 +215,12 @@ export default {
 
     /* ---------------- the pieces ---------------- */
     // (first: it listens who is made after it. Its step comes last, for it goes after where everybody is)
-    const wrap = wrapping(S, fair);
+    const wrap = wrapping(S, fair),
+      glow = sealight(S, fair);
     const pieces = {
       planks,
+      sea: { step: e => glow.step(e.dt), toys: { zeelicht: glow.toy } },
+      floats: floats(S, fair, glow),
       ashore: ashore(S, fair, BEACH),
       jungle: jungle(S, fair),
       lion: lion(S, fair),

@@ -50,6 +50,7 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 - **A tap brings her there** (`comes: 'level'` in `set-regenboog.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
 - **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, [the ice cream house](regenboog-icecream.md) where she makes her own, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
+- **Boardwalk:** a finger draws light in the sea, a ray swims after it, a round makes fish leap; paper lanterns to set on the water and push along.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **From the air:** she rises over the tent, the wheel, the houses, the barn and the doors (`S.peak` in `set-regenboog.js`). The roller coaster is far too
   high for that: it slides into the sea before she reaches it, as it does for the rowing boat, and comes up again behind her (`fair-ride.js`).
@@ -71,7 +72,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 6.6..22.4, z 8.6..21.7, with the alley to it, x 5..6.5, z 7..17 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -56..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride; the bear with his organ on the grass beside the wide way, by the lantern, where everybody comes past. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
-| Boardwalk and jetty, x -61..-55 | A pier | planks, a round look-out with nothing on it yet (no telescope: the treehouse has that), the boat | [garden](regenboog-garden.md) |
+| Boardwalk and jetty, x -61..-55 | A pier | planks, a round look-out with a bench (no telescope: the treehouse has that), the sea beside it to draw light in, a low box of paper lanterns, the boat | [garden](regenboog-garden.md) |
 
 **Where pages differ,** the one of the place itself holds (garden, street, town hall, surprise) over the plan.
 
