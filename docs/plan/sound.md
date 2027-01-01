@@ -172,7 +172,7 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 - **The dune:** on the way up the music fades, and at the first top there is only wind, far waves and a gull. The beach's music begins
   at the second top. This is the most important silence in the game.
 - **The hatching:** no island music. Twinkle Twinkle on the music box stays, as now, with a much nicer music box.
-- **Silent on purpose**, a second or two: just before the egg cracks, before the eruption, when the wand turns everything dark, as the star comes into her hands, before mama appears.
+- **Silent on purpose**, a second or two: just before the egg cracks, when the wand turns everything dark, as the star comes into her hands, before mama appears.
 
 ## The sounds
 

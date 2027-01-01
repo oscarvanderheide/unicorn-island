@@ -3,9 +3,9 @@
 //   calm      the black bars slide in, the haze closes round them, and there it is: it twinkles
 //   first     the sea growls, far off. They look at us: did you hear that? She rows on
 //   growing   the nearer she comes, the louder it growls and the closer together; the water boils round boat and star, the boat rocks
-//   hold      she lets go of the oar and holds on to her baby; the boat drifts on, and her sister stretches out her arms to the star
-//   still     almost there, and everything is still for a breath
-//   then the island comes up under them, and everybody is thrown into the air (eruption.js), the star too
+//   hold      she lets go of the oar and holds on to her baby; the boat drifts on
+//   reach     her sister climbs into the bow, leans out and stretches her hand to the star: nearer, nearer, it growls as loud as it can, she almost has it
+//   blow      and in that very moment, without a breath before it, the island throws them all into the air (eruption.js), the star just ahead of her hand
 import { WATER_Y } from './kit.js';
 import { SEATS } from './boat.js';
 import { eruption } from './eruption.js';
@@ -22,31 +22,29 @@ const curve = pts => t => {
     }
   return pts[pts.length - 1][1];
 };
-const T = { bars: 1.2, hop: 2.4, landed: 3.2, twinkle: 3.8, first: 5.6, look: 6.1, on: 7.5, turn: 8.7, back: 10.1, hold: 13.4, reach: 14.3, still: 16.6 };
+const T = { bars: 0.7, hop: 1.5, landed: 2.3, twinkle: 2.5, first: 3.6, look: 4, on: 5.1, turn: 6, back: 7, hold: 8.2, reach: 8.7, blow: 11.4 };
 const speed = curve([
     [0, 3],
-    [1.5, 2.1],
-    [3.2, 1.35],
-    [11, 1.15],
-    [13.4, 0.9],
-    [16, 0.25],
-    [16.6, 0]
+    [1.5, 2.5],
+    [3.2, 1.75],
+    [8, 1.75],
+    [9.6, 1.1],
+    [10.6, 0.5],
+    [11.4, 0.4]
   ]),
   growl = curve([
-    [5.5, 0],
-    [5.8, 0.28],
-    [7.2, 0.1],
-    [8.2, 0.34],
-    [9.6, 0.26],
-    [11.2, 0.55],
-    [13.4, 0.82],
-    [15, 1],
-    [16.3, 1],
-    [16.6, 0]
+    [3.5, 0],
+    [3.8, 0.3],
+    [5, 0.16],
+    [6, 0.4],
+    [7.2, 0.45],
+    [8.6, 0.75],
+    [10, 1],
+    [11.4, 1.25]
   ]);
 const DT = 0.05,
   way = [0];
-for (let t = 0; t < T.still; t += DT) way.push(way[way.length - 1] + speed(t) * DT);
+for (let t = 0; t < T.blow; t += DT) way.push(way[way.length - 1] + speed(t) * DT);
 const along = t => {
   const i = Math.max(0, Math.min(way.length - 1.001, t / DT)),
     j = Math.floor(i);
@@ -101,14 +99,15 @@ export function starChase(S, ferry, over) {
     if (hit(T.bars)) ferry.toy.cinema = true;
     // the growling, closer together and louder; the water boils round them
     if (hit(T.first)) sfx.rumble(0.28);
-    if (t > T.on + 0.5 && t < T.still - 0.3 && t - lastGrowl > 2 - 1.5 * g) {
+    if (t > T.on + 0.4 && t < T.blow && t - lastGrowl > Math.max(0.3, 1.7 - 1.4 * g)) {
       lastGrowl = t;
-      sfx.rumble(g);
+      sfx.rumble(Math.min(1, g));
     }
     const star = S.shared.seaStar,
       // (how near the star is: 0 at the last ring, 1 when it is almost within reach)
       near = ease(k);
-    if (g > 0.15 && tick(2 + 8 * g)) {
+    if (t > T.twinkle) erupt.ready();
+    if (t < T.blow && g > 0.15 && tick(2 + 8 * g)) {
       splashes(x, z, 1.4 + Math.random() * 2, 3 + Math.round(8 * g), 1.1 + 2.1 * g);
       if (g > 0.5) splashes(star.x, star.z, 0.9 + Math.random() * 1.6, 5, 1.6 + g);
     }
@@ -117,13 +116,15 @@ export function starChase(S, ferry, over) {
     // the camera: the ordinary one (boat.js) till the film begins; then low beside them, boat and star both in the picture, and nearer as she gets nearer
     if (t >= T.bars) {
       ferry.toy.wall = ease((t - T.bars) / 2.2);
-      const sh = 0.11 * g,
+      const u = t - T.blow,
+        // (the blow itself shakes the picture once more, and then it is still)
+        sh = u < 0 ? 0.1 * g : 0.3 * Math.max(0, 1 - u / 0.7),
         gap = Math.hypot(star.x - x, star.z - z),
         close = {
           look: [x + (star.x - x) * 0.5 + Math.sin(t * 23) * sh, z + (star.z - z) * 0.5 + Math.sin(t * 19 + 1) * sh],
           shot: {
-            span: 7.2 + 1.12 * gap,
-            tall: 6 + 1.1 * gap,
+            span: 5.2 + 1.2 * gap,
+            tall: 5 + 1.15 * gap,
             rise: 0.2 - 0.06 * near,
             riseTall: 0.3,
             ly: 0.2 + 0.55 * near,
@@ -135,21 +136,21 @@ export function starChase(S, ferry, over) {
             lag: 1
           }
         },
-        // (and when it growls under them on the rock: far back, to where the whole island will be in the picture. There it stays)
-        u = t - T.still,
-        w = ease((u - erupt.T.back) / (erupt.T.wide - erupt.T.back));
+        // (and with the blow it shoots back, to where the whole island is in the picture. There it stays)
+        q = Math.max(0, Math.min(1, u / erupt.T.wide)),
+        w = 1 - (1 - q) ** 3;
       if (w > 0) {
         const { look, shot } = erupt.WIDE,
           mix = (p, q) => p + (q - p) * w;
         close.look = close.look.map((v, i) => mix(v, look[i]));
         for (const n of Object.keys(shot)) close.shot[n] = mix(close.shot[n] ?? 0, shot[n]);
       }
-      ferry.cine({ ...close, rate: t < T.bars + 2.4 ? 1.1 : 5 });
+      ferry.cine({ ...close, rate: u >= 0 ? 16 : t < T.bars + 2 ? 1.3 : 5 });
     }
-    if (t >= T.still) {
-      const u = t - T.still,
+    if (t >= T.blow) {
+      const u = t - T.blow,
         q = erupt.step(u, dt, a);
-      if (hit(T.still + erupt.T.pop)) {
+      if (hit(T.blow)) {
         ferry.toy.dark = true;
         fly = 0;
         q0 = [star.x, WATER_Y - 0.28, star.z];
@@ -176,24 +177,32 @@ export function starChase(S, ferry, over) {
           fwd = Math.sign(fx) || 1;
         if (mate) {
           // (with her sister in the bow her baby stays behind her. The second growl: she turns round to them. And in the end she reaches for the star)
+          const out = ease((t - T.reach) / 1.1),
+            far_ = ease((t - T.blow + 1.6) / 1.5);
           mate.view = look ? 'front' : 'side';
           mate.face = t > T.turn && t < T.back ? -fwd : fwd;
           mate.lean = Math.sin(t * 15 + 1) * 0.04 * g;
           if (t > T.reach) {
-            mate.poseName = 'hold';
-            mate.lean += 0.12 * fwd * -ease((t - T.reach) / 0.8);
+            // (one hand as far out as it goes, the other behind her to keep her balance)
+            mate.poseName = far_ > 0.1 ? 'wenk0' : 'hold';
+            // (first to the very front of the boat, then out over it)
+            mate.x += fx * (0.36 * out + 0.16 * far_);
+            mate.z += fz * (0.36 * out + 0.16 * far_);
+            mate.lift += 0.1 * Math.sin(out * Math.PI);
+            mate.lean -= fwd * (0.1 * out + 0.24 * far_);
           }
           if (kn > 0) {
             girl.poseName = 'hold';
             girl.face = -fwd;
           }
-          if (uni.away) return;
+          if (uni.away) return erupt.seated();
           uni.x += fx * 0.15 * kn;
           uni.z += fz * 0.15 * kn;
           uni.view = look ? 'front' : 'side';
           uni.lean = Math.sin(t * 17) * 0.05 * g;
           if (hit(T.twinkle + 0.6) || hit(T.back + 0.6)) sfx.neigh();
           if (hit(T.look + 0.3) || hit(T.hold + 0.3)) sfx.peep();
+          erupt.seated();
           return;
         }
         if (kn > 0) {
@@ -202,7 +211,7 @@ export function starChase(S, ferry, over) {
           girl.z += (fz * 0.2 - Math.cos(yaw) * 0.2) * kn;
           girl.poseName = 'hold';
         }
-        if (uni.away) return;
+        if (uni.away) return erupt.seated();
         // her baby: a hop over her head to the bow, and there she stays, looking out
         const h = Math.max(0, Math.min(1, (t - T.hop) / (T.landed - T.hop))),
           u = SEATS.uni + (0.77 - SEATS.uni) * ease(h);
@@ -211,11 +220,13 @@ export function starChase(S, ferry, over) {
         uni.lift += Math.sin(h * Math.PI) * 1.35;
         uni.inBoat = !h || h === 1;
         uni.view = look ? 'front' : 'side';
-        uni.lean = h < 1 ? 0 : Math.sin(t * 17) * 0.05 * g;
+        // (and in the end it is the one that stretches out to the star)
+        uni.lean = h < 1 ? 0 : Math.sin(t * 17) * 0.05 * g - fwd * 0.16 * ease((t - T.blow + 1.6) / 1.5);
         if (hit(T.hop)) sfx.hop();
         if (hit(T.landed)) sfx.thud();
         if (hit(T.twinkle + 0.6) || hit(T.back + 0.6)) sfx.neigh();
         if (hit(T.look + 0.3) || hit(T.hold + 0.3)) sfx.peep();
+        erupt.seated();
       }
     };
   };
@@ -240,13 +251,14 @@ export function starChase(S, ferry, over) {
     S.shared.island.now();
     S.shared.rainbow.land();
   };
-  const NEAR = 20;
+  const NEAR = 23;
   const begin = () => {
     a0 = { x: ferry.boat.x, z: ferry.boat.z, a: ferry.boat.a };
     const dx = over.x - a0.x,
       dz = over.z - a0.z;
     ang = Math.atan2(-dz, dx);
-    yaw = Math.max(-0.6, Math.min(0.6, Math.atan(Math.tan(ang)))) + 0.12;
+    // (not wholly square to the way: the camera comes from the south-west, where it looked along the last rings)
+    yaw = Math.max(-0.5, Math.min(0.5, Math.atan(Math.tan(ang)))) * 0.4 + 0.06;
     t = 0;
     far = null;
     ferry.auto({ step: film });
@@ -307,17 +319,17 @@ export function starChase(S, ferry, over) {
       }
       star.shine(1);
       const x = q0[0] + 2.4 * k,
-        y = q0[1] + 24 * k,
+        y = q0[1] + 28 * k ** 0.85,
         z = q0[2] - 2 * k;
       star.take({ x, y, z, spin: fly * 7 });
       if (Math.floor(fly * 14) !== Math.floor((fly - dt) * 14))
         S.confetti(x, y + 0.5, z, ['#fff6d0', '#ffe9a8', '#fbf5ea'], 3, S.starGeo, 0.7);
     },
-    /** straight to the moment when all is still, just before the island comes up (?set=strand&bay=eruption, and for tests) */
+    /** straight to the last seconds, her hand going out to the star, just before the blow (?set=strand&bay=eruption, and for tests) */
     now() {
       begin();
       yaw = 0.12;
-      t = T.still - 0.8;
+      t = T.blow - 2.6;
       ferry.toy.cinema = true;
     },
     /** (for a test: on to this second of the film) */

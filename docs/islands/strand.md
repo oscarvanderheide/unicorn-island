@@ -44,9 +44,9 @@ Bubble = what is in the thought bubble.
 7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. The oar flies to the boat by itself. *Bubble, she: the star on the waves.* The camera
    stays with her for it and does not go out to the star.
-8. **The seven rings.** Her sister comes running and sails along on the front bench, the unicorn sitting in the back. Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
-   in a row to the east, at the height of the star, so she sails due east towards it into the film. The star stays where it is; the rings
-   lead the way. After the last one the film sails her on to the star. The nearer she comes, the louder the sea growls, and when it is almost within reach the island throws them up:
+8. **The seven rings.** Her sister comes running and sails along on the front bench, the unicorn sitting in the back. Once she sits in the boat with the oar they come up out of the water, never before. In the last three
+   the way bends to the east; each stands square across the way, and the camera turns along, so she sails through them straight at the star into the film. The star stays where it is; the rings
+   lead the way. After the last one the film sails her on to the star. The nearer she comes, the louder the sea growls, and just as her sister's hand is about to touch it the island throws them up:
    [the fair](regenboog.md).
 
 Later, when the witch has asked for it:

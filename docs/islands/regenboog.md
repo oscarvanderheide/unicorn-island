@@ -20,8 +20,7 @@ to go straight back in after the ride for what they have not tried yet.
 
 Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
-1. **Thrown ashore** (`jungle`). The boat has almost reached the star, the sea growls louder and louder, and then it is quite still. A rock lifts the boat out of the sea, and then the whole island pops up under it like a page of a pop-up book, in
-   one still picture: everybody flies straight up, her sister, the unicorn and the boat come down behind it, she before it, into the sea. She comes up, floats and looks round; three waves,
+1. **Thrown ashore** (`jungle`). The sea growls louder and louder, her sister leans out of the bow, her hand almost on the star, and in that very moment the whole island pops up under them like a page of a pop-up book: everybody flies straight up, her sister, the unicorn and the boat come down behind it, she before it, into the sea. She comes up, floats and looks round; three waves,
    each higher than the last, and the third rolls her onto a shore. She sits up and spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
    corner to where the wood opens. The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old

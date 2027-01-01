@@ -1,14 +1,12 @@
-// The island comes up out of the sea (the end of the film after the last ring, starchase.js). All of it in one still picture from the south, far enough
-// back to see the whole of it, like a pop-up book:
-//   still    the star is almost within reach. Not a sound, for a breath
-//   bump     a rock comes up right under the boat, and there it stands, on dry land. They look at us, and at each other
-//   growl    very deep. The camera goes back, to where the whole island will be in the picture, and there it stays
-//   pop      and up comes all the rest, much too high, and sinks back wobbling; everybody flies straight up, out of the picture. Tree after tree pops up
+// The island comes up out of the sea (the end of the film after the last ring, starchase.js), like a page of a pop-up book, in one blow:
+//   pop      her sister's hand is almost on the star, and up it all comes, much too high, and sinks back wobbling; everybody is flung straight up, out of
+//            the picture, the star just ahead of them. The camera shoots back with them, to where the whole island is in the picture, and there it stays.
+//            Nothing warns of it: no stone first, no silence. Tree after tree pops up
 //   puff     nothing for a moment. A small cloud
 //   down     behind it: her sister and the unicorn, and then the boat. And before it, close by: the girl. Splash, and the picture goes under water
 //            (watersheet.js). Behind the water the real island takes the place of this one (set-regenboog.js), and she comes up by its shore (fair-ashore.js)
 // This island is only a picture: a few cards, much smaller than the real one. It does not show what stands up there, for that is still a secret.
-import { THREE, WATER_Y, blob, slab, paper, whiteEdge } from './kit.js';
+import { THREE, WATER_Y, LATER, blob, slab, paper, whiteEdge } from './kit.js';
 import { piece, line, E, S as SM, C, P } from './cut.js';
 import { picture, treetop } from './fair-jungle.js';
 import { JET } from './fair-ashore.js';
@@ -17,21 +15,17 @@ import { somersault, readySomersault } from './somersault.js';
 
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
   part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-/** when what happens, in seconds from the moment everything is still */
+/** when what happens, in seconds from the blow */
 const T = {
-  bump: 0.7,
-  look: 1.3,
-  back: 2.5,
-  growl: 2.5,
-  wide: 3.7,
-  pop: 4.5,
-  puff: 6.9,
-  mate: 7.9,
-  boat: 9.2,
-  fall: 10.7,
-  splash: 12.4,
-  under: 12.85,
-  gone: 13.5
+  pop: 0,
+  wide: 0.6,
+  puff: 1.9,
+  mate: 2.5,
+  boat: 3.5,
+  fall: 4.5,
+  splash: 6.2,
+  under: 6.65,
+  gone: 7.3
 };
 // how many dots of a drawing go in a step of the world, and how much of every card stays under water when it is up
 const DOTS = 74,
@@ -155,6 +149,8 @@ const JETS = [
   [-9.7, 0.3, 1.8, 0.3],
   [9.9, 0.3, 1.9, 0.34]
 ];
+// flung up: arms in the air, her hair flying; two drawings of it
+const FLUNG = ['zoef0', 'zoef1'];
 const WATER = ['#cfeaf0', '#ffffff', '#9fd3e0'],
   LEAVES = ['#3f7049', '#5a9764', '#4b8456'];
 // up like a cork: too high, and then it rocks until it lies still
@@ -195,41 +191,36 @@ export function eruption(S, ferry, over) {
   // everybody where they sat when it began: [x, z, height]
   const sat = f => [f.x, f.z, f.y + (f.lift || 0)];
   /** how far layer `i` is up at `t` (0 .. 1), and with that its foot */
-  const raised = (t, late, high, first) => first + (1 - first) * cork(t - T.pop - late),
+  const raised = (t, late) => cork(t - T.pop - late),
     low = (high, r) => -(high + 0.4) * (1 - r);
-  let hump = 0;
 
   let was = -1,
     sheet = null,
     from = null;
   const hit = at => was < at && now >= at;
-  let now = 0;
+  let now = -1;
   const show = t => {
-    // the rock, first only its top under the boat
-    const b = ease((t - T.bump) / 0.55),
-      over_ = b + Math.sin(Math.min(1, (t - T.bump) / 1.1) * Math.PI * 3) * 0.1 * (t > T.bump && t < T.bump + 1.1 ? 1 : 0),
-      shiver = t > T.growl && t < T.pop ? Math.sin(t * 47) * 0.03 : 0;
-    root.visible = t > T.bump - 0.1;
+    // (made ready under the water, out of sight, some seconds before: what is drawn for the first time in the blow itself makes it stutter)
+    const wait = t < T.pop;
+    root.visible = true;
     for (const { L, late, m } of up) {
-      const first = L === ROCK ? (over_ * 1.5) / (ROCK_TOP + 0.4) : 0,
-        r = raised(t, late, L.high, first);
-      m.position.y = -UNDER + low(L.high, r) + (L === ROCK ? shiver : 0);
-      m.visible = r > 0.01;
-      if (L === ROCK) hump = low(L.high, r) + ROCK_TOP + shiver;
+      const r = raised(t, late);
+      m.position.y = -UNDER + low(L.high, r);
+      m.visible = wait || r > 0.01;
       if (L === FOAM) m.scale.x = 1 + 0.025 * Math.sin(t * 2.2);
     }
     for (const q of trees) {
       const k = cork((t - T.pop - q.late) * 1.15);
-      q.m.visible = k > 0.02;
+      q.m.visible = wait || k > 0.02;
       q.m.scale.set(0.4 + 0.6 * Math.min(1, k), Math.max(0.01, k), 1);
-      q.m.position.y = q.y - 0.4 + low(HILL.high, raised(t, 0.1, HILL.high, 0));
+      q.m.position.y = q.y - 0.4 + low(HILL.high, raised(t, 0.1));
       if (q.wob >= 0) q.wob += t - was;
       q.m.rotation.z = q.wob >= 0 ? Math.sin(q.wob * 13) * 0.16 * Math.exp(-q.wob * 2.6) : 0;
     }
     for (const { m, late } of jets) {
       const v = t - T.pop - late,
         k = v < 0.35 ? ease(v / 0.35) : 1 - ease((v - 0.5) / 0.8);
-      m.visible = v > 0 && k > 0.02;
+      m.visible = wait || (v > 0 && k > 0.02);
       m.scale.set(0.7 + 0.5 * ease(v / 1.2), Math.max(0.01, k), 1);
     }
     // a small cloud out of its top, and two smaller ones after it
@@ -246,7 +237,7 @@ export function eruption(S, ferry, over) {
    *  [height, how far it has come down 0 .. 1 (under 0: not yet)] */
   // (from above the picture's edge: upright that is much higher)
   const flight = (t, y0, down, long, foot, high = S.upright() ? 30 : 12.5, fast = 1.6) => {
-    if (t < down) return [y0 + 23 * (t - T.pop) + 1.2 * Math.sin(part(t, T.pop, T.pop + 0.3) * Math.PI), -1];
+    if (t < down) return [y0 + 12.5 * (t - T.pop) + 1.2 * Math.sin(part(t, T.pop, T.pop + 0.3) * Math.PI), -1];
     const k = (t - down) / long;
     return [foot + high * (1 - Math.min(1, k) ** fast), k];
   };
@@ -272,32 +263,37 @@ export function eruption(S, ferry, over) {
         range: 14
       }
     },
-    /** `t` seconds since everything is still. What the boat does (boat.js, `auto`); null when all of it is over */
+    /** some seconds before the blow: the sheets wait under the water, and the sea round the real island is cut behind all this, a little every frame.
+     *  (Not its pictures: all of them at once is more than an iPhone has room for) */
+    ready() {
+      if (from) return;
+      from = {};
+      now = -1;
+      sheet = waterSheet();
+      readySomersault(girl);
+      for (const f of [girl, ferry.mate()]) for (const p of FLUNG) if (f) LATER.push(() => f.kid && f.prime(0, p));
+      show(-1);
+      S.shared.island.ready();
+    },
+    /** how they sit, said every frame till the blow: from there they go up */
+    seated() {
+      if (!from) return;
+      const mate = ferry.mate();
+      from.girl = sat(girl);
+      from.uni = sat(S.uni);
+      from.mate = mate && sat(mate);
+    },
+    /** `t` seconds since the blow. What the boat does (boat.js, `auto`); null when all of it is over */
     step(t, dt, a) {
-      was = now > t ? -1 : now;
+      was = now;
       now = t;
-      if (was < 0 || !from) {
-        from = {};
-        sheet = waterSheet();
-        readySomersault(girl);
-        // (the sea round the real island is cut behind all this, a little every frame. Not its pictures: all of them at once is more than an iPhone has room for)
-        S.shared.island.ready();
-      }
       const { x, z } = over;
       show(t);
-      if (hit(T.bump)) {
-        sfx.squeeze();
-        S.confetti(x - 1.5, WATER_Y + 0.4, z + 0.9, WATER, 14, undefined, 2.2);
-        S.confetti(x + 1.5, WATER_Y + 0.4, z + 0.9, WATER, 14, undefined, 2.2);
-      }
-      if (hit(T.bump + 0.5)) sfx.thud(0.7);
-      if (hit(T.look + 0.3)) sfx.peep();
-      if (hit(T.growl)) sfx.rumble(0.7);
       if (hit(T.pop)) {
         sfx.rumble(1);
         sfx.fwoop(0.8);
         sfx.splash(2);
-        from.y = WATER_Y + Math.max(0, hump);
+        S.confetti(x, WATER_Y + 0.4, z + 0.9, WATER, 26, undefined, 5.2);
       }
       if (hit(T.pop + 0.12))
         for (const dx of [-7, -4.5, 4.5, 7]) S.confetti(x + dx, WATER_Y + 0.6, z + 1.8, WATER, 12, undefined, 4.6);
@@ -327,75 +323,34 @@ export function eruption(S, ferry, over) {
       if (t >= T.gone) {
         root.visible = false;
         from = null;
-        now = 0;
+        now = -1;
         return null;
       }
-      const fly = t >= T.pop,
-        fx = Math.sign(Math.cos(a)) || 1,
-        v = t - T.look,
-        // (on dry land: at us, and then at each other)
-        atUs = v > 0.25 && v < 1.15,
-        [by, bk] = fly ? flight(t, from.y - 0.1, T.boat, 0.95, 1.2) : [0, -1];
+      const fx = Math.sign(Math.cos(a)) || 1,
+        [by, bk] = flight(t, WATER_Y, T.boat, 0.95, 1.2);
       return {
-        x: x + (fly ? between(0, 4.4, part(t, T.pop + 1, T.boat)) : 0),
-        z: z + (fly ? between(0, -2.9, part(t, T.pop + 1, T.boat)) : 0),
-        a: a + (fly ? (t - T.pop) * 0.9 : 0),
-        up: fly ? by - WATER_Y : Math.max(0, hump - 0.1),
-        rock: fly ? (bk < 0 ? (t - T.pop) * 1.2 : 2.6 + bk * 2.4) : -0.07 * ease((t - T.bump - 0.4) / 0.4),
+        x: x + between(0, 4.4, part(t, T.pop + 1, T.boat)),
+        z: z + between(0, -2.9, part(t, T.pop + 1, T.boat)),
+        a: a + (t - T.pop) * 0.9,
+        up: by - WATER_Y,
+        rock: bk < 0 ? (t - T.pop) * 1.2 : 2.6 + bk * 2.4,
         gone: bk >= 1,
         pull: 0,
         free: true,
         shake: 0,
-        view: atUs ? 'front' : null,
         after() {
           const mate = ferry.mate(),
             uni = S.uni;
-          if (!fly) {
-            // (where the film left the unicorn: behind the girl, or in the bow when there are only the two of them)
-            if (mate) {
-              uni.x += Math.cos(a) * 0.15;
-              uni.z -= Math.sin(a) * 0.15;
-            } else {
-              uni.x = x + Math.cos(a) * 0.77;
-              uni.z = z - Math.sin(a) * 0.77;
-            }
-            girl.lean = 0;
-            if (t < T.bump) {
-              girl.poseName = 'hold';
-              girl.face = mate ? -fx : fx;
-              // (as the film left them: the girl holds her baby, her sister still reaches for the star)
-              uni.view = 'side';
-              if (mate) {
-                mate.view = 'side';
-                mate.face = fx;
-                mate.poseName = 'hold';
-                mate.lean = -0.12 * fx;
-              }
-            } else {
-              girl.face = fx;
-              if (!atUs) uni.view = 'side';
-              else uni.view = 'front';
-              if (mate) {
-                mate.view = atUs ? 'front' : 'side';
-                mate.face = -fx;
-                mate.lean = 0;
-              }
-            }
-            from.girl = sat(girl);
-            from.uni = sat(uni);
-            from.mate = mate && sat(mate);
-            return;
-          }
           // up go all three, each a little to another side
           const s = t - T.pop,
             out = part(t, T.pop + 1, T.mate - 0.5);
           if (mate) {
             const at = from.mate || from.girl,
               [y, k] = flight(t, at[2], T.mate, 1.05, 1.4);
-            mate.x = between(at[0] + fx * s * 0.8, x - 2.6, out);
+            mate.x = between(at[0] + fx * s * 1.8, x - 2.6, out);
             mate.z = between(at[1], z - 2.8, out);
-            mate.lift = y - (mate.y || 0);
-            mate.poseName = 'up';
+            mate.lift = y - (mate.y || 0) + (k < 0 ? s * 1.6 : 0);
+            mate.poseName = k < 0 ? FLUNG[Math.floor(s * 8) % 2] : 'up';
             mate.view = 'side';
             mate.face = k < 0 ? 1 : -1;
             mate.lean = k < 0 ? -0.5 * Math.min(1, s * 2) : Math.sin(t * 9) * 0.16;
@@ -403,7 +358,7 @@ export function eruption(S, ferry, over) {
           {
             const [y, k] = flight(t, from.uni[2], T.mate + 0.12, 1.05, 1.4);
             uni.inBoat = false;
-            uni.x = between(from.uni[0] - fx * s * 0.8, x - 3.7, out);
+            uni.x = between(from.uni[0] - fx * s * 1.6, x - 3.7, out);
             uni.z = between(from.uni[1], z - 2.75, out);
             uni.lift = y - uni.y;
             uni.view = 'side';
@@ -417,12 +372,14 @@ export function eruption(S, ferry, over) {
             girl.x = between(from.girl[0], x + 2.6, back) - 1.8 * Math.max(0, k);
             girl.z = between(from.girl[1], z + 10, back) + 1.2 * Math.max(0, k);
             girl.face = k < 0 ? 1 : -1;
-            girl.lift = y - girl.y;
+            girl.lift = y - girl.y + (k < 0 ? s * 2.4 : 0);
             if (k < 0) {
-              girl.poseName = 'up';
+              girl.poseName = FLUNG[Math.floor(s * 8 + 0.5) % 2];
               girl.lean = 0.12 * Math.sin(s * 9);
             } else somersault(girl, 0.08 + 0.92 * Math.min(1, k * 0.95), 1);
           }
+          // (their arms are up in the same picture in which it happens, not at the next tick)
+          if (hit(T.pop)) for (const f of [girl, mate]) f?.drawNow?.();
         }
       };
     },
@@ -430,7 +387,7 @@ export function eruption(S, ferry, over) {
     clear() {
       root.visible = false;
       from = null;
-      now = 0;
+      now = -1;
       S.uni.inBoat = false;
       somersault(girl, null);
     }

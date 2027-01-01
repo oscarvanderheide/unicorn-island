@@ -676,12 +676,13 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    rowed with empty hands, he blows his horn, waves his map and fires his cannon till she comes. A tap on him or his ship: she walks till she stands below him, he takes the map out of his coat and unrolls it, and then it fills the picture, no bubbles. With the oar in the boat the camera comes back to her for the bubble; it does not go out to the star.
    *Girl: the star on the waves.*
 4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat with the oar the rings come up out of the
-   water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east, at the height of the star, and the film ends just before it (once the island is up, the rings
+   water, the nearest first (nobody in the boat, or no oar: no rings); the way bends to the east in them and the last two stand in a row before the star, each square across the way; the camera turns along, so she looks through them at the star (once the island is up, the rings
    go wide round it in the south instead: its shore lies on the short way). The rings lead the way by themselves; the star
    stays at its one spot in the sea. Past the last ring (through it, or round it however wide, also when she left one out) the black bars slide in and the boat sails
    east, to the star: boat and star in one picture, and as they come nearer to each other the camera comes nearer too. The star twinkles. The sea growls, far off; they look at us. The
-   nearer the star, the louder and closer together it growls and the more the water boils. She holds on to her baby, her sister reaches for the star, almost there: a breath of
-   silence, a rock lifts the boat, and the island pops up under them; the star flies up as well. About sixteen seconds of sailing, four from the silence to the island.
+   nearer the star, the louder and closer together it growls and the more the water boils. She holds on to her baby, her sister climbs into the bow and
+   stretches one hand to the star, nearer and nearer. Just as she is about to touch it the island pops up and flings them all into the air, the star just ahead of her hand. No warning: no silence and no
+   stone first. About eleven seconds of sailing, seven from the blow to under water.
    Her sister sails along on this trip: she runs up the jetty, hops in after them and sits in the bow. She and the unicorn come
    down behind the island (`eruption.js`), so the girl lands alone and misses both (`crew` in `set-regenboog.js`, one line). Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the

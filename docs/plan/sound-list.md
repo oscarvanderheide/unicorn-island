@@ -794,7 +794,7 @@ Effects in time with a film. Make them with the island they belong to; look at t
 | The hatching | silence, `egg-knock`, silence, `egg-crack`, `shell-leap`, `baby-hello` for the first time. Twinkle on the music box only after that |
 | The dune | see sound.md: nothing but wind, sea and a gull |
 | The broken bridge | the baby looks over the edge, `loose-board`, a moment of nothing, `big-leap` |
-| The eruption | three `eruption-rumble`, a second of nothing, `eruption` |
+| The eruption | three `eruption-rumble`, louder and closer together right up to `eruption` |
 | Alone in the jungle | after the eruption no music at all. `jungle`, her own steps, a giggle that turns out to be the parrot |
 | The doors | the leaves part: a few low harp notes, then nothing. The bell, the hatch, and the hush of the white street |
 | The surprise (provisional) | see "Candy Island: the reveal" |

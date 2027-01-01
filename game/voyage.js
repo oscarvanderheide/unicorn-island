@@ -85,6 +85,7 @@ const SEA_TURTLE = {
   }
 };
 
+const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
 /** `over`: a place over the sunk island (the world's measure): at the end of the film after the last ring, the island rises there
  *  under the boat */
 export function voyage(S, ferry, over = null) {
@@ -108,19 +109,18 @@ export function voyage(S, ferry, over = null) {
   const gold = paper('#f2c65c'),
     red = paper('#e8505b'),
     white = paper('#fbf5ea');
-  // in steps from the beach's mooring: out east, winding south, and the last ones in a row going east, at the height of the
-  // lost star and on the line to where the island comes up beside it (`over`). So she sees the star before her, and the film
-  // after the seventh goes straight on, nothing turns round
+  // in steps from the beach's mooring: out east, winding south, then in one bend to the east, and the last two in a row on the line
+  // to the lost star (`over`, just before it). So she has the star before her, and the film after the seventh goes straight on
   const WAY = [
       [6.2, 5],
       [9, 12.3],
       [6.4, 19.8],
       [3.2, 27],
-      [4.6, 34]
+      [5.4, 33.8]
     ],
     LAST = [
-      [-23.6, 1.4],
-      [-16.4, 0.1]
+      [-24.7, 6.3],
+      [-17.6, 4.6]
     ],
     // once the island is up, its shore and jetty lie on that way: then they go wide round it in the south
     // (well west of the fair's boardwalk, its jetty and the water its coaster drops into: lands.js, fair-track.js)
@@ -139,15 +139,24 @@ export function voyage(S, ferry, over = null) {
       const [x, z] = (wide ? WIDE : WAY)[i];
       return { x: A.x + x, z: A.z + z };
     },
-    // it faces the way, so the boat goes through; but never quite edge-on to the camera, which looks north
+    // it stands square across the way, so the boat goes straight through. Where the way goes east the camera turns along (`turnEast`), or there it would
+    // be seen from its edge
     lay = (r, i, wide) => {
       const p = ringAt(i, wide),
         a = i ? ringAt(i - 1, wide) : A,
-        b = i < 6 ? ringAt(i + 1, wide) : { x: p.x + 1, z: p.z };
+        b = i < 6 ? ringAt(i + 1, wide) : wide || !over ? { x: p.x + 1, z: p.z } : over;
       r.wide = wide;
       r.p = p;
       r.g.position.set(p.x, WATER_Y + 0.15, p.z);
-      r.g.rotation.y = Math.min(0.9, Math.atan2(b.x - a.x, b.z - a.z));
+      r.g.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+    },
+    /** how far the camera has turned to look along the way east (0 .. 1), by where the boat is: from the fifth ring on, and only while the rings are up */
+    turnEast = bt => {
+      const r = rings[4].p,
+        end = rings[6].p;
+      return (
+        ease(rings[6].up) * ease((bt.x - r.x + 1.8) / 4.5) * ease((bt.z - r.z + 9) / 6) * (1 - ease((bt.x - end.x - 14) / 12))
+      );
     };
   const rings = [0, 1, 2, 3, 4, 5, 6].map(i => {
     const g = new THREE.Group();
@@ -437,6 +446,7 @@ export function voyage(S, ferry, over = null) {
         }
       }
       if (chase) chase.step(dt);
+      ferry.turn(-0.55 * turnEast(bt));
       // (somebody in the boat, sitting: the rings come up, the nearest first; nobody: down they go again)
       const rows = fs.mode === 'sail' || fs.mode === 'dock';
       rowT = rows ? rowT + dt : 0;

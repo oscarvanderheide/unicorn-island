@@ -672,7 +672,9 @@ export function ferry(S, ends0) {
   // (the voyage may take the camera for a while: { look, shot, rate }, or the boat itself: { step(dt) => { x, z, a, pull,
   //  shake, free, after() } }, the film after the last ring, starchase.js)
   let cine = null,
-    auto = null;
+    auto = null,
+    // (how far the ordinary picture is turned to look along the way: the last rings, voyage.js)
+    east = 0;
   let boarding;
   const remember = () => {
     S.gear.boat = ends[at].name;
@@ -769,7 +771,7 @@ export function ferry(S, ends0) {
           toy.rate = cine.rate || 0.5;
         } else {
           toy.look = [boat.x + Math.cos(boat.a) * 2.5, boat.z - Math.sin(boat.a) * 1.5];
-          toy.shot = SAIL;
+          toy.shot = east ? { ...SAIL, yaw: east } : SAIL;
           toy.rate = 1.2;
         }
         return;
@@ -871,7 +873,7 @@ export function ferry(S, ends0) {
           toy.shot = LOW;
           toy.rate = 0.8;
         } else {
-          toy.shot = SAIL;
+          toy.shot = east ? { ...SAIL, yaw: east } : SAIL;
           toy.rate = 1.2;
         }
         // near a jetty (the other one, or back at her own once she has been out): in it glides by itself. Bumping into the
@@ -1226,6 +1228,9 @@ export function ferry(S, ends0) {
     /** (`a`, `v`, for tests: the way it points and how fast it goes) */
     goTo: (x, z, a = boat.a, v = boat.v) => {
       Object.assign(boat, { x, z, a, v });
+    },
+    turn: yaw => {
+      east = Math.abs(yaw) < 0.002 ? 0 : yaw;
     },
     cine: o => {
       cine = o;

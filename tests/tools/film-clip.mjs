@@ -188,8 +188,11 @@ export default async function (t) {
       await start();
       // (sail: only the way to the star and the island coming up, till she floats before the shore)
       if (name === 'sail') {
+        // (every picture that took long, with the second of the film in which it did)
+        await t.ev(`(() => { let w = performance.now(); window.__slow = []; const f = n => { if (n - w > 70) __slow.push([__p.toy('voyage').chase.t, Math.round(n - w)]); w = n; requestAnimationFrame(f); }; requestAnimationFrame(f); })()`);
         await until(async () => (await toy('voyage')).chase.t < 0, 60);
         await rest(3500);
+        console.log('slow pictures [second of the film, ms]', JSON.stringify(await js('__slow')));
         return save('sail');
       }
       await whole('land', async () => (await toy('kermis')).alone && (await playing()));
