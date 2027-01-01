@@ -9244,7 +9244,7 @@ function restoreSave(sv) {
       shared.island.now();
   }
   // (a save whose place is no floor any more, the forest grew round it on 2026-12-19: the nearest floor to it)
-  let where = sv.where && [...sv.where];
+  let where = sv.where ? [...sv.where] : sv.spot ? pointWhere(sv.spot) : sv.where;
   // (the island she was on has moved since: the same spot on it. A save from before that was written down, somewhere on
   // the castle's old place: the castle moved east on 2026-12-22)
   if (where) {
@@ -9942,6 +9942,9 @@ function goToPoint(name, o) {
         own: [],
         on: {},
         where: pointWhere(o.at),
+        // (and by name: an island that is not there yet has no places to ask, nearby.js)
+        spot: o.at,
+        isle: SETS[o.at[0]] ? [o.at[0], ...(ORIGIN[o.at[0]] || [0, 0])] : undefined,
         eve: o.eve || 0,
         t: Date.now(),
         point: name,
@@ -10020,7 +10023,7 @@ if (document.querySelector('#opening .op-title'))
     setTimeout(r, 100);
   });
 {
-  const near = STORY && (ASK.has('near') ? ASK.get('near') !== '0' : !TESTING) ? savedPart(SAVED) : null,
+  const near = STORY && (ASK.has('near') ? ASK.get('near') !== '0' : !TESTING || ASK.has('dev')) ? savedPart(SAVED) : null,
     work = building(STORY ? (near && near !== 'home' ? 'strand' : 'dorp') : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland', near),
     title = document.querySelector('#opening');
   // (behind the title, or the dark when she goes straight in, a breath after every set: the page answers, and what a set needed only while it was built is given back
