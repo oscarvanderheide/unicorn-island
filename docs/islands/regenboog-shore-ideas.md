@@ -1,8 +1,8 @@
-# The fair's shore: three ideas for the lion's tail and something to play with
+# The fair's shore: three ideas for something to play with
 
-Nothing of this is built; one is to be picked. Pictures: `regenboog-shore/` (rough, in the real set: `tests/t-shore-ideas.mjs`).
+The third is built (`game/fair-flatfish.js`), but not with the tail under the fish: a thing that lies hidden under an animal for no reason is odd. The tail is the tuft of a reed on a rock in the sea, and he swims her there. The other two are not built. Pictures: `regenboog-shore/` (rough, in the real set: `tests/t-shore-ideas.mjs`).
 
-**Why.** The tail hangs on a liana right beside the flower, and the shore is long with little to do. So the tail moves to the shore, where the toy itself
+**Why.** The tail hung on a liana right beside the flower, and the shore was long with little to do. So the tail moved to the shore, where the toy itself
 gets it for her. In each idea:
 
 - the toy is there from the first time she walks along, and the tail only comes once the doors have sent her away;

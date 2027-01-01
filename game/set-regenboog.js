@@ -19,6 +19,7 @@ import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
 import { disguise } from './fair-disguise.js';
+import { flatfish } from './fair-flatfish.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
 import { workshop } from './fair-workshop.js';
@@ -224,6 +225,7 @@ export default {
       lion: lion(S, fair),
       doors: doors(S, fair),
       disguise: disguise(S, fair),
+      flatfish: flatfish(S, fair),
       square: square(S, fair),
       fairy: fairy(S, fair),
       workshop: workshop(S, fair),

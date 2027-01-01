@@ -667,6 +667,9 @@ export function ashore(S, fair, BEACH) {
     if (S.playing() === washed) S.stopPlay();
   };
   fair.parts.ashore = {
+    /** the holes in the sand, and the sea out of hole `i` (the flatfish swims over them) */
+    holes: HOLES,
+    blow: i => blow(holes[i], 1.25, 0.6),
     /** she thinks of her sister and her unicorn (fair.js `mood`) */
     sad: () => film > T.miss - 0.5 && film < T.glad,
     film() {
@@ -782,7 +785,8 @@ export function ashore(S, fair, BEACH) {
     shots: [
       {
         name: 'aangespoeld',
-        zone: [-33, 41.4, 9, 53],
+        // (its west end has a picture of its own: fair-flatfish.js)
+        zone: [-22.2, 41.4, 9, 53],
         pad: 0.3,
         ax: -10,
         az: 45.6,

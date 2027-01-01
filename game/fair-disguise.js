@@ -5,12 +5,12 @@
 //   the outfit    three things, in any order, each on her at once (lion-suit.js):
 //                   m   the mane, a big orange flower that hangs high up by the clearing: bounce by bounce over three round leaves.
 //                       Until she has been sent away they are still shut, low shoots: nobody gets up near the flower. Then they come up and open
-//                   s   the tail, a tassel high up beside the liana on the path: she holds on, swings higher with every tap, and grabs it up there
+//                   s   the tail, the tuft of a reed on a rock in the sea: the flatfish on the shore swims her out to it (fair-flatfish.js)
 //                   n   the nose, a berry by the doors: a shy chameleon picks it with his tongue, and puts it on her
 //                 with half of it on she may ring as well: the eyes look at each thing, and doubt, and no.
 //                 And every time it is no she thinks of herself as a whole lion
 //   the doors     (fair-doors.js) with all of it on they fall for it. Inside she shakes it off, and it goes up in sparkles
-// Leaves and swing stay, to play with; the chameleon puts on another coat at every tap.
+// The leaves stay, and there is a liana to swing on by the path, just to play with; the chameleon puts on another coat at every tap.
 // It is a piece by itself. Taken out of set-regenboog.js, the doors open at the first ring.
 import { THREE } from './kit.js';
 import { piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
@@ -18,7 +18,7 @@ import { LINES } from './fair.js';
 import { picture } from './fair-jungle.js';
 import { bubbleOver } from './bubble.js';
 import { drawKid, LIAAN, liaanPoints } from './kids.js';
-import { maneBehind, maneFront, tuft } from './lion-suit.js';
+import { maneBehind, maneFront } from './lion-suit.js';
 
 const ALL = ['m', 's', 'n'],
   ease = u => ((u = Math.max(0, Math.min(1, u))), u * u * (3 - 2 * u)),
@@ -76,16 +76,6 @@ const dangling = {
     vine(g, [[55, 6], [57, 120], [54, 250], [55, 360], [55, 486]], 5, 92, 330); // prettier-ignore
     piece(g, '#5f8a55', E(55, 492, 25, 15));
     ink(g, '#7fae6e', E(52, 488, 15, 6));
-  }
-};
-// and beside it, high up, a thin one with the tassel at its end
-const tasselVine = { w: 90, h: 300, draw: g => vine(g, [[45, 6], [50, 90], [40, 190], [45, 292]], 5, 84) }; // prettier-ignore
-const tasselPic = {
-  w: 90,
-  h: 90,
-  draw(g) {
-    piece(g, '#8fae5a', C(45, 8, 45, 30, 5));
-    tuft(g, 45, 24, Math.PI, 1.35);
   }
 };
 // the big flower she makes her mane of: it hangs with its face to us
@@ -397,18 +387,19 @@ const D = LINES.doors,
   // the swing hangs from up here
   HOOK = [-18.2, 36.55, 5.4],
   ROPE = 4.95,
-  // she can reach the tassel from here on (rad), to the left; and a push further than the last one makes her go
-  HIGH = 0.8,
   SHY = [0.85, 29.65],
   // the berry he shoots at
   FRUIT = [-1.0, 1.92],
   // where the parrot sits by each, and where she comes to for it
   BY = {
     n: [1.75, 28.3, 1.4],
-    s: [-22.95, 35.1, 2.45, -1],
+    // (on the rock, beside the reed)
+    s: [-31.95, 47.2, 0.24],
     m: [-25.55, 33.65, 2.35, -1]
   },
-  FROM = { n: [-1.75, 29.9], s: [-17.3, 37.2], m: [-25.9, 36.0] },
+  FROM = { n: [-1.75, 29.9], s: [-23.4, 46.2], m: [-25.9, 36.0] },
+  // where she stands to take hold of the liana
+  SWING = [-17.3, 37.2],
   // the bush she ducks behind, and where she sits
   BUSH = [-0.35, 32.5],
   HIDE = [-0.35, 33.05],
@@ -478,12 +469,7 @@ export function disguise(S, fair) {
   const pads = LEAVES.map(([x, z, h], i) => {
     const long = (h / 1.45) * PAD - 26,
       colours = i % 2 ? ['#7bb277', '#5a9764'] : ['#86b97c', '#639a63'],
-      m = picture(
-        'fair-rondblad' + i,
-        roundLeaf(long, ...colours),
-        ((60 + long) * 1.45) / PAD,
-        4
-      ),
+      m = picture('fair-rondblad' + i, roundLeaf(long, ...colours), ((60 + long) * 1.45) / PAD, 4),
       g = live(wood.wood);
     m.userData.walkIn = true;
     g.position.set(x, 0, z);
@@ -525,7 +511,8 @@ export function disguise(S, fair) {
         q.leaf.visible = !q.shoot.visible;
         q.shoot.scale.set(1 - 0.25 * up, 1 + (q.h / q.low - 1) * up, 1);
         q.shoot.rotation.z = Math.sin(still * 1.2 + i * 2) * 0.03 + Math.sin(still * 24) * 0.14 * q.shake;
-        q.leaf.scale.x = wide >= 1 ? 1 : 0.2 + 0.8 * ease(wide / 0.6) + 0.14 * Math.sin(Math.PI * Math.max(0, (wide - 0.5) / 0.5));
+        q.leaf.scale.x =
+          wide >= 1 ? 1 : 0.2 + 0.8 * ease(wide / 0.6) + 0.14 * Math.sin(Math.PI * Math.max(0, (wide - 0.5) / 0.5));
       });
     };
   // the flower over the last of them, on its stalk out of the trees
@@ -706,8 +693,8 @@ export function disguise(S, fair) {
     spin = 0,
     yawed = false,
     ride = null;
-  /** her card on the liana at angle `a`, turned to `face`: where she is, how high and how she leans, and where drawing point `q` of hers is then (the set's measure) */
-  const onIt = (a, face, q) => {
+  /** her card on the liana at angle `a`, turned to `face`: where she is, how high and how she leans (the set's measure) */
+  const onIt = (a, face) => {
     const { foot } = liaanPoints(girl.kid),
       { w, h } = girl.spec,
       u = girl.H / h,
@@ -719,30 +706,11 @@ export function disguise(S, fair) {
       },
       [fx, fy] = off(foot),
       x = HOOK[0] + Math.sin(a) * ROPE - fx,
-      y = HOOK[2] - Math.cos(a) * ROPE - fy,
-      [qx, qy] = q ? off(q) : [0, 0];
-    return { x, y, lean, at: [x + qx, y + qy] };
+      y = HOOK[2] - Math.cos(a) * ROPE - fy;
+    return { x, y, lean };
   };
-  /* the tassel hangs where her hand is at the end of a high swing to the left */
-  const hangs = live(wood.hang),
-    tassel = live(wood.hang),
-    // (her hand closes round its lower end)
-    GRIP = 0.27,
-    grip = a => {
-      const [x, y] = onIt(a, -1, liaanPoints(girl.kid).reach).at;
-      return [x, y + GRIP];
-    };
-  loosePic('fair-kwastrank', tasselVine, 3, hangs, 1).position.y = -3;
-  loosePic('fair-schommelkwast', tasselPic, 0.5, tassel, 2).position.y = -0.5;
-  {
-    // (there from the start: until she comes near nothing moves here, and it would lie in the middle of the street)
-    const [x, y] = grip(-HIGH - 0.02);
-    hangs.position.set(x, y + 2.96, HOOK[1] + 0.02);
-    tassel.position.set(x, y + 0.06, HOOK[1] + 0.03);
-  }
-  let waves = 0;
   const hold = () => {
-    // (she faces the tassel all the way, forth and back, as on any swing)
+    // (one way all the time, forth and back, as on any swing)
     girl.face = -1;
     const q = onIt(ang, girl.face);
     girl.x = q.x + ox;
@@ -752,13 +720,13 @@ export function disguise(S, fair) {
     girl.lift = q.y;
     girl.lean = q.lean;
     girl.view = 'side';
-    girl.poseName = ride.reach ? 'liaanr' : 'liaan';
+    girl.poseName = 'liaan';
     girl.drawNow();
   };
   const swinging = {
     // (rideoff.js; off in the middle of a swing, as when she has waited)
     get off() {
-      return ride && ride.t > 0.4 && !ride.fly && !ride.gave && !ride.off ? () => (ride.off = true) : null;
+      return ride && ride.t > 0.4 && !ride.fly && !ride.off ? () => (ride.off = true) : null;
     },
     tip: {},
     look: S.at([HOOK[0] - 1.4, HOOK[1]]),
@@ -788,13 +756,11 @@ export function disguise(S, fair) {
         girl.lean *= 1 - Math.min(1, dt * 6);
         girl.poseName = 'up';
         if (k < 1) return;
-        const gave = ride.gave;
         ride = null;
         girl.lift = girl.lean = 0;
         girl.poseName = null;
         sfx.thud();
-        S.stopPlay();
-        return void (gave && glad());
+        return void S.stopPlay();
       }
       if (pushed && !ride.held && inp.y > 0 && !inp.x && !inp.tap && inp.held == null) ride.off = true;
       else if (pushed && !ride.held) {
@@ -808,29 +774,7 @@ export function disguise(S, fair) {
         sfx.whoosh();
       }
       ride.held = pushed;
-      const top = Math.sqrt(ang * ang + (spin * spin * ROPE) / G),
-        there = ready() && !has('s');
-      if (top > 0.98 || (ride.gave && top > 0.45)) spin *= 1 - dt * 1.5;
-      // on her way up to it her hand goes out; too low yet, and it only waves at her
-      ride.reach = there && ang < -0.38 && (spin < 0.1 || !!ride.grab);
-      if (there && ang < -0.38 && Math.abs(spin) < 0.12 && !ride.grab && ride.t > 1) waves = Math.max(waves, 0.6);
-      if (there && ang <= -HIGH && !ride.grab) {
-        // she has it: she hangs on to it, one, two pulls, and it is hers
-        ride.grab = 0.001;
-        ride.idle = 0;
-        sfx.pluck ? sfx.pluck() : sfx.pop();
-      }
-      if (ride.grab && !ride.gave) {
-        ride.grab += dt;
-        spin = 0;
-        ang = -HIGH - 0.02 + Math.sin(Math.max(0, ride.grab - 0.25) * 15) * 0.025 * during(ride.grab, 0.25, 0.95, 0.1);
-        if (ride.grab > 1.1) {
-          ride.gave = ride.t;
-          ride.reach = false;
-          got('s');
-          S.confetti(girl.x, girl.lift + 0.5, girl.z, ['#b5622f', '#8fae5a', '#6fa76b'], 14, undefined, 2.4);
-        }
-      }
+      if (Math.sqrt(ang * ang + (spin * spin * ROPE) / G) > 0.98) spin *= 1 - dt * 1.5;
       hold();
       if (ride.t < 0.4) {
         // (up onto it)
@@ -840,14 +784,14 @@ export function disguise(S, fair) {
         girl.lean *= k;
         girl.lift = girl.lift * k + Math.sin(k * Math.PI) * 0.35;
       }
-      if ((ride.gave && ride.t - ride.gave > 1) || ride.off || ride.idle > 6.5) {
+      if (ride.off || ride.idle > 6.5) {
         // (off at the middle, forwards; after a high swing first a bit lower)
         if (Math.abs(ang) > 0.14) return;
         const go = Math.max(-1.3, Math.min(1.3, spin * 1.2)),
           up = 2.2;
         const y = girl.lift,
           T = (up + Math.sqrt(up * up + 2 * G * y)) / G;
-        ride.fly = { x: girl.x, y, z: girl.z, tx: girl.x + go, tz: FROM.s[1] + oz, up, T, t: 0 };
+        ride.fly = { x: girl.x, y, z: girl.z, tx: girl.x + go, tz: SWING[1] + oz, up, T, t: 0 };
       }
     }
   };
@@ -855,7 +799,7 @@ export function disguise(S, fair) {
     if (wood.wood.position.y < -1) return 'on';
     if (S.playing()) return;
     S.walkThen(
-      ...S.at(FROM.s),
+      ...S.at(SWING),
       () => {
         if (S.playing()) return;
         ride = { t: 0, n: 0, idle: 0, held: true, from: [girl.x, girl.z] };
@@ -868,7 +812,6 @@ export function disguise(S, fair) {
     );
   };
   S.tap(swing, getOn, 'schommelrank');
-  S.tap(tassel, getOn, 'kwast');
 
   /* ---------------- the chameleon, and the berry ---------------- */
   const shy = S.figure('kameleon', CHAMELEON),
@@ -1307,6 +1250,11 @@ export function disguise(S, fair) {
     still = 0;
   const near = n => Math.hypot(girl.x - ox - FROM[n][0], girl.z - oz - FROM[n][1]);
   fair.parts.disguise = {
+    /** she knows what she wants piece `n` for, and has not got it yet; has she? there it is; and she is glad of it */
+    wants: n => ready() && !has(n),
+    has,
+    got,
+    glad,
     /** the pieces she has on, for as long as she is out here (paper.js, stepAlone) */
     suit: () => (fair.at() === 'jungle' && !bare ? [...worn()].filter(q => !gone.includes(q)).join('') : ''),
     /** the leaves are apart: steps behind her, and she hides */
@@ -1356,7 +1304,7 @@ export function disguise(S, fair) {
       return false;
     },
     /** a tap on the parrot: to what he sits by */
-    go: () => aim && { n: shy.onTap, s: getOn, m: climb(2) }[aim]()
+    go: () => aim && { n: shy.onTap, s: fair.parts.flatfish.board, m: climb(2) }[aim]()
   };
   for (const n of ALL) fair.parts.parrot.spot(n, BY[n], BY[n][3]);
 
@@ -1399,21 +1347,6 @@ export function disguise(S, fair) {
       }
       still += dt;
       bloom.visible = !has('m');
-      {
-        // it hangs where her hand can be; held, it goes along with her hand; and when it is off, its thin liana springs back
-        const [tx, ty] = grip(-HIGH - 0.02),
-          held = ride?.grab && !ride.gave,
-          hand = held ? grip(ang) : null;
-        waves = Math.max(0, waves - dt * 0.8);
-        const a = held
-          ? Math.atan2(hand[0] - tx, ty + 2.96 - hand[1])
-          : Math.sin(still * 1.1) * 0.03 + Math.sin(still * 11) * 0.09 * waves;
-        hangs.position.set(tx, ty + 2.96, HOOK[1] + 0.02);
-        hangs.rotation.z = a;
-        tassel.position.set(tx + Math.sin(a) * 2.96, ty + 2.96 - Math.cos(a) * 2.96 + 0.06, HOOK[1] + 0.03);
-        tassel.rotation.z = a * 1.6;
-        tassel.visible = !has('s');
-      }
       if (hop?.grab === undefined) {
         nods = Math.max(0, nods - dt * 0.9);
         const a = Math.sin(still * 1.3) * 0.05 + Math.sin(still * 9) * 0.16 * nods;
@@ -1421,7 +1354,7 @@ export function disguise(S, fair) {
         bloom.rotation.z = a;
       }
       // the swing: a real one, that dies down
-      for (let i = 0; i < 2 && !(ride?.grab && !ride.gave); i++) {
+      for (let i = 0; i < 2; i++) {
         spin += (-(G / ROPE) * Math.sin(ang) - spin * (ride ? 0.03 : 1.6)) * (dt / 2);
         ang += spin * (dt / 2);
       }
@@ -1535,7 +1468,6 @@ export function disguise(S, fair) {
           open: +Math.min(...pads.map(q => q.open)).toFixed(2),
           grab: hop?.grab ?? -1,
           pushes: ride ? ride.n : null,
-          grabs: ride?.grab ?? -1,
           swing: +ang.toFixed(2),
           mood
         }),

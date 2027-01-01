@@ -51,7 +51,11 @@ export default async function (t) {
           await t.sleep(1200);
         }
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { ...(up ? { width: 390, height: 844 } : { width: 750, height: 313 }), deviceScaleFactor: 1.5, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', {
+    ...(up ? { width: 390, height: 844 } : { width: 750, height: 313 }),
+    deviceScaleFactor: 1.5,
+    mobile: true
+  });
   const url = `http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`;
   await t.go(url);
   await ready();
@@ -94,10 +98,17 @@ export default async function (t) {
   if (does('start')) {
     await shot('0-landing');
     // too soon: the leaves are shut, and there is no way up to the flower
-    for (const [x, y] of [[-26.35, 0.35], [-23.6, 0.4], [-23.6, 3.4]]) {
+    for (const [x, y] of [
+      [-26.35, 0.35],
+      [-23.6, 0.4],
+      [-23.6, 3.4]
+    ]) {
       await click(x, y, 35.0);
       await t.sleep(1500);
-      ok((await v()).leaf === null && (await v()).open === 0 && !(await js('__p.info()')).playing, 'the leaves stay shut, and she stays down');
+      ok(
+        (await v()).leaf === null && (await v()).open === 0 && !(await js('__p.info()')).playing,
+        'the leaves stay shut, and she stays down'
+      );
     }
     await shot('0-shut');
     await walk([-22.4, 37.6], [-19.6, 38.2], [-16.6, 37.2]);
@@ -125,13 +136,19 @@ export default async function (t) {
     await film('no', '2-no', [0.6, 3.3, 4.4, 5.4, 7.0, 8.6, 10.2, 11.6, 13.2]);
     await free();
     ok((await v()).seen && !(await toy('kermisdeuren')).open, 'she may not come in');
-    ok(await until(async () => (await v()).aim === 'n', 6), 'the parrot goes to the nearest thing: ' + JSON.stringify(await v()));
+    ok(
+      await until(async () => (await v()).aim === 'n', 6),
+      'the parrot goes to the nearest thing: ' + JSON.stringify(await v())
+    );
   }
   if (does('berry')) {
     if (from === 3) await put(-3.4, 30.0);
     await t.sleep(900);
     await shot('3-shy');
-    for (const [n, want] of [['3-eye', 2], ['3-pink', 3]]) {
+    for (const [n, want] of [
+      ['3-eye', 2],
+      ['3-pink', 3]
+    ]) {
       await click(0.95, 0.9, 29.7);
       ok(await until(async () => (await v()).mood === want, 8), `the chameleon, ${want}`);
       await t.sleep(600);
@@ -146,7 +163,10 @@ export default async function (t) {
     await t.go(url);
     await ready();
     await free();
-    ok((await v()).worn === 'n' && (await toy('reuzenbladeren')).open && (await v()).see < 0, 'opened again: still on her nose ' + JSON.stringify(await v()));
+    ok(
+      (await v()).worn === 'n' && (await toy('reuzenbladeren')).open && (await v()).see < 0,
+      'opened again: still on her nose ' + JSON.stringify(await v())
+    );
     await shot('3-again');
   }
   if (does('half')) {
@@ -165,25 +185,17 @@ export default async function (t) {
     await click(-18.2, 1.8, 36.55);
     await until(async () => (await v()).pushes === 0, 8);
     ok(await until(async () => (await v()).pushes === null, 30), 'without a push she hops off');
-    ok(!(await v()).worn.includes('s'), 'and the tassel stays up there');
-    // (the picture has to have come to rest)
-    await t.sleep(2600);
-    await click(-18.2, 1.8, 36.55);
-    await until(async () => (await v()).pushes === 0, 8);
-    let taps = 0;
-    while (taps < 9 && (await v()).grabs < 0) {
-      await t.sleep(900);
-      if ((await v()).grabs >= 0) break;
-      await click(up ? -17 : -15.5, 1.5, 36.55);
-      taps++;
-    }
-    ok(taps > 2 && taps < 7, `${taps} pushes, and she can reach it`);
-    await shot('5-grab');
-    ok(await until(async () => (await v()).worn.includes('s'), 15), 'and she has a tail');
-    await shot('5-tail');
+    ok(!(await v()).worn.includes('s'), 'and it is only a swing');
+    // the tail: the flatfish swims her out to the reed (closer by: t-fair-flatfish.mjs)
+    if (from === 5) await put(-26.6, 43);
+    else await walk([-21.6, 38.4], [-26.4, 40.2], [-26.6, 43]);
+    await t.sleep(1500);
+    const fish = await toy('platvis');
+    ok(fish.bed === 0, 'the flatfish lies in the west');
+    await click(fish.x, -0.1, fish.z);
+    ok(await until(async () => (await v()).worn.includes('s'), 25), 'and she has a tail');
     await free();
-    await t.sleep(500);
-    await shot('5-glad');
+    await shot('5-tail');
   }
   if (does('leaves')) {
     if (from === 6) await put(-24.6, 36.6);
@@ -207,7 +219,16 @@ export default async function (t) {
     await free();
     await t.sleep(500);
     await shot('6-lion');
-    await walk([-22.4, 37.6], [-19.6, 38.2], [-16.6, 37.2], [-14.2, 35.6], [-9.6, 35.2], [-4.6, 35.0], [-3, 31.4], [-4, 30.2]);
+    await walk(
+      [-22.4, 37.6],
+      [-19.6, 38.2],
+      [-16.6, 37.2],
+      [-14.2, 35.6],
+      [-9.6, 35.2],
+      [-4.6, 35.0],
+      [-3, 31.4],
+      [-4, 30.2]
+    );
   }
   if (does('open')) {
     if (from === 7) await put(-4, 30.2);

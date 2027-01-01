@@ -1345,7 +1345,8 @@ export function jungle(S, fair) {
           else if (!passed && k > 1.3) passBy();
         } else if (d < 2.3 || k > DONE[on] + 0.1) return fly(on + 1);
       }
-      still = girl.walking || meet >= 0 || from ? 0 : still + dt;
+      // (nor does he call her away from what she is playing with)
+      still = girl.walking || meet >= 0 || from || S.playing() ? 0 : still + dt;
       if (still > (girl.z - oz > 41.4 ? 9 : 5)) {
         still = 0;
         // (she went back, or lost him: he comes to the branch nearest before her)

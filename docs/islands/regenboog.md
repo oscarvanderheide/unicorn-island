@@ -27,7 +27,7 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    doors of dark old planks and iron, without anything funny on them (that is for the eyes), between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
    glad to see him, and the great doors slide open for him, and shut again. She rings too: the eyes get a fright, shake no, and the hatch slams. (Behind the doors her surprise is
    being made: she is the one who may not come in.) The parrot puts petals round his head and roars. *Bubble, she: herself as a lion.* So she dresses up with what grows there, in any order,
-   and wears each piece at once: a big orange flower for a mane, a tassel for a tail (it hangs high up: she holds the liana and swings higher with every tap, until she can grab it), a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no. *Bubble, she, every time it is no: herself as a lion.*
+   and wears each piece at once: a big orange flower for a mane, the tuft of a reed for a tail (it grows on a rock in the sea, too far to walk: the flatfish on the shore swims her out to it, she bends it down and off it comes), a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no. *Bubble, she, every time it is no: herself as a lion.*
    With all of it on she roars, they fall for it, and the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and
    wood sink into the ground behind her. Inside she shakes it all off, and it goes up in sparkles: the street stays white.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
@@ -47,6 +47,7 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 ## Just to play
 
 - **A tap brings her there** (`comes: 'level'` in `set-regenboog.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
+- **Shore:** two eyes in the sand. Beside him he shuts them and thinks he is gone; she steps on him, or a tap, and a flatfish shakes the sand off and glides round the shore with her on his back. A tap is faster, and fast it is a leap with a twirl; over a hole the sea blows them both up. Off by the button, or after a while by himself; then he digs himself in somewhere else. The three holes that sigh.
 - **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on (rolled up, low shoots until the doors have sent her away, so that nobody is up by the flower before it means anything; then they open one by one as she comes near, and stay open), the liana to swing on, the chameleon with a new coat at every tap.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, [the ice cream house](regenboog-icecream.md) where she makes her own, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Boardwalk:** a finger draws light in the sea, a ray swims after it, a round makes fish leap; paper lanterns to set on the water and push along.
@@ -65,7 +66,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
-| The shore, x -31..7, z 40..49 | What was the sea's bottom until the island came up. Nobody's | in the east high rocks that shut it, along the wood coral and weed in three small groups, ripples in the sand, three holes with the sea under them; in the west it goes round the corner into the glade, high rocks in the water behind it (they hide the wall). Open on purpose: nearly all of it, for being alone | [plan](regenboog-fair-plan.md) |
+| The shore, x -31..7, z 40..49 | What was the sea's bottom until the island came up. Nobody's | in the east high rocks that shut it, along the wood coral and weed in three small groups, ripples in the sand, three holes with the sea under them; in the west it goes round the corner into the glade, high rocks in the water behind it (they hide the wall), and before those a small rock with one tall reed. The flatfish lies in one of four places. Open on purpose: nearly all of it, for being alone | [plan](regenboog-fair-plan.md) |
 | Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path through high grass (`tallgrass.js`, darker and a bit longer than the garden's; none where the ground changes in the east, nor between the leaves and the doors), the swing over it, the lion at its last bend, the leaves; only wood in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
 | The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
@@ -93,7 +94,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 `game/set-regenboog.js` is the ground, the cameras and what is built; `game/fair.js` the steps, places and what all pieces share. Each piece is a `game/fair-<piece>.js`, with what it does at its top:
 
-- shore, jungle and doors: `ashore`, `jungle`, `lion`, `doors`, `disguise`
+- shore, jungle and doors: `ashore`, `flatfish`, `jungle`, `lion`, `doors`, `disguise`
 - the theatre: the room is `game/set-schouwburg.js`; `theatre-front`, `theatre-play`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `life` (what they do by themselves), `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
@@ -109,4 +110,4 @@ Not to be built on: [regenboog-party-plan.md](regenboog-party-plan.md), `regenbo
 `-cloudwood`, `-paperworks` and `-baycubs`. The game files of that time are listed under "Out of the island" in the plan. The set does not build them any more, but some are still imported elsewhere for a drawing: look before removing one.
 In [characters.md](../characters.md) the candyfloss man, marshmallow sheep, hopscotch child, honey bear with cubs and gummy bear belong to it too. Earlier still: [history/regenboog.md](../history/regenboog.md).
 
-**On and off the rides:** the teacups, the swing ride, the big wheel, the pogo stick, and in the jungle the lion's tail and the bouncing leaves all have the get-off button (`rideoff.js`); a tap beside them is more, never off. The roller coaster and the ball bath end by themselves.
+**On and off the rides:** the teacups, the swing ride, the big wheel, the pogo stick, the flatfish on the shore, and in the jungle the liana and the bouncing leaves all have the get-off button (`rideoff.js`); a tap beside them is more, never off. The roller coaster and the ball bath end by themselves.
