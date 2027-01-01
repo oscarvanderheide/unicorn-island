@@ -50,7 +50,7 @@ Bubble = what is in the thought bubble.
    both girls: the mountain's top with the nest.* The rainbow stays some three minutes; it is only to look at. From then on the nest glows again and takes the egg.
    State: `S.gear.storm` (`seen` after the look at the mountain, `dark`, `done`), once in a story round. The dark and the rain hold only on this island and come back when the game is opened again.
 5. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
-6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. With each tap a few soft bits
+6. **The hatching.** The egg hops into the nest. That is saved: a game closed here goes on with the egg in the nest. The sun hangs on its thread: three taps and it is in bed. With each tap a few soft bits
    of light drift from the sun into the egg, which glows a little warmer: subtle, never a flash. In the dark the egg
    knocks, cracks, an eye looks out, a horn comes through, and there she is. The girls hug her in turns.
    Both look at the egg from the start, whichever way they walked last. Down the slide afterwards they go one by one: she who is

@@ -102,7 +102,8 @@ const nameOf = w => (/^big\d*$/.test(w.name) ? 'big' : nameAt(w));
 /** what the bottle, the brush and the pail are together, for the set: whoever one of them is busy with stands still. Stepped as one */
 export const together = (...tools) => ({
   busy: () => tools.some(q => q.busy()),
-  still: w => tools.some(q => q.still(w)),
+  // (asked for things without a figure too: the nest, the lamps, the walls. With nobody being fed those all counted as the one who eats, and stood still for good)
+  still: w => !!w && tools.some(q => q.still(w)),
   state: () => {
     const all = tools.map(q => q.state());
     return { ...all[0], held: all.some(q => q.held), drinking: all.map(q => q.drinking).find(Boolean) || null };

@@ -650,6 +650,34 @@ export function nest(S, x, y, z, o = {}) {
     HUGSHOT = { ...CLOSE, span: 5.6, tall: 3.1, min: 4, rise: 0.16, riseTall: 0.26, ly: 0.05, range: 1.2 },
     WIDE = { span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, ly: 0.9, fy: 1, lag: 1, yaw: 0 }; // (fy 1: up on the mountain the camera keeps her own height)
 
+  // the egg hops in, and the sun comes. It is saved that it is in: closed halfway, the game goes on from here (`carryOn`)
+  const eggIn = () => {
+    inNest = true;
+    S.gear.eggIn = true;
+    S.save();
+    S.eggInNest([wx, NEST_Y, wz]);
+    sfx.hop();
+    S.confetti(wx, NEST_Y + 0.3, wz + 0.1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6);
+    S.coins.reward('nest', wx, NEST_Y + 1, wz);
+    sunFilm();
+    sisterIn = 1.4;
+  };
+  // the first step after a game is loaded. The egg was in the nest: it hops in again by itself. (A save without `eggIn` in which she stands
+  // where she puts it in, too: there the sun never came, and she was held on that spot.) Otherwise the egg, put down beside
+  // her, may have landed in the ring of twigs, where a tap meant for the nest only makes it hop: it stands clear of it
+  const carryOn = () => {
+    if (!egg() || inNest || !onTop() || Math.hypot(girl.x - wx, girl.z - wz) > 4) return;
+    const there = Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 1.15;
+    if ((S.gear.eggIn || there) && !S.playing() && !o.notNow?.()) {
+      [girl.x, girl.z] = SPOT;
+      toEgg(girl);
+      eggIn();
+      return;
+    }
+    const c = S.eggCard();
+    if (Math.hypot(c.x - wx, c.z - wz) < 0.8) [c.x, c.z] = [girl.x, girl.z + 0.5];
+  };
+  let loaded = true;
   const put = () => {
     if (S.playing() || !egg() || inNest) {
       wob = 1;
@@ -663,13 +691,7 @@ export function nest(S, x, y, z, o = {}) {
         if (!egg() || inNest) return;
         toEgg(girl);
         if (o.notNow?.()) return o.cold();
-        inNest = true;
-        S.eggInNest([wx, NEST_Y, wz]);
-        sfx.hop();
-        S.confetti(wx, NEST_Y + 0.3, wz + 0.1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6);
-        S.coins.reward('nest', wx, NEST_Y + 1, wz);
-        sunFilm();
-        sisterIn = 1.4;
+        eggIn();
       },
       1.1
     );
@@ -756,6 +778,10 @@ export function nest(S, x, y, z, o = {}) {
       sisterOut: (z => !!(z && z.out && z.owner === hugOwner))(S.zus())
     }),
     step({ dt, time }) {
+      if (loaded) {
+        loaded = false;
+        carryOn();
+      }
       if (climb) climbStep(dt);
       if (shellOut) {
         hatchling.step(dt);
@@ -800,6 +826,7 @@ export function nest(S, x, y, z, o = {}) {
       // a new round (the story starts again after the flight home): the nest is empty, the sun can be put to bed again
       if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) {
         inNest = false;
+        delete S.gear.eggIn;
         sunTo = sunK = 0;
         taps = given = 0;
         hatching = -1;
@@ -972,6 +999,7 @@ export function nest(S, x, y, z, o = {}) {
           hatchling.dim(0.4);
           eggLit = 0.3;
           inNest = false;
+          delete S.gear.eggIn;
           hatched++;
           S.hatch(wx, wz + 0.12, true);
           sfx.hop();
