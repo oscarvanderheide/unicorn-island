@@ -158,8 +158,6 @@ export default {
         cut = true;
         S.seaLand(true, 'held');
       },
-      /** its pictures, drawn a few at a time while the film has nothing else to do */
-      paint: ms => S.drawSoon(ms),
       rise: () => {
         if (risen || rising >= 0) return false;
         rising = 0;

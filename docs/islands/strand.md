@@ -46,7 +46,8 @@ Bubble = what is in the thought bubble.
    stays with her for it and does not go out to the star.
 8. **The seven rings.** Her sister comes running and sails along on the front bench, the unicorn sitting in the back. Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
    in a row to the east, at the height of the star, so she sails due east towards it into the film. The star stays where it is; the rings
-   lead the way. After the last one she sails on a little to the east, then the black bars come in and the sea boils and throws them up: [the fair](regenboog.md).
+   lead the way. After the last one the film sails her on to the star. The nearer she comes, the louder the sea growls, and when it is almost within reach the island throws them up:
+   [the fair](regenboog.md).
 
 Later, when the witch has asked for it:
 

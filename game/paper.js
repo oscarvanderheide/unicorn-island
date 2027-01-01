@@ -1609,19 +1609,6 @@ function buildSet(def) {
       seaHeld = false;
       seaStep(Infinity);
     },
-    /** this set's pictures that nobody has seen yet, drawn a few at a time (`ms` a call): in a quiet moment of a film, before the set is there all at once */
-    drawSoon: ms => {
-      sortAhead();
-      const q = pile.get(s),
-        till = performance.now() + ms;
-      if (!q) return 0;
-      for (const kind of ['rest', 'walks'])
-        while (q[kind].length && performance.now() < till) {
-          const job = q[kind].shift();
-          if (!job.made?.()) job();
-        }
-      return q.rest.length + q.walks.length;
-    },
     myFigures: () => s.figs, // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
     play,
@@ -11050,17 +11037,23 @@ function frame(now) {
       }
       // (a number, 0 to 1: the haze draws back little by little, and at the end it still lies over the far sea: the view from
       //  the castle's tower)
-      const air = playing?.clearAir;
+      const air = playing?.clearAir,
+        wall = playing?.wall;
       // (looking back over the island the painted sky is seen from behind, with its open side in the middle: plain sky then)
-      if ((typeof air === 'number') !== !!skyOff) {
+      if ((typeof air === 'number' || typeof wall === 'number') !== !!skyOff) {
         skyOff = !skyOff;
         sky.visible = !skyOff;
       }
       if (typeof air === 'number') {
         scene.fog.near = lerp(30 + far * 1.6, 75, air);
         scene.fog.far = lerp(95 + far * 3, 250, air);
-        // (`veil`: as long as the haze is there it lies over the sky too, or an island coming out of it stands against bright blue as a white shape)
-        if (playing.veil) scene.background.lerp(scene.fog.color, playing.veil);
+      }
+      // (`wall`, 0 to 1: the haze closes round a film on the open sea, over the sky too. Shut, nothing behind it is drawn at all: no far island has to be
+      //  made ready for a moment in which an iPhone has no room for it)
+      if (typeof wall === 'number') {
+        scene.fog.near = lerp(scene.fog.near, 34, wall);
+        scene.fog.far = lerp(scene.fog.far, 72, wall);
+        scene.background.copy(scene.fog.color);
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
       // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)
@@ -11077,7 +11070,7 @@ function frame(now) {
         scene.fog.near = lerp(scene.fog.near, 170, want.haze);
         scene.fog.far = lerp(scene.fog.far, 480, want.haze);
       }
-      const cf = air || want.haze || typeof air === 'number' ? 700 : 140 + far * 3;
+      const cf = wall === 1 ? 76 : air || want.haze || typeof air === 'number' ? 700 : 140 + far * 3;
       if (Math.abs(camera.far - cf) > 1) {
         camera.far = cf;
         camera.updateProjectionMatrix();

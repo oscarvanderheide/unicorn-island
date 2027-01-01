@@ -1,8 +1,7 @@
 // The island comes up out of the sea (the end of the film after the last ring, starchase.js). All of it in one still picture from the south, far enough
 // back to see the whole of it, like a pop-up book:
-//   still    not a sound. The camera goes back a little, till there is sea all round the boat
-//   blub     one bubble
-//   bump     a rock comes up right under the boat, and there it stands, on dry land. They look round, and at each other
+//   still    the star is almost within reach. Not a sound, for a breath
+//   bump     a rock comes up right under the boat, and there it stands, on dry land. They look at us, and at each other
 //   growl    very deep. The camera goes back, to where the whole island will be in the picture, and there it stays
 //   pop      and up comes all the rest, much too high, and sinks back wobbling; everybody flies straight up, out of the picture. Tree after tree pops up
 //   puff     nothing for a moment. A small cloud
@@ -20,21 +19,19 @@ const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
   part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 /** when what happens, in seconds from the moment everything is still */
 const T = {
-  near: 2.2,
-  blub: 2.6,
-  bump: 3.8,
-  look: 5.0,
-  growl: 7.3,
-  back: 7.1,
-  wide: 9.0,
-  pop: 9.4,
-  puff: 11.8,
-  mate: 12.8,
-  boat: 14.1,
-  fall: 15.6,
-  splash: 17.3,
-  under: 17.75,
-  gone: 18.4
+  bump: 0.7,
+  look: 1.3,
+  back: 2.5,
+  growl: 2.5,
+  wide: 3.7,
+  pop: 4.5,
+  puff: 6.9,
+  mate: 7.9,
+  boat: 9.2,
+  fall: 10.7,
+  splash: 12.4,
+  under: 12.85,
+  gone: 13.5
 };
 // how many dots of a drawing go in a step of the world, and how much of every card stays under water when it is up
 const DOTS = 74,
@@ -257,11 +254,7 @@ export function eruption(S, ferry, over) {
 
   return {
     T,
-    /** beside the boat while it is still, near enough to see their faces, for starchase.js to go back to; and then the wide one */
-    NEAR: {
-      look: [over.x, over.z],
-      shot: { span: 14, tall: 10, rise: 0.13, riseTall: 0.2, ly: 1.15, yaw: 0, fx: 1, fz: 1, lag: 1, dof: 0.2, range: 9 }
-    },
+    /** the still picture, for starchase.js to go back to */
     WIDE: {
       look: [over.x, over.z],
       shot: {
@@ -276,11 +269,7 @@ export function eruption(S, ferry, over) {
         lag: 1,
         fy: 0,
         dof: 0.12,
-        range: 14,
-        // (a haze over the far sea: the castle and the other islands behind it made two islands of one)
-        get mist() {
-          return S.upright() ? 0.36 : 0.48;
-        }
+        range: 14
       }
     },
     /** `t` seconds since everything is still. What the boat does (boat.js, `auto`); null when all of it is over */
@@ -291,16 +280,11 @@ export function eruption(S, ferry, over) {
         from = {};
         sheet = waterSheet();
         readySomersault(girl);
-        // (the real island is made ready behind all this, a little every frame, so nothing stands still when it takes this one's place)
+        // (the sea round the real island is cut behind all this, a little every frame. Not its pictures: all of them at once is more than an iPhone has room for)
         S.shared.island.ready();
       }
-      if ((t > T.near && t < T.bump) || (t > T.look && t < T.back) || t > T.puff) S.shared.island.paint(3);
       const { x, z } = over;
       show(t);
-      if (hit(T.blub)) {
-        sfx.blub();
-        S.confetti(x + 1.9, WATER_Y + 0.15, z + 0.9, WATER, 5, undefined, 1.2);
-      }
       if (hit(T.bump)) {
         sfx.squeeze();
         S.confetti(x - 1.5, WATER_Y + 0.4, z + 0.9, WATER, 14, undefined, 2.2);
@@ -349,8 +333,8 @@ export function eruption(S, ferry, over) {
       const fly = t >= T.pop,
         fx = Math.sign(Math.cos(a)) || 1,
         v = t - T.look,
-        // (on dry land: left, right, at us, and at each other)
-        atUs = v > 1.3 && v < 2.0,
+        // (on dry land: at us, and then at each other)
+        atUs = v > 0.25 && v < 1.15,
         [by, bk] = fly ? flight(t, from.y - 0.1, T.boat, 0.95, 1.2) : [0, -1];
       return {
         x: x + (fly ? between(0, 4.4, part(t, T.pop + 1, T.boat)) : 0),
@@ -379,15 +363,22 @@ export function eruption(S, ferry, over) {
             if (t < T.bump) {
               girl.poseName = 'hold';
               girl.face = mate ? -fx : fx;
-              uni.view = 'front';
-              if (mate) mate.view = 'front';
+              // (as the film left them: the girl holds her baby, her sister still reaches for the star)
+              uni.view = 'side';
+              if (mate) {
+                mate.view = 'side';
+                mate.face = fx;
+                mate.poseName = 'hold';
+                mate.lean = -0.12 * fx;
+              }
             } else {
-              girl.face = v < 0.6 ? -fx : fx;
+              girl.face = fx;
               if (!atUs) uni.view = 'side';
               else uni.view = 'front';
               if (mate) {
                 mate.view = atUs ? 'front' : 'side';
-                mate.face = v < 0.6 ? fx : -fx;
+                mate.face = -fx;
+                mate.lean = 0;
               }
             }
             from.girl = sat(girl);

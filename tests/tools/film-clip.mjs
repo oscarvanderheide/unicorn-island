@@ -173,7 +173,7 @@ export default async function (t) {
       await rest(6500);
       await save('stenen2');
     },
-    async land() {
+    async land(name) {
       await story('The beach: the boat, the seven rings and the star');
       const boat = () => toy('boot');
       await t.ev(`__p.placeAt(...__p.toy('boot').stands[0])`);
@@ -185,12 +185,16 @@ export default async function (t) {
       await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
       await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
       await until(async () => (await boat()).film, 20);
-      // (EARLY=1: from the first second of the film, long before the island comes up)
-      if (!process.env.EARLY) await rest(12000);
       await start();
-      await until(async () => (await toy('voyage')).blasts, 60);
+      // (sail: only the way to the star and the island coming up, till she floats before the shore)
+      if (name === 'sail') {
+        await until(async () => (await toy('voyage')).chase.t < 0, 60);
+        await rest(3500);
+        return save('sail');
+      }
       await whole('land', async () => (await toy('kermis')).alone && (await playing()));
     },
+    sail: () => FILMS.land('sail'),
     // (only the island coming up, from the second in which all is still till she is in the sea; and the sea by itself, to where she may walk)
     async erupt() {
       await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?set=strand&bay=eruption&test`);

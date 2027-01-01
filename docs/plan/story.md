@@ -678,9 +678,10 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
 4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat with the oar the rings come up out of the
    water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east, at the height of the star, and the film ends just before it (once the island is up, the rings
    go wide round it in the south instead: its shore lies on the short way). The rings lead the way by themselves; the star
-   stays at its one spot in the sea and nobody rows after it. Past the last ring (through it, or round it however wide, also when she left one out) she
-   sails on a little to the east in the ordinary picture. Then the black bars slide in and the film begins: calm, a first growl, she
-   stops and looks round, the sea boils, she holds on to her baby, a second of silence, and the island pops up under them, the star flies up as well.
+   stays at its one spot in the sea. Past the last ring (through it, or round it however wide, also when she left one out) the black bars slide in and the boat sails
+   east, to the star: boat and star in one picture, and as they come nearer to each other the camera comes nearer too. The star twinkles. The sea growls, far off; they look at us. The
+   nearer the star, the louder and closer together it growls and the more the water boils. She holds on to her baby, her sister reaches for the star, almost there: a breath of
+   silence, a rock lifts the boat, and the island pops up under them; the star flies up as well. About sixteen seconds of sailing, four from the silence to the island.
    Her sister sails along on this trip: she runs up the jetty, hops in after them and sits in the bow. She and the unicorn come
    down behind the island (`eruption.js`), so the girl lands alone and misses both (`crew` in `set-regenboog.js`, one line). Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
