@@ -6,7 +6,8 @@
 //               below, who then walks about as a rug with two feet. Nobody below: it lies on the path. A tap on the rug, there
 //               or on her, and up it floats, back into the lady's hands
 //   the next    she waters her box instead (turn and turn about). Whoever stands below gets it on her head, and up comes a
-//               small flower in her hair. The lady laughs behind her hand
+//               small flower in her hair. The lady laughs behind her hand. A tap on the girl, or on the flower, and it hops out of
+//               her hair to the ground and is gone in a puff of petals; by itself it goes after a minute
 //
 // The rug is one real cloth: a sheet of points that lies flat, waves in the air, and hangs down round whoever is under it.
 import { THREE, PAPER } from './kit.js';
@@ -243,13 +244,39 @@ export function rugLady(S, win, below) {
     keep = 0,
     lift = 0,
     up = 0,
-    stem = null; // (its card)
+    stem = null, // (its card)
+    fall = null; // (on its way down out of her hair: how long already, and to which side)
+  const pluck = () => {
+    if (!flower?.on() || fall) return false;
+    fall = { t: 0, side: girl.view === 'side' ? -1 : 1 };
+    girl.hopV = 1.8;
+    sfx.pop();
+    return true;
+  };
+  const gone = () => {
+    flower.off();
+    girl.mesh.remove(grip);
+    fall = null;
+    if (girl.onTap === pluck) girl.onTap = null;
+  };
+  // (the flower sticks out above her own card: this, unseen, lets a finger hit it there; only while it is on her)
+  const grip = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.56), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+  grip.raycast = function (ray, hits) {
+    if (flower?.on() && !fall) THREE.Mesh.prototype.raycast.call(this, ray, hits);
+  };
+  grip.userData.live = true;
+  // (part of her: a tap on it does not make her walk up to it)
+  grip.userData.worn = true;
+  S.tap(grip, () => void pluck());
   const sprout = () => {
     if (!flower) flower = glued(girl, () => null, PROPS3.haarbloem.size, [0.5, 0.84], 0);
+    if (fall) gone();
     if (flower.on()) return void (keep = 60);
+    girl.onTap = pluck;
     const before = new Set(girl.mesh.children);
     flower.set('haarbloem', PROPS3.haarbloem, 0);
     stem = girl.mesh.children.find(c => !before.has(c));
+    girl.mesh.add(grip);
     bloom = 0;
     keep = 60;
     lift = silhouette(girl).top;
@@ -269,7 +296,7 @@ export function rugLady(S, win, below) {
     keep -= dt;
     if (keep <= 0 || !girl.g.visible || S.where() !== 'dorp') {
       if (girl.g.visible) S.confetti(girl.x, girl.y + lift + 0.15, girl.z + 0.05, ['#7FA6E0', '#F6CF6A'], 7);
-      return flower.off();
+      return gone();
     }
     bloom = Math.min(1, bloom + dt * 1.3);
     const k = bloom < 1 ? soft(bloom) * (1 + Math.sin(bloom * Math.PI) * 0.25) : 1,
@@ -279,6 +306,19 @@ export function rugLady(S, win, below) {
     m.scale.set(k, k, 1);
     m.rotation.z = Math.sin(time * (girl.walking ? 9 : 2)) * (girl.walking ? 0.13 : 0.05);
     m.position.set(head.x, head.y + up - 0.05, 0.02);
+    grip.position.set(head.x, head.y + up + 0.09, 0.03);
+    if (!fall) return;
+    // up out of her hair, over in an arc, and down beside her feet
+    fall.t += dt;
+    const q = Math.min(1, fall.t / 0.75),
+      high = m.position.y;
+    m.position.x += fall.side * 0.52 * q;
+    m.position.y = mix(high, 0.05, q * q) + Math.sin(q * Math.PI) * 0.28;
+    m.rotation.z = -fall.side * q * 2.4;
+    if (q < 1) return;
+    m.getWorldPosition(spot);
+    S.confetti(spot.x, spot.y + 0.06, spot.z + 0.05, ['#7FA6E0', '#F6CF6A', '#FBF5E9'], 9);
+    gone();
   };
 
   /* ---------------- the water ---------------- */

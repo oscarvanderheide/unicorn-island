@@ -4406,6 +4406,8 @@ function tapFigure(f, hit) {
       d();
       return;
     }
+    // (something on her that a tap takes off: the flower in her hair, rug.js)
+    if (girl.onTap && girl.onTap()) return;
     floss(girl);
   } // (holding something: a tap on her puts it down)
   else if (f.onTap) return f.onTap(hit);
@@ -7627,7 +7629,8 @@ function pickAt(cx, cy) {
   const lead = hits.find(h => h.object.userData.fig?.leads && fair(h));
   if (lead && lead.distance < first.distance + 4) return lead;
   const hers = h => h.object.userData.fig === girl || h.object.userData.inHand;
-  if (first && hers(first)) {
+  // (she wears something a tap takes off: then the tap is for her, whoever stands behind her)
+  if (first && hers(first) && !girl.onTap) {
     const behind = hits.find(h => h !== first && fair(h) && h.object.userData.tap && !hers(h));
     if (behind) return behind;
   } // (she is never in the way of what stands behind her: a tap there is for that, the kitten's tail behind her, not a hop)
@@ -7926,7 +7929,7 @@ canvas.addEventListener('pointerdown', e => {
     if (hit.object.userData.tap(hit) === 'on') walkOn();
     else {
       const f = hit.object.userData.fig;
-      if (!hit.object.userData.inHand) comeUp(was, f, f ? f.x : hit.point.x, f ? f.z : hit.point.z);
+      if (!hit.object.userData.inHand && !hit.object.userData.worn) comeUp(was, f, f ? f.x : hit.point.x, f ? f.z : hit.point.z);
     }
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)

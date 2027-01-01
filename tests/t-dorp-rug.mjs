@@ -1,4 +1,4 @@
-// The window lady's rug and watering can, as contact sheets: PART=worn|lie|water
+// The window lady's rug and watering can, as contact sheets: PART=worn|lie|water (with OFF=flower|girl: where the finger takes the flower off)
 import { film } from './film.mjs';
 export default async function (t) {
   const port = process.env.SERVE || 8765, part = process.env.PART || 'worn', S = () => t.ev(`__p.toy('kleed')`), info = `(s => s.mode + ' ' + s.frame)(__p.toy('kleed'))`;
@@ -20,6 +20,14 @@ export default async function (t) {
     const a = await reel(15, 0.45); await t.ev(`__p.toyDo('kleed', 'tap')`); await a.save('tmp-shots/rug-water.jpg');
     await t.ev(`window.__stop = true`);
     await t.ev(`__p.keys(['s'])`); await t.sleep(700); await t.shot('tmp-shots/rug-flower.png'); await t.ev(`__p.keys([])`);
+    // off again: a finger on the flower, or (OFF=girl) on the girl herself
+    const what = process.env.OFF || 'flower';
+    await t.sleep(900);
+    const [x, y] = await t.ev(`(g => __p.screenOf(g.x, g.y + g.H + ${what === 'girl' ? -0.7 : 0.08}, g.z))(__p.dbg.figures.find(f => f.name === 'girl'))`);
+    console.log('flower on:', (await S()).flower, '| the finger hits:', await t.ev(`__p.tapPoint(${x}, ${y})`));
+    const c = await film(t, { every: 0.12, n: 10, cols: 5, crop: [x - 75, y - 50, 150, 130], scale: 2 });
+    await t.click(x, y); await c.save(`tmp-shots/rug-off-${what}.jpg`); await t.sleep(600);
+    console.log((await S()).flower ? 'FAIL' : 'ok  ', 'off by a finger on the', what);
   } else {
     const a = await reel(15, 0.4); await t.ev(`__p.toyDo('kleed', 'tap')`); await a.save(`tmp-shots/rug-${part}1.jpg`);
     const b = await reel(20, 0.4);
