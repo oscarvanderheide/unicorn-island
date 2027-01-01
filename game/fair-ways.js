@@ -86,7 +86,17 @@ export const WAYS = [
 export function ways(S, fair) {
   const beads = WAYS.map(([line, w]) => [steps(line, 0.3), w / 2]);
   /** is (x, z) on a path, or closer to it than `by` */
-  fair.onWay = (x, z, by = 0) => beads.some(([l, r]) => l.some(([a, b]) => Math.hypot(a - x, b - z) < r + by)) || ENDS.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + by);
+  // (asked for every tuft of the lawn: no lists or functions made in here)
+  const within = (p, x, z, r) => (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < r * r;
+  fair.onWay = (x, z, by = 0) => {
+    for (let k = 0; k < beads.length; k++) {
+      const l = beads[k][0],
+        r = beads[k][1] + by;
+      for (let i = 0; i < l.length; i++) if (within(l[i], x, z, r)) return true;
+    }
+    for (let i = 0; i < ENDS.length; i++) if (within(ENDS[i], x, z, ENDS[i][2] + by)) return true;
+    return false;
+  };
   const g = new THREE.Group(),
     lay = (pts, top, col) => g.add(slab(pts, top, 0.02, paper(col), whiteEdge));
   const strip = (line, w) => {

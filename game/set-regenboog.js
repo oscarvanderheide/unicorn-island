@@ -290,7 +290,8 @@ export default {
       step(e) {
         if (first) {
           first = false;
-          if (S.gear.island || S.where() === 'regenboog') riseNow();
+          // (up already when it was built behind the clouds: its sea is not cut a second time)
+          if (!risen && (S.gear.island || S.where() === 'regenboog')) riseNow();
           // (a direct look at the island, ?set=regenboog: from the landing, or from ?step=<a step of the story>)
           if (S.where() === 'regenboog' && !S.gear.fair) {
             const want = new URLSearchParams(location.search).get('step');

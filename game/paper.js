@@ -888,11 +888,15 @@ function* cutSea() {
     for (const p of waveMasks) {
       let a = 1e9,
         b = -1e9;
-      for (const [x, zz] of p)
-        if (Math.abs(zz - z) < 0.5) {
-          a = Math.min(a, x);
-          b = Math.max(b, x);
+      // (every corner of every shore, for every row: no lists of its own)
+      for (let i = 0; i < p.length; i++) {
+        const q = p[i],
+          x = q[0];
+        if (Math.abs(q[1] - z) < 0.5) {
+          if (x < a) a = x;
+          if (x > b) b = x;
         }
+      }
       if (a < b) dry.push([a + 0.4, b - 0.4]);
     }
     dry.sort((p, q) => p[0] - q[0]);
@@ -940,8 +944,12 @@ function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, turned) {
     for (const p of masks) {
       const at = [];
       for (let i = 0; i < p.length; i++) {
-        const [ax, az] = p[i],
-          [bx, bz] = p[(i + 1) % p.length];
+        const q = p[i],
+          r = p[i + 1 < p.length ? i + 1 : 0],
+          ax = q[0],
+          bx = r[0],
+          az = q[1],
+          bz = r[1];
         if (ax > x !== bx > x) at.push(az + ((x - ax) / (bx - ax)) * (bz - az));
       }
       at.sort((a, b) => a - b);
