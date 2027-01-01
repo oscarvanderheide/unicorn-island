@@ -28,6 +28,21 @@ export default async function (t) {
   const walk = async (x, z) => (await t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`), await t.sleep(1800));
   await t.ev(`__p.placeAt(${O[0] - 56.6}, ${O[1] + 17.5})`);
   await walk(-57.3, 14.4);
+  // the hand alone: in the game, and both girls' large beside each other
+  if (only.includes('hand')) {
+    for (let i = 0; i < 30 && !((await sea()).hand > 0); i++) await t.sleep(150);
+    await t.sleep(250);
+    await shot('hand');
+    await t.ev(`Promise.all(['fair-sealight', 'kids', 'cut', 'kit'].map(f => import('/game/' + f + '.js'))).then(([h, k, c, q]) => {
+      ['anna', 'fenna'].forEach((n, i) => {
+        const m = c.cutout(120, 172, h.drawHand(k.KID[n]), q.PAPER, 2, 6);
+        m.style.cssText = 'position:fixed;z-index:99;top:40px;width:170px;left:' + (20 + i * 190) + 'px';
+        document.body.append(m);
+      });
+    })`);
+    await t.sleep(300);
+    await shot('hands');
+  }
   if (only.includes('light')) {
     await shot('ray');
     console.log('     on coming', JSON.stringify(await sea()));

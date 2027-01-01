@@ -21,7 +21,7 @@ const drawOff = g => {
     g.restore();
   }
 };
-export const drawHand = skin => g => {
+const drawHand = skin => g => {
   // a hand from below, its first finger out: the tip is at (21, 6)
   piece(g, skin, curve([[14, 14], [21, 5], [28, 14], [29, 36], [44, 36], [55, 44], [54, 62], [47, 78], [22, 78], [10, 62], [4, 47], [9, 42], [15, 48]]));
   line(g, 'rgba(120,70,50,.35)', 2, [[37, 38], [37, 50]]);

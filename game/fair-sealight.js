@@ -5,11 +5,10 @@
 //   the hand   a paper hand draws a line until somebody has drawn one (kept in the save: gear.seaDrew)
 // What floats there is pushed along by the same finger (`onPush`: fair-floats.js).
 import { THREE, PAPER } from './kit.js';
-import { cutout, piece, ink, eye, E as el, S as curve, C as limb } from './cut.js';
+import { cutout, piece, ink, line as stripe, eye, E as el, S as curve, C as limb, P } from './cut.js';
 import { partCard } from './cardfield.js';
 import { fish as drawFish } from './people.js';
 import { KID } from './kids.js';
-import { drawHand } from './rideoff.js';
 
 const FLECKS = 1200,
   HALOS = 260,
@@ -76,6 +75,51 @@ const RAY = {
     eye(g, 134, 63, 3.6);
   }
 };
+/* the hand that shows it: a child's own, from the back, her first finger out, in the sleeve of her dress. Drawn large and shown small (HAND.show wide),
+   so it is sharp on a phone. The finger's tip is at HAND.tip */
+const HAND = { w: 120, h: 172, show: 38, tip: [43, 12] };
+export const drawHand =
+  ({ skin, skin2, dress }) =>
+  g => {
+    const palm = curve([
+      [33, 84],
+      [52, 80],
+      [84, 86],
+      [98, 92],
+      [95, 110],
+      [86, 126],
+      [50, 126],
+      [34, 112]
+    ]);
+    // (a card of its own under the fingers, and its colour once more over where they begin)
+    piece(g, skin, palm);
+    piece(
+      g,
+      dress,
+      P([
+        [46, 128],
+        [88, 128],
+        [97, 164],
+        [38, 164]
+      ])
+    );
+    piece(g, '#fbf3e4', limb(46, 130, 88, 130, 6, 6));
+    piece(g, skin, limb(37, 104, 18, 80, 11, 7.5));
+    for (const [x, y, l, k] of [
+      [91, 77, 20, 8],
+      [77, 69, 26, 9],
+      [61, 65, 30, 9.5]
+    ])
+      piece(g, skin, limb(x, y, x - 2, y + l, k, k));
+    piece(g, skin, limb(43, 20, 43, 84, 7.5, 9.5));
+    ink(g, skin, palm);
+    ink(g, '#fbe3d8', el(43, 19, 4, 5.5));
+    stripe(g, skin2, 2, [
+      [39, 46],
+      [43, 47.5],
+      [47, 46]
+    ]);
+  };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   ease = k => ((k = clamp(k)), k * k * (3 - 2 * k)),
   rnd = (a, b) => a + Math.random() * (b - a),
@@ -386,7 +430,7 @@ export function sealight(S, fair) {
   const hand = document.createElement('div');
   hand.id = 'seahand';
   hand.style.cssText =
-    'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3;transition:opacity .35s;opacity:0';
+    'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3;transition:opacity .2s;will-change:transform;opacity:0';
   document.body.append(hand);
   let skin = null,
     since = 0,
@@ -426,14 +470,14 @@ export function sealight(S, fair) {
     if (k < 0) return;
     if (skin !== girl.kid) {
       skin = girl.kid;
-      const c = cutout(62, 84, drawHand(KID[skin].skin), PAPER, 2, 4);
-      c.style.cssText =
-        'position:absolute;left:-21px;top:-6px;width:62px;height:84px;filter:drop-shadow(0 4px 4px rgba(40,30,20,.35))';
+      const c = cutout(HAND.w, HAND.h, drawHand(KID[skin]), PAPER, 2, 6),
+        k = HAND.show / HAND.w;
+      c.style.cssText = `position:absolute;left:${-HAND.tip[0] * k}px;top:${-HAND.tip[1] * k}px;width:${HAND.show}px;height:${HAND.h * k}px;filter:drop-shadow(0 2px 2px rgba(40,30,20,.3))`;
       hand.replaceChildren(c);
     }
     const [x, z] = along(ease(k)),
       [sx, sy] = S.onScreen(x + ox, LIE, z + oz);
-    hand.style.transform = `translate(${sx}px,${sy}px) rotate(-12deg)`;
+    hand.style.transform = `translate(${sx}px,${sy}px) rotate(-24deg)`;
     hand.style.opacity = k < 1 && sx > 12 && sx < innerWidth - 60 && sy > 40 && sy < innerHeight - 40 ? 1 : 0;
     if (k > 0.08 && k < 1) shine(x, z, 2, 0.11, 0.62);
   };

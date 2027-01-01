@@ -182,7 +182,7 @@ No telescope on it: that belongs to the treehouse. What comes in its place is so
 
 - **Light in the sea** (`fair-sealight.js`). A finger over the water leaves glowing flecks that go out one by one; a tap is a splash of them, so nothing she tries is wrong. A small ray swims after the line. A line that closes into a round makes a
   fish leap out of it, three out of a big one. She herself stays where she is.
-- **That one can draw there** shows without words, twice: each time she comes onto the planks the ray goes by first with light behind it; then a paper hand, the one of the rides, draws a line. Three times, after that now and then, and never again once
+- **That one can draw there** shows without words, twice: each time she comes onto the planks the ray goes by first with light behind it; then a small paper hand, a child's with the sleeve of her own dress, draws a line. It is no larger than she is: it shows, it does not cover the water. Three times, after that now and then, and never again once
   somebody has drawn (`gear.seaDrew`).
 - **Lanterns on the water** (`fair-floats.js`). The low box of folded paper by the rope. A tap: she unfolds one and sets it on the sea, each time the next of five shapes (house, duck, tulip, moon, fish), and it lights up and drifts off with light
   behind it. Her sister does the same when she is near. A finger through the water pushes them along, and there they stay. Ten at most, then the oldest goes out; all go out when she has left.
