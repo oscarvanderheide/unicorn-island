@@ -33,7 +33,6 @@ import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
 import { owlSeek } from './owlseek.js';
 import { befriend } from './companion.js';
 import { way, ground } from './paths.js';
-import { playTable } from './play-table.js';
 import { forestLife } from './forest-life.js';
 import { woodland } from './woodland.js';
 import { gnomeTower } from './gnometower.js';
@@ -1418,7 +1417,6 @@ export default {
     });
     // with the potion she gets as small as they are, and runs in at one door and out at another (gnomesize.js)
     const tiny = gnomeSize(S, { crew: gnomes.crew, mid: BELLS, from: M([-14.2, 7.3]), ground: riseAt });
-    const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     // The bells lead from the sleeping pines to the beech.
     const BLUES = (() => {
       // (six along the lane, each right across the way from a pine, so in the gap between two on its own side: clear of the
@@ -1562,7 +1560,7 @@ export default {
     });
     return {
       comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
-      table,
+      pets: [live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.egel, live.hert].map(c => c.f),
       step: e => {
         smiles(e.dt);
         wood.step(e);
@@ -1577,7 +1575,7 @@ export default {
         theShroom.step(e);
         outfits.step(e);
         for (const c of Object.values(live)) {
-          if (c.f.perched && S.playing()) table.releaseGuest(c.f);
+          if (c.f.perched && S.playing()) S.shared.table?.releaseGuest(c.f);
           if (!c.f.perched || c === live.eekhoorn2) c.step(e);
         }
         for (const q of Object.values(jokes)) q.end();
@@ -1612,7 +1610,6 @@ export default {
         kabouterklein: tiny,
         opruimkabouters: tidy,
         bladeren: leaves,
-        playTable: table,
         bugs,
         ...live,
         ...jokes,

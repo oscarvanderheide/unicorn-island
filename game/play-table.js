@@ -1,5 +1,6 @@
 // Pick up the cutout itself. Until release nothing changes hands.
 import { THREE } from './kit.js';
+import { ORIGIN } from './lands.js';
 import { bellyOf, rideOffset, weightOf } from './seats.js';
 import { BLOOMS } from './bloomcards.js';
 import { paperOf } from './ownflower.js';
@@ -48,12 +49,14 @@ function bloom(kind, v) {
   return art(d.w, d.h, d.size, g => d.draw(g, v));
 }
 
-export function playTable(S, animals) {
+/** one table for every island, laid on the beach's: that island is always there (nearby.js). Each island brings its animals with `include` and, when it goes, takes
+ *  them out with `exclude` */
+export function playTable(S) {
   const { girl, uni, sfx } = S;
   const props = [],
     anchors = new Map(),
-    seats = new Set(animals);
-  const home = new Map(animals.map(f => [f, 'bos']));
+    seats = new Set();
+  const home = new Map();
   const add = (name, spec, x, z) => {
     const f = S.figure(name, spec);
     [f.x, f.z] = S.at([x, z]);
@@ -79,7 +82,8 @@ export function playTable(S, animals) {
   // (Oscar 2026-12-17: the basket was too big for the girls and its flowers sat oddly in it; the stones were "random and
   // weird", floating beside her as she walked). A save that still has one of them finds an empty slot and ignores it.
   props.length = 7;
-  const oldEntrance = [S.at([6.85, 8.35]), , S.at([9.2, 7.23])];
+  const inWood = ([x, z]) => [x + ORIGIN.bos[0], z + ORIGIN.bos[1]],
+    oldEntrance = [inWood([6.85, 8.35]), , inWood([9.2, 7.23])];
   const stems = [];
   function newStem() {
     const f = add('pluk' + stems.length, bloom('spike', 0), 0, 0);
@@ -333,9 +337,22 @@ export function playTable(S, animals) {
       S.confetti(to.x, to.y + 0.12, to.z, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 12, undefined, 2);
     } else if (!to.land) sfx.thud();
   }
+  // who sits on something of an island that is not there now (nearby.js): out of sight, with the place as it is written in the save, until that island is back
+  const waiting = new Map();
+  /** the island a place written in the save belongs to, or null */
+  const isleOf = a =>
+    a.pet ? a.pet.split('/')[0] : a.tree ? a.tree[0] : a.ride ? a.island : /^seat:/.test(a.name || '') ? a.name.split(':')[1] : null;
+  const waits = (f, a) => {
+    const isle = typeof a === 'object' ? isleOf(a) : null;
+    if (!isle || S.isHere(isle) || (a.pet && [...seats].some(q => petId(q) === a.pet))) return false;
+    waiting.set(f, a);
+    f.g.visible = false;
+    return true;
+  };
   function save() {
     // Keep references by island and name. Runtime objects contain meshes and animation callbacks.
     function record(f) {
+      if (waiting.has(f)) return waiting.get(f);
       const a = anchors.get(f);
       if (!a) return null;
       if (a.host) return { name: a.name, pet: petId(a.host) };
@@ -347,21 +364,23 @@ export function playTable(S, animals) {
       return a.name;
     }
     const arranged = props.map(f =>
-      f.g.visible ? { x: f.x, z: f.z, y: f.y, flower: f.flower, seat: record(f) } : null
+      f.g.visible || waiting.has(f) ? { x: f.x, z: f.z, y: f.y, flower: f.flower, seat: record(f) } : null
     );
-    const petSeats = {};
+    // (an animal whose island is not there keeps what was written of it)
+    const petSeats = {},
+      here = new Set([...seats].map(petId));
+    for (const [id, a] of Object.entries(S.loadLayout().petSeats || {})) if (!here.has(id)) petSeats[id] = a;
     for (const f of seats) {
-      if (anchors.has(f)) petSeats[petId(f)] = record(f);
+      if (anchors.has(f) || waiting.has(f)) petSeats[petId(f)] = record(f);
       else if (f.placed) petSeats[petId(f)] = { name: 'ground', x: f.x, z: f.z, y: f.y };
     }
     S.saveLayout({ arranged, petSeats });
   }
-  function restore() {
-    const { arranged, petSeats } = S.loadLayout();
-    const pets = new Map([...seats].map(f => [petId(f), f]));
-    function attach(f, a) {
+  function attach(f, a) {
+      const pets = new Map([...seats].map(f => [petId(f), f]));
       if (!a) return;
       if (typeof a === 'string') a = { name: a };
+      if (waits(f, a)) return;
       // (a game saved while a flower still hung beside her)
       if (a.name === 'hand') return f.flower && intoHand(f);
       if (a.pet) {
@@ -394,7 +413,9 @@ export function playTable(S, animals) {
       f.walking = false;
       f.perched = true;
       anchors.set(f, { ...a, t: 0 });
-    }
+  }
+  function restore() {
+    const { arranged, petSeats } = S.loadLayout();
     arranged?.forEach((p, i) => {
       if (!p) return;
       while (props.length <= i) newStem();
@@ -413,7 +434,7 @@ export function playTable(S, animals) {
       position(f, p.x, p.y ?? S.heightAt(p.x, p.z) ?? 0, p.z);
       attach(f, p.seat);
     });
-    for (const [id, f] of pets) attach(f, petSeats?.[id]);
+    for (const f of [...seats]) attach(f, petSeats?.[petId(f)]);
   }
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.27, 24),
@@ -907,8 +928,51 @@ export function playTable(S, animals) {
   return {
     include(name, pets) {
       for (const f of pets) {
+        // (it came along with her when its island went: this is the same animal, and it takes over its place)
+        const old = [...seats].find(q => home.get(q) === name && q.name === f.name);
         seats.add(f);
         home.set(f, name);
+        if (!old) continue;
+        seats.delete(old);
+        home.delete(old);
+        anchors.delete(old);
+        waiting.delete(old);
+        for (const a of anchors.values()) if (a.host === old) a.host = f;
+        S.letGo(old);
+      }
+      if (!loaded) return;
+      const { petSeats } = S.loadLayout();
+      for (const f of pets) attach(f, petSeats?.[name + '/' + f.name]);
+      // (and whoever waited for a place on this island)
+      for (const [f, a] of [...waiting]) {
+        if (isleOf(a) !== name) continue;
+        waiting.delete(f);
+        f.g.visible = true;
+        attach(f, a);
+      }
+    },
+    /** the island `name` goes: its animals with it, but for those `stays(f)` says are somewhere else. What sat on something of that island waits for it */
+    exclude(name, pets, stays) {
+      if (!loaded) return;
+      save();
+      const { petSeats, arranged } = S.loadLayout(),
+        going = new Set(pets.filter(f => !stays(f)));
+      for (const f of [...anchors.keys()]) {
+        if (going.has(f)) continue;
+        const a = seats.has(f) ? petSeats[petId(f)] : arranged[props.indexOf(f)]?.seat,
+          host = anchors.get(f).host;
+        if (!a || (isleOf(a) !== name && !going.has(host)) || (host && !going.has(host))) continue;
+        anchors.delete(f);
+        f.perched = false;
+        f.with = null;
+        waiting.set(f, a);
+        f.g.visible = false;
+      }
+      for (const f of going) {
+        seats.delete(f);
+        home.delete(f);
+        anchors.delete(f);
+        waiting.delete(f);
       }
     },
     grab,
