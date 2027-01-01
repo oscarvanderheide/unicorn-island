@@ -47,7 +47,7 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 ## Just to play
 
 - **A tap brings her there** (`comes: 'level'` in `set-regenboog.js`): what only answers where it stands, she walks up to while it does. Not to what is on the water or on another ledge.
-- **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap.
+- **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on (rolled up, low shoots until the doors have sent her away, so that nobody is up by the flower before it means anything; then they open one by one as she comes near, and stay open), the liana to swing on, the chameleon with a new coat at every tap.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, [the ice cream house](regenboog-icecream.md) where she makes her own, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Boardwalk:** a finger draws light in the sea, a ray swims after it, a round makes fish leap; paper lanterns to set on the water and push along.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.

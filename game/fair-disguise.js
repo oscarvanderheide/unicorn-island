@@ -3,7 +3,8 @@
 //                 and the doors slide open for him, and shut again
 //   she           rings too: the eyes get a fright, shake no, and the hatch slams. The parrot puts up a mane and roars: aha
 //   the outfit    three things, in any order, each on her at once (lion-suit.js):
-//                   m   the mane, a big orange flower that hangs high up by the clearing: bounce by bounce over three round leaves
+//                   m   the mane, a big orange flower that hangs high up by the clearing: bounce by bounce over three round leaves.
+//                       Until she has been sent away they are still shut, low shoots: nobody gets up near the flower. Then they come up and open
 //                   s   the tail, a tassel high up beside the liana on the path: she holds on, swings higher with every tap, and grabs it up there
 //                   n   the nose, a berry by the doors: a shy chameleon picks it with his tongue, and puts it on her
 //                 with half of it on she may ring as well: the eyes look at each thing, and doubt, and no
@@ -196,6 +197,21 @@ const PAD = 260,
         ]);
     }
   });
+
+// the same leaf before it is open: a short shoot with the leaf rolled up tight round itself, its tip a little bent
+const shutLeaf = (c1, c2) => ({
+  w: 120,
+  h: 230,
+  draw(g) {
+    piece(g, '#5f8a55', C(60, 222, 60, 140, 10, 8));
+    piece(g, '#5f9c68', SM([[58, 214], [34, 196], [20, 170], [40, 182], [60, 204]]), 0.6); // prettier-ignore
+    piece(g, '#6fa76b', SM([[62, 218], [86, 202], [102, 178], [80, 188], [62, 206]]), 0.6); // prettier-ignore
+    piece(g, c2, SM([[60, 176], [34, 146], [30, 104], [46, 58], [74, 14], [78, 58], [92, 104], [88, 146]])); // prettier-ignore
+    piece(g, c1, SM([[56, 174], [34, 144], [31, 104], [47, 60], [73, 18], [66, 66], [70, 112], [66, 150]]), 0.6); // prettier-ignore
+    line(g, c2, 3, [[50, 156], [45, 112], [56, 66]]); // prettier-ignore
+    line(g, '#5f8a55', 3, [[80, 150], [82, 110], [76, 66]]); // prettier-ignore
+  }
+});
 
 /* the chameleon. His coats: [body, darker, stripe, what is on it] */
 const COATS = [
@@ -460,18 +476,57 @@ export function disguise(S, fair) {
   /* ---------------- the three round leaves ---------------- */
   const pads = LEAVES.map(([x, z, h], i) => {
     const long = (h / 1.45) * PAD - 26,
+      colours = i % 2 ? ['#7bb277', '#5a9764'] : ['#86b97c', '#639a63'],
       m = picture(
         'fair-rondblad' + i,
-        roundLeaf(long, ...(i % 2 ? ['#7bb277', '#5a9764'] : ['#86b97c', '#639a63'])),
+        roundLeaf(long, ...colours),
         ((60 + long) * 1.45) / PAD,
         4
       ),
       g = live(wood.wood);
     m.userData.walkIn = true;
     g.position.set(x, 0, z);
-    g.add(m);
-    return { g, x, z, h, dip: 0, v: 0 };
+    // (`open`: 0 a shoot, 1 a leaf to jump on)
+    const low = 0.62 + i * 0.1,
+      shoot = picture('fair-rondblad-dicht' + (i % 2), shutLeaf(...colours), low, 4, 1.6, true);
+    shoot.userData.walkIn = true;
+    g.add(m, shoot);
+    return { g, x, z, h, dip: 0, v: 0, leaf: m, shoot, low, open: 0, shake: 0 };
   });
+  /* shut until she has been sent away from the doors, so nobody is up by the flower before it means anything. Then they open as she comes back to them,
+     one after the other, for her to see; and they stay open, also after the story */
+  const UNROLL = 1.1;
+  let unroll = -1;
+  const mayOpen = () => fair.at() !== 'jungle' || has('seen'),
+    leavesStep = (dt, here) => {
+      if (!mayOpen()) unroll = -1;
+      else if (unroll < 0 && (fair.at() !== 'jungle' || has('m'))) unroll = 99;
+      else if (unroll < 0 && here && !S.playing() && near('m') < 7.5) unroll = 0;
+      const was = unroll;
+      if (unroll >= 0) unroll += dt;
+      pads.forEach((q, i) => {
+        const from = 0.3 + i * 0.55,
+          u = unroll < 0 ? 0 : Math.max(0, Math.min(1, (unroll - from) / UNROLL)),
+          up = ease(u / 0.55),
+          wide = Math.max(0, (u - 0.55) / 0.45);
+        if (was >= 0 && was < 90) {
+          if (was < from && unroll >= from) sfx.rustle(0.6);
+          if (was < from + UNROLL * 0.55 && unroll >= from + UNROLL * 0.55) {
+            sfx.pop();
+            sfx.note([523, 659, 784][i]);
+            q.v = -2.2;
+          }
+        }
+        q.open = u;
+        q.shake = Math.max(0, q.shake - dt * 1.6);
+        // the shoot grows as high as the leaf will be, and there it opens, a bit too wide and back
+        q.shoot.visible = u < 0.55;
+        q.leaf.visible = !q.shoot.visible;
+        q.shoot.scale.set(1 - 0.25 * up, 1 + (q.h / q.low - 1) * up, 1);
+        q.shoot.rotation.z = Math.sin(still * 1.2 + i * 2) * 0.03 + Math.sin(still * 24) * 0.14 * q.shake;
+        q.leaf.scale.x = wide >= 1 ? 1 : 0.2 + 0.8 * ease(wide / 0.6) + 0.14 * Math.sin(Math.PI * Math.max(0, (wide - 0.5) / 0.5));
+      });
+    };
   // the flower over the last of them, on its stalk out of the trees
   const stalk = live(wood.hang),
     bloom = live(wood.hang),
@@ -602,13 +657,22 @@ export function disguise(S, fair) {
     girl.poseName = null;
     S.stopPlay();
   };
+  let nods = 0;
   const climb = i => () => {
     if (wood.wood.position.y < -1) return 'on';
     if (S.playing()) return;
+    if (!mayOpen()) {
+      // (rolled up still: they shiver, and the flower nods high above them)
+      for (const q of pads) q.shake = 1;
+      nods = 1;
+      return sfx.rustle(0.6);
+    }
     S.walkThen(
       ...S.at(FROM.m),
       () => {
         if (S.playing()) return;
+        // (there already, and they are still at it)
+        unroll = Math.max(unroll, 9);
         hop = { x: girl.x - ox, y: 0, z: girl.z - oz, on: -1, sag: -1, want: null, idle: 0, held: true };
         S.play(bounce);
         jump(0, 0.45);
@@ -1315,6 +1379,7 @@ export function disguise(S, fair) {
       fair.parts.lion.away(see ? 'film' : jungle ? has('lion') : fair.at() !== null && !fair.past('ribbon'));
       bush.visible = jungle;
       // the round leaves give under her, and come up again
+      leavesStep(dt, here);
       for (const q of pads) {
         q.v += (-q.dip * 160 - q.v * 7) * dt;
         q.dip += q.v * dt;
@@ -1338,7 +1403,8 @@ export function disguise(S, fair) {
         tassel.visible = !has('s');
       }
       if (hop?.grab === undefined) {
-        const a = Math.sin(still * 1.3) * 0.05;
+        nods = Math.max(0, nods - dt * 0.9);
+        const a = Math.sin(still * 1.3) * 0.05 + Math.sin(still * 9) * 0.16 * nods;
         stalk.rotation.z = a * 0.4;
         bloom.rotation.z = a;
       }
@@ -1454,6 +1520,7 @@ export function disguise(S, fair) {
           lick: shoot ? +shoot.t.toFixed(2) : -1,
           shed: +shedAt.toFixed(1),
           leaf: hop ? hop.on : null,
+          open: +Math.min(...pads.map(q => q.open)).toFixed(2),
           grab: hop?.grab ?? -1,
           pushes: ride ? ride.n : null,
           grabs: ride?.grab ?? -1,

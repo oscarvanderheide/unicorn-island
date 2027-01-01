@@ -1,4 +1,4 @@
-// In disguise (game/fair-disguise.js), by taps from the landing to the white street: the round leaves tried too soon, the lion who goes in while she
+// In disguise (game/fair-disguise.js), by taps from the landing to the white street: the round leaves still shut, the lion who goes in while she
 // hides, the refusal and the parrot's hint, the berry, a page opened again halfway, half an outfit at the bell, the swing, the leaves, the doors, off with it.
 //   node cdp.mjs tests/t-fair-disguise.mjs      UP=1 on a phone held upright
 //   FROM=lion|bell|berry|half|swing|leaves|open   from there on, with what came before it done; TO=<one of these> stops before it
@@ -93,16 +93,13 @@ export default async function (t) {
   if (from === 3) await t.ev(`__p.toyDo('vermomming', 'refused')`);
   if (does('start')) {
     await shot('0-landing');
-    // too soon: she can bounce, and the flower stays where it is
-    await click(-26.35, 0.55, 35.0);
-    ok(await until(async () => (await v()).leaf === 0, 8), 'on the first round leaf');
-    for (let i = 0; i < 5; i++) {
-      await click(-23.6, 3.4, 34.9);
-      await t.sleep(700);
+    // too soon: the leaves are shut, and there is no way up to the flower
+    for (const [x, y] of [[-26.35, 0.35], [-23.6, 0.4], [-23.6, 3.4]]) {
+      await click(x, y, 35.0);
+      await t.sleep(1500);
+      ok((await v()).leaf === null && (await v()).open === 0 && !(await js('__p.info()')).playing, 'the leaves stay shut, and she stays down');
     }
-    ok((await v()).leaf === 2 && !(await v()).worn, `on the highest, and nothing comes along yet: ${JSON.stringify(await v())}`);
-    await shot('0-high');
-    ok(await until(async () => (await v()).leaf === null, 15), 'left alone she hops off by herself');
+    await shot('0-shut');
     await walk([-22.4, 37.6], [-19.6, 38.2], [-16.6, 37.2]);
     await click(-14.2, 0, 35.5);
     await until(async () => (await toy('kermispapegaai')).meet > 0, 12);
@@ -191,7 +188,11 @@ export default async function (t) {
   if (does('leaves')) {
     if (from === 6) await put(-24.6, 36.6);
     else await walk([-20, 38.2], [-22.6, 37.4], [-25, 36.6]);
-    await t.sleep(900);
+    for (const n of [1, 2, 3, 4]) {
+      await shot('6-opens' + n);
+      await t.sleep(90);
+    }
+    ok(await until(async () => (await v()).open === 1, 8), 'the leaves are open');
     await shot('6-flower');
     await click(-26.35, 0.55, 35.0);
     await until(async () => (await v()).leaf === 0, 8);
