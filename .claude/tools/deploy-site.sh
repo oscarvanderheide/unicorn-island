@@ -11,7 +11,10 @@
 #   deploy-site.sh fair   game/ of this checkout, the fair that takes the candy island's place while it is being built
 #                         (docs/islands/regenboog-fair-plan.md) -> a preview of its own, https://fair.unicorn-island.pages.dev
 #
-# Any other word is refused, and so is anything but these three names right before the upload: a slip never lands on
+#   deploy-site.sh near   game/ of this checkout, with only the part of the world she is at in memory (game/nearby.js) while it is
+#                         being tried -> a preview of its own, https://near.unicorn-island.pages.dev
+#
+# Any other word is refused, and so is anything but these four names right before the upload: a slip never lands on
 # another address than the one that was asked for.
 # Builds a copy of game/ without notes or comments (.claude/tools/build-site.mjs: it refuses if a name is left in it)
 # and uploads that copy. Runs from a temporary folder, so wrangler never sees the repository (2026-12-17: run inside
@@ -20,8 +23,8 @@ set -eu
 top=$(git rev-parse --show-toplevel)
 want=${1:-new}
 case "$want" in
-  new | kids | fair) ;;
-  *) echo "deploy-site.sh: '$want' is no address (nothing, kids or fair). Nothing uploaded." >&2; exit 1 ;;
+  new | kids | fair | near) ;;
+  *) echo "deploy-site.sh: '$want' is no address (nothing, kids, fair or near). Nothing uploaded." >&2; exit 1 ;;
 esac
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 if [ "$want" = kids ]; then
@@ -40,6 +43,12 @@ elif [ "$want" = fair ]; then
   rev=$(git -C "$top" rev-parse HEAD)
   node "$top/.claude/tools/build-site.mjs" "$tmp/site"
   cf=fair   # a preview branch: fair.unicorn-island.pages.dev
+elif [ "$want" = near ]; then
+  [ -f "$top/game/nearby.js" ] || { echo "deploy-site.sh near: this checkout does not have it. Nothing uploaded." >&2; exit 1; }
+  [ -z "$(git -C "$top" status --porcelain -- game)" ] || { echo "deploy-site.sh near: commit game/ first. Nothing uploaded." >&2; exit 1; }
+  rev=$(git -C "$top" rev-parse HEAD)
+  node "$top/.claude/tools/build-site.mjs" "$tmp/site"
+  cf=near   # a preview branch: near.unicorn-island.pages.dev
 else
   # (the fair is not for the test address until it is on main)
   if [ -f "$top/game/fair.js" ] && ! git -C "$top" merge-base --is-ancestor HEAD origin/main; then
@@ -50,7 +59,7 @@ else
   cf=new    # a preview branch: new.unicorn-island.pages.dev
 fi
 case "$want:$cf" in
-  new:new | kids:main | fair:fair) ;;
+  new:new | kids:main | fair:fair | near:near) ;;
   *) echo "deploy-site.sh: '$want' would go to '$cf'. Nothing uploaded." >&2; exit 1 ;;
 esac
 cd "$tmp"

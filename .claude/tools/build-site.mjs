@@ -63,7 +63,7 @@ for (const file of walk(src)) {
 }
 
 // the scan: no name may be left anywhere in what goes online
-const hits = walk(out).filter((f) => !/\.(png|jpg|m4a|mp3|ogg|wav)$/.test(f) && /oscar|vanderheide/i.test(readFileSync(f, 'utf8')));
+const hits = walk(out).filter((f) => !/\.(png|jpg|webp|m4a|mp3|ogg|wav)$/.test(f) && /oscar|vanderheide/i.test(readFileSync(f, 'utf8')));
 if (hits.length) {
   console.error('NOT built: a name is still in ' + hits.map((f) => f.slice(out.length + 1)).join(', '));
   process.exit(1);
