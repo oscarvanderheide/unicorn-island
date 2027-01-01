@@ -1038,7 +1038,7 @@ export function painter(S, x, z) {
 /** One performance on his doorstep, and the girls dance to it on the cobbles before him (squaredance.js). Hurrying him changes the live
  *  recording's rate gently. His arms do most of the speeding up, so the reeds never get shrill. */
 const SPEEDS = [1, 1.08, 1.16, 1.25];
-export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
+export function player(S, x, z, dog = null, floor = [x - 1.65, z + 1.75]) {
   const { sfx } = S,
     f = make(S, 'muzikant', PEOPLE.muzikant, x, z),
     dance = squareDance(S, ...floor);
@@ -1049,7 +1049,7 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
     n.act = () => n.setFrame(i % 2);
     return { n, t: -1, side: 1 };
   });
-  let mode = null, // 'ready' (her sister is on her way) | 'play' | 'wheeze' | 'fold' | 'bow'
+  let mode = null, // 'play' | 'wheeze' | 'fold' | 'bow'
     t = 0,
     at = 0, // the second of the tune
     plays = 0,
@@ -1097,8 +1097,8 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
     look: dance.look,
     // a tap on him or among the dancers hurries him; anywhere else she goes there
     touch(d, px, py) {
-      const [x0, y0] = S.onScreen(f.x - 0.5, 1.5, f.z),
-        [x1, y1] = S.onScreen(floor[0] + 1.6, 0, floor[1] + 1.1);
+      const [x0, y0] = S.onScreen(floor[0] - 1.5, 1.5, f.z),
+        [x1, y1] = S.onScreen(f.x + 0.6, 0, floor[1] + 1.1);
       if (px < x0 || px > x1 || py < y0 || py > y1) leave(S.groundAt(px, py));
       else hurry();
       return true;
@@ -1121,9 +1121,11 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
         gear = 0;
         speed = 1;
         at = 0;
-        mode = 'ready';
+        mode = 'play';
         t = 0;
         next = 0.25;
+        // (at once: his music is what gets them all dancing)
+        song = playSolo('accordion', 'dorp');
         callDog();
       },
       0.3
@@ -1132,8 +1134,8 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
   function callDog() {
     if (!dog || singer || !dog.f.follows || Math.hypot(dog.f.x - f.x, dog.f.z - f.z) > 6) return;
     let sat = false;
-    // (between him and his door: on his other side the fountain hides it)
-    const side = 1;
+    // (between him and his door: on his other side is the postman's)
+    const side = -1;
     singer = dog.errand({
       name: 'howl',
       secs: 60,
@@ -1168,9 +1170,7 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
             ? 6
             : mode === 'bow'
               ? 3
-              : mode === 'ready' && t % 1 > 0.5
-                ? 1
-                : 2
+              : 2
     );
   return {
     f,
@@ -1209,13 +1209,7 @@ export function player(S, x, z, dog = null, floor = [x + 1.9, z + 1.7]) {
         dance.end();
         if (mode !== 'bow') return leave();
       }
-      if (mode === 'ready') {
-        if (dance.gather(dt)) {
-          mode = 'play';
-          t = 0;
-          song = playSolo('accordion', 'dorp');
-        }
-      } else if (mode === 'play') {
+      if (mode === 'play') {
         // the sound leads: nobody begins before it is there. Without sound (it did not load, a test) they go by our own clock
         const heard = song?.where() ?? null,
           step = dt * speed;

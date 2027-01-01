@@ -1,6 +1,7 @@
 // The dance on the square: the accordion man plays (folk.js: player), her sister comes running, and the two of them dance on the cobbles before him,
 // every move on a beat of the recording (music/accordion.m4a: A Tip of the Cap). It is neither the floss of the beach nor the waltz of the fair:
-//   to and fro      hand in hand, until the tune is well under way
+//   she begins      he plays as soon as she stands there: she claps along by herself, and that is what brings her sister running
+//   to and fro      hand in hand, if her sister is there so soon; else she falls in with the clapping, at the start of a bar
 //   hand clapping   facing each other: knees, clap, and twice each other's palms
 //   the gallop      both hands joined, across the cobbles and back, the unicorn bounding ahead of them and after them
 //   the ring        they let go and skip round the unicorn, who prances in the middle (without her: round each other)
@@ -41,6 +42,14 @@ const between = (a, b, k) => a + (b - a) * k,
   part = (b, a, z) => Math.max(0, Math.min(1, (b - a) / (z - a))),
   ease = k => k * k * (3 - 2 * k),
   bounce = b => Math.abs(Math.sin(b * 2 * Math.PI));
+
+/** until the two of them dance together: she claps along, on every beat */
+function alone(b, side, r) {
+  const up = ((b % 1) + 1) % 1;
+  return { x: side * r, z: 0, lift: Math.sin(up * Math.PI) * 0.05, lean: 0, face: -side, view: 'side', pose: 'dans', frame: up < 0.5 ? DANS.clap : DANS.off };
+}
+// where her sister can fall in, in beats
+const JOINS = [0, 1, 2, 3, 5, 7, 9, 11, 19, 25];
 
 /** where the girl on the left (-1) or on the right (1) is at beat b, from the middle of the floor, and how she is drawn. `r`: how far she stands from
  *  where their hands meet; `trio`: the unicorn dances too */
@@ -103,9 +112,9 @@ function dancer(b, side, r, trio) {
 }
 const finish = b => (b < LANDS ? Math.sin(part(b, LEAP, LANDS) * Math.PI) * 0.34 : Math.sin(part(b, LANDS + 1, LANDS + 1.5) * Math.PI) * 0.12);
 /** how far the two galloping are from the middle of the floor: away to the left, and back */
-const gallop = b => -0.95 * (ease(part(b, GALLOP, GALLOP + 3.8)) - ease(part(b, GALLOP + 4, RING - 0.2)));
+const gallop = b => -0.65 * (ease(part(b, GALLOP, GALLOP + 3.8)) - ease(part(b, GALLOP + 4, RING - 0.2)));
 /** and the unicorn, `HOME` steps to the right of the middle when she waits */
-const HOME = 1.12;
+const HOME = 1;
 function unicorn(b) {
   const at = { x: HOME, z: 0.08, lift: 0, lean: 0, face: -1, pose: null, frame: 0 },
     into = (b * 2) % 1,
@@ -158,7 +167,8 @@ export function squareDance(S, mx, mz) {
   let sister = null,
     there = false,
     trio = false,
-    wait = 0,
+    joined = null, // the beat on which her sister falls in
+    placed = false, // (the unicorn is at her place)
     last = null,
     down = false,
     on = false;
@@ -187,7 +197,7 @@ export function squareDance(S, mx, mz) {
     f.lift = f.lean = 0;
     f.walking = false;
   };
-  /** the unicorn to her place by herself, before the music */
+  /** the unicorn to her place by herself */
   const toPlace = (u, dt) => {
     const dx = mx + HOME - u.x,
       dz = mz + 0.08 - u.z,
@@ -206,8 +216,12 @@ export function squareDance(S, mx, mz) {
     u.face = Math.sign(dx) || 1;
     return false;
   };
+  /** her sister comes running */
+  const arrive = dt => {
+    if (sister && !there && mine(S, owner)) there = run(sister, mx + reach(sister), mz + 0.01, dt, 3.6);
+  };
   return {
-    look: [mx - 0.9, mz - 0.7],
+    look: [mx + 0.5, mz - 0.7],
     hers: () => [mx - reach(S.girl), mz],
     begin() {
       const { girl } = S;
@@ -217,7 +231,8 @@ export function squareDance(S, mx, mz) {
       S.hands.free(owner);
       on = true;
       S.shared.dance = [mx, mz];
-      wait = 0;
+      joined = null;
+      placed = false;
       last = null;
       down = there = false;
       trio = baby(S.uni);
@@ -227,31 +242,29 @@ export function squareDance(S, mx, mz) {
           for (const [name, i] of Object.entries(DANS)) f.prime(i, 'dans', /R$|L$|stamp/.test(name) ? 'front' : 'side');
       if (trio) for (const n of ['nodDown', 'nodUp', 'start', 'kick', 'sit']) S.uni.prime(babyPose(n));
     },
-    /** before the music: she claps to call her sister. True once everybody is there (or it has taken long enough) */
-    gather(dt) {
-      const { girl, uni } = S;
-      wait += dt;
-      show(girl, { x: -reach(girl), z: 0, lift: 0, lean: 0, face: 1 }, Math.min(1, dt * 8));
-      if (!there) draw(girl, 'side', 'dans', wait % 0.5 < 0.25 ? DANS.clap : DANS.off);
-      if (sister && !there && mine(S, owner)) there = run(sister, mx + reach(sister), mz + 0.01, dt, 3.6);
-      if (there) {
-        draw(girl, 'front', 'dans', DANS.joinR);
-        draw(sister, 'front', 'dans', DANS.joinL);
-      }
-      const ready = !trio || toPlace(uni, dt);
-      return (there && ready) || wait > 7;
-    },
+    /** second `second` of the tune (0: it does not sound yet) */
     step(dt, second) {
       const { girl, uni, sfx } = S,
         b = beatAt(second),
-        pair = [[girl, -1], there && sister && mine(S, owner) && [sister, 1]].filter(Boolean);
-      for (const [f, side] of pair) {
-        const at = dancer(b, side, reach(f), trio);
-        at.z += side * 0.005;
-        show(f, at);
-        draw(f, at.view, at.pose, at.frame);
+        k = Math.min(1, dt * 8);
+      // (the recording is still being fetched: she stands and waits, and he has not begun either)
+      if (second <= 0) {
+        show(girl, { x: -reach(girl), z: 0, lift: 0, lean: 0, face: 1 }, k);
+        draw(girl, 'side', null, 0);
       }
-      if (trio && baby(uni)) {
+      arrive(dt);
+      if (there && joined === null) joined = JOINS.find(j => j >= b) ?? 99;
+      const together = joined !== null && b >= joined && mine(S, owner),
+        pair = [[girl, -1], there && mine(S, owner) && [sister, 1]].filter(Boolean);
+      if (second > 0)
+        for (const [f, side] of pair) {
+          const at = together ? dancer(b, side, reach(f), trio) : alone(b, side, reach(f));
+          at.z += side * 0.005;
+          show(f, at, together ? 1 : k);
+          draw(f, at.view, at.pose, at.frame);
+        }
+      if (trio && baby(uni) && !placed) placed = toPlace(uni, dt);
+      else if (trio && baby(uni)) {
         const at = unicorn(b);
         uni.busy = true;
         show(uni, at);
@@ -279,6 +292,7 @@ export function squareDance(S, mx, mz) {
         down = true;
         sfx.giggle();
       }
+      arrive(dt);
       const shake = Math.sin(t * 13) * 0.05 * Math.max(0, 1 - t / 2.6);
       for (const [f, side] of [[girl, -1], there && sister && mine(S, owner) && [sister, 1]].filter(Boolean)) {
         show(f, { x: side * (reach(f) + 0.04), z: 0, lift: 0, lean: shake * side, face: -side }, Math.min(1, dt * 7));
@@ -307,6 +321,6 @@ export function squareDance(S, mx, mz) {
       sister = null;
       there = trio = false;
     },
-    state: () => ({ there, trio, beat: last })
+    state: () => ({ there, trio, joined, beat: last })
   };
 }

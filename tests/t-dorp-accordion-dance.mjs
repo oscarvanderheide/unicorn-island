@@ -14,7 +14,7 @@ export default async t => {
   await t.ev('__p.placeAt(3.6, -1.6)'); await t.sleep(1200);
   await t.ev("__p.tap('muzikant')");
   const name = `${E.WHO || 'anna'}${E.EGG ? '-egg' : ''}${E.TAPS ? '-taps' : ''}`;
-  if (!E.TAPS) await until("__p.toy('muzikant').beat !== null && __p.toy('muzikant').mode === 'play'");
+  if (!E.TAPS) await until("__p.toy('muzikant').mode === 'play'");
   const opt = { every: +(E.EVERY || 0.19), n: +(E.N || 144), crop: E.CLOSE ? [385, 105, 170, 85] : [290, 95, 300, 130], cols: 8, scale: E.CLOSE ? 1.4 : 0.8, info: "(__p.toy('muzikant').beat ?? -9).toFixed(1) + ' ' + __p.toy('muzikant').mode" };
   await t.ev(`window.__log = []; (function f() { const m = __p.toy('muzikant'), g = __p.dbg.figures.find(f => f.name === 'girl'); if (m.mode === 'play') __log.push([performance.now() / 1000, m.at, m.heard, m.beat, g.frame]); requestAnimationFrame(f); })()`);
   const reel = await film(t, opt);

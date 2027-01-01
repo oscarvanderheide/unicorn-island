@@ -1679,8 +1679,8 @@ export default {
     }
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the
     // fisherman at the pond (the gardener asleep in his wheelbarrow moved to the meadow's farm: Oscar, 2026-12-22)
-    // (at the corner of his house: before his low window he hid the box of flowers that hangs there)
-    const [mzx, mzz] = HOUSES.muzikant.loc(-1.4, HOUSES.muzikant.d / 2 + 0.5);
+    // (at the corner of his house beside his door: at the other one the fountain stood before him)
+    const [mzx, mzz] = HOUSES.muzikant.loc(1.5, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
       oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
       vader: father(S, PLAY[0] - 3.9, PLAY[1] - 2.7),
