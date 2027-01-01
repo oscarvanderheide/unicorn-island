@@ -3,7 +3,7 @@
 // (`where` in the island's own measure: `isle` says it lay at 0, 0)
 export const SAVE = { v: 1, who: 'anna', stage: 'baby', gear: { forestAwake: true, feathers: [], wings: true, potion: true, island: true, oars: true, star: 'worn', fair: { step: 'done' } }, coins: 5, seen: ['ei', 'pompoen', 'vliegen'], taken: [], own: [], on: {}, eve: 0, t: 1, where: [0, 0], isle: ['wei', 0, 0] };
 export async function open(t, save = SAVE, query = '') {
-  const url = `http://127.0.0.1:${process.env.GAME || 8941}/game/${query}`;
+  const url = (process.env.SITE || `http://127.0.0.1:${process.env.GAME || 8941}/game/`) + query;
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (!sessionStorage.put) { sessionStorage.put = 1; localStorage.setItem('eh-paper-save-1', ${JSON.stringify(JSON.stringify(save))}); } window.__errs = []; addEventListener('error', e => __errs.push(String(e.error?.stack || e.message).slice(0, 400))); addEventListener('unhandledrejection', e => __errs.push('rej ' + String(e.reason?.stack || e.reason).slice(0, 400)));` });
   await t.send('Page.navigate', { url });
