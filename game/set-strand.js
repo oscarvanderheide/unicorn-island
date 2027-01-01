@@ -56,6 +56,7 @@ import { card } from './kit.js';
 import { flock, prints } from './walkfx.js';
 import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
+import { playTable } from './play-table.js';
 import { mermaids } from './mermaids.js';
 import { toddler, father, beachKit } from './beachkit.js';
 import { channel, inChannel } from './sandchannel.js';
@@ -1265,10 +1266,12 @@ export default {
       );
     }
 
+    const table = (S.shared.table = playTable(S)); // (the animals she carries and stacks, everybody's)
     return {
       comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       start: [-0.4, -12.25],
       uni: [0.5, -11.6],
+      table,
       // the gull keeps its posts: its feather comes from there
       pets: [live.krab, live.schildpad, live.zeehond].map(c => c.f),
       shadow: { follow: 20 },
@@ -1356,6 +1359,7 @@ export default {
         live.schildpad.captain.step(e);
       },
       toys: {
+        playTable: table,
         badhuis: outfits.toy,
         voetstappen: steps,
         krabbetjes: crabs,

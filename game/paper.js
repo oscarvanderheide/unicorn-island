@@ -73,6 +73,9 @@ import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
 import { WANDERERS } from './candy.js';
+import { partOf, partAt, stubOf } from './nearby.js';
+import { FAR } from './faraway.js';
+import { cloudBank } from './cloudbank.js';
 import { FIELDS, GROWN } from './cardfield.js';
 import { TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
@@ -860,7 +863,7 @@ function* cutSea() {
     seaRows = rows;
     seaChunks = chunks;
   };
-  const asks = sets.map(s => s.seaAsk).filter(Boolean);
+  const asks = [...sets, ...nearby.stubs].map(s => s.seaAsk).filter(Boolean);
   if (!asks.length) return swap();
   const land = asks.flatMap(a => a.land),
     waveMasks = asks.flatMap(a => (a.wavesUnderLand ? [] : a.land)),
@@ -1875,6 +1878,9 @@ function buildSet(def) {
     perch: (id, x, y, z, options = {}) => s.perches.push({ name: 'seat:' + s.name + ':' + id, x, y, z, ...options }),
     perches: () => sets.flatMap(q => q.perches),
     // Direct island previews have no story slot. Keep them separate from the children's saves.
+    isHere: name => sets.some(q => q.name === name),
+    /** an animal that had come along without its island, once it is there again itself */
+    letGo: f => partWith(f),
     loadLayout() {
       if (STORY) return gear;
       try {
@@ -1993,7 +1999,7 @@ function buildSet(def) {
       return coinAt(wx, wz, y, s.name + ':' + s.coinN);
     }, // her coins; what she wears; a coin lying somewhere (the set's measure)
     middle: name => {
-      const q = sets.find(q => q.name === name);
+      const q = sets.find(q => q.name === name) || nearby.stubs.find(q => q.name === name);
       return q ? [q.ox, q.oz] : null;
     } // where another island lies (its own 0, 0, in the world's measure): for the telescope
   };
@@ -2307,6 +2313,282 @@ function standOn(s) {
       for (const t of q.trees) t.g.visible = q === s;
     }
 }
+
+/* ---------------- only what is nearby (nearby.js) ----------------
+   `on`: this game has only the part of the world she is at, beside what is always there. `part`: which one. `stubs`: what is known of the outdoor
+   islands that are not there. `swap`: null, 'closing' (the clouds come), 'busy' (everything stands still, one part goes and the other is built) or
+   'opening'. `open`: the gate a save wants open */
+const nearby = { on: false, part: null, stubs: [], swap: null, swaps: 0, ms: 0, n: 0, open: null, clouds: null };
+const isNear = name => !nearby.on || !partOf(name) || partOf(name) === nearby.part;
+/** the islands in their own fixed order, whichever came first: much code takes the first that fits */
+const inOrder = () => {
+  const order = WORLDS[1];
+  if (nearby.on) sets.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+};
+const savedPart = sv => {
+  if (!sv) return 'home';
+  const isle = sv.isle && sv.isle[0];
+  if (isle && partOf(isle)) return partOf(isle);
+  // (all alone she is at the fair, wherever a save says she stood)
+  if (ALONE.includes(sv.gear?.fair?.step)) return 'fair';
+  return 'home';
+};
+/** what stays of the islands that are not there: the outline in the sea, the jetty, and the few things others ask of them */
+function farAway() {
+  if (shared.jetties) for (let i = shared.jetties.length - 1; i >= 0; i--) if (shared.jetties[i].far) shared.jetties.splice(i, 1);
+  nearby.stubs = nearby.on
+    ? Object.keys(FAR)
+        .filter(n => !sets.some(q => q.name === n))
+        .map(stubOf)
+    : [];
+  for (const q of nearby.stubs) {
+    if (q.jetty) (shared.jetties ??= []).push({ ...q.jetty, far: true });
+    if (q.name === 'kasteel') Object.assign(shared, { towerTop: q.spots.towerTop, keepAt: q.spots.keepAt });
+    if (q.name !== 'regenboog') continue;
+    // (the fair: under the sea or up, as her story says)
+    const sea = on => {
+      q.seaAsk.land = on ? q.seaAsk.all : [];
+      return true;
+    };
+    sea(gear.island);
+    shared.island = {
+      far: true,
+      risen: () => !!gear.island,
+      middle: [q.ox, q.oz],
+      now() {
+        if (q.seaAsk.land.length) return;
+        gear.island = true;
+        sea(true);
+        buildSea();
+      },
+      ready() {},
+      rise: () => false
+    };
+  }
+  farPictures();
+}
+const FLAT = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+  flats = new Map();
+/** the flat pictures of the far islands, far off behind the sea */
+function farPictures() {
+  for (const [name, m] of flats)
+    if (!nearby.stubs.some(q => q.name === name)) {
+      m.removeFromParent();
+      m.material.map.dispose();
+      m.material.dispose();
+      flats.delete(name);
+    }
+  for (const q of nearby.stubs) {
+    if (!q.picture || flats.has(q.name)) continue;
+    const map = new THREE.TextureLoader().load(new URL(`./far-${q.name}.webp`, import.meta.url).href);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(FLAT, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide }));
+    m.name = 'far ' + q.name;
+    m.scale.set(q.picture.w, q.picture.h, 1);
+    m.position.set((q.box[0] + q.box[2]) / 2, q.picture.low, (q.box[1] + q.box[3]) / 2);
+    m.userData.live = true;
+    scene.add(m);
+    flats.set(q.name, m);
+  }
+}
+function stepFar() {
+  for (const [name, m] of flats) {
+    m.visible = !mapCam && (!playing?.alone || playing.alone === name) && (name !== 'regenboog' || !!gear.island);
+    if (!m.visible) continue;
+    m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
+    m.material.color.copy(C('#ffffff', '#7d78a8', eve));
+    m.updateMatrix();
+    m.updateMatrixWorld(true);
+  }
+}
+/** an animal that came along with her when its island went: from now on it lives with what is always there */
+function comeAlong(f, from) {
+  const to = sets.find(q => q.name === 'strand');
+  from.figs.splice(from.figs.indexOf(f), 1);
+  to.figs.push(f);
+  f.homeSet = to;
+  tapTarget(f.g, hit => tapFigure(f, hit), to.taps, to.tapSpots);
+  f.onTap = () => {
+    f.hopV = 2.4;
+    sfx.hop();
+  };
+}
+function forgetTaps(f, taps, spots) {
+  const mine = new Set();
+  f.g.traverse(o => mine.add(o));
+  for (let i = taps.length - 1; i >= 0; i--) if (mine.has(taps[i])) taps.splice(i, 1);
+  for (let i = spots.length - 1; i >= 0; i--) if (spots[i].obj === f.g) spots.splice(i, 1);
+}
+function partWith(f) {
+  const q = f.homeSet;
+  if (q) {
+    q.figs.splice(q.figs.indexOf(f), 1);
+    forgetTaps(f, q.taps, q.tapSpots);
+  }
+  figures.splice(figures.indexOf(f), 1);
+  f.g.removeFromParent();
+  f.dispose();
+  f.homeSet = null;
+}
+/** what a save asks of an island that is built while she plays, as `restoreSave` does for those that were there */
+function asSaved(q) {
+  if (q.toys?.braam?.openGate && (purse.seen.has('pompoen') || quest.stage === 'baby')) q.toys.braam.openGate();
+  if (nearby.open && q.toys?.[nearby.open]?.openGate) q.toys[nearby.open].openGate();
+  if (q.name === 'regenboog' && gear.island) shared.island.now();
+}
+/** one part goes, the other is built, island by island: between two of them the page breathes */
+function* swapping(to) {
+  const t0 = performance.now(),
+    old = sets.filter(q => partOf(q.name) === nearby.part),
+    table = shared.table;
+  writeSave();
+  for (const q of old) {
+    if (!q.pets) continue;
+    const stays = f => !old.some(s => s.box && f.x > s.box[0] && f.x < s.box[2] && f.z > s.box[1] && f.z < s.box[3]);
+    table?.exclude(q.name, q.pets, stays);
+    for (const f of q.pets) if (stays(f)) comeAlong(f, q);
+  }
+  sets = sets.filter(q => !old.includes(q));
+  for (const q of old) dropSet(q);
+  nearby.part = to;
+  farAway();
+  // (she is over the sea or in the air: till she stands on something again it counts as the beach's)
+  if (old.includes(set)) standOn(sets.find(q => q.name === 'strand'));
+  yield;
+  const come = [];
+  for (const n of WORLDS[1]) {
+    if (partOf(n) !== to) continue;
+    // (what stood in for it goes first)
+    nearby.stubs = nearby.stubs.filter(q => q.name !== n);
+    if (shared.jetties) for (let i = shared.jetties.length - 1; i >= 0; i--) if (shared.jetties[i].far && shared.jetties[i].name === n) shared.jetties.splice(i, 1);
+    quickOutlines(true);
+    const n0 = LATER.length,
+      q = buildSet(SETS[n]);
+    for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
+    sets.push(q);
+    come.push(q);
+    yield;
+  }
+  quickOutlines(false);
+  inOrder();
+  farPictures();
+  for (const q of come) asSaved(q);
+  for (const q of come) if (q.pets) table?.include(q.name, q.pets);
+  standOn(set);
+  nearby.swaps++;
+  nearby.ms = Math.round(performance.now() - t0);
+}
+async function swapTo(to, atOnce = false) {
+  if (!nearby.on || nearby.swap || to === nearby.part) return;
+  const breath = (ms = 0) => new Promise(r => setTimeout(r, ms));
+  nearby.swap = 'closing';
+  nearby.clouds ??= cloudBank();
+  if (!atOnce) {
+    sfx.whoosh();
+    await nearby.clouds.close(eveTarget > 0.5);
+  }
+  nearby.swap = 'busy';
+  try {
+    for (const _ of swapping(to)) await breath();
+  } catch (e) {
+    // (half a world is no world: her game is written down, so straight back in)
+    console.error('the swap to', to, 'failed:', e);
+    if (!TESTING) location.reload();
+    throw e;
+  }
+  nearby.swap = 'opening';
+  // (a few pictures behind the clouds: what has just been built is drawn for the first time)
+  if (!atOnce) {
+    await breath(260);
+    await nearby.clouds.open();
+  }
+  nearby.swap = null;
+}
+/** every few pictures: is she nearer another part than the one that is there? */
+function nearCheck() {
+  if (!nearby.on || nearby.swap || ++nearby.n % 8 || through || !set || document.getElementById('opening')) return;
+  let p = playing?.nearAt?.();
+  if (!p) {
+    // (in a room: the part it is in. The telescope may have brought another one)
+    if (OUTSIDE.has(set.name) && !homeTrip) {
+      const in_ = partOf(set.name) || 'home';
+      if (in_ !== nearby.part && !playing) swapTo(in_);
+      return;
+    }
+    if (homeTrip ? !homeTrip.started : playing?.cinema) return;
+    p = homeTrip ? [uni.x, uni.z] : [girl.x, girl.z];
+  }
+  const to = partAt(p[0], p[1], nearby.part);
+  if (to !== nearby.part) swapTo(to);
+}
+/** (tests/tools/faraway.mjs) the flat picture of an island, seen from the south and a little from above, as the boat and the air see it */
+function farPortrait(name) {
+  const q = sets.find(s => s.name === name),
+    E = 0.36,
+    b = new THREE.Box3(),
+    v = new THREE.Vector3(),
+    mid = [(q.box[0] + q.box[2]) / 2, (q.box[1] + q.box[3]) / 2],
+    was = { fog: scene.fog, back: scene.background, seen: [] };
+  q.root.updateMatrixWorld(true);
+  const PX = 1024,
+    R = 70,
+    cam = new THREE.OrthographicCamera(-R, R, R, -R, 1, 400);
+  cam.position.set(mid[0], 150 * Math.sin(E), mid[1] + 150 * Math.cos(E));
+  cam.lookAt(mid[0], 0, mid[1]);
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  for (const o of scene.children) {
+    was.seen.push([o, o.visible]);
+    if (!o.isLight && o !== q.root && !q.figs.some(f => f.g === o)) o.visible = false;
+  }
+  for (const f of q.figs) f.g.visible = false;
+  q.root.visible = true;
+  scene.fog = new THREE.Fog('#fff', 900, 1000);
+  scene.background = null;
+  const rt = new THREE.WebGLRenderTarget(PX * 2, PX * 2, { samples: 4, type: THREE.UnsignedByteType }),
+    px = new Uint8Array(PX * PX * 16),
+    lit = renderer.getClearColor(new THREE.Color()),
+    alpha = renderer.getClearAlpha();
+  rt.texture.colorSpace = THREE.SRGBColorSpace;
+  renderer.setRenderTarget(rt);
+  renderer.setClearColor('#000', 0);
+  renderer.clear();
+  for (let i = 0; i < 3; i++) renderer.render(scene, cam);
+  renderer.readRenderTargetPixels(rt, 0, 0, PX * 2, PX * 2, px);
+  renderer.setRenderTarget(null);
+  renderer.setClearColor(lit, alpha);
+  rt.dispose();
+  for (const [o, seen] of was.seen) o.visible = seen;
+  scene.fog = was.fog;
+  scene.background = was.back;
+  const N = PX * 2;
+  let x0 = N, x1 = 0, y0 = N, y1 = 0;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++)
+      if (px[4 * (y * N + x) + 3] > 128) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+  const w = x1 - x0 + 1,
+    h = y1 - y0 + 1,
+    whole = document.createElement('canvas'),
+    cut = document.createElement('canvas');
+  whole.width = w;
+  whole.height = h;
+  const im = new ImageData(w, h);
+  for (let y = 0; y < h; y++) im.data.set(px.subarray(4 * ((y1 - y) * N + x0), 4 * ((y1 - y) * N + x0 + w)), 4 * y * w);
+  whole.getContext('2d').putImageData(im, 0, 0);
+  const k = Math.min(1, 1024 / w);
+  cut.width = Math.round(w * k);
+  cut.height = Math.round(h * k);
+  cut.getContext('2d').drawImage(whole, 0, 0, cut.width, cut.height);
+  const r2 = n => Math.round(n * 100) / 100,
+    step = (2 * R) / N;
+  // (its lowest edge, the near shore, stands in the water)
+  return JSON.stringify({ webp: cut.toDataURL('image/webp', 0.86), px: cut.width + 'x' + cut.height, w: r2(w * step), h: r2(h * step), low: -0.7 });
+}
 /** throw away what exists and build the set called `name` with its neighbours; she starts on `name` */
 /** every gate of the world stands open (brambles in bloom): for a start somewhere beyond them, and for the tests */
 function openGates() {
@@ -2316,7 +2598,9 @@ function loadWorld(name) {
   for (const _ of building(name));
 }
 /** the same, set by set: the opening lets the page breathe between two of them */
-function* building(name) {
+function* building(name, part = null) {
+  nearby.on = part !== null;
+  nearby.part = part;
   cancelLift();
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
@@ -2329,9 +2613,7 @@ function* building(name) {
   }
   const group = WORLDS.find(w => w.includes(name)) || [name];
   const built = [];
-  // MEASURE ONLY, never ship
-  const only = ASK.get('only')?.split(',');
-  for (const n of [name, ...group.filter(n => n !== name && SETS[n] && (!only || only.includes(n)))]) {
+  for (const n of [name, ...group.filter(n => n !== name && SETS[n] && isNear(n))]) {
     // (afresh for each set, so that they do not pile up)
     quickOutlines(true);
     const n0 = LATER.length,
@@ -2343,9 +2625,11 @@ function* building(name) {
   }
   quickOutlines(false);
   sets = built;
+  inOrder();
+  farAway();
   const table = sets.find(q => q.table)?.table;
   for (const q of sets) if (q.pets) table?.include(q.name, q.pets);
-  standOn(sets[0]);
+  standOn(sets.find(q => q.name === name));
   buildSea();
   // the sun's shadow: a set says how wide a sheet covers it (a number: the sheet lies still over the set) or that the sheet follows the camera
   {
@@ -2361,15 +2645,15 @@ function* building(name) {
     key.position.copy(key.target.position).add(sun3);
   }
   // the theatre stands behind everything that exists
-  theatre.position.z = Math.min(...sets.map(s => s.back || 0));
+  theatre.position.z = Math.min(...[...sets, ...nearby.stubs].map(s => s.back || 0));
   {
-    const k = Math.max(...sets.map(s => s.sky || 1));
+    const k = Math.max(...[...sets, ...nearby.stubs].map(s => s.sky || 1));
     sky.scale.set(k, 1, k);
   }
   [girl.x, girl.z] = set.start;
   [uni.x, uni.z] = set.uni;
   uni.face = 1;
-  gear.snorkel = gear.oars = gear.potion = gear.wings = name !== group[0];
+  gear.snorkel = gear.oars = gear.potion = gear.wings = name !== group[0] && !nearby.on;
   // (a ?set= link has every tool, the camera too; a story start gets it from the save)
   if (ASK.has('set')) gear.camera = true;
   quest.stage = 'baby';
@@ -2377,7 +2661,7 @@ function* building(name) {
   uni.away = false;
   eggShow = 0;
   uni.become(uniSpec());
-  if (name !== group[0]) openGates(); // started beyond the village (a look at one island): the ways there are open
+  if (name !== group[0] && !nearby.on) openGates(); // started beyond the village (a look at one island): the ways there are open
   // a new world is a cut: the camera is there at once
   shot = set.shots[set.shots.length - 1];
   shot = shotFor(girl.x, girl.z);
@@ -2404,6 +2688,16 @@ function dropSet(s) {
     f.homeSet = null;
   }
   for (const o of s.offers) offers.splice(offers.indexOf(o), 1);
+  // (its coins, which it lays down again itself, and what was shaken down on it)
+  for (const o of [...fallen])
+    if (o.id ? o.id.startsWith(s.name + ':') : o !== heldFall && s.box && o.x > s.box[0] && o.x < s.box[2] && o.z > s.box[1] && o.z < s.box[3]) {
+      removeFallen(o);
+      figures.splice(figures.indexOf(o.f), 1);
+      gone.add(o.f);
+      forgetTaps(o.f, baseTaps, baseSpots);
+      o.f.g.removeFromParent();
+      o.f.dispose();
+    }
   pile.delete(s);
   for (const from of [warm, LATER]) {
     const stay = from.filter(job => homeOf(job) !== s && !gone.has(job.fig));
@@ -5319,12 +5613,12 @@ const RESET_KEYS = [
 function goHome() {
   if (homeTrip) return;
   const castle = sets.find(q => q.name === 'kasteel'),
-    dorp = sets.find(q => q.name === 'dorp'),
-    home = sets.find(q => q.name === 'huis');
-  if (!castle || !dorp || !home) return;
+    dorp = sets.find(q => q.name === 'dorp') || nearby.stubs.find(q => q.name === 'dorp');
+  if (!castle || !dorp) return;
   fadeEl.style.transition = 'opacity .6s linear';
   fadeEl.style.opacity = 1;
-  const door = dorp.spots.door || [dorp.ox, 0, dorp.oz],
+  // (a stub's spots are written [x, z, height])
+  const door = (sets.includes(dorp) ? dorp.spots.door : dorp.spots.door && [dorp.spots.door[0], dorp.spots.door[2], dorp.spots.door[1]]) || [dorp.ox, 0, dorp.oz],
     A = [castle.ox - 4, castle.oz + 6],
     B = [door[0], door[2] + 2.5],
     T = 24; // (slow: Oscar, "make sure it doesnt feel rushed")
@@ -5475,7 +5769,8 @@ function goHome() {
     /* home, in the night: both asleep in their beds; her unicorn stands by her bed a while, then walks out of the room
        (Oscar: "would also be nice if we see the unicorn in the house standing next to the bed ... and then walk out of the
        house. only then do they start the dream"). Only then the dream cloud */
-    const b = home.beds[girl.kid],
+    const home = sets.find(q => q.name === 'huis'),
+      b = home.beds[girl.kid],
       side = b[2] > 0 ? 1 : -1,
       by = home.bedY || 0,
       mid = [(home.beds.anna[0] + home.beds.fenna[0]) / 2, b[1]];
@@ -6058,7 +6353,7 @@ function bounds() {
     z0 = 1e9,
     x1 = -1e9,
     z1 = -1e9;
-  for (const s of sets)
+  for (const s of [...sets, ...nearby.stubs])
     if (!OUTSIDE.has(s.name) && s.box) {
       x0 = Math.min(x0, s.box[0]);
       z0 = Math.min(z0, s.box[1]);
@@ -7095,7 +7390,7 @@ const seaGoer = f => !!gear.tail && !!f && (f === girl || f === uni || !!f.follo
 function seaAt(x, z) {
   let near = null,
     nd = 1e9;
-  for (const s of sets) {
+  for (const s of nearby.stubs.length ? [...sets, ...nearby.stubs] : sets) {
     const a = s.seaAsk;
     if (!a || s.sunk || OUTSIDE.has(s.name) || x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) continue;
     const d = Math.hypot(x - (s.box[0] + s.box[2]) / 2, z - (s.box[1] + s.box[3]) / 2);
@@ -7105,7 +7400,7 @@ function seaAt(x, z) {
     }
   }
   if (!near) return null;
-  for (const s of sets) {
+  for (const s of nearby.stubs.length ? [...sets, ...nearby.stubs] : sets) {
     const keep = SEA_KEEP[s.name] || 0;
     for (const p of s.seaAsk?.land || []) {
       let b = p.seaBox;
@@ -8880,6 +9175,7 @@ function restoreSave(sv) {
   uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
+  nearby.open = sv.open;
   if (sv.open)
     for (const s of sets) if (s.toys && s.toys[sv.open] && s.toys[sv.open].openGate) s.toys[sv.open].openGate();
   eve = eveTarget = sv.eve ? 1 : 0;
@@ -9676,7 +9972,8 @@ if (document.querySelector('#opening .op-title'))
     setTimeout(r, 100);
   });
 {
-  const work = building(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland'),
+  const near = STORY && (ASK.has('near') ? ASK.get('near') !== '0' : !TESTING) ? savedPart(SAVED) : null,
+    work = building(STORY ? (near && near !== 'home' ? 'strand' : 'dorp') : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland', near),
     title = document.querySelector('#opening');
   // (behind the title, or the dark when she goes straight in, a breath after every set: the page answers, and what a set needed only while it was built is given back
   // before the next one. In one go it all piled up, more than an iPhone lets a page have)
@@ -10065,6 +10362,12 @@ let mapCam = null,
 // when something last moved that has to move smoothly, when somebody last touched, and where she and the camera were in the last picture
 function frame(now) {
   if (pageLeft) return;
+  // (behind the closed clouds the world stands still while a part of it is built)
+  if (nearby.swap === 'busy') {
+    last = now;
+    return void requestAnimationFrame(frame);
+  }
+  nearCheck();
   // (between two refreshes of the screen that are too near each other nothing is done at all)
   // (a test that runs the clock faster needs every picture)
   if (HZ && testSpeed === 1 && now - last < 1000 / HZ - 4) return void requestAnimationFrame(frame);
@@ -11285,6 +11588,7 @@ function frame(now) {
     tracking.last = now;
   }
   for (const q of sets) q.table?.step(dt);
+  stepFar();
   // Reproject the held cutout after the camera and moving landing spots settle.
   if (dragging?.d.lifted) dragging.d.refresh?.();
   drawStage();
@@ -12041,26 +12345,18 @@ window.__p = {
     return q.length;
   },
   dbg: {
-    // MEASURE ONLY, never ship
-    setsAway: names => {
-      for (const n of names) {
-        const q = sets.find(s => s.name === n);
-        if (!q) continue;
-        sets.splice(sets.indexOf(q), 1);
-        dropSet(q);
-      }
-      return sets.length;
+    /** (for tests) what is there of nearby.js, and the swap to another part at once, without the clouds */
+    nearby: () => ({ on: nearby.on, part: nearby.part, swap: nearby.swap, swaps: nearby.swaps, ms: nearby.ms }),
+    swapTo: to => swapTo(to, true),
+    shared: () => shared,
+    /** (for tests/near-*.mjs) onto her unicorn and up; and on to a spot in the air */
+    up: () => {
+      if (!ride.on) mount();
+      takeOff();
+      return [ride.on, flight.on];
     },
-    setsBack: names => {
-      const t0 = performance.now();
-      for (const n of names) {
-        const n0 = LATER.length,
-          q = buildSet(SETS[n]);
-        for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
-        sets.push(q);
-      }
-      return [sets.length, Math.round(performance.now() - t0)];
-    },
+    flyOn: (x, z) => (target = { x, z }),
+    portrait: name => farPortrait(name),
     /** the glued sheets on the chip: [how many, MB], after letting go what was not seen for so many frames */
     sheets: (most, unseen) => {
       if (most !== undefined) letSheetsGo(most, unseen);

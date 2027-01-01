@@ -42,6 +42,8 @@ export function spyglass(S, { isles, first, stand, begin }) {
   const toy = {
     look: [0, 0],
     shot: SHOT,
+    // (the island it looks at is there, also when it is far from her: nearby.js)
+    nearAt: () => (S.where() === 'boomhut' ? V[vi] : null),
     rate: 1,
     touch: () => {
       if (lt >= 0.3) next();
