@@ -3,12 +3,13 @@
 //   in her fist     the glass goes along with every step, upright, clear of her face. A tap on her: a sip, three and it is empty
 //   given away      whoever lives on dry land drinks it and is glad. Who has an answer of their own says so themselves (`own`)
 // She has finished it before she swims, and before she leaves the island.
-import { THREE, PAPER, paperBump } from './kit.js';
+import { THREE, PAPER, paper, paperBump } from './kit.js';
 import { cutout } from './cut.js';
 import { KID, kidPoints } from './kids.js';
 import { kindAt, mouthAt } from './likes.js';
 import { drinkCard, colourOf, FX, FY, RIM } from './owndrink.js';
 import { openDrinkBar } from './drinkbar.js';
+import { drinkBubbles } from './drinkbubbles.js';
 
 const CARD = drinkCard({ slices: [], fizz: 0, straw: null, umb: null }),
   // (a glass is this much of her own drawing's measure, and how far it leans in her hand)
@@ -51,8 +52,12 @@ export const drop = m => {
 export const colours = d => [...new Set(d.slices.map(colourOf))];
 export const left = (d, k) => ({ ...d, slices: d.slices.slice(0, Math.round(d.slices.length * k)), fizz: k > 0.99 ? d.fizz : d.fizz * k * 0.7 });
 
+/** whirled until it foams? One push on the button and it is smooth, a second one makes it wild */
+export const wild = d => d.fizz > 0.42;
+
 export function beachDrinks(S, at) {
-  const { girl, sfx } = S;
+  const { girl, sfx } = S,
+    bubbles = drinkBubbles(S);
   /** one step of a glass's drawing, in steps of the world: the same for everybody */
   const unit = () => (SMALL * girl.W) / girl.w;
 
@@ -193,7 +198,8 @@ export function beachDrinks(S, at) {
       mine.come(() => {
         if (!held || !mine.can()) return;
         const { d, from } = handOver();
-        mine.give(d, from);
+        sfx.hop();
+        mine.give(d, from, kit);
       });
       return 'drankje';
     }
@@ -258,10 +264,146 @@ export function beachDrinks(S, at) {
     }
   };
 
+  /* ---------------- for who does something of their own with it ---------------- */
+  const loose = [], // glasses on their way out: { m, t, x, y, z, k }
+    spare = [],
+    drops = []; // juice in the air: { m, t, from, to, secs, high, hit }
+  const DROP = new THREE.CircleGeometry(0.034, 9);
+  let aside = false;
+  const kit = {
+    unit,
+    bubbles,
+    wild,
+    left,
+    colours,
+    /** her unicorn, coming after her, stopped right before `f`: it walks on, and stands on her other side */
+    aside(dt, f) {
+      const u = S.uni,
+        way = Math.sign(girl.x - f.x) || 1,
+        x = girl.x + way * 0.95,
+        z = girl.z - 0.1;
+      if (!u?.g.visible || u.away || u.lift || (u.busy && !aside) || S.playing() || girl.walking) return;
+      const near = Math.abs(u.x - f.x) < 1.1 && u.z > f.z - 0.45 && u.z < f.z + 1.2;
+      if (!aside && !near) return;
+      const dx = x - u.x,
+        // (behind it, not through it)
+        dz = (Math.abs(u.x - f.x) < 1 && Math.abs(u.x - x) > 0.6 ? f.z - 0.95 : z) - u.z,
+        d = Math.hypot(dx, dz);
+      aside = u.busy = d > 0.08;
+      u.walking = aside;
+      if (!aside) return;
+      const st = Math.min(d, 2.2 * dt);
+      u.x += (dx / d) * st;
+      u.z += (dz / d) * st;
+      u.view = 'side';
+      if (Math.abs(dx) > 0.1) u.face = Math.sign(dx);
+    },
+    /** it is let go again */
+    free() {
+      if (!aside) return;
+      aside = S.uni.busy = S.uni.walking = false;
+    },
+    /** the glass in `f`'s hands. put(x, y, lean, o): her fingers, or what else holds it, are at that place of f's drawing; o.r: how wide the
+     *  fist is that goes round it (a piece of f's own drawing); o.stand: that place is under its foot. It comes flying out of her hand */
+    glass(f, d, from) {
+      let m = glassMesh(d),
+        t = 0;
+      f.mesh.add(m);
+      f.mesh.updateWorldMatrix(true, false);
+      const start = f.mesh.worldToLocal(from.clone()),
+        hand = new THREE.Mesh(new THREE.CircleGeometry(1, 18), f.mesh.material);
+      hand.userData.live = true;
+      hand.visible = false;
+      f.mesh.add(hand);
+      return {
+        here: () => t >= 1,
+        set(q) {
+          const old = m;
+          m = glassMesh(q);
+          m.position.copy(old.position);
+          m.rotation.copy(old.rotation);
+          m.scale.copy(old.scale);
+          f.mesh.add(m);
+          drop(old);
+        },
+        put(px, py, a, { r = 0, stand = false, edge = 0 } = {}, dt = 0) {
+          t = Math.min(1, t + dt / 0.5);
+          const k = unit(),
+            dx = (CARD.w / 2 - FX + edge) * k,
+            dy = (FY - (stand ? 0 : GRIP) - CARD.h / 2) * k,
+            x = (px / f.w - 0.5) * f.W,
+            y = (1 - py / f.h) * f.H,
+            X = x + dx * Math.cos(a) - dy * Math.sin(a),
+            Y = y + dx * Math.sin(a) + dy * Math.cos(a);
+          m.scale.set(CARD.w * k, CARD.h * k, 1);
+          m.rotation.z = a * t;
+          m.position.set(start.x + (X - start.x) * t, start.y + (Y - start.y) * t + Math.sin(t * Math.PI) * 0.35, start.z + (0.016 - start.z) * t);
+          hand.visible = t >= 1 && r > 0;
+          if (!hand.visible) return;
+          hand.material = f.mesh.material;
+          hand.position.set(x, y, 0.022);
+          hand.scale.set((r / f.w) * f.W, (r / f.h) * f.H, 1);
+          const P = hand.geometry.attributes.position,
+            uv = hand.geometry.attributes.uv;
+          for (let i = 0; i < P.count; i++) uv.setXY(i, (px + P.getX(i) * r) / f.w, 1 - (py - P.getY(i) * r) / f.h);
+          uv.needsUpdate = true;
+        },
+        /** the middle of its rim, in the world */
+        rim: () => m.localToWorld(new THREE.Vector3((FX - CARD.w / 2) / CARD.w, (CARD.h / 2 - FY + RIM) / CARD.h, 0)),
+        /** empty: up and away with it */
+        away() {
+          hand.removeFromParent();
+          hand.geometry.dispose();
+          f.g.parent.attach(m);
+          loose.push({ m, t: 0, at: m.position.clone(), a: m.rotation.z, k: m.scale.clone() });
+        }
+      };
+    },
+    /** juice thrown in an arc from one point of the world to another (`to()`, where that is by then); `hit` when the first of it arrives */
+    fling(from, to, d, { n = 12, secs = 0.55, high = 0.5, hit } = {}) {
+      const all = colours(d);
+      for (let i = 0; i < n; i++) {
+        let m = spare.pop();
+        if (!m) {
+          m = S.world(new THREE.Mesh(DROP));
+          m.userData.live = true;
+        }
+        m.material = paper(all[Math.floor((i * all.length) / n)], { side: THREE.DoubleSide });
+        m.visible = false;
+        drops.push({ m, t: -i * 0.03, from: from.clone(), to, secs, high: high * (0.9 + 0.2 * Math.random()), hit: i ? null : hit, off: (i % 3) * 0.02 - 0.02, s: 1.5 - i * 0.05 });
+      }
+    }
+  };
+  const flying = dt => {
+    for (const q of [...loose]) {
+      const u = Math.min(1, (q.t += dt / 0.65));
+      q.m.position.set(q.at.x - 0.25 * u, q.at.y + 1.5 * u, q.at.z);
+      q.m.rotation.z = q.a + u * 6;
+      q.m.scale.copy(q.k).multiplyScalar(1 - u * 0.98);
+      if (u < 1) continue;
+      drop(q.m);
+      loose.splice(loose.indexOf(q), 1);
+    }
+    for (const q of [...drops]) {
+      q.t += dt;
+      if (q.t < 0) continue;
+      const u = Math.min(1, q.t / q.secs),
+        b = q.to();
+      q.m.visible = true;
+      q.m.position.set(q.from.x + (b.x - q.from.x) * u, q.from.y + (b.y - q.from.y) * u + 4 * u * (1 - u) * q.high + q.off, q.from.z + (b.z - q.from.z) * u + 0.03);
+      q.m.scale.setScalar(q.s);
+      if (u < 1) continue;
+      q.hit?.();
+      q.m.visible = false;
+      spare.push(q.m);
+      drops.splice(drops.indexOf(q), 1);
+    }
+  };
+
   return {
     order,
     take,
-    /** somebody with an answer of their own: { can(): will they have it now, come(then): she walks to where she gives it, give(d, from) } */
+    /** somebody with an answer of their own: { can(): will they have it now, come(then): she walks to where she gives it, give(d, from, kit): what they do with it } */
     own: (f, o) => own.set(f, o),
     /** is there one in her hand? Then a tap on this part of somebody means: here, for you */
     give: f => !!held && !!answers(f) && !!offer(f),
@@ -279,13 +421,16 @@ export function beachDrinks(S, at) {
         } else if (girl.bosHand === me) girl.bosHand = null;
       }
       dine(dt);
+      flying(dt);
+      bubbles.step(dt);
     },
     state: () => ({
       open: !!open,
       made,
       sips,
       held: held && { slices: held.d.slices.length, fizz: held.d.fizz, n: held.n },
-      meals: meals.map(q => q.f.name)
+      meals: meals.map(q => q.f.name),
+      bubbles: bubbles.state()
     }),
     table: () => open
   };

@@ -527,11 +527,138 @@ export function turtle(S, x, z, spots, loads = () => false) {
   /** on top of the shell, wherever that is */
   const top = () => {
     const p = f.point([81, f.frame === 3 ? 53 : 43]);
-    return [p.x, p.y - (12 / 140) * 0.54, f.z + 0.03];
+    // (where it is now, not where it was drawn last: shooting off it left the crab behind)
+    return [p.x + f.x - f.g.position.x, p.y - (12 / 140) * 0.54, f.z + 0.03];
   };
   const aboard = () => !f.perched && f.g.visible && !loads(f);
+  /* a drink of her own (beach-drinks.js): the glass stands in the sand before it, two slow sips, and then a wild one shoots it round over the sand on its
+     own bubbles, the captain holding on to its hat; with one that was hardly whirled it walks its round, a bubble at every step */
+  let gift = null, // { d, kit, g, t, n, a: where on its round, off: how far it swerves, left: stops still to go }
+    gifts = 0;
+  const [mx, mz] = S.at([4.4, 3.75]),
+    RX = 2.7,
+    RZ = 0.72,
+    BACK = [26, 92];
+  const drink = {
+    can: () => !gift && (mode === null || mode === 'walk') && aboard(),
+    come(then) {
+      mode = null;
+      // (behind the glass, so that it and the turtle are in full view)
+      S.walkThen(f.x + (f.face || 1) * 1.15, f.z - 0.75, then, 0.35);
+    },
+    give(d, from, kit) {
+      gifts++;
+      mode = 'sip';
+      t = 0;
+      gift = { d, kit, t: 0, n: 0, a: 0, off: 0, left: spots.length, g: kit.glass(f, d, from) };
+    }
+  };
+  const puff = (fast, r) => {
+    const p = f.point(BACK),
+      all = gift.all || (gift.all = gift.kit.colours(gift.d)),
+      R = Math.random;
+    gift.kit.bubbles.blow(p.x, p.y + 0.06, f.z + 0.05, {
+      colour: all[gift.n++ % all.length],
+      r,
+      v: fast ? [-f.face * (0.6 + R()), 0.25 + R() * 0.7, (R() - 0.5) * 0.9] : [-f.face * 0.15, 0.3, 0.05],
+      life: fast ? 1.6 + R() * 2 : 3 + R() * 2
+    });
+  };
+  const giftStep = dt => {
+    const q = gift,
+      was = q.t,
+      hit = m => was < m && q.t >= m,
+      say = name => S.audible(f.x, f.z, 8) && sfx[name]();
+    q.t += dt;
+    if (mode === 'sip') {
+      q.kit.aside(dt, f);
+      // (down into the glass and up again, twice)
+      const s = q.t - 0.7;
+      f.lean = s > 0 && s < 2 ? -0.1 * Math.sin((s % 1) * Math.PI) : 0;
+      for (const [i, m] of [1.2, 2.2].entries())
+        if (hit(m)) {
+          say('gulp');
+          q.g.set(q.kit.left(q.d, 0.5 - 0.5 * i));
+        }
+      q.g?.put(186, 117, 0, { stand: true }, dt);
+      if (hit(2.75)) {
+        say('squeak');
+        f.hopV = 1.6;
+      }
+      if (q.t > 3.3 && (cm === 'ride' || q.t > 5)) {
+        q.kit.free();
+        q.g.away();
+        q.g = null;
+        q.t = 0;
+        f.lean = 0;
+        if (q.kit.wild(q.d)) {
+          mode = 'race';
+          q.a = Math.atan2((f.z - mz) / RZ, (f.x - mx) / RX);
+          // (the way it looks)
+          q.way = Math.sign(-Math.sin(q.a) * f.face) || (f.face > 0 ? -1 : 1);
+          q.from = [f.x, f.z];
+          say('whoosh');
+        } else {
+          mode = 'calm';
+          at = (at + 1) % spots.length;
+          to = S.at(spots[at]);
+        }
+      }
+      return;
+    }
+    if (mode === 'race') {
+      const LAST = 5.2,
+        k = Math.min(1, q.t / LAST),
+        // (off like a shot, and it runs down at the end)
+        e = k < 0.75 ? k * 1.12 : 0.84 + 0.16 * (1 - (1 - (k - 0.75) / 0.25) ** 2),
+        a = q.a + q.way * e * Math.PI * 2,
+        join = Math.min(1, q.t / 0.5),
+        x = mx + RX * Math.cos(a),
+        z0 = mz + RZ * Math.sin(a);
+      // (round whoever stands there)
+      let want = 0;
+      for (const w of S.everyone()) {
+        if (w === f || w === c || w.thing || !w.g.visible || w.away || Math.abs(w.x - x) > 0.95 || Math.abs((w.y || 0) - f.y) > 0.5) continue;
+        const gap = z0 - w.z;
+        if (Math.abs(gap) < 0.55) want = (gap < 0 ? -1 : 1) * (0.55 - Math.abs(gap));
+      }
+      q.off += (want - q.off) * Math.min(1, dt * 7);
+      const nx = q.from[0] + (x - q.from[0]) * join,
+        nz = q.from[1] + (z0 + q.off - q.from[1]) * join;
+      if (Math.abs(nx - f.x) > 0.3 * dt) f.face = Math.sign(nx - f.x);
+      f.x = nx;
+      f.z = nz;
+      f.lean = (k < 0.9 ? 0.13 : 0.13 * (1 - k) * 10) + Math.sin(q.t * 22) * 0.03;
+      if (Math.floor(q.t / 0.085) !== Math.floor(was / 0.085) && k < 0.93) puff(true, 0.05 + Math.random() * 0.1);
+      if (Math.floor(q.t / 0.5) !== Math.floor(was / 0.5) && k < 0.9) say('blub');
+      if (k < 1) return;
+      f.hopV = 1.4;
+      f.lean = 0;
+      say('giggle');
+      mode = gift = null;
+      return;
+    }
+    // calm: a bubble at every step, past all its spots
+    const dx = to[0] - f.x,
+      dz = to[1] - f.z,
+      d = Math.hypot(dx, dz);
+    if (Math.floor(q.t / 0.42) !== Math.floor(was / 0.42)) {
+      puff(false, 0.1);
+      say('pop');
+    }
+    if (d > 0.05) {
+      const block = [girl, S.uni, S.zus()].some(o => o?.g.visible && !o.away && Math.abs(f.z - o.z) < 0.62 && (o.x - f.x) * Math.sign(dx) > -0.75 && (o.x - f.x) * Math.sign(dx) < 1.2),
+        st = Math.min(d, 0.75 * dt);
+      f.x += (dx / d) * st * (block ? 0.3 : 1);
+      f.z += block && S.free(f.x, f.z + 0.3) ? 0.5 * dt : (dz / d) * st;
+      if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
+    } else if (--q.left > 0) {
+      at = (at + 1) % spots.length;
+      to = S.at(spots[at]);
+    } else mode = gift = null;
+  };
   f.onTap = () => {
-    if (mode === 'tuck') return;
+    if (mode === 'tuck' || gift) return;
     mode = 'tuck';
     t = 0;
     tucks++;
@@ -548,7 +675,8 @@ export function turtle(S, x, z, spots, loads = () => false) {
     }
     if (mode === null && aboard()) f.onTap();
   };
-  f.act = tick => f.setFrame(mode === 'tuck' ? 3 : mode === 'walk' ? 1 + (Math.floor(tick / 4) % 2) : 0);
+  f.act = tick =>
+    f.setFrame(mode === 'tuck' ? 3 : mode === 'walk' || mode === 'calm' ? 1 + (Math.floor(tick / 4) % 2) : mode === 'race' ? 5 + (Math.floor(tick) % 2) : mode === 'sip' && gift.t > 2.7 ? 4 : 0);
   c.act = tick => c.setFrame(cm === 'come' || cm === 'off' ? 1 + (Math.floor(tick / 2) % 2) : cf);
   const out = () => {
     mode = 'walk';
@@ -574,7 +702,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
         cf = 0;
         // (the turtle has gone off without it: it turns up beside it once nobody looks)
         if (Math.hypot(c.x - f.x, c.z - f.z) > 1.2 && aboard() && Math.hypot(girl.x - c.x, girl.z - c.z) > 9) dig();
-        if (mode === 'tuck' && t > 0.5 && aboard() && Math.hypot(c.x - f.x, c.z - f.z) < 5) {
+        if (((mode === 'tuck' && t > 0.5) || (mode === 'sip' && t > 0.1)) && aboard() && Math.hypot(c.x - f.x, c.z - f.z) < 5) {
           sfx.rustle();
           S.confetti(c.x, (c.y || 0) + 0.15, c.z + 0.1, SANDY, 8, undefined, 1.4);
           cgo('come');
@@ -634,7 +762,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
             out();
             cgo('ride');
           }
-        } else cf = mode === 'walk' && t < 0.9 ? 6 : 3;
+        } else cf = mode === 'race' || (mode === 'sip' && gift.t > 2.75) ? 7 : mode === 'walk' && t < 0.9 ? 6 : 3;
       }
     }
   };
@@ -642,10 +770,12 @@ export function turtle(S, x, z, spots, loads = () => false) {
   return {
     f,
     captain,
+    drink,
     pace: 1.7, // (to the music: a turtle comes last. At the crab's own pace the two walked on top of each other)
-    state: () => ({ frame: f.frame, mode, tucks, at: [f.x, f.z] }),
+    state: () => ({ frame: f.frame, mode, tucks, gifts, at: [f.x, f.z] }),
     step({ dt }) {
       t += dt;
+      if (gift) return giftStep(dt);
       if (mode === 'tuck') {
         // (it waits for the knocking; with no crab about it comes out by itself)
         if (cm === 'dug' ? t > 1.8 : t > 9) out();

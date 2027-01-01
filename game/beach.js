@@ -228,17 +228,28 @@ export function sandcastle(S, x, y, z) {
   const SAND = '#e6c98f',
     SAND2 = '#dcbb7c',
     [wx, wz] = S.at([x, z]);
-  const heap = slab(circlePts(0.85, 7, 20), 0.07, 0.07, paper(SAND), paper(SAND2));
-  g.add(heap);
-  const tower = (px, pz, r, h) => {
-    const t = new THREE.Group();
+  /* every piece is made in sand, and again in the colours of a drink that is poured over it: `dye` = { bands: its colours from the bottom up, top: what
+     its battlements are (foam, or the last colour) } */
+  const SANDY = { bands: [SAND], top: SAND2 };
+  const heap = dye => {
+    const h = new THREE.Group(),
+      c = dye.bands[0];
+    h.add(slab(circlePts(0.85, 7, 20), 0.07, 0.07, paper(c), paper(dye === SANDY ? SAND2 : c)));
+    return h;
+  };
+  const tower = (px, pz, r, h) => dye => {
+    const t = new THREE.Group(),
+      n = dye.bands.length,
+      wide = k => r * (1 - 0.12 * k);
     // (six folded sides, a battlement on each)
-    const b = folded(new THREE.CylinderGeometry(r * 0.88, r, h, 6, 1, false, Math.PI / 6), SAND);
-    b.position.y = h / 2;
-    t.add(b);
+    dye.bands.forEach((c, i) => {
+      const b = folded(new THREE.CylinderGeometry(wide((i + 1) / n), wide(i / n), h / n, 6, 1, i < n - 1, Math.PI / 6), c);
+      b.position.y = (h * (i + 0.5)) / n;
+      t.add(b);
+    });
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2,
-        c = mesh(new THREE.BoxGeometry(r * 0.42, r * 0.42, r * 0.22), SAND2);
+        c = mesh(new THREE.BoxGeometry(r * 0.42, r * 0.42, r * 0.22), dye.top);
       c.position.set(Math.sin(a) * r * 0.66, h + r * 0.2, Math.cos(a) * r * 0.66);
       c.rotation.y = a;
       t.add(c);
@@ -246,11 +257,14 @@ export function sandcastle(S, x, y, z) {
     t.position.set(px, 0.07, pz);
     return t;
   };
-  const wall = (() => {
-    const w = new THREE.Group();
-    const b = mesh(new THREE.BoxGeometry(1.0, 0.26, 0.16), SAND2);
-    b.position.set(0, 0.2, 0.12);
-    w.add(b);
+  const wall = dye => {
+    const w = new THREE.Group(),
+      n = dye.bands.length;
+    dye.bands.forEach((c, i) => {
+      const b = mesh(new THREE.BoxGeometry(1.0, 0.26 / n, 0.16), dye === SANDY ? SAND2 : c);
+      b.position.set(0, 0.07 + (0.26 * (i + 0.5)) / n, 0.12);
+      w.add(b);
+    });
     const gate = card(
       [
         [-0.1, 0],
@@ -265,7 +279,7 @@ export function sandcastle(S, x, y, z) {
     gate.position.set(0, 0.07, 0.21);
     w.add(gate);
     return w;
-  })();
+  };
   const flag = (() => {
     const f = new THREE.Group();
     const p = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 4), '#8d6a48');
@@ -285,15 +299,45 @@ export function sandcastle(S, x, y, z) {
     f.position.set(0, 0.07 + 0.62, -0.12);
     return f;
   })();
-  const parts = [tower(-0.5, 0.12, 0.2, 0.34), tower(0.5, 0.12, 0.2, 0.34), wall, tower(0, -0.12, 0.25, 0.58), flag];
+  const MADE = [tower(-0.5, 0.12, 0.2, 0.34), tower(0.5, 0.12, 0.2, 0.34), wall, tower(0, -0.12, 0.25, 0.58)],
+    // (one small tower stands there from the start, turned out of a bucket: so the heap reads as a sandcastle begun)
+    FIRST = [tower(-0.12, 0.5, 0.13, 0.2), heap];
+  const parts = [...MADE.map(m => m(SANDY)), flag],
+    first = FIRST.map(m => m(SANDY));
   parts.forEach(p => {
+    p.visible = true;
     p.userData.live = true;
+    g.add(p);
+    S.glue(p);
     p.visible = false;
+  });
+  first.forEach(p => {
+    p.userData.live = true;
     g.add(p);
     S.glue(p);
   });
-  // one small tower stands there from the start, turned out of a bucket: so the heap reads as a sandcastle begun
-  g.add(tower(-0.12, 0.5, 0.13, 0.2));
+  /* in the colours of a drink: a second skin on each piece, over the sand one that is then out of sight (but still there for a finger) */
+  const dyed = []; // { p, skin, t }
+  let paint = null; // { dye, order, next, t }
+  const sheets = p => p.children.filter(c => c.name === 'baked');
+  const wash = () => {
+    for (const { p, skin } of dyed.splice(0)) {
+      skin.removeFromParent();
+      skin.traverse(o => o.isMesh && o.parent?.name === 'baked' && o.geometry.dispose());
+      for (const q of sheets(p)) q.visible = true;
+    }
+    paint = null;
+  };
+  const dip = (p, make) => {
+    const skin = make(paint.dye);
+    // (the place of the piece is the piece's own)
+    skin.position.set(0, 0, 0);
+    skin.userData.live = true;
+    for (const q of sheets(p)) q.visible = false;
+    p.add(skin);
+    S.glue(skin);
+    dyed.push({ p, skin, t: 0 });
+  };
   // the bucket and the spade lie beside it
   const bucket = folded(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 6, 1, false, Math.PI / 6), '#7fbcc0');
   bucket.position.set(1.05, 0.1, 0.35);
@@ -368,9 +412,33 @@ export function sandcastle(S, x, y, z) {
     );
   });
   return {
-    state: () => ({ stage, built, stomps, busy: t >= 0 }),
+    state: () => ({ stage, built, stomps, busy: t >= 0, dyed: dyed.length }),
+    busy: () => t >= 0,
+    at: [wx, wz],
+    /** the top of what stands there, in the world: what is poured comes down on it */
+    top: () => new THREE.Vector3(wx, y + (stage > 3 ? 0.75 : stage > 0 ? 0.45 : 0.3), stage > 3 ? wz - 0.05 : wz + 0.2),
+    /** it takes these colours (from the bottom up), from the top down, piece by piece; `foam`: white on top. So it stays until it is jumped flat */
+    dye(bands, foam) {
+      wash();
+      // (all its pieces, those she has yet to build as well)
+      const all = [3, 0, 1, 2].map(i => [parts[i], MADE[i]]);
+      paint = { dye: { bands, top: foam || bands.at(-1) }, order: [...all, [first[0], FIRST[0]], [first[1], FIRST[1]]], t: 0 };
+    },
     step({ dt }) {
       makeRoom(dt);
+      if (paint?.order.length && (paint.t -= dt) <= 0) {
+        const [p, make] = paint.order.shift();
+        dip(p, make);
+        // (a piece that is not there yet takes no time)
+        paint.t = p.visible ? 0.13 : 0;
+        if (p.visible) S.confetti(wx + p.position.x, y + 0.4, wz + p.position.z + 0.2, paint.dye.bands, 4, undefined, 1.5);
+      }
+      for (const q of dyed) {
+        if (q.t >= 0.35) continue;
+        q.t = Math.min(0.35, q.t + dt);
+        const k = Math.sin((q.t / 0.35) * Math.PI);
+        q.p.scale.set(1 + 0.08 * k, 1 + 0.16 * k, 1 + 0.08 * k);
+      }
       if (t < 0) return;
       t += dt;
       if (job === 'build' && t > 0.35) {
@@ -387,6 +455,8 @@ export function sandcastle(S, x, y, z) {
         stage = 0;
         stomps++;
         show();
+        if (paint) S.confetti(wx, y + 0.4, wz + 0.2, paint.dye.bands, 16, undefined, 2);
+        wash();
         dust(26);
         sfx.thud();
         t = -1;

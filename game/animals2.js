@@ -392,11 +392,11 @@ function drawKrab(g, f, claws = null, look = 0) {
   }
   /** the claw on an arm: 0 low, 1 up, 2 high */
   const claw = up => {
-    // (3 stretched out ahead, pointing; 4 down on what it stands on)
-    const ex = [62, 54, 48, 64, 58][up],
-      ey = [84, 64, 46, 72, 108][up];
+    // (3 stretched out ahead, pointing; 4 down on what it stands on; 5 up at the brim of its hat)
+    const ex = [62, 54, 48, 64, 58, 37][up],
+      ey = [84, 64, 46, 72, 108, 52][up];
     piece(g, r2, C(36, 90, ex - 2, ey + (up === 3 ? 3 : up === 4 ? -4 : 8), 5.5, 5));
-    rot(g, ex + 2, ey - (up === 3 ? 2 : up === 4 ? -4 : 6), [0.6, 0.2, -0.1, 1.45, 2.5][up], pincer);
+    rot(g, ex + 2, ey - (up === 3 ? 2 : up === 4 ? -4 : 6), [0.6, 0.2, -0.1, 1.45, 2.5, -0.5][up], pincer);
   };
   g.save();
   g.translate(90, 100);
@@ -431,7 +431,7 @@ function drawKrab(g, f, claws = null, look = 0) {
 // the little crab that is captain of the turtle (critters2.js): the same crab with a folded paper hat. 0 dug in, 1-2 scuttles,
 // 3 points ahead, 4-5 knocks on the shell it stands on, 6 both claws up: there it is
 function drawKapiteinkrab(g, f) {
-  drawKrab(g, f === 0 ? 3 : f < 3 ? f : 0, [null, null, null, [3, 0], [2, 0], [4, 0], [2, 2]][f], f === 5 ? 3 : 0);
+  drawKrab(g, f === 0 ? 3 : f < 3 ? f : 0, [null, null, null, [3, 0], [2, 0], [4, 0], [2, 2], [5, 5]][f], f === 5 ? 3 : 0);
   const y = f === 0 ? 65 : 41;
   g.save();
   g.translate(96, y);
@@ -971,13 +971,15 @@ function drawSteigermeeuw(g, f) {
 
 // the little sea turtle, from the side: a green shell with paler plates, flippers, a round head.
 // 0 stands, 1-2 walk (flippers forward and back), 3 has tucked herself into her shell: two eyes look out of the dark
+// 4 what a drink! 5-6 off she shoots, flippers flying
 function drawSchildpad(g, f) {
   const sh = '#6FAE7A',
     sh2 = '#57935F',
     pat = '#A5D29A',
     sk = '#BBDB8E',
     sk2 = '#9DC576',
-    sw = step(f),
+    fast = f > 4,
+    sw = fast ? (f === 5 ? 1.9 : -1.9) : step(f),
     tuck = f === 3;
   g.save();
   g.translate(0, tuck ? 10 : 0);
@@ -995,9 +997,10 @@ function drawSchildpad(g, f) {
       ])
     );
     piece(g, sk, U(C(126, 86, 150, 74, 11, 12), E(157, 70, 19, 17)));
-    eye(g, 162, 66, 4.6);
+    eye(g, 162, 66, f > 3 ? 6.6 : 4.6);
     cheek(g, 154, 78, 6, 4.2);
-    smile(g, 167, 76, 4);
+    if (f > 3) ink(g, '#8a3d4c', E(169, 78, 3.2, 3.8));
+    else smile(g, 167, 76, 4);
   }
   piece(g, CREAM, C(44, 98, 124, 98, 7));
   piece(
@@ -3056,9 +3059,9 @@ export const ANIMALS2 = {
     w: 192,
     h: 140,
     draw: drawKapiteinkrab,
-    frames: 7,
+    frames: 8,
     size: 0.54,
-    does: ['dug in', 'scuttle', 'scuttle', 'points', 'knock', 'knocks', 'there it is']
+    does: ['dug in', 'scuttle', 'scuttle', 'points', 'knock', 'knocks', 'there it is', 'holds on to its hat']
   },
   baaimeeuw: {
     w: 180,
@@ -3098,7 +3101,7 @@ export const ANIMALS2 = {
     ]
   },
   // (2026-12-23: half as big again, its captain with it: seen without a closer look)
-  schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'tucked'] },
+  schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 7, size: 0.75, does: ['stand', 'walk', 'walk', 'tucked', 'what a drink', 'shoots off', 'shoots off'] },
   landschildpad: {
     w: 222,
     h: 132,

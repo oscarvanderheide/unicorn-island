@@ -7,7 +7,8 @@
 //   the swimmers' things   the shoes of the child in the ring and the snorkel boy's flippers, at their towels
 //   Ko's landing       the seal's fish in a bucket and a coil of rope, by the posts. A tap: the fish flap their tails
 import { THREE, paper, slab, whiteEdge } from './kit.js';
-import { CARDS4 } from './cards4.js';
+import { CARDS4, PEUTER_HANDS } from './cards4.js';
+import { colourOf, FOAM } from './owndrink.js';
 import { ANIMALS2 } from './animals2.js';
 
 /** a thing folded out of card: flat faces */
@@ -55,12 +56,138 @@ export function toddler(S, x, z, castle) {
     f.setFrame(
       mode === 'pat' ? Math.floor(t / 0.28) % 2 : mode === 'pour' ? 2 : mode === 'clap' ? (t % 0.36 < 0.24 ? 3 : 0) : 0
     );
+  /* a drink of her own for the sandcastle (beach-drinks.js): up on two feet, over to it, and out with it in one big fling. A wild one colours it all over,
+     with foam on its towers; one that was hardly whirled gives it stripes. Then back to the bucket */
+  const up = S.figure('peuter-staand', CARDS4.peuterOp),
+    BY = [-1.24, 0.14], // (where it stands for that, from the middle of the castle; and on the way, between the heap and the crab beside it)
+    PAST = [-0.8, 1.25];
+  up.g.visible = false;
+  up.with = f;
+  up.x = wx;
+  up.z = wz;
+  let gift = null, // { d, kit, g, t, go: what it does now }
+    gifts = 0;
+  /** toddling towards (tx, tz), round whoever stands in the way; true once there */
+  const toddle = (tx, tz, dt, frames) => {
+    const dx = tx - up.x,
+      dz = tz - up.z,
+      d = Math.hypot(dx, dz),
+      st = Math.min(d, 0.95 * dt);
+    if (d < 0.03) return true;
+    let vx = dx / d,
+      vz = dz / d;
+    for (const w of [S.girl, S.uni, S.zus()]) {
+      if (!w?.g.visible || w.away) continue;
+      const ox = w.x - up.x,
+        oz = w.z - up.z,
+        far = Math.hypot(ox, oz);
+      // (straight ahead and close: along its side, the way that is shorter)
+      if (far > 0.85 || far > d || (ox * vx + oz * vz) / far < 0.35) continue;
+      const s = ox * vz - oz * vx > 0 ? -1 : 1;
+      [vx, vz] = [(-oz / far) * -s, (ox / far) * -s];
+    }
+    up.x += vx * st;
+    up.z += vz * st;
+    if (Math.abs(vx) > 0.4) up.face = Math.sign(vx);
+    const i = Math.floor(gift.t / 0.17) % 2;
+    up.setFrame(frames[i]);
+    up.lean = (i ? 1 : -1) * 0.05;
+    return false;
+  };
+  const giftStep = dt => {
+    const q = gift,
+      was = q.t,
+      hit = m => was < m && q.t >= m,
+      go = w => {
+        q.go = w;
+        q.t = 0;
+        up.lean = 0;
+      },
+      say = (name, ...a) => S.audible(up.x, up.z, 8) && sfx[name](...a),
+      [cx, cz] = castle.at;
+    q.t += dt;
+    if (q.go === 'up') {
+      up.setFrame(0);
+      if (q.t > 0.9) go('there');
+    } else if (q.go === 'there') {
+      if (!q.past) q.past = toddle(cx + PAST[0], cz + PAST[1], dt, [1, 2]);
+      else if (toddle(cx + BY[0], cz + BY[1], dt, [1, 2])) go('fling');
+    } else if (q.go === 'fling') {
+      up.face = 1;
+      up.setFrame(q.t < 0.75 ? 0 : 3);
+      up.lean = q.t < 0.4 ? 0 : q.t < 0.75 ? 0.16 : -0.08;
+      if (hit(0.75)) {
+        up.hopV = 1.6;
+        q.kit.fling(q.g.rim(), castle.top, q.d, {
+          n: 14,
+          secs: 0.5,
+          high: 0.5,
+          hit() {
+            say('splash', 0.7);
+            // (its streaks, in no more than eight stripes)
+            const s = q.d.slices,
+              all = [];
+            for (let i = 0; i < 8; i++) all.push(colourOf(s[Math.floor(((i + 0.5) * s.length) / 8)]));
+            castle.dye(
+              all.filter((c, i) => c !== all[i - 1]),
+              q.kit.wild(q.d) && FOAM
+            );
+          }
+        });
+        q.g.set(q.kit.left(q.d, 0));
+      }
+      if (q.t > 1.15 && q.g) {
+        q.g.away();
+        q.g = null;
+      }
+      if (q.t > 1.9) go('clap');
+    } else if (q.go === 'clap') {
+      up.setFrame(q.t % 0.36 < 0.24 ? 4 : 0);
+      if (hit(0.05)) {
+        up.hopV = 1.4;
+        say('hello');
+        S.confetti(cx, castle.top().y + 0.2, cz, q.kit.colours(q.d), 12, undefined, 2);
+      }
+      if (q.t > 2) go('back');
+    } else if (q.past) {
+      if (toddle(cx + PAST[0], cz + PAST[1], dt, [5, 6])) q.past = false;
+    } else if (toddle(wx, wz, dt, [5, 6])) {
+      gift = null;
+      up.g.visible = false;
+      up.lean = 0;
+      f.g.visible = true;
+      seen = castle.state().stage;
+      go0('sit');
+      return;
+    }
+    q.g?.put(...(PEUTER_HANDS[up.frame] || PEUTER_HANDS[0]), up.frame === 3 ? -1.2 : up.lean, { r: 9, edge: 20 }, dt);
+  };
+  const go0 = go;
+  const drink = {
+    can: () => !gift && !castle.busy(),
+    come: then => S.walkThen(wx + 0.95, wz + 0.15, then, 0.45),
+    give(d, from, kit) {
+      gifts++;
+      f.laugh = false;
+      f.g.visible = false;
+      up.g.visible = true;
+      up.x = wx;
+      up.z = wz;
+      up.face = 1;
+      up.hopV = 1.6;
+      up.setFrame(0);
+      gift = { d, kit, t: 0, go: 'up', g: kit.glass(up, d, from) };
+    }
+  };
   return {
     f,
+    up,
+    drink,
     /** the little boat sails: splendid too */
-    cheer: () => mode !== 'clap' && clap(),
-    state: () => ({ mode, claps, pours, frame: f.frame }),
+    cheer: () => mode !== 'clap' && !gift && clap(),
+    state: () => ({ mode, claps, pours, frame: f.frame, gifts, gift: gift && gift.go }),
     step({ dt }) {
+      if (gift) return giftStep(dt);
       t += dt;
       const s = castle.state().stage;
       // the flag is on, or she jumped it flat: both are splendid

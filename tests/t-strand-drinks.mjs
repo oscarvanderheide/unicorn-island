@@ -1,6 +1,7 @@
-// Her own drink at the beach bar, in the game (beach-drinks.js):   ONLY=bar|hands|give|ko|kid|turtle node cdp.mjs tests/t-strand-drinks.mjs
+// Her own drink at the beach bar, in the game (beach-drinks.js):   ONLY=bar|hands|give|ko|kid|flat|turtle node cdp.mjs tests/t-strand-drinks.mjs
 //   bar: a finger on the bar, a drink made with the blender, in her hand, three sips     hands: both girls close up, every way round
-//   give: people who are simply glad     ko, kid, turtle: their own answers, as strips   CALM=1: a drink that was hardly whirled
+//   give: people who are simply glad     ko, kid, turtle: their own answers, as strips (NEAR=1: closer)   flat: the coloured castle
+//   CALM=1: a drink that was hardly whirled
 import fs from 'node:fs';
 import { film } from './film.mjs';
 export default async function (t) {
@@ -68,5 +69,34 @@ export default async function (t) {
       console.log(who, drinks, 'done', await until(`!${fig(who)}.taking`, 6), JSON.stringify(await state()));
     }
   }
+  // who has an answer of their own, tapped with a finger on the screen; then a strip of what they do
+  const calmly = !!process.env.CALM,
+    strip = async (name, [px, pz], who, up, o) => {
+      await put(px, pz); await take(drink); await t.sleep(300);
+      await shot(name + '-before');
+      await t.click(...(await js(`(f => __p.point(f.x, f.g.position.y + f.H * ${up}, f.z))(${fig(who)})`)));
+      console.log(name, 'takes it', await until(`!!(${o.taken})`, 8));
+      const reel = await film(t, { cols: 5, scale: 1, crop: [0, 0, 750, 313], ...o });
+      if (o.shots) for (const [i, ms] of o.shots.entries()) { await t.sleep(ms); await shot(`${name}-${i}`); }
+      await reel.save(`tmp-shots/drinks-${name}${calmly ? '-calm' : ''}.jpg`);
+      console.log(name, 'done', await until(`!(${o.taken})`, 12), JSON.stringify(await state()));
+    };
+  if (only.includes('ko')) await strip('ko', [4.9, -2.4], 'kapitein', 0.6, { taken: `__p.toy('kapitein').gift`, ...(process.env.NEAR ? { every: 0.3, n: 20, cols: 5, scale: 2, crop: [320, 80, 190, 120] } : { every: 0.42, n: 30, cols: 5, crop: [100, 0, 520, 290] }), info: `(g => g ? g.t.toFixed(1) : '')(__p.toy('kapitein').gift)` });
+  if (only.includes('kid')) {
+    await put(-4.7, 3.5);
+    if (!process.env.BARE) for (let i = 0; i < 5; i++) { await t.click(...(await js(`__p.point(${P.club[0] - 3.1}, __p.dbg.girl().y + 0.08, ${P.club[1] + 3.85 + 3.75})`))); await until(`__p.toy('zandkasteel').stage === ${i + 1}`, 6); await t.sleep(200); }
+    await strip('kid', [-3.4, 6.1], 'peuter', 0.5, { taken: `__p.toy('peuter').gift`, ...(process.env.NEAR ? { every: 0.42, n: 20, cols: 5, scale: 2, crop: [290, 95, 180, 110] } : { every: 0.33, n: 32, cols: 4, crop: [190, 60, 370, 230] }), info: `__p.toy('peuter').gift` });
+    await shot('kid-after');
+  }
+  // the castle in colours first, then built with a finger (each new piece has them too), and jumped flat with a finger on a tower: sand again
+  if (only.includes('flat')) {
+    await put(-4.7, 3.5);
+    await t.ev(`__p.call('zandkasteel', 'dye', ['#e88a5a', '#f6cd5a', '#9ec5ea'], '#fcf8f1')`); await t.sleep(700); await shot('flat-0');
+    const c = () => js(`__p.toy('zandkasteel')`), at = async (x, y, z) => t.click(...(await js(`__p.point(${P.club[0]} + ${x}, __p.dbg.girl().y + ${y}, ${P.club[1] + 3.85} + ${z})`)));
+    for (let i = 0; i < 5; i++) { await at(-3.1, 0.08, 3.75); await until(`__p.toy('zandkasteel').stage === ${i + 1}`, 6); await t.sleep(150); }
+    await shot('flat-1'); console.log('built', JSON.stringify(await c()));
+    await at(-2.9, 0.25, 3.4); console.log('jumped flat: sand again', await until(`(s => s.stage === 0 && s.dyed === 0)(__p.toy('zandkasteel'))`, 8)); await t.sleep(600); await shot('flat-2');
+  }
+  if (only.includes('turtle')) await strip('turtle', [1.2, 2.4], 'schildpad', 0.5, { taken: `['sip','race','calm'].includes(__p.toy('schildpad').mode)`, every: calmly ? 0.5 : 0.3, n: 32, cols: 4, crop: [150, 60, 500, 230], info: `__p.toy('schildpad').mode + ' ' + __p.toy('schildkrab').mode` });
   console.log('errors', JSON.stringify(t.logs.filter(l => /Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

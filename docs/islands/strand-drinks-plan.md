@@ -40,7 +40,7 @@ sand to the sea. No words, no order, nothing to get right.
 | Who | With a fizzy drink | Hardly any foam |
 | --- | --- | --- |
 | Captain Ko | one sip, a big nod, and the rest goes into his cannon: boom, a cloud of bubbles in her colours over the whole beach | one very large bubble comes out, slowly, and goes plop |
-| toddler | pours it over the sandcastle, and the castle has that colour until it is jumped flat | the castle gets her streaks as stripes |
+| toddler | gets up, toddles over to the sandcastle and flings it out over it: the castle has that colour, with foam on its towers, until it is jumped flat | the castle gets her streaks as stripes |
 | turtle with its captain | two slow sips, eyes wide, and off it shoots on its own bubbles, a round over the sand, the little crab holding on to its hat | it walks its round, one bubble at each step |
 | seal by Ko's landing | takes the glass on his nose, tosses it, lets the drink fall into his mouth and catches the glass; then sneezes bubbles | the same without the sneeze |
 | lifeguard | drinks, blows her whistle, and out come bubbles, no sound; the swimmers' hands go up for them | one bubble, and she looks into her whistle |
@@ -55,6 +55,10 @@ sand to the sea. No words, no order, nothing to get right.
 - No zoom and no film. All of it has to show in the place's ordinary picture; the top half of the drawing is Captain Ko at his real size.
 - Already taken elsewhere, so not used: hiccups (the fairy), a burp (the giant), a tongue in her colours (the ice cream), animals that take on a colour (the chameleon, the wand).
 
+**How an answer of their own is added** (`beach-drinks.js`): the character says `can`, `come` (where she stands for it, so that she hides nothing) and `give`, and
+steps through it in their own code. `kit` has the glass for their hands, the juice thrown in an arc, and the bubbles (`drinkbubbles.js`): those burst under a finger, or when one of the
+girls or the unicorn walks into them. A tap anywhere on the ship is for Captain Ko, one on the little crab for the turtle.
+
 ## What changes at the bar
 
 - The bar keeps its size, its look and its place; the sand between the two palms stays free.
@@ -65,5 +69,5 @@ sand to the sea. No words, no order, nothing to get right.
 
 1. **Built:** the blender: fruit in, whirl, foam, pop.
 2. **Built:** the drink in her fist, she drinks it, and everybody on land is glad with it.
-3. Captain Ko, the toddler, the turtle.
+3. **Built:** Captain Ko, the toddler, the turtle with its captain. One push on the blender's button gives the calm version, a second or a longer one the wild one.
 4. The others.

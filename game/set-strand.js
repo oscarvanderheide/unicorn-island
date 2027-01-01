@@ -1048,6 +1048,12 @@ export default {
       spot: treasureSpot,
       palms: palmSites
     }); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
+    // who does something of their own with a drink she made at the bar (beach-drinks.js): a tap on the turtle's captain is for the turtle, one anywhere on the
+    // ship for Captain Ko
+    club.drinks.own(ko.f, ko.drink);
+    ko.asks(() => club.drinks.give(ko.f));
+    club.drinks.own(kid.f, kid.drink);
+    for (const f of [live.schildpad.f, live.schildpad.captain.f]) club.drinks.own(f, live.schildpad.drink);
     // the ring of bubbles out in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
     const DIVE = [14.6, 12.6]; // (out in the quiet east of the bay, with water all round it)

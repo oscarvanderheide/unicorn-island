@@ -132,7 +132,7 @@ Look at it: `tests/t-strand-chart.mjs`.
 The bucket gull arrives when the witch asks for the other feathers after the fair. The lagoon reaches farther
 east and south. At the striped bar north of the square, the guitarist plays for them; each dancer has a joke of their own
 when tapped. A tap on the bar or its glass: she walks up and makes a drink of her own in the blender (`drinkbar.js`), and it is in her hand on the sand
-(`beach-drinks.js`). A tap on her: a sip, three and it is empty. Whoever lives on dry land can be given it, drinks it and is glad; swimmers cannot hold it.
+(`beach-drinks.js`). A tap on her: a sip, three and it is empty. Whoever lives on dry land can be given it, drinks it and is glad; swimmers cannot hold it. Three do something of their own with it: Captain Ko shoots it out of his cannon as bubbles, the toddler colours the sandcastle with it, the turtle races round on its own bubbles.
 She has finished it before she swims or leaves the island, and puts it down to dance. The plan, and who will do more with it: [strand-drinks-plan.md](strand-drinks-plan.md). Test: `t-strand-drinks`.
 **Joining the party:** a tap on the guitarist and the girl flosses on the plank floor, her sister comes running and flosses beside her,
 the two dancers put their drinks down and really dance, the unicorn hops on the beat at the floor's edge. The guitarist again: faster,

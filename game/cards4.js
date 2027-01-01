@@ -894,6 +894,67 @@ function drawVader(g, frame) {
   if (awake) arm(g, sk, sk, [240, G - 18], [214, G - 14], [192, G - 26], 9, 9.5);
 }
 
+/** the toddler's head under its mint sun hat */
+function peuterHead(g, x, y, rot, eyes, mouth) {
+  head(g, x, y, rot, {
+    skin: SKIN.sun,
+    r: 35,
+    ear: true,
+    eyes,
+    mouth,
+    back: (_, r) => piece(g, '#4B3D3D', U(E(-5, 2, r + 1, r - 2), E(-r + 3, 16, 9, 10))),
+    top: (_, r) => {
+      piece(
+        g,
+        '#4B3D3D',
+        S([
+          [-r + 2, 0],
+          [-r + 8, -14],
+          [10, -20],
+          [r - 3, -12],
+          [r - 10, -8],
+          [4, -9],
+          [-12, -5]
+        ]),
+        0.6
+      );
+      // a soft sun hat, mint with a white band, its brim drooping round her head
+      piece(
+        g,
+        '#9ED9CF',
+        S([
+          [-r + 5, -13],
+          [-r + 9, -r - 4],
+          [-4, -r - 11],
+          [r - 12, -r - 5],
+          [r - 6, -13]
+        ])
+      );
+      ink(g, WHITE, C(-r + 5, -17, r - 6, -17, 3.4));
+      piece(
+        g,
+        '#9ED9CF',
+        S([
+          [-r - 17, 4],
+          [-r - 8, -8],
+          [-r + 6, -15],
+          [0, -17],
+          [r - 6, -15],
+          [r + 9, -8],
+          [r + 17, 3],
+          [r + 5, 1],
+          [r - 8, -6],
+          [6, -8],
+          [-12, -6],
+          [-r + 2, 0],
+          [-r - 6, 6]
+        ]),
+        0.8
+      );
+    }
+  });
+}
+
 /* ---------------- the toddler at the water's edge (2026-12-22) ---------------- */
 // round, in a yellow swimsuit with a white sun hat, sitting with her legs out and a red bucket between them.
 // 0 sits, 1 pats the sand, 2 holds the bucket up and lets the water run out, 3 claps, laughing
@@ -978,68 +1039,59 @@ function drawPeuter(g, f) {
       [cx + 94, G - 24]
     ]);
   }
-  head(g, cx + 2, G - 94, f === 3 ? -0.1 : 0.04, {
-    skin: [sk, sk2],
-    r: 35,
-    ear: true,
-    eyes: f === 3 ? 'glad' : 'open',
-    mouth: f === 3 ? 'laugh' : f === 2 ? 'oh' : 'smile',
-    back: (_, r) => piece(g, '#4B3D3D', U(E(-5, 2, r + 1, r - 2), E(-r + 3, 16, 9, 10))),
-    top: (_, r) => {
-      piece(
-        g,
-        '#4B3D3D',
-        S([
-          [-r + 2, 0],
-          [-r + 8, -14],
-          [10, -20],
-          [r - 3, -12],
-          [r - 10, -8],
-          [4, -9],
-          [-12, -5]
-        ]),
-        0.6
-      );
-      // a soft sun hat, mint with a white band, its brim drooping round her head
-      piece(
-        g,
-        '#9ED9CF',
-        S([
-          [-r + 5, -13],
-          [-r + 9, -r - 4],
-          [-4, -r - 11],
-          [r - 12, -r - 5],
-          [r - 6, -13]
-        ])
-      );
-      ink(g, WHITE, C(-r + 5, -17, r - 6, -17, 3.4));
-      piece(
-        g,
-        '#9ED9CF',
-        S([
-          [-r - 17, 4],
-          [-r - 8, -8],
-          [-r + 6, -15],
-          [0, -17],
-          [r - 6, -15],
-          [r + 9, -8],
-          [r + 17, 3],
-          [r + 5, 1],
-          [r - 8, -6],
-          [6, -8],
-          [-12, -6],
-          [-r + 2, 0],
-          [-r - 6, 6]
-        ]),
-        0.8
-      );
-    }
-  });
+  peuterHead(g, cx + 2, G - 94, f === 3 ? -0.1 : 0.04, f === 3 ? 'glad' : 'open', f === 3 ? 'laugh' : f === 2 ? 'oh' : 'smile');
   // her near arm
   if (f === 1) arm(g, sk, sk, [cx - 6, G - 56], [cx + 16, G - 38], [cx + 26, G - 24], 8.5, 9);
   else if (f === 2) arm(g, sk, sk, [cx - 6, G - 56], [cx + 26, G - 54], [cx + 52, G - 66], 8.5, 9);
   else if (f === 3) arm(g, sk, sk, [cx - 6, G - 56], [cx + 24, G - 44], [cx + 40, G - 60], 8.5, 9);
   else arm(g, sk, sk, [cx - 6, G - 56], [cx + 4, G - 32], [cx + 22, G - 26], 8.5, 9);
+}
+
+/** the toddler up on two feet, with a drink for the sandcastle (beach-drinks.js draws the glass): 0 stands with it in both hands, 1 and 2 toddle along with it, 3 flings it
+ *  out, 4 claps, 5 and 6 toddle back, arms out to keep upright */
+export const PEUTER_HANDS = { 0: [110, 184], 1: [110, 184], 2: [110, 184], 3: [126, 136] };
+function drawPeuterUp(g, f) {
+  const [sk, sk2] = SKIN.sun,
+    suit = '#E6B748',
+    suit2 = '#CF9C35',
+    cx = 78,
+    G = 252,
+    // (short legs: her hips are this high)
+    B = G - 30,
+    sw = f === 1 || f === 5 ? 1 : f === 2 || f === 6 ? -1 : 0,
+    free = f > 4,
+    hands = PEUTER_HANDS[f];
+  piece(g, sk2, U(C(cx + 9, B - 8, cx + 9 - sw * 13, G - 8, 12, 10), E(cx + 14 - sw * 13, G - 7 - (sw > 0 ? 5 : 0), 14, 8)));
+  const S0 = [cx + 12, B - 58];
+  if (hands) arm(g, sk2, sk2, S0, [(S0[0] + hands[0]) / 2 + 6, (S0[1] + hands[1]) / 2 + 2], [hands[0] + 6, hands[1] - 5], 8, 8.5);
+  else if (f === 4) arm(g, sk2, sk2, S0, [cx + 36, B - 50], [cx + 45, B - 68], 8, 8.5);
+  else arm(g, sk2, sk2, S0, [cx + 34, B - 58 - sw * 3], [cx + 50, B - 64 - sw * 6], 8, 8.5);
+  const body = S([
+    [cx - 24, B + 2],
+    [cx - 31, B - 24],
+    [cx - 22, B - 62],
+    [cx + 16, B - 64],
+    [cx + 28, B - 26],
+    [cx + 22, B + 2]
+  ]);
+  piece(g, sk, U(C(cx - 8, B - 8, cx - 8 + sw * 13, G - 8, 12, 10), E(cx - 3 + sw * 13, G - 7 - (sw < 0 ? 5 : 0), 14, 8)));
+  piece(g, suit, body);
+  ink(
+    g,
+    suit2,
+    S([
+      [cx - 32, B - 14],
+      [cx + 28, B - 14],
+      [cx + 24, B + 4],
+      [cx - 28, B + 4]
+    ])
+  );
+  ink(g, WHITE, U(E(cx - 10, B - 42, 4, 4), E(cx + 9, B - 34, 4, 4), E(cx - 14, B - 24, 4, 4)));
+  peuterHead(g, cx + 2, B - 94, f === 3 ? -0.14 : f === 4 ? -0.1 : 0.04 + sw * 0.05, f === 3 || f === 4 ? 'glad' : 'open', f === 3 || f === 4 ? 'laugh' : 'smile');
+  const S1 = [cx - 6, B - 56];
+  if (hands) arm(g, sk, sk, S1, [(S1[0] + hands[0]) / 2 - 2, (S1[1] + hands[1]) / 2 + 10], hands, 8.5, 9);
+  else if (f === 4) arm(g, sk, sk, S1, [cx + 24, B - 44], [cx + 40, B - 60], 8.5, 9);
+  else if (free) arm(g, sk, sk, S1, [cx - 26, B - 50 + sw * 3], [cx - 42, B - 56 + sw * 6], 8.5, 9);
 }
 
 /** every card: { w, h, draw, frames, size, does } */
@@ -1053,6 +1105,8 @@ export const CARDS4 = {
     does: ['doze', 'doze', 'look', 'wave', 'wave, both socks', 'doze', 'doze', 'look']
   },
   peuter: { w: 200, h: 178, draw: drawPeuter, frames: 4, size: 0.78, does: ['sit', 'pat', 'pour', 'clap'] },
+  // (the same scissors: as large as it sits)
+  peuterOp: { w: 200, h: 264, draw: drawPeuterUp, frames: 7, size: (0.78 * 264) / 178, does: ['stand', 'carry', 'carry', 'fling', 'clap', 'toddle', 'toddle'] },
   zwemkind: { 
     // (the top of her head in each drawing, for what she wears: none while only her legs are out)
     heads: [[88, 14], [88, 14], [88, 14], [84, 14], [88, 14], [158, 38], null, null, [118, 18]],

@@ -34,11 +34,14 @@ const arcPts = (cx, cy, r, a0, a1, n = 10) =>
 /** frames: 0 standing, 1 blowing his horn, 2 waving his hat, laughing, 3 looking through his telescope, 4 his arms up in
  *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! 7 and 8 the same, his map in his hand,
  *  9 his hand in his coat, 10 his map out of it, rolled up, 11 the map unrolled before him, in both hands; the dance with the two pirates (pegjig.js):
- *  12 his wooden leg out over the rail, 13 the same, lifted higher, 14 his boot out the other way, 15 stuck in his own deck */
+ *  12 his wooden leg out over the rail, 13 the same, lifted higher, 14 his boot out the other way, 15 stuck in his own deck; her drink (beach-drinks.js draws the glass):
+ *  16 his hand out with it, 17 drinking, his eyes shut, 18 his arm flung out */
+/** where his hand is with her glass in it, per drawing */
+const KO_HAND = { 16: [214, 168], 17: [174, 142], 18: [238, 140] };
 export const KAPITEIN = {
   w: 260,
   h: 330,
-  frames: 16,
+  frames: 19,
   size: 1.45,
   draw(g, f) {
     const GY = 322;
@@ -126,8 +129,11 @@ export const KAPITEIN = {
     if (f === 1) {
       piece(g, 'rgba(240,120,140,.6)', E(156, 112, 16, 13), 0.3);
     }
-    eye(g, 108, 90, 5);
-    eye(g, 146, 90, 5.4);
+    if (f === 17) for (const x of [108, 146]) line(g, DARK, 2.8, arcPts(x, 88, 6, 0.1 * Math.PI, 0.9 * Math.PI, 6));
+    else {
+      eye(g, 108, 90, 5);
+      eye(g, 146, 90, 5.4);
+    }
     if (f === 3) {
       ink(g, SK, E(146, 90, 9, 8));
       line(g, DARK, 2.6, arcPts(146, 90, 6, 0.1 * Math.PI, 0.9 * Math.PI, 6));
@@ -160,7 +166,8 @@ export const KAPITEIN = {
       ]);
     piece(g, BEARD, U(E(108, 116, 20, 9), E(140, 116, 20, 9)), 0.5); // his moustache
     piece(g, SK2, E(128, 104, 11, 9), 0.5); // the nose
-    if (f === 4 || f === 15) ink(g, MOUTH, E(126, 132, 8, 10));
+    if (f === 17) ink(g, MOUTH, E(130, 128, 6, 5));
+    else if (f === 4 || f === 15) ink(g, MOUTH, E(126, 132, 8, 10));
     else if (f === 2 || f > 4) {
       ink(g, MOUTH, gg => {
         gg.moveTo(140, 126);
@@ -211,7 +218,14 @@ export const KAPITEIN = {
       piece(g, BEARD2, E(122, 60, 14, 8), 0.3);
     } // (hat off: a white tuft)
     // the near arm, and what it does
-    if (f === 9) {
+    if (f > 15) {
+      const [x, y] = KO_HAND[f];
+      if (f === 17) {
+        piece(g, NAVY, C(170, 162, 214, 184, 16, 14));
+        piece(g, NAVY, C(214, 184, x + 10, y + 6, 14, 12));
+      } else piece(g, NAVY, C(170, 160, x - 8, y + 2, 16, 13));
+      piece(g, SK, E(x, y, 13, 13), 0.6);
+    } else if (f === 9) {
       // (in under the edge of his coat)
       piece(g, NAVY, C(172, 160, 206, 204, 16, 14));
       piece(g, NAVY, C(206, 204, 158, 202, 14, 12));
@@ -754,20 +768,23 @@ export function captain(S, x, y, z, chart) {
   };
   // (the near side of the hull is a card as tall as its stern, so its empty paper hangs before the captain and the cannon: a finger
   //  there means them, not the ship)
+  // (with a drink in her hand every part of the ship means: for him)
+  let ask = () => false;
   const onShip = hit => {
+    if (ask()) return;
     const p = hit?.point && rock.worldToLocal(hit.point.clone());
     if (p && p.y > 1.22 && Math.abs(p.x + 1.05) < 0.55) return f.onTap(hit);
     if (p && p.y > 1.3 && p.x > 1.0) return onCannon(hit);
     before(hit);
   };
-  for (const m of [far, near, sail, bank]) S.tap(m, m === near ? onShip : before, m === near ? 'koschip' : undefined);
+  for (const m of [far, near, sail, bank]) S.tap(m, m === near ? onShip : hit => ask() || before(hit), m === near ? 'koschip' : undefined);
   // the sand round the hull where it got stuck: a low paper patch
   S.root.add(slab(blob(x + 0.1, z + 0.15, 2.9, 1.05, 913, 36, 0.06), y + 0.015, 0.02, paper('#E8CF98'), whiteEdge));
 
   // the captain, on deck by the wheel
   const f = S.figure('kapitein', KAPITEIN);
   const deckAt = () => {
-    const v = new THREE.Vector3(-1.05, DECK, -0.1);
+    const v = new THREE.Vector3(gift ? gift.x : -1.05, DECK, -0.1);
     rock.localToWorld(v);
     return v;
   };
@@ -809,13 +826,174 @@ export function captain(S, x, y, z, chart) {
     callT = 9.4,
     rest = 5,
     fire = () => {};
-  const onCannon = hit => (calling() ? before(hit) : fire());
+  const onCannon = hit => ask() || gift || (calling() ? before(hit) : fire());
   const puzzled = () => S.gear.star === 'sent' && S.quest.stage === 'baby',
     calling = () =>
       S.gear.star === 'seen' && !!S.gear.boatTry && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
   const mapWanted = () => !puzzled() && !S.gear.snorkel;
+  /* her own drink (beach-drinks.js). He takes a sip, nods, and the rest goes into his cannon: a wild one comes out as a cloud of bubbles
+     in its colours, over the whole beach; one that was hardly whirled as a single very large one, slowly, and then plop */
+  let gift = null, // { d, g: the glass, kit, t, wild, big: the one large bubble, n: bubbles still to come }
+    gifts = 0;
+  const HIS = -1.05,
+    THERE = 0.5,
+    MUZZLE = new THREE.Vector3(0.69, 0.37, 0.06),
+    muzzle = () => {
+      rock.updateWorldMatrix(true, true);
+      return cannon.localToWorld(MUZZLE.clone());
+    },
+    drink = {
+      can: () => !gift && !calling() && !jig.on() && map.pose() === null && !bursts.length,
+      come(then) {
+        coming = 25;
+        // (to the left of him: from there the lifeguard on her chair is not in front of the cannon)
+        S.walkThen(f.x - 1.2, S.at([x, z])[1] + 1.6, () => {
+          coming = 0;
+          then();
+        }, 0.45);
+      },
+      give(d, from, kit) {
+        act = null;
+        f.lean = 0;
+        girl.view = 'side';
+        girl.face = 1;
+        gifts++;
+        gift = { d, kit, t: 0, x: HIS, wild: kit.wild(d), all: kit.colours(d), big: null, n: 0, g: kit.glass(f, d, from) };
+      }
+    };
+  /** hopping along the deck on his wooden leg */
+  const along = (to, t, secs) => {
+    const k = Math.max(0, Math.min(1, t / secs)),
+      from = to === THERE ? HIS : THERE,
+      n = 4,
+      s = k * n;
+    gift.x = from + (to - from) * (Math.floor(s) + Math.min(1, (s % 1) * 1.6)) / n;
+    if (k >= 1) gift.x = to;
+    f.lean = k > 0 && k < 1 ? (Math.floor(s) % 2 ? 0.07 : -0.07) : 0;
+    return k > 0 && k < 1 ? Math.abs(Math.sin(Math.min(1, (s % 1) * 1.6) * Math.PI)) * 0.12 : 0;
+  };
+  const giftStep = dt => {
+    const q = gift,
+      was = q.t,
+      hit = m => was < m && q.t >= m;
+    q.t += dt;
+    const t = q.t,
+      hold = (fr, a, edge = 26) => {
+        f.setFrame(fr);
+        q.g?.put(...KO_HAND[fr], a, { r: 13, edge }, dt);
+      },
+      say = name => S.audible(f.x, f.z, 9) && sfx[name]();
+    let up = 0;
+    f.lean *= 0.85;
+    if (t < 1) hold(16, 0);
+    else if (t < 2.3) {
+      // one sip
+      hold(17, 0.35 + 0.35 * Math.sin(((t - 1) / 1.3) * Math.PI), -24);
+      if (hit(1.35) || hit(1.85)) say('gulp');
+      if (hit(1.85)) q.g.set(q.kit.left(q.d, 0.75));
+    } else if (t < 3.3) {
+      // a nod, and another: that is good stuff
+      hold(16, 0);
+      f.lean = -0.13 * Math.abs(Math.sin((t - 2.3) * Math.PI * 2));
+      if (hit(2.4)) say('hoho');
+    } else if (t < 4.8) {
+      hold(16, 0.12 * Math.sin(t * 9));
+      up = along(THERE, t - 3.3, 1.4);
+      for (let i = 1; i <= 4; i++) if (hit(3.3 + (i - 0.35) * 0.35)) say('thud');
+    } else if (t < 5.25) {
+      // he swings it back ...
+      hold(16, 0.55 * Math.min(1, (t - 4.8) / 0.3));
+      f.lean = 0.1 * Math.min(1, (t - 4.8) / 0.3);
+    } else if (q.g) {
+      // ... and out with it, in a high arc, into the barrel
+      if (hit(5.25)) {
+        q.kit.fling(q.g.rim(), muzzle, q.d, { n: 14, secs: 0.6, high: 0.45, hit: () => say('blub') });
+        q.g.set(q.kit.left(q.d, 0));
+        say('splash');
+      }
+      hold(18, -1.25);
+      f.lean = -0.08;
+      if (t > 5.8) {
+        q.g.away();
+        q.g = null;
+      }
+    } else if (q.wild) {
+      // it swells and shakes, he bends over it, and boom
+      if (t < 7.2) {
+        const k = (t - 5.8) / 1.4;
+        f.setFrame(0);
+        f.lean = -0.1 * Math.min(1, k * 3);
+        cannon.rotation.z = 0.22 + Math.sin(t * 46) * 0.05 * k;
+        cannon.scale.set(1 + 0.1 * k, 1 + 0.22 * k, 1);
+        if (hit(6.1) || hit(6.5) || hit(6.8) || hit(7)) say('blub');
+      } else {
+        if (hit(7.2)) {
+          cannon.rotation.z = 0.22;
+          cannon.scale.set(1, 1, 1);
+          say('boom');
+          cannon.position.x -= 0.22;
+          rockT = Math.max(rockT, 1);
+          bursts.push({ t: 0 });
+          q.n = 44;
+          f.hopV = 2.4;
+        }
+        // (the whole cloud in a good half second, the first the furthest)
+        for (let want = Math.ceil(44 * (1 - Math.min(1, (t - 7.2) / 0.6))); q.n > want; q.n--) {
+          const v = muzzle(),
+            R = Math.random,
+            k = 0.45 + 0.55 * (q.n / 44);
+          q.kit.bubbles.blow(v.x + 0.1, v.y + 0.05, v.z + 0.1, {
+            colour: q.all[q.n % q.all.length],
+            r: 0.1 + R() * R() * 0.2,
+            v: [(R() * 13 - 7.5) * k, (0.6 + R() * 3) * k, (R() * 7.5 - 0.5) * k],
+            life: 5 + R() * 5
+          });
+        }
+        f.setFrame(t < 9.6 ? 2 : 0);
+        if (hit(7.7)) say('hoho');
+        if (t < 9.6 && Math.floor(t * 3) !== Math.floor(was * 3)) f.hopV = 1.4;
+        if (t > 9.8) up = along(HIS, t - 9.8, 1.4);
+        if (t > 11.3) gift = null;
+      }
+    } else {
+      // one large bubble grows out of it, slowly; he looks at it through his telescope; it lets go, drifts up, and plop
+      const v = muzzle(),
+        k = Math.min(1, (t - 5.8) / 2.6);
+      if (!q.big && k < 1) q.big = q.kit.bubbles.blow(v.x, v.y, v.z + 0.12, { colour: q.all[Math.floor(q.all.length / 2)], r: 0.02, held: true, life: 3, drift: 0.05 });
+      const b = q.big;
+      if (b?.held) {
+        b.r = 0.03 + 0.5 * k * k * (3 - 2 * k);
+        b.x = v.x + b.r * 0.75;
+        b.y = v.y + b.r * 0.7;
+        cannon.scale.set(1, 1 + 0.06 * Math.sin(t * 9) * (1 - k), 1);
+        if (hit(6.2) || hit(7) || hit(7.8)) say('blub');
+        if (k >= 1) {
+          cannon.scale.set(1, 1, 1);
+          b.held = false;
+          b.age = 0;
+          b.v = [0.1, 0.35, 0.3];
+          b.gone = () => {
+            q.burst = q.t;
+            say('boing');
+            f.hopV = 2;
+          };
+          say('pop');
+        }
+      }
+      if (!q.burst) f.setFrame(t > 6.5 ? 3 : 0);
+      else {
+        const u = t - q.burst;
+        f.setFrame(u < 2 ? 2 : 0);
+        if (u >= 0.4 && u - dt < 0.4) say('hoho');
+        if (u > 2.2) up = along(HIS, u - 2.2, 1.4);
+        if (u > 3.7) gift = null;
+      }
+    }
+    if (!gift) f.lean = 0;
+    return up;
+  };
   f.onTap = hit => {
-    if (jig.on()) return;
+    if (jig.on() || gift) return;
     if (pirate() && !calling() && !act && !danced) {
       coming = 25;
       const [, wz] = S.at([x, z]);
@@ -898,7 +1076,12 @@ export function captain(S, x, y, z, chart) {
     f,
     spots,
     calling,
+    drink,
+    /** `fn` says whether she just gave him what she holds: a tap anywhere on his ship asks it first */
+    asks: fn => (ask = fn),
     state: () => ({
+      gift: gift && { t: gift.t, wild: gift.wild },
+      gifts,
       pose: map.pose(),
       at: [f.x, f.z],
       act,
@@ -912,17 +1095,19 @@ export function captain(S, x, y, z, chart) {
     }),
     step({ dt, time }) {
       map.step();
-      jig.step(dt, pirate() && !calling() && !act && !coming && map.pose() === null);
+      jig.step(dt, pirate() && !gift && !calling() && !act && !coming && map.pose() === null);
       if (!pirate()) danced = false;
-      const d = deckAt();
+      const up = gift ? giftStep(dt) : 0,
+        d = deckAt();
       f.x = d.x;
       f.z = d.z + 0.05;
-      f.floatY = f.y = d.y + jig.up();
+      f.floatY = f.y = d.y + jig.up() + up;
       f.face = 1;
       const head = f.y + f.H * 0.8;
       coming = girl.walking ? Math.max(0, coming - dt) : Math.max(0, Math.min(coming, 0.6) - dt);
       const pose = map.pose() ?? jig.pose();
-      if (pose !== null) {
+      if (gift) act = null;
+      else if (pose !== null) {
         act = null;
         f.setFrame(pose);
       } else if (coming > 0 && !act) f.setFrame(0);
