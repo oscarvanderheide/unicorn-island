@@ -1279,13 +1279,15 @@ export function jungle(S, fair) {
       if (here && dim > 0.01) S.gloom(dim);
       // (something red, behind the trunks, on ahead)
       if (by >= 0) {
-        by += dt / 1.7;
+        // (along the shore further on: out of the picture at its west end too, fair-flatfish.js)
+        const far = byWay < 0 ? 21 : 15;
+        by += (dt / 1.7) * (15 / far);
         const k = Math.min(1, by);
-        parrot.x = flyBy[0] - byWay * (7 - 15 * k);
+        parrot.x = flyBy[0] - byWay * (7 - far * k);
         parrot.z = byWay < 0 ? oz + 42.6 : flyBy[1] - 3.3;
         parrot.floatY = parrot.y = 1.95 + Math.sin(k * Math.PI) * 0.25;
         parrot.face = byWay;
-        t = by * 1.7;
+        t = (by * 1.7 * far) / 15;
         hid = k >= 1;
         if (k >= 1) {
           by = -1;
