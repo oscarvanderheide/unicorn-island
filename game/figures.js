@@ -136,6 +136,13 @@ function scarfOn(g, wrap, end, w = 17) {
     }
   }
 }
+/** the lost star: fat, five points, each folded down its middle (one side of every point a shade darker) */
+export function drawLostStar(g, x, y, r, lift = 0.6, a0 = -Math.PI / 2) {
+  const pts = starPts(x, y, r, r * 0.54, a0 + Math.PI / 2);
+  piece(g, '#F6D46A', P(pts), lift);
+  for (let i = 0; i < 10; i += 2) ink(g, '#E8B84E', P([[x, y], pts[i], pts[(i + 1) % 10]]));
+  ink(g, '#FFF3C4', P(starPts(x, y, r * 0.4, r * 0.216, a0 + Math.PI / 2)));
+}
 /** the star hanging at (x, y), on its ribbon from (x - a, y0) and (x + b, y0) */
 function starOn(g, x, y, a, b, y0) {
   piece(
@@ -151,8 +158,7 @@ function starOn(g, x, y, a, b, y0) {
     ]),
     0.5
   );
-  piece(g, '#F6D46A', P(starPts(x, y, 17, 9)), 0.8);
-  ink(g, '#FFF3C4', P(starPts(x, y, 7.5, 4)));
+  drawLostStar(g, x, y, 17, 0.8);
 }
 /** her crown, its foot at (x, y), tilted by `rot`: on her mane beside the horn and under it, for both are yellow */
 function crown(g, x, y, rot) {

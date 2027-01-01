@@ -3,13 +3,15 @@
 // sea; the lighthouse shows it, the boat goes after it, the eruption throws it on top of the cake, the baby wears it on
 // a ribbon round her neck, and on the tower it goes home.
 //   starStage(gear)   how far it is: null (not hatched) | 'sent' | 'seen' | 'cake' | 'worn' | 'home'
+//   The star looks the same wherever it is: drawLostStar (figures.js) draws it, nobody draws another one.
 //   LOSTSTAR          the star itself, a paper card
+//   starCard(r)       the same card as a piece of a set, with its soft glow (the ride, the jetty, the theatre)
 //   skyStar(S, name)  the star out of the sea: in the air, on the cake, in her hands (put it where it is every frame)
 //   MAMA_GAP, MAMA_KEY, STAR_SEA, ...   the pictures that go in the thought bubbles and the crystal ball
-import { THREE } from './kit.js';
+import { THREE, PAPER } from './kit.js';
 import { glowTex } from './beach.js';
-import { E, P, C, U, S as SM, piece, ink, line } from './cut.js';
-import { FIGS } from './figures.js';
+import { E, P, C, U, S as SM, piece, ink, line, cutout } from './cut.js';
+import { FIGS, drawLostStar } from './figures.js';
 import { UNICORN_STARS } from './constellation.js';
 import { THOUGHTS } from './bubble.js';
 
@@ -26,10 +28,7 @@ export function starFor(gear) {
   return 'sent';
 }
 
-const GOLD = '#F6D46A',
-  GOLD2 = '#E8B84E',
-  PALE = '#FFF3C4',
-  SKY = '#3E4A7A',
+const SKY = '#3E4A7A',
   SKY2 = '#4C5A8E';
 const starPts = (x, y, r, k = 0.5, a0 = -Math.PI / 2) =>
   Array.from({ length: 10 }, (_, i) => {
@@ -37,14 +36,55 @@ const starPts = (x, y, r, k = 0.5, a0 = -Math.PI / 2) =>
       q = i % 2 ? r * k : r;
     return [x + Math.cos(a) * q, y + Math.sin(a) * q];
   });
-/** the lost star: fat, five points, each folded down its middle (one side of every point a shade darker) */
-export function drawLostStar(g, x, y, r, lift = 0.6, a0) {
-  const pts = starPts(x, y, r, 0.54, a0);
-  piece(g, GOLD, P(pts), lift);
-  for (let i = 0; i < 10; i += 2) ink(g, GOLD2, P([[x, y], pts[i], pts[(i + 1) % 10]]));
-  ink(g, PALE, P(starPts(x, y, r * 0.4, 0.54, a0)));
-}
 export const LOSTSTAR = { w: 120, h: 120, frames: 1, size: 0.5, draw: g => drawLostStar(g, 60, 63, 56) };
+
+let starMap = null;
+/** the star as a flat card in a set, `r` from its middle to a point, its middle at (0, 0); shine: how much light it gives itself.
+ *  { g, m, halo }: all of it, the card (turn this one) and the glow behind it (null without `glow`; its opacity) */
+export function starCard(r, { shine = 1, glow = 0.55 } = {}) {
+  if (!starMap) {
+    starMap = new THREE.CanvasTexture(cutout(LOSTSTAR.w, LOSTSTAR.h, LOSTSTAR.draw, PAPER, 2, 4));
+    starMap.colorSpace = THREE.SRGBColorSpace;
+    starMap.anisotropy = 4;
+  }
+  const g = new THREE.Group(),
+    u = r / 56,
+    geo = new THREE.PlaneGeometry(LOSTSTAR.w * u, LOSTSTAR.h * u);
+  // (its middle is a little under the middle of its card)
+  geo.translate(0, 3 * u, 0);
+  const m = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({
+      map: starMap,
+      alphaTest: 0.5,
+      side: THREE.DoubleSide,
+      roughness: 0.92,
+      emissiveMap: starMap,
+      emissive: '#fff2c4',
+      emissiveIntensity: shine
+    })
+  );
+  g.add(m);
+  let halo = null;
+  if (glow) {
+    halo = new THREE.Group();
+    const s = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex(),
+        color: '#ffe6a0',
+        transparent: true,
+        opacity: glow,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    s.scale.setScalar(r * 6);
+    halo.add(s);
+    halo.position.z = -0.2 * r;
+    g.add(halo);
+  }
+  return { g, m, halo };
+}
 
 /** put({ x, y, z, spin, size, glow }): there it is, this frame; put(null): it is not */
 export function skyStar(S, name, size = 0.62) {

@@ -11,6 +11,7 @@ import { KEEPERS } from './fair-keepers-card.js';
 import { LION } from './fair-lion-card.js';
 import { wrapped } from './fair-wrap.js';
 import { SAMPLE } from './paperworks.js';
+import { starCard } from './loststar.js';
 
 const TAU = Math.PI * 2,
   GOLD = '#f0c04e',
@@ -25,6 +26,8 @@ const TAU = Math.PI * 2,
   BLOND2 = '#dfab35',
   BROWN = '#7a4a34',
   BROWN2 = '#633a29';
+// (the lost star on the stage: the lamps light it, no glow round it)
+const STAGE = { shine: 0.35, glow: 0 };
 const lit = (c, e, k) => paper(c, { extra: { emissive: e, emissiveIntensity: k } });
 /** 0 before `a`, 1 after `b`, soft in between */
 export const ramp = (t, a, b) => {
@@ -383,7 +386,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
     const bush = [[-0.75, 0], [0.75, 0], [0.8, 0.26], [0.6, 0.5], [0.34, 0.46], [0.12, 0.66], [-0.16, 0.5], [-0.42, 0.62], [-0.62, 0.42], [-0.8, 0.3]]; // prettier-ignore
     put(g, bush, '#4f8a72', 1.35, 0, 0.66, 0.05);
     const gem = live(g);
-    put(gem, star(0.24), lit(GOLD, '#ffb83a', 0.45), 0, 0, 0, 0.05);
+    gem.add(starCard(0.24, STAGE).g);
     return (t, was) => {
       const hit = s => was < s && t >= s,
         bend = ramp(t, 0.7, 2.1) * (1 - ramp(t, 3.5, 4.3)),
@@ -423,7 +426,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
     const R = rng(12);
     for (let i = 0; i < 9; i++) put(g, star(0.09 + R() * 0.06), '#fff1bd', -2.1 + R() * 4.2, 2.0 + R() * 1.1, -0.95, 0.03);
     const guide = live(g);
-    put(guide, star(0.46), lit(GOLD, '#ffb83a', 0.45), 0, 0, 0, 0.06);
+    guide.add(starCard(0.46, STAGE).g);
     for (const x of [-0.13, 0.13]) put(guide, disc(0.045, x, 0.05, 10), '#4a3550', 0, 0, 0.05, 0.02);
     put(guide, box(-0.012, 0.4, 0.012, 1.9), CREAM, 0, 0, -0.02, 0.02);
     const far = wave(g, 2.8, 0.98, '#4f8fb8', 0, -0.7),
@@ -675,7 +678,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
     plank(TOP, E2);
     for (const [x, h] of [[-0.7, 0.62], [0.35, 1.2], [1.4, 0.62]]) put(g, box(-0.05, 0, 0.05, h), WOOD2, x, 0, 0.12, 0.05);
     const gem = live(g);
-    put(gem, star(0.3), lit(GOLD, '#ffb83a', 0.45), 0, 0, 0, 0.05);
+    gem.add(starCard(0.3, STAGE).g);
     const wheel = parent => {
         const w = live(parent);
         put(w, disc(0.17), WOOD2, 0, 0, 0, 0.05);

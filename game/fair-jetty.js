@@ -3,12 +3,12 @@
 // film: nothing flies off. Now that it shines they look up, and there, over the castle's tower, mama's stars come out one after the other; only the tip of
 // her horn stays empty. Then the picture is back with them: the unicorn wants to go there, and the sisters think of their boat, that lies right there and
 // rings its bell. From here on she may go where she likes.
-import { THREE, card, paper, whiteEdge } from './kit.js';
+import { THREE } from './kit.js';
 import { ORIGIN } from './lands.js';
 import { SPOTS } from './fair.js';
 import { fairyPose } from './fair-fairy.js';
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
-import { STAR, TOWER_STARS } from './loststar.js';
+import { STAR, TOWER_STARS, starCard } from './loststar.js';
 import { babyPose } from './figures.js';
 import { mamaSky } from './mamasky.js';
 import { come } from './sister.js';
@@ -63,37 +63,12 @@ export function jetty(S, fair) {
     root.add(g);
     return g;
   };
-  const five = r =>
-    Array.from({ length: 10 }, (_, i) => {
-      const a = Math.PI / 2 + (i * Math.PI) / 5,
-        q = i % 2 ? r * 0.5 : r;
-      return [Math.cos(a) * q, Math.sin(a) * q];
-    });
-  // the star at her neck as it lights up: a star of paper with a glow behind it
-  const glowing = size => {
-    const g = live(new THREE.Group()),
-      m = card(five(size), 0.03, paper('#ffd95e', { extra: { emissive: '#ffb830', emissiveIntensity: 0.9 } }), whiteEdge),
-      halo = [];
-    for (const [r, o] of [
-      [2.6, 0.16],
-      [1.8, 0.24]
-    ]) {
-      const h = new THREE.Mesh(
-        new THREE.CircleGeometry(size * r, 28),
-        new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: o, depthWrite: false, fog: false })
-      );
-      h.position.z = -0.03 - r * 0.004;
-      g.add(h);
-      halo.push(h);
-    }
-    m.castShadow = m.receiveShadow = false;
-    g.add(m);
-    return { g, m, halo };
-  };
-  const star = glowing(0.15),
+  // the star at her neck as it lights up
+  const star = starCard(0.15, { glow: 0.95 }),
     asks = bubbleOver(S, 'gedachte-steiger-ster', STAR, 0, 1.15),
     castle = bubbleOver(S, 'gedachte-steiger-kasteel', TOWER_STARS, 0, 1.6),
     boat = bubbleOverTwo(S, 'gedachte-steiger-boot', THOUGHTS.boot, 0, 1.3);
+  live(star.g);
   let sky = null,
     t = -1, // (seconds since they came to the jetty; -1: no film)
     from = null,
@@ -110,10 +85,10 @@ export function jetty(S, fair) {
     fee = () => fair.parts.fairy.f,
     pose = name => fee().setFrame(fairyPose(name, true)),
     glitter = (x, y, z, n, v = 1.2) => S.confetti(x, y, z, GOLD, n, S.starGeo, v);
-  /** the star at the unicorn's neck (`down`: how deep her head is, as she nods) */
+  /** the star at the unicorn's neck, right over the one on her ribbon (`down`: how deep her head is, as she nods) */
   const neck = (v, down = 0) => {
     const u = uni() || girl;
-    return v.set(u.x + (u.face || 1) * (0.2 + down * 0.03), (u.y || 0) + (u.lift || 0) + (uni() ? 0.42 - down * 0.05 : 1), u.z + 0.14);
+    return v.set(u.x + (u.face || 1) * (0.2 + down * 0.03), (u.y || 0) + (u.lift || 0) + (uni() ? 0.3 - down * 0.05 : 1), u.z + 0.14);
   };
   /** 0: her head up, 1: down */
   const nodding = () => {
@@ -124,7 +99,7 @@ export function jetty(S, fair) {
   const shot = { fy: 0, fx: 1, fz: 1, lag: 1, min: 3, span: 7.4, tall: 6.4, rise: 0.36, riseTall: 0.4, ly: 0.95, yaw: 0, dof: 0.3, range: 6, haze: 0 },
     NEAR = { ...shot },
     // (nearer, for her nod and the star at her neck)
-    CLOSE = { ...shot, span: 6, tall: 5.4, ly: 0.75, rise: 0.3, riseTall: 0.34 },
+    CLOSE = { ...shot, span: 6, tall: 5.4, ly: 0.45, rise: 0.3, riseTall: 0.34 },
     FAR = { span: 20, tall: 17, rise: 0.05, riseTall: 0.12, ly: 8.6, yaw: -0.84, dof: 0.1, range: 14, haze: 0.5 };
   const toy = {
     cinema: true,

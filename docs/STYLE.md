@@ -26,6 +26,7 @@ The rules behind the approved figures (the sisters in `kids.js`, the unicorns in
 - Two tones per body colour: the main one and a shade a little darker for the far legs and the underside (far legs are drawn first, in the shade colour).
 - One accent per animal at most (a red comb, an orange beak, a pink nose).
 - The game's palette so far: creams `#FCF8F1 #F4ECDC #E2D6C1`, pinks `#F4A6C4 #F8DDE4`, lilac `#BBA6EA`, mint `#9ED9CF`, mustard `#E6B748 #CF9C35`, orange `#E2803E`, browns `#7A5A3E #8D6A48 #C79A66`, dark `#4B3D3D`.
+- The lost star looks the same everywhere, or she does not know it again: fat, five folded points in two golds, a pale star in its middle, a soft glow. `drawLostStar` (`figures.js`) draws it, `starCard` (`loststar.js`) makes it a card in a set; never draw another one.
 
 ## Canvas, facing, size
 

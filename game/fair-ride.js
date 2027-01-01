@@ -18,6 +18,7 @@ import { SEATS } from './boat.js';
 import { babyPose } from './figures.js';
 import { picture } from './fair-jungle.js';
 import { SEA } from './zee.js';
+import { starCard } from './loststar.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -431,42 +432,12 @@ export function ride(S, fair) {
   let lick = 0;
 
   /* ---------------- far up: the star, clouds of card and small stars of paper round the way they fly ---------------- */
-  let halo = null;
-  const star = live(new THREE.Group()),
+  const { g: lost, halo } = starCard(0.6),
+    star = live(lost),
     HANG = (() => {
       const q = T.fly(T.TOP + 0.12, T.frame());
       return [q.p.x, q.p.y + 2.35, q.p.z];
     })();
-  star.add(
-    card(
-      Array.from({ length: 10 }, (_, i) => {
-        const a = Math.PI / 2 + (i * Math.PI) / 5,
-          r = i % 2 ? 0.29 : 0.6;
-        return [Math.cos(a) * r, Math.sin(a) * r];
-      }),
-      0.1,
-      new THREE.MeshBasicMaterial({ color: '#ffd95a' }),
-      new THREE.MeshBasicMaterial({ color: '#fff6d8' })
-    )
-  );
-  {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d'),
-      r = g.createRadialGradient(64, 64, 6, 64, 64, 64);
-    r.addColorStop(0, 'rgba(255,236,170,.55)');
-    r.addColorStop(0.4, 'rgba(255,232,170,.14)');
-    r.addColorStop(1, 'rgba(255,236,180,0)');
-    g.fillStyle = r;
-    g.fillRect(0, 0, 128, 128);
-    halo = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.8, 4.8),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
-    );
-    halo.position.z = -0.12;
-    star.add(halo);
-  }
-
   star.visible = false;
   root.add(star);
   const heights = live(new THREE.Group());
@@ -1393,8 +1364,8 @@ export function ride(S, fair) {
       .addScaledVector(g.Z, 0.14);
     if (u)
       Y.copy(u.at)
-        .addScaledVector(u.X, u.f.view === 'side' ? u.f.face * 0.13 : 0)
-        .addScaledVector(u.Y, 0.3)
+        .addScaledVector(u.X, u.f.view === 'side' ? u.f.face * 0.19 : 0)
+        .addScaledVector(u.Y, 0.25)
         .addScaledVector(u.Z, u.f.view === 'back' ? -0.1 : 0.16);
     else Y.copy(X);
     const a = ph === 'sea' ? 1 : ease((q - T.TOP + 0.28) / 0.4),
