@@ -8241,12 +8241,128 @@ const plain = a => {
   for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
   return out;
 };
+/** glue pieces one after the other into sheets: where their corners are (p), and if asked their facings (n), their places on the drawing (u) and
+ *  their colours (c). `parts`: [shape, where it stands, from which corner, to which, colour]. Says how many corners it came to */
+function pour(parts, p, n, u, c) {
+  const nm = new THREE.Matrix3();
+  let k = 0;
+  for (const [shape, at, from, till, col] of parts) {
+    // (plain numbers, no vectors: a million and more corners are glued while the game starts)
+    const geo = shape.index ? shape.toNonIndexed() : shape,
+      P = plain(geo.attributes.position),
+      N = n && plain(geo.attributes.normal),
+      U = u && plain(geo.attributes.uv),
+      e = at.elements,
+      f = n && nm.getNormalMatrix(at).elements;
+    for (let i = from; i < till; i++) {
+      // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
+      // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen)
+      if ((i - from) % 3 === 0 && sliver(P, i)) {
+        i += 2;
+        continue;
+      }
+      const a = i * 3,
+        b = k * 3;
+      if (p) {
+        const x = P[a],
+          y = P[a + 1],
+          z = P[a + 2],
+          w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+        p[b] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w;
+        p[b + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
+        p[b + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+      }
+      if (n) {
+        const nx = N[a],
+          ny = N[a + 1],
+          nz = N[a + 2],
+          tx = f[0] * nx + f[3] * ny + f[6] * nz,
+          ty = f[1] * nx + f[4] * ny + f[7] * nz,
+          tz = f[2] * nx + f[5] * ny + f[8] * nz,
+          l = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1);
+        n[b] = tx * l;
+        n[b + 1] = ty * l;
+        n[b + 2] = tz * l;
+      }
+      if (u) {
+        u[k * 2] = U[i * 2];
+        u[k * 2 + 1] = U[i * 2 + 1];
+      }
+      if (c) {
+        c[b] = col.r;
+        c[b + 1] = col.g;
+        c[b + 2] = col.b;
+      }
+      k++;
+    }
+  }
+  return k;
+}
+/** the glued sheets the graphics chip has: how many bytes, and each with when it was last seen */
+const SHEETS = { bytes: 0, all: new Set() };
+/** A set's sheet keeps only the places of its corners in the page. Its facings, colours and places on the drawing are glued when the chip first
+ *  asks for them, go as soon as it has them, and are glued again if the sheet was let go (`letSheetsGo`) and comes back into the picture.
+ *  All of them for every island at once is more than an iPhone lets a page have */
+function sheetWhenSeen(g, lot, k) {
+  const parts = lot.parts.map(([shape, at, from, till, col]) => [shape, at, from, till, lot.c ? col.clone() : null]),
+    sizes = { normal: 3, uv: 2, ...(lot.c ? { color: 3 } : {}) },
+    held = {},
+    mine = { seen: 0, bytes: k * 4 * (3 + 3 + 2 + (lot.c ? 3 : 0)), go: () => g.dispose() };
+  for (const [name, size] of Object.entries(sizes)) {
+    const a = new THREE.BufferAttribute(new Float32Array(0), size);
+    let version = 0;
+    a.count = k;
+    Object.defineProperty(a, 'array', {
+      get: () => {
+        if (!held[name]) {
+          const n = new Float32Array(k * 3),
+            u = new Float32Array(k * 2),
+            c = lot.c ? new Float32Array(k * 3) : null;
+          pour(parts, null, n, u, c);
+          Object.assign(held, { normal: n, uv: u, color: c });
+        }
+        return held[name];
+      },
+      configurable: true
+    });
+    // (three asks for the version of all it draws, each frame: so that says when the sheet was last seen)
+    Object.defineProperty(a, 'version', {
+      get: () => {
+        mine.seen = SHOWN.frame;
+        return version;
+      },
+      set: v => {
+        version = v;
+      },
+      configurable: true
+    });
+    a.onUpload(() => {
+      held[name] = null;
+      mine.seen = SHOWN.frame;
+      if (!SHEETS.all.has(mine)) {
+        SHEETS.all.add(mine);
+        SHEETS.bytes += mine.bytes;
+      }
+    });
+    g.setAttribute(name, a);
+  }
+  g.addEventListener('dispose', () => {
+    if (SHEETS.all.delete(mine)) SHEETS.bytes -= mine.bytes;
+  });
+}
+/** with more than `most` bytes of sheets on the chip, those longest out of the picture go (never one seen in the last half minute) */
+function letSheetsGo(most = 50e6, unseen = 900) {
+  if (SHEETS.bytes <= most) return;
+  for (const q of [...SHEETS.all].filter(q => SHOWN.frame - q.seen > unseen).sort((a, b) => a.seen - b.seen)) {
+    if (SHEETS.bytes <= most) return;
+    q.go();
+  }
+}
 /** `still`: the whole of a set, that nothing asks for its corners' colours again: the page's copy of those goes once the chip has them */
 function bake(root, still = false) {
   if (!BAKE) return null;
   const t0 = performance.now(),
     lots = new Map(),
-    nm = new THREE.Matrix3(),
     rel = new THREE.Matrix4();
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert(); // glued in the root's own space, so a root that moves takes its glued pieces along
@@ -8275,7 +8391,7 @@ function bake(root, still = false) {
             );
           const till = Math.min(P.count, gr.start + gr.count);
           lot.n += till - gr.start;
-          lot.parts.push([geo, rel.clone(), gr.start, till, m0.color]);
+          lot.parts.push([still ? o.geometry : geo, rel.clone(), gr.start, till, m0.color]);
         }
         o.visible = false;
         o.userData.baked = true;
@@ -8291,62 +8407,20 @@ function bake(root, still = false) {
   for (const lot of lots.values()) {
     // (straight into sheets of the right size: gathered in lists first, a set took ten times its own memory for a moment)
     const p = new Float32Array(lot.n * 3),
-      n = new Float32Array(lot.n * 3),
-      u = new Float32Array(lot.n * 2),
-      c = lot.c && new Float32Array(lot.n * 3);
-    let k = 0;
-    for (const [geo, at, from, till, col] of lot.parts) {
-      // (plain numbers, no vectors: a million and more corners are glued while the game starts)
-      const P = plain(geo.attributes.position),
-        N = plain(geo.attributes.normal),
-        U = plain(geo.attributes.uv),
-        e = at.elements,
-        f = nm.getNormalMatrix(at).elements;
-      for (let i = from; i < till; i++) {
-        // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
-        // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen)
-        if ((i - from) % 3 === 0 && sliver(P, i)) {
-          i += 2;
-          continue;
-        }
-        const a = i * 3,
-          b = k * 3,
-          x = P[a],
-          y = P[a + 1],
-          z = P[a + 2],
-          nx = N[a],
-          ny = N[a + 1],
-          nz = N[a + 2],
-          w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]),
-          tx = f[0] * nx + f[3] * ny + f[6] * nz,
-          ty = f[1] * nx + f[4] * ny + f[7] * nz,
-          tz = f[2] * nx + f[5] * ny + f[8] * nz,
-          l = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1);
-        p[b] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w;
-        p[b + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
-        p[b + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
-        n[b] = tx * l;
-        n[b + 1] = ty * l;
-        n[b + 2] = tz * l;
-        u[k * 2] = U[i * 2];
-        u[k * 2 + 1] = U[i * 2 + 1];
-        if (c) {
-          c[b] = col.r;
-          c[b + 1] = col.g;
-          c[b + 2] = col.b;
-        }
-        k++;
-      }
-    }
-    const g = new THREE.BufferGeometry(),
-      put = (name, a, size) => {
-        const q = new THREE.BufferAttribute(k < lot.n ? a.slice(0, k * size) : a, size);
-        g.setAttribute(name, still && name !== 'position' ? letGo(q) : q);
-      };
+      n = still ? null : new Float32Array(lot.n * 3),
+      u = still ? null : new Float32Array(lot.n * 2),
+      c = !still && lot.c ? new Float32Array(lot.n * 3) : null,
+      k = pour(lot.parts, p, n, u, c),
+      g = new THREE.BufferGeometry(),
+      put = (name, a, size) =>
+        g.setAttribute(name, new THREE.BufferAttribute(k < lot.n ? a.slice(0, k * size) : a, size));
     put('position', p, 3);
-    put('normal', n, 3);
-    put('uv', u, 2);
-    if (c) put('color', c, 3);
+    if (still) sheetWhenSeen(g, lot, k);
+    else {
+      put('normal', n, 3);
+      put('uv', u, 2);
+      if (c) put('color', c, 3);
+    }
     const m = new THREE.Mesh(g, lot.m);
     m.castShadow = lot.cast;
     m.receiveShadow = lot.recv;
@@ -11158,7 +11232,10 @@ function frame(now) {
   if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
   if (watch.on) watchFrame(dt, wasCut);
   drawAhead(now);
-  if (++SHOWN.frame % 60 === 0) letPicturesGo();
+  if (++SHOWN.frame % 60 === 0) {
+    letPicturesGo();
+    letSheetsGo();
+  }
   measure(now);
   requestAnimationFrame(frame);
 }
@@ -11905,6 +11982,11 @@ window.__p = {
     return q.length;
   },
   dbg: {
+    /** the glued sheets on the chip: [how many, MB], after letting go what was not seen for so many frames */
+    sheets: (most, unseen) => {
+      if (most !== undefined) letSheetsGo(most, unseen);
+      return [SHEETS.all.size, Math.round(SHEETS.bytes / 1e5) / 10];
+    },
     noRoom: on => (noRoom = on),
     heightAt: (x, z) => heightAt(x, z),
     get set() {

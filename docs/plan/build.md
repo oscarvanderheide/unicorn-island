@@ -75,11 +75,11 @@ Safari on an iPhone closes a page that takes too much memory, without a word: it
 - **The sea is cut where the camera looks** (`seaPieces`, `cutPiece`): whole, it has four million corners.
 - **A picture lets go of its canvas** once the graphics chip has it (`lazyTex`). Ask `t.ahead()` to make one early; `t.image` draws it again. Keep what is read from a picture by its texture, never by its canvas.
 - **Only the island she is on is drawn ahead**, and at most 32 MB of pictures nobody has seen (`drawAhead`, `HELD`).
-- **What she has left goes again**: the music of every island but the last two (`music.js`), and, when the chip holds more than 40 million pixels, the pictures longest out of sight (`letPicturesGo`). They are drawn again when she comes back; one painted on after it was made stays.
+- **What she has left goes again**: the music of every island but the last two (`music.js`), and, when the chip holds more than 26 million pixels, the pictures longest out of sight (`letPicturesGo`). They are drawn again when she comes back; one painted on after it was made stays.
 - **The page never starts again straight from the game** (`startOver`): then the old world and the new one are in memory together, 3.1 GB. It goes by way of `again.html`, an empty page, and peaks at 1.7.
 - **Closed by Safari while she plays, she goes straight back in** (`noteLife`, and the first script of `index.html`), unless she had played less than half a minute. Each time is written down on the device: `/crashes.html` shows when, where, after how long and how many pictures the chip held. Look there first.
 - **Nothing is saved before her game is back** (`saving`): the world is built with breaths between, and the save timer runs in them.
-- **A set's glued sheets keep only the places of their corners** in the page (`letGo`); their colours and facings are on the chip alone. If the chip loses its memory the game starts again from its save.
+- **A set's glued sheets keep only the places of their corners** in the page (`sheetWhenSeen`). Their facings and colours are glued from the hidden pieces when the chip first asks for them, and sheets longest out of the picture go when there are more than 50 MB of them (`letSheetsGo`). So a hidden piece must keep its shape. If the chip loses its memory the game starts again from its save.
 - **The world is built with a breath after every set**, and the title's letters run without the page.
 
 ## How to work

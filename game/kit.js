@@ -29,7 +29,7 @@ export const HELD = { px: 0 };
 export const SHOWN = { px: 0, frame: 0, all: new Set() };
 /** Pictures of islands she has left would pile up until an iPhone's Safari closes the page. So when the chip holds more than
  *  `most` pixels, those longest out of sight go (never one seen in the last half minute); they are drawn again when she comes back */
-export function letPicturesGo(most = 40e6) {
+export function letPicturesGo(most = 26e6) {
   if (SHOWN.px <= most) return;
   const old = [...SHOWN.all].filter(p => SHOWN.frame - p.seen > 900).sort((a, b) => a.seen - b.seen);
   for (const p of old) {
