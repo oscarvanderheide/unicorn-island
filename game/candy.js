@@ -78,7 +78,7 @@ export function candyFloss(S, x, z) {
 }
 
 /** every wanderer, so they keep out of one another's way (a calf walked right through her mother the cow) */
-const WANDERERS = [];
+export const WANDERERS = [];
 const inTheWay = (f, x, z) =>
   WANDERERS.some(o => o !== f && Math.abs(o.z - z) < 0.4 && Math.abs(o.x - x) < (o.W + f.W) * 0.35 && o.g.visible);
 

@@ -72,6 +72,8 @@ import { rideOffButton } from './rideoff.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
+import { WANDERERS } from './candy.js';
+import { FIELDS, GROWN } from './cardfield.js';
 import { TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
@@ -1318,8 +1320,11 @@ function buildSet(def) {
     doors: [],
     offers: [],
     names: {},
-    spots: {}
+    spots: {},
+    // (what of it stands in the world itself, not in its root: S.world)
+    outside: []
   });
+  const before = entered();
   const S = {
     THREE,
     FIGS,
@@ -1844,6 +1849,7 @@ function buildSet(def) {
     },
     world: obj => {
       scene.add(obj);
+      s.outside.push(obj);
       return obj;
     },
     dropFrom: (kind, x, z, top, from = 'leaf') => {
@@ -2093,8 +2099,19 @@ function buildSet(def) {
       if (o.geometry?.type === 'ExtrudeGeometry') o.geometry.parameters = undefined;
     });
   into = null;
+  s.entered = entered(before);
   s.ms = performance.now() - t0;
   return s;
+}
+/** the lists that are not an island's own, but in which each island puts something while it is built. Without `before`: how they are now. With it: what
+ *  came in since, for `dropSet` to take out again */
+function entered(before) {
+  const lists = [drags, FIELDS, GROWN, WANDERERS, ...Object.values(shared).filter(Array.isArray)];
+  if (!before) return { at: new Map(lists.map(q => [q, q.length])), shared: { ...shared } };
+  return {
+    lists: lists.map(q => [q, q.slice(before.at.get(q) || 0)]).filter(([, added]) => added.length),
+    shared: Object.entries(shared).filter(([k, v]) => v && typeof v === 'object' && before.shared[k] !== v && !(Array.isArray(v) && before.at.has(v)))
+  };
 }
 /** where her feet go at a spot whose floor is at h: on top of the card that is drawn there, if a path, a plank or a step
  *  lies a little higher than the floor (Oscar: her feet disappeared into the planks of the lookout and the mountain's steps) */
@@ -2312,7 +2329,9 @@ function* building(name) {
   }
   const group = WORLDS.find(w => w.includes(name)) || [name];
   const built = [];
-  for (const n of [name, ...group.filter(n => n !== name && SETS[n])]) {
+  // MEASURE ONLY, never ship
+  const only = ASK.get('only')?.split(',');
+  for (const n of [name, ...group.filter(n => n !== name && SETS[n] && (!only || only.includes(n)))]) {
     // (afresh for each set, so that they do not pile up)
     quickOutlines(true);
     const n0 = LATER.length,
@@ -2370,21 +2389,56 @@ function* building(name) {
   hold = null;
   world.ms = performance.now() - t0;
 }
+const NOTHING = new THREE.BufferGeometry(),
+  NO_PAPER = new THREE.MeshBasicMaterial();
+/** An island goes: off the stage, out of every list it is in, and emptied. Much code keeps hold of a thing of an island it once met (a closure is
+ *  enough), and with that one thing of the whole island. So each of its pieces lets go of its shape, its drawing and its neighbours: what
+ *  somebody still holds is then an empty card */
 function dropSet(s) {
   s.table?.dispose();
-  scene.remove(s.root);
   footing.forget(s);
-  s.root.traverse(o => {
-    if (o.geometry) o.geometry.dispose();
-  });
+  const gone = new Set(s.figs);
   for (const f of s.figs) {
     figures.splice(figures.indexOf(f), 1);
-    scene.remove(f.g);
-    f.mesh.geometry.dispose();
     f.dispose();
+    f.homeSet = null;
   }
   for (const o of s.offers) offers.splice(offers.indexOf(o), 1);
   pile.delete(s);
+  for (const from of [warm, LATER]) {
+    const stay = from.filter(job => homeOf(job) !== s && !gone.has(job.fig));
+    from.length = 0;
+    for (const job of stay) from.push(job);
+  }
+  for (const [q, added] of s.entered?.lists || []) {
+    const out = new Set(added),
+      stay = q.filter(o => !out.has(o));
+    q.length = 0;
+    for (const o of stay) q.push(o);
+  }
+  for (const [k, v] of s.entered?.shared || []) if (shared[k] === v) delete shared[k];
+  pet.forget(gone);
+  const pieces = [];
+  for (const top of [s.root, ...s.outside, ...s.figs.map(f => f.g)]) {
+    top.removeFromParent();
+    top.traverse(o => pieces.push(o));
+  }
+  for (const o of pieces) {
+    if (o.geometry) {
+      o.geometry.dispose();
+      o.geometry = NOTHING;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material])
+        // (a drawing another island has too is drawn again there when it is next in the picture)
+        for (const k of ['map', 'bumpMap', 'alphaMap', 'emissiveMap']) if (m?.[k]?.ahead) m[k].dispose();
+      o.material = NO_PAPER;
+      o.customDepthMaterial = undefined;
+    }
+    if (o.parent) o.parent = null;
+    o.children = [];
+    o.userData = {};
+  }
+  for (const k of Object.keys(s)) if (Array.isArray(s[k])) s[k] = [];
+  Object.assign(s, { slabs: null, toys: null, names: {}, spots: {}, step: null, entered: null, farTrees: null, table: null, seaAsk: s.seaAsk, gone: true });
 }
 const sun3 = new THREE.Vector3(-7, 11, 8);
 let shadowFollow = 0;
@@ -11697,7 +11751,6 @@ window.__p = {
   }, // (for tests)
   /** (for tests) a flower picked into her hand at once, from the nearest card field that has one (kind: only that kind) */
   async holdFlower(kind) {
-    const { FIELDS } = await import('./cardfield.js');
     const f = FIELDS.filter(q => q.nearest() < Infinity && (!kind || q.kinds().includes(kind))).sort(
       (a, b) => a.nearest() - b.nearest()
     )[0];
@@ -11978,6 +12031,26 @@ window.__p = {
     return q.length;
   },
   dbg: {
+    // MEASURE ONLY, never ship
+    setsAway: names => {
+      for (const n of names) {
+        const q = sets.find(s => s.name === n);
+        if (!q) continue;
+        sets.splice(sets.indexOf(q), 1);
+        dropSet(q);
+      }
+      return sets.length;
+    },
+    setsBack: names => {
+      const t0 = performance.now();
+      for (const n of names) {
+        const n0 = LATER.length,
+          q = buildSet(SETS[n]);
+        for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
+        sets.push(q);
+      }
+      return [sets.length, Math.round(performance.now() - t0)];
+    },
     /** the glued sheets on the chip: [how many, MB], after letting go what was not seen for so many frames */
     sheets: (most, unseen) => {
       if (most !== undefined) letSheetsGo(most, unseen);
