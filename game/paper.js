@@ -2513,7 +2513,10 @@ async function swapTo(to, atOnce = false) {
   } catch (e) {
     // (half a world is no world: her game is written down, so straight back in)
     console.error('the swap to', to, 'failed:', e);
-    if (!TESTING) location.reload();
+    if (!TESTING || ASK.has('dev')) {
+      goAgain();
+      startOver();
+    }
     throw e;
   }
   nearby.swap = 'opening';
@@ -2529,7 +2532,9 @@ const FAIR_SOON = ORIGIN.regenboog[0] - 62;
 function nearCheck() {
   if (!nearby.on || nearby.swap || ++nearby.n % 8 || through || !set || document.getElementById('opening')) return;
   // (out at sea in the boat while the fair still lies under the water: it is there well before it has to come up)
-  if (nearby.part === 'home' && !gear.island && playing && playing === shared.boat?.toy && girl.x > FAIR_SOON) return void swapTo('fair');
+  // and it stays, whatever else is near
+  if (!gear.island && playing && playing === shared.boat?.toy && girl.z > 20 && girl.x > FAIR_SOON - (nearby.part === 'fair' ? 6 : 0))
+    return void (nearby.part !== 'fair' && swapTo('fair'));
   let p = playing?.nearAt?.();
   if (!p) {
     // (in a room: the part it is in. The telescope may have brought another one)

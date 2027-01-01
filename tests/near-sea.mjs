@@ -15,8 +15,9 @@ export default async function (t) {
     console.log('NEAR launched', await t.ev(`(() => { const b = __p.dbg.shared().boat; b.launch('strand'); return JSON.stringify(b.state()).slice(0, 400); })()`));
     await real(600); await t.shot('tmp-shots/boat-0.png');
     const star = JSON.parse(await t.ev(`JSON.stringify([__p.dbg.shared().seaStar.x, __p.dbg.shared().seaStar.z])`)); console.log('NEAR star', star);
-    for (let i = 0; i < 260; i++) { const q = JSON.parse(await t.ev(`(() => { const g = __p.dbg.girl(), n = __p.dbg.nearby(), b = __p.dbg.shared().boat; if (n.swap !== 'busy' && !${'window.__film'}) { const k = Math.hypot(${star[0]} - g.x, ${star[1]} - g.z) || 1, m = Math.min(1, 1.2 / k); b.goTo(g.x + (${star[0]} - g.x) * m, g.z + (${star[1]} - g.z) * m); } const c = __p.toy('voyage').chase; if (c && c.t > 0) window.__film = 1; return JSON.stringify([Math.round(g.x), Math.round(g.z), n.part, n.swap, c && c.t]); })()`));
-      if (i % 20 === 0 || q[3]) console.log('NEAR row', JSON.stringify(q)); if (q[4] > 0) break; await real(120); }
+    console.log('NEAR toy', await t.ev('!!__p.dbg.shared().boat.toy')); let was = '';
+    for (let i = 0; i < 400; i++) { const q = JSON.parse(await t.ev(`(() => { const g = __p.dbg.girl(), n = __p.dbg.nearby(), b = __p.dbg.shared().boat; const c = __p.toy('voyage').chase; if (n.swap !== 'busy' && !(c && c.t >= 0)) { const k = Math.hypot(${star[0]} - g.x, ${star[1]} - g.z) || 1, m = Math.min(1, 1.2 / k); b.goTo(g.x + (${star[0]} - g.x) * m, g.z + (${star[1]} - g.z) * m); } return JSON.stringify([Math.round(g.x), Math.round(g.z), n.part, n.swap, n.swaps, c && c.t]); })()`));
+      const k = q.slice(2, 5).join(); if (k !== was) console.log('NEAR row', JSON.stringify(q)); was = k; if (q[5] >= 0) { console.log('NEAR film begins', JSON.stringify(q)); break; } await real(100); }
     await say(t, 'the film'); await real(5000); await t.shot('tmp-shots/boat-1.png'); await real(9000); await t.shot('tmp-shots/boat-2.png'); await real(7000); await t.shot('tmp-shots/boat-3.png'); await say(t, 'after the film');
   }
 }
