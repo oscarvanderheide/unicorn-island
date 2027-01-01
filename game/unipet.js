@@ -698,6 +698,10 @@ export function uniPet(P) {
   };
   const ok = () => P.can() && far(uni, girl.x, girl.z) < 3.2 && Math.abs((uni.y || 0) - (girl.y || 0)) < 0.4;
   return {
+    /** these are not there any more (their island went) */
+    forget(gone) {
+      for (const f of gone) dozed.delete(f);
+    },
     /** a tap on it: true if this answered it */
     tap() {
       if (!ok()) {
