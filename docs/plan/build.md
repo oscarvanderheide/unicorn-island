@@ -80,6 +80,7 @@ Safari on an iPhone closes a page that takes too much memory, without a word: it
 - **Closed by Safari while she plays, she goes straight back in** (`noteLife`, and the first script of `index.html`), unless she had played less than half a minute. Each time is written down on the device: `/crashes.html` shows when, where, after how long and how many pictures the chip held. Look there first. The same page shows what became of the last songs the musicians were asked for. An iPhone's sound can be `interrupted` (lock screen, a call, another app) and stays so until it is told to go on: always wake it with `rouse` (music.js), never by looking for `suspended` alone.
 - **Nothing is saved before her game is back** (`saving`): the world is built with breaths between, and the save timer runs in them.
 - **A set's glued sheets keep only the places of their corners** in the page (`sheetWhenSeen`). Their facings and colours are glued from the hidden pieces when the chip first asks for them, and sheets longest out of the picture go when there are more than 50 MB of them (`letSheetsGo`). So a hidden piece must keep its shape. If the chip loses its memory the game starts again from its save.
+- **Pictures drawn before anybody sees them have a limit, in a film too** (`drawAhead`: 32 MB, counted in `HELD`). The eruption once drew the whole fair while the island came up: half a gigabyte in two seconds, just where the iPhone closed the page.
 - **The world is built with a breath after every set**, and the title's letters run without the page.
 
 ## How to work
