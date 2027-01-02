@@ -69,7 +69,7 @@ export function boatWrap(S, fair, floorAt) {
         [x, r, s * (w + out) - s * 0.36]
       ];
     hinge.position.z = s * 0.36;
-    hinge.add(sheet(RIBS.map((q, i) => rib(q, i)), fair.sheet));
+    hinge.add(sheet(RIBS.map((q, i) => rib(q, i)), fair.storySheet));
     // (the ribbon down over it)
     const at = RIBS[4];
     hinge.add(sheet([-0.11, 0.11].map(dx => rib([MIDDLE + dx, ...at.slice(1)], 4, 0.022)), ribbon));
@@ -85,7 +85,7 @@ export function boatWrap(S, fair, floorAt) {
         RIBS.slice(from, to).map(([x, w, , r], i) =>
           [1, 0.5, 0, -0.5, -1].map((k, j) => [x, r + (Math.abs(k) === 1 ? 0 : 0.05 + 0.025 * rnd(from * 5 + i * 5 + j)) * Math.min(1, w * 4), k * w])
         ),
-        fair.sheet
+        fair.storySheet
       )
     );
     g.add(half);
@@ -96,7 +96,7 @@ export function boatWrap(S, fair, floorAt) {
   // the stern
   {
     const [x, w, b, r] = RIBS[0];
-    back.add(sheet([-1, 0, 1].map(k => [[x - (k ? 0 : 0.02), b, k * w * 0.68], [x - (k ? 0 : 0.03), r, k * w]]), fair.sheet));
+    back.add(sheet([-1, 0, 1].map(k => [[x - (k ? 0 : 0.02), b, k * w * 0.68], [x - (k ? 0 : 0.03), r, k * w]]), fair.storySheet));
   }
   // the pennant at the bow, wrapped tight as well, with a turn of ribbon round its stick
   {

@@ -78,11 +78,11 @@ const HOME = [SX - 3.35, 18.3], // where it stands: at the near corner of the sh
 export function workshop(S, fair) {
   const { girl, sfx, root } = S,
     [ox, oz] = S.at([0, 0]);
-  // the same three stages again, as often as she likes, once the story of the fair is over: paper to wrap everybody in (fair-wrap.js). Not in the save: closed
+  // the same three stages again, as often as she likes, once her sister and the unicorn are unwrapped: paper to wrap everybody in (fair-wrap.js). Not in the save: closed
   // halfway it begins again with the sheet, her prints still on it
   let again = 'asked';
   const LOOP = ['asked', 'paper', 'small'],
-    after = () => fair.at() === 'done',
+    after = () => fair.past('ribbon'),
     stage = () => (after() ? again : fair.at()),
     beyond = step => (after() ? LOOP.indexOf(again) >= LOOP.indexOf(step) : fair.past(step)),
     onTo = step => (after() ? (again = step) : fair.go(step));
@@ -1281,12 +1281,13 @@ export function workshop(S, fair) {
       time = now;
       const at = stage(),
         here = S.where() === 'regenboog';
-      // (the story's own sheet is gone: a clean one)
-      if (after() && S.gear.fair && !S.gear.fair.again) {
+      // (the story's own sheet is gone: a clean one. Its paper is put by, for the boat that is wrapped in it. After the surprise's film, not in it)
+      if (after() && S.gear.fair && !S.gear.fair.again && !S.playing()) {
         S.gear.fair.again = true;
+        fair.keepStory();
         fair.prints([]);
         fair.paper(null);
-        dress();
+        seen = '';
       }
       if (at !== seen) {
         // (simply one step on, by somebody else: her prints stay where they lie)

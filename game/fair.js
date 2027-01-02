@@ -159,16 +159,36 @@ export function theFair(S) {
   const list = () => (gear.fair && gear.fair.prints && gear.fair.prints.length ? gear.fair.prints : SAMPLE);
   /** the paper's own colour, under the prints */
   const base = () => (PAPERS.includes(gear.fair?.paper) ? gear.fair.paper : PAPERS[0]);
+  // the story's paper as it was when her sheet began anew (fair-workshop.js): the boat stays wrapped in that one while she paints the next
+  const storySheet = document.createElement('canvas');
+  storySheet.width = 495;
+  storySheet.height = 330;
+  const storyMap = new THREE.CanvasTexture(storySheet);
+  storyMap.wrapS = storyMap.wrapT = THREE.RepeatWrapping;
+  storyMap.repeat.copy(map.repeat);
+  storyMap.colorSpace = THREE.SRGBColorSpace;
+  storyMap.anisotropy = 4;
+  const storyPrinted = printed.clone();
+  storyPrinted.map = storyMap;
+  const draw = (c, tex, col, prints) => {
+    const g = c.getContext('2d');
+    g.fillStyle = col;
+    g.fillRect(0, 0, c.width, c.height);
+    drawPrints(g, prints, 0, 0, c.width, c.height, c.width);
+    tex.needsUpdate = true;
+  };
   const redraw = () => {
-    const g = sheet.getContext('2d');
-    g.fillStyle = base();
-    g.fillRect(0, 0, sheet.width, sheet.height);
-    drawPrints(g, list(), 0, 0, sheet.width, sheet.height, sheet.width);
-    map.needsUpdate = true;
+    draw(sheet, map, base(), list());
+    const kept = gear.fair?.story;
+    draw(storySheet, storyMap, PAPERS.includes(kept?.paper) ? kept.paper : base(), kept?.prints?.length ? kept.prints : list());
   };
   redraw();
   // the dress from the fair's shop is folded from it; whoever has it on gets the new one a moment after the last print
-  ownPaper.hers = () => (gear.fair?.prints?.length ? { base: base(), prints: gear.fair.prints } : null);
+  ownPaper.hers = () => {
+    if (gear.fair?.prints?.length) return { base: base(), prints: gear.fair.prints };
+    const kept = gear.fair?.story;
+    return kept?.prints?.length ? { base: kept.paper || PAPERS[0], prints: kept.prints } : null;
+  };
   let later = 0;
   const changed = () => {
     redraw();
@@ -288,6 +308,11 @@ export function theFair(S) {
     chosen: () => PAPERS.includes(gear.fair?.paper),
     /** the paper itself, as a material: it changes by itself as she paints */
     sheet: printed,
+    /** the paper of the story, as a material: it stays as it was when her sheet begins anew */
+    storySheet: storyPrinted,
+    keepStory() {
+      if (gear.fair?.prints?.length) gear.fair.story = { prints: gear.fair.prints, paper: gear.fair.paper };
+    },
     /** a parcel in her paper, `w` x `h` x `d`, its foot at y = 0: the prints as large as on the sheet */
     parcel(w, h, d) {
       const g = new THREE.BoxGeometry(w, h, d),
@@ -303,8 +328,8 @@ export function theFair(S) {
       m.castShadow = m.receiveShadow = true;
       return m;
     },
-    /** a piece of card in her paper, cut to `pts` ([x, y], upright, as kit.js `card`) */
-    wrap: (pts, thick = 0.05) => card(pts, thick, printed, whiteEdge),
+    /** a piece of card in the story's paper, cut to `pts` ([x, y], upright, as kit.js `card`) */
+    wrap: (pts, thick = 0.05) => card(pts, thick, storyPrinted, whiteEdge),
 
     /* ---- alone ---- */
     /** her sister and her unicorn are back, a moment before the save says so (as they jump out of the parcels) */

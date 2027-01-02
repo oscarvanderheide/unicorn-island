@@ -1,4 +1,4 @@
-// Wrapping whoever she likes in her own paper (after the story: docs/islands/regenboog-fair-plan.md, "After the splash").
+// Wrapping whoever she likes in her own paper (once her sister and the unicorn are unwrapped: docs/islands/regenboog-fair-plan.md, "After the splash").
 // The workshop goes on (fair-workshop.js): a fresh sheet, painted, cut, shrunk by the potion, and the roll is in her arms. With it, a tap on somebody:
 //   wrapped    the roll flies round them, twice, and there they stand in her paper, in their own shape, horn, tail, legs and all, with a bow on top
 //   inside     they stand stiff; they wriggle; they hop about blindly. They go on doing what they always do, only in paper
